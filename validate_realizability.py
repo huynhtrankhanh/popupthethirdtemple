@@ -406,38 +406,76 @@ def validate_manifest_dict(
     )
 
     # -----------------------------------------------------------------------
-    # CHECK 05: Rigid Spherical Isometry & Constant Roof Skew Across 0°–180°
+    # CHECK 05: Rigid Origami Isometry Across 0°–180°
     # -----------------------------------------------------------------------
     f5 = []
     kin = manifest.get("kinematics", {})
-    v_angle_deg = float(kin.get("v_fold_beta_deg", 60.0))
-    beta = math.radians(v_angle_deg)
-    max_ortho_err = 0.0
-    max_skew_err = 0.0
+    mech_type = kin.get("mechanism_type", "spherical_v_fold")
     dihedrals = []
-    for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 5.0, 0.2]:
-        th = math.radians(th_deg)
-        uL = np.array([-math.sin(beta) * math.sin(th / 2), math.cos(beta), math.sin(beta) * math.cos(th / 2)])
-        gamma = math.pi / 2.0 if abs(math.cos(th / 2)) < 1e-12 else math.atan2(math.cos(beta), -math.sin(beta) * math.cos(th / 2))
-        if gamma < 0:
-            gamma += math.pi
-        v_vec = np.array([0.0, math.cos(gamma), math.sin(gamma)])
-        max_ortho_err = max(max_ortho_err, abs(float(np.dot(uL, v_vec))))
-        ey = np.array([0.0, 1.0, 0.0])
-        skew = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(uL, ey))))))
-        max_skew_err = max(max_skew_err, abs(skew - v_angle_deg))
-        nw = np.cross(uL, v_vec); nw /= np.linalg.norm(nw)
-        nr = np.cross(uL, ey); nr /= np.linalg.norm(nr)
-        dihedrals.append(math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(nw, nr)))))))
-    if max_ortho_err > 1e-6:
-        f5.append(f"Panel orthogonality violated: |uL.v|={max_ortho_err:.2e}")
-    if max_skew_err > 1e-4:
-        f5.append(f"Roof parallelogram distortion detected: delta_skew={max_skew_err:.4f}°")
+
+    if mech_type == "orthogonal_parallelogram_345":
+        a_drv = float(kin["drive_a_mm"])
+        b_drv = float(kin["drive_b_mm"])
+        h_drv = float(kin["drive_h_mm"])
+        l_drv = float(kin["drive_l_mm"])
+        h_exact = 2.0 * a_drv * b_drv / abs(a_drv - b_drv)
+        l_exact = math.hypot(a_drv + b_drv, h_drv)
+        l_flat = h_drv + abs(a_drv - b_drv)
+        if abs(h_drv - h_exact) > 1e-3:
+            f5.append(f"3-4-5 drive height {h_drv:.3f}mm != exact upright-flat value 2ab/|a-b|={h_exact:.3f}mm")
+        if abs(l_drv - l_exact) > 1e-3 or abs(l_drv - l_flat) > 1e-3:
+            f5.append(f"Drive length {l_drv:.3f}mm violates zero-stretch isometry (open={l_exact:.3f}, flat={l_flat:.3f})")
+        max_len_err = 0.0
+        for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 5.0, 0.2]:
+            th = math.radians(th_deg)
+            ax, az = -a_drv, 0.0
+            bx, bz = -b_drv * math.cos(th), b_drv * math.sin(th)
+            dx, dz = bx - ax, bz - az
+            d = math.hypot(dx, dz)
+            cos_a = max(-1.0, min(1.0, (h_drv**2 + d**2 - l_drv**2) / (2.0 * h_drv * d)))
+            ang_ac = math.atan2(dz, dx) + math.acos(cos_a)
+            cx, cz = ax + h_drv * math.cos(ang_ac), az + h_drv * math.sin(ang_ac)
+            max_len_err = max(max_len_err, abs(math.hypot(cx - bx, cz - bz) - l_drv))
+            dihedrals.append(math.degrees(ang_ac))  # 90.0° upright -> 180.0° flat
+        if max_len_err > 1e-4:
+            f5.append(f"Drive linkage stretch error = {max_len_err:.5f}mm (> 1e-4mm)")
+        f5_detail = (
+            f"Orthogonal 3-4-5 drive (a={a_drv:.0f}, b={b_drv:.0f}, H={h_drv:.0f}, L={l_drv:.0f}mm): "
+            f"len_err={max_len_err:.1e}mm, walls 90.00° upright at 180° -> 180.00° flat at 0°."
+        )
+    else:
+        v_angle_deg = float(kin.get("v_fold_beta_deg", 60.0))
+        beta = math.radians(v_angle_deg)
+        max_ortho_err = 0.0
+        max_skew_err = 0.0
+        for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 5.0, 0.2]:
+            th = math.radians(th_deg)
+            uL = np.array([-math.sin(beta) * math.sin(th / 2), math.cos(beta), math.sin(beta) * math.cos(th / 2)])
+            gamma = math.pi / 2.0 if abs(math.cos(th / 2)) < 1e-12 else math.atan2(math.cos(beta), -math.sin(beta) * math.cos(th / 2))
+            if gamma < 0:
+                gamma += math.pi
+            v_vec = np.array([0.0, math.cos(gamma), math.sin(gamma)])
+            max_ortho_err = max(max_ortho_err, abs(float(np.dot(uL, v_vec))))
+            ey = np.array([0.0, 1.0, 0.0])
+            skew = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(uL, ey))))))
+            max_skew_err = max(max_skew_err, abs(skew - v_angle_deg))
+            nw = np.cross(uL, v_vec); nw /= np.linalg.norm(nw)
+            nr = np.cross(uL, ey); nr /= np.linalg.norm(nr)
+            dihedrals.append(math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(nw, nr)))))))
+        if max_ortho_err > 1e-6:
+            f5.append(f"Panel orthogonality violated: |uL.v|={max_ortho_err:.2e}")
+        if max_skew_err > 1e-4:
+            f5.append(f"Roof parallelogram distortion detected: delta_skew={max_skew_err:.4f}°")
+        f5_detail = (
+            f"beta={v_angle_deg:.1f}°: |uL.v|={max_ortho_err:.1e}, "
+            f"roof_skew_err={max_skew_err:.1e}°, wall-roof dihedral 90.0° -> 180.0°."
+        )
+
     record(
         "CHECK_05_RIGID_ISOMETRY",
         "Zero-Stretch Rigid Origami Isometry (0°–180°)",
         len(f5) == 0,
-        f"beta={v_angle_deg:.1f}°: |uL.v|={max_ortho_err:.1e}, roof_skew_err={max_skew_err:.1e}°, wall-roof dihedral 90.0° -> 180.0°.",
+        f5_detail,
         f5,
     )
 
@@ -446,6 +484,10 @@ def validate_manifest_dict(
     # -----------------------------------------------------------------------
     f6 = []
     xml_checked = False
+    allowed_spine_pairs = [
+        {"spine_neg_x", "spine_pos_x"},
+        {"spine_back", "spine_front"},
+    ]
     if mjcf_path and os.path.exists(mjcf_path):
         xml_checked = True
         tree = ET.parse(mjcf_path)
@@ -457,7 +499,7 @@ def validate_manifest_dict(
                 j1 = j_eq.attrib.get("joint1", "")
                 j2 = j_eq.attrib.get("joint2", "")
                 # Only book symmetry (two hands opening the two covers symmetrically) is permitted!
-                if not ({j1, j2} == {"spine_neg_x", "spine_pos_x"}):
+                if {j1, j2} not in allowed_spine_pairs:
                     f6.append(f"Non-physical virtual gear '<joint name={name} ({j1}, {j2})>' found in MuJoCo XML!")
     else:
         f6.append("MuJoCo MJCF XML not provided or missing for virtual-gear audit.")
@@ -489,24 +531,53 @@ def validate_manifest_dict(
         "CHECK_07_MONOTONIC_FOLDING",
         "Continuous Monotonic 0°–180° Folding (Zero Toggle)",
         len(f7) == 0,
-        f"Dihedral sweeps strictly monotonically 90.0° -> 179.95°" + (f"; MuJoCo max eq_err={max_eq:.4f}mm." if max_eq is not None else "."),
+        f"Wall angle sweeps strictly monotonically {dihedrals[0]:.1f}° -> {dihedrals[-1]:.2f}°" + (f"; MuJoCo max eq_err={max_eq:.4f}mm." if max_eq is not None else "."),
         f7,
     )
 
     # -----------------------------------------------------------------------
-    # CHECK 08: Collision-Free Parallel Tier Separation Across 0°–180°
+    # CHECK 08: Collision-Free Parallel Tier & Ramp Separation Across 0°–180°
     # -----------------------------------------------------------------------
     f8 = []
-    tiers_y = sorted(kin.get("tier_spine_y_mm", []))
-    min_tier_dy = min(tiers_y[i + 1] - tiers_y[i] for i in range(len(tiers_y) - 1)) if len(tiers_y) >= 2 else 0.0
-    min_perp_open = min_tier_dy * math.sin(beta)
-    if min_perp_open < 10.0 * t_paper:
-        f8.append(f"Tier perpendicular spacing {min_perp_open:.2f}mm too narrow!")
+    if mech_type == "orthogonal_parallelogram_345":
+        back_ys = sorted(kin.get("back_tier_y_mm", []))
+        front_ys = sorted(kin.get("front_tier_y_mm", []))
+        gaps = [back_ys[i + 1] - back_ys[i] for i in range(len(back_ys) - 1)]
+        gaps += [front_ys[i + 1] - front_ys[i] for i in range(len(front_ys) - 1)]
+        if back_ys and front_ys:
+            gaps.append(front_ys[0] - back_ys[-1])
+        min_gap = min(gaps) if gaps else 0.0
+        if min_gap < 10.0 * t_paper:
+            f8.append(f"Parallel tier spacing {min_gap:.2f}mm too narrow!")
+        # Verify strict lateral X separation between Back & Front drive ramps (which cross Y=0)
+        back_x = kin.get("back_drive_x_ranges_mm", [])
+        front_x = kin.get("front_drive_x_ranges_mm", [])
+        min_ramp_x_gap = 1e9
+        for bx0, bx1 in back_x:
+            for fx0, fx1 in front_x:
+                if not (bx1 < fx0 or fx1 < bx0):
+                    f8.append(f"Back drive X=[{bx0},{bx1}] overlaps Front drive X=[{fx0},{fx1}] across spine!")
+                else:
+                    min_ramp_x_gap = min(min_ramp_x_gap, max(fx0 - bx1, bx0 - fx1))
+        if min_ramp_x_gap < 4.0:
+            f8.append(f"Drive ramps too close laterally ({min_ramp_x_gap:.1f}mm < 4.0mm)")
+        f8_detail = (
+            f"{len(back_ys)+len(front_ys)} parallel upright tiers (min Y-gap={min_gap:.1f}mm >> {t_paper:.2f}mm); "
+            f"Back/Front 3-4-5 drives separated laterally by {min_ramp_x_gap:.1f}mm (zero crossing)."
+        )
+    else:
+        tiers_y = sorted(kin.get("tier_spine_y_mm", []))
+        min_tier_dy = min(tiers_y[i + 1] - tiers_y[i] for i in range(len(tiers_y) - 1)) if len(tiers_y) >= 2 else 0.0
+        min_perp_open = min_tier_dy * math.sin(math.radians(float(kin.get("v_fold_beta_deg", 60.0))))
+        if min_perp_open < 10.0 * t_paper:
+            f8.append(f"Tier perpendicular spacing {min_perp_open:.2f}mm too narrow!")
+        f8_detail = f"{len(tiers_y)} parallel tiers; min spine spacing={min_tier_dy:.1f}mm (open perp gap={min_perp_open:.1f}mm >> {t_paper:.2f}mm)."
+
     record(
         "CHECK_08_COLLISION_FREE",
         "Collision-Free Parallel Planes Across 0°–180°",
         len(f8) == 0,
-        f"{len(tiers_y)} parallel beta={v_angle_deg:.0f}° tiers; min spine spacing={min_tier_dy:.1f}mm (open perp gap={min_perp_open:.1f}mm >> {t_paper:.2f}mm).",
+        f8_detail,
         f8,
     )
 
@@ -515,15 +586,21 @@ def validate_manifest_dict(
     # -----------------------------------------------------------------------
     f9 = []
     r_lim = float(env["folded_r_max_mm"]) - float(env["min_margin_mm"])
-    y_min_lim = float(env["folded_y_min_mm"]) + float(env["min_margin_mm"])
-    y_max_lim = float(env["folded_y_max_mm"]) - float(env["min_margin_mm"])
+    # Support both landscape-spine (Y in [-105,105]) and portrait-spine (X in [-105,105]) envelope keys
+    lat_min_lim = float(env.get("folded_lat_min_mm", env["folded_y_min_mm"])) + float(env["min_margin_mm"])
+    lat_max_lim = float(env.get("folded_lat_max_mm", env["folded_y_max_mm"])) - float(env["min_margin_mm"])
+    lat_min_hard = float(env.get("folded_lat_min_mm", env["folded_y_min_mm"]))
+    lat_max_hard = float(env.get("folded_lat_max_mm", env["folded_y_max_mm"]))
+    lat_axis = env.get("lateral_axis_name", "Y")
 
     an_ext = manifest.get("analytical_folded_extents_mm", {})
     if an_ext:
+        an_lat_min = float(an_ext.get("min_lat_mm", an_ext.get("min_y_mm", 0.0)))
+        an_lat_max = float(an_ext.get("max_lat_mm", an_ext.get("max_y_mm", 0.0)))
         if an_ext["max_r_mm"] > r_lim:
             f9.append(f"Analytical max_r {an_ext['max_r_mm']:.2f}mm > limit {r_lim:.2f}mm")
-        if an_ext["min_y_mm"] < y_min_lim or an_ext["max_y_mm"] > y_max_lim:
-            f9.append(f"Analytical Y [{an_ext['min_y_mm']:.2f}, {an_ext['max_y_mm']:.2f}] exceeds [{y_min_lim:.1f}, {y_max_lim:.1f}]")
+        if an_lat_min < lat_min_lim or an_lat_max > lat_max_lim:
+            f9.append(f"Analytical {lat_axis} [{an_lat_min:.2f}, {an_lat_max:.2f}] exceeds [{lat_min_lim:.1f}, {lat_max_lim:.1f}]")
 
     sim_summary = ""
     if sim_report_path and os.path.exists(sim_report_path):
@@ -532,17 +609,23 @@ def validate_manifest_dict(
         if not fv["envelope_check_passed"]:
             f9.append("MuJoCo folded-envelope verification FAILED!")
         sr = fv["simulated_folded_extents_mm"]
+        sim_lat_min = float(sr.get("min_lat_mm", sr.get("min_y_mm", 0.0)))
+        sim_lat_max = float(sr.get("max_lat_mm", sr.get("max_y_mm", 0.0)))
+        sim_lat_margin = float(fv.get("lat_margin_mm", fv.get("y_margin_mm", 0.0)))
         if sr["max_r_from_spine_mm"] > env["folded_r_max_mm"]:
             f9.append(f"MuJoCo max_r {sr['max_r_from_spine_mm']:.2f}mm > {env['folded_r_max_mm']:.1f}mm")
-        if sr["min_y_mm"] < env["folded_y_min_mm"] or sr["max_y_mm"] > env["folded_y_max_mm"]:
-            f9.append(f"MuJoCo Y [{sr['min_y_mm']:.2f}, {sr['max_y_mm']:.2f}] exceeds A4 bounds!")
-        sim_summary = f" | MuJoCo simulated: r_max={sr['max_r_from_spine_mm']:.2f}mm (margin {fv['r_margin_mm']:.2f}mm), Y=[{sr['min_y_mm']:.1f}, {sr['max_y_mm']:.1f}]mm (margin {fv['y_margin_mm']:.2f}mm)"
+        if sim_lat_min < lat_min_hard or sim_lat_max > lat_max_hard:
+            f9.append(f"MuJoCo {lat_axis} [{sim_lat_min:.2f}, {sim_lat_max:.2f}] exceeds A4 bounds!")
+        sim_summary = (
+            f" | MuJoCo simulated: r_max={sr['max_r_from_spine_mm']:.2f}mm (margin {fv['r_margin_mm']:.2f}mm), "
+            f"{lat_axis}=[{sim_lat_min:.1f}, {sim_lat_max:.1f}]mm (margin {sim_lat_margin:.2f}mm)"
+        )
 
     record(
         "CHECK_09_FOLDED_A4_ENVELOPE",
         "Folded-Flat A4 Envelope Containment (Analytical + MuJoCo)",
         len(f9) == 0,
-        f"Envelope: r <= {env['folded_r_max_mm']}mm, Y in [{env['folded_y_min_mm']}, {env['folded_y_max_mm']}]mm{sim_summary}",
+        f"Envelope: r <= {env['folded_r_max_mm']}mm, {lat_axis} in [{lat_min_hard}, {lat_max_hard}]mm{sim_summary}",
         f9,
     )
 
