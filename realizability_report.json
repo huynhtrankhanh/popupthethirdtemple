@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "design_name": "The Third Temple \u2014 Glue-Free Tab-and-Slot 180\u00b0 Pop-Up Card (Psalm 122:1 NRSVue)",
+  "design_name": "The Third Temple \u2014 Upright Orthogonal 180\u00b0 Glue-Free Pop-Up Card (Psalm 122:1 NRSVue)",
   "all_passed": true,
   "passed_count": 10,
   "total_checks": 10,
@@ -9,35 +9,35 @@
       "check_id": "CHECK_01_ZERO_GLUE",
       "title": "100% Glue-Free Tab-and-Slot Assembly",
       "passed": true,
-      "details": "assembly_mode='tab_and_slot_only', total_tabs=36, total_slots=40, glue_joints=0",
+      "details": "assembly_mode='tab_and_slot_only', total_tabs=35, total_slots=39, glue_joints=0",
       "failures": []
     },
     {
       "check_id": "CHECK_02_TAB_SLOT_COMPATIBILITY",
       "title": "Locking T-Tab & Slot Mechanical Interlock",
       "passed": true,
-      "details": "Verified 36/36 locking T-tabs against 40 precision slots (zero crease-straddling).",
+      "details": "Verified 35/35 locking T-tabs against 39 precision slots (zero crease-straddling).",
       "failures": []
     },
     {
       "check_id": "CHECK_03_CUT_MANUFACTURABILITY",
       "title": "Cut Manufacturability (No Impossible Cuts / Thin Struts)",
       "passed": true,
-      "details": "All 15 parts are single connected polygons; min corner=60.0\u00b0 (>=30\u00b0), min web=5.00mm (>=4.5mm).",
+      "details": "All 17 parts are single connected polygons; min corner=75.1\u00b0 (>=30\u00b0), min web=5.50mm (>=4.5mm).",
       "failures": []
     },
     {
       "check_id": "CHECK_04_FOLD_REALIZABILITY",
       "title": "Fold Realizability (No Blind Creases / Air-Only Folds)",
       "passed": true,
-      "details": "Verified 7 fold lines: all terminate cleanly on boundaries with solid cardstock bridge >= min_span.",
+      "details": "Verified 2 fold lines: all terminate cleanly on boundaries with solid cardstock bridge >= min_span.",
       "failures": []
     },
     {
       "check_id": "CHECK_05_RIGID_ISOMETRY",
       "title": "Zero-Stretch Rigid Origami Isometry (0\u00b0\u2013180\u00b0)",
       "passed": true,
-      "details": "beta=60.0\u00b0: |uL.v|=1.7e-16, roof_skew_err=7.1e-15\u00b0, wall-roof dihedral 90.0\u00b0 -> 180.0\u00b0.",
+      "details": "Orthogonal 3-4-5 drive (a=12, b=6, H=24, L=30mm): len_err=3.6e-15mm, walls 90.00\u00b0 upright at 180\u00b0 -> 180.00\u00b0 flat at 0\u00b0.",
       "failures": []
     },
     {
@@ -51,28 +51,28 @@
       "check_id": "CHECK_07_MONOTONIC_FOLDING",
       "title": "Continuous Monotonic 0\u00b0\u2013180\u00b0 Folding (Zero Toggle)",
       "passed": true,
-      "details": "Dihedral sweeps strictly monotonically 90.0\u00b0 -> 179.95\u00b0; MuJoCo max eq_err=0.0305mm.",
+      "details": "Wall angle sweeps strictly monotonically 90.0\u00b0 -> 179.88\u00b0; MuJoCo max eq_err=0.0548mm.",
       "failures": []
     },
     {
       "check_id": "CHECK_08_COLLISION_FREE",
       "title": "Collision-Free Parallel Planes Across 0\u00b0\u2013180\u00b0",
       "passed": true,
-      "details": "5 parallel beta=60\u00b0 tiers; min spine spacing=18.0mm (open perp gap=15.6mm >> 0.35mm).",
+      "details": "5 parallel upright tiers (min Y-gap=16.0mm >> 0.35mm); Back/Front 3-4-5 drives separated laterally by 17.0mm (zero crossing).",
       "failures": []
     },
     {
       "check_id": "CHECK_09_FOLDED_A4_ENVELOPE",
       "title": "Folded-Flat A4 Envelope Containment (Analytical + MuJoCo)",
       "passed": true,
-      "details": "Envelope: r <= 148.5mm, Y in [-105.0, 105.0]mm | MuJoCo simulated: r_max=92.05mm (margin 56.45mm), Y=[-91.7, 98.0]mm (margin 7.00mm)",
+      "details": "Envelope: r <= 148.5mm, X in [-105.0, 105.0]mm | MuJoCo simulated: r_max=138.00mm (margin 10.50mm), X=[-84.0, 84.0]mm (margin 21.00mm)",
       "failures": []
     },
     {
       "check_id": "CHECK_10_CUTOUT_SHEET_FIT",
       "title": "Printable A4 Sheet Margin & Non-Overlap Check",
       "passed": true,
-      "details": "Verified 13 cutout parts across 3 part sheets (>=5mm margin, >=2mm spacing).",
+      "details": "Verified 15 cutout parts across 3 part sheets (>=5mm margin, >=2mm spacing).",
       "failures": []
     }
   ]
