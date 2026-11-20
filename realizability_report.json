@@ -1,9 +1,9 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "design_name": "The Third Temple \u2014 Upright Orthogonal 180\u00b0 Glue-Free Pop-Up Card (Psalm 122:1 NRSVue)",
   "all_passed": true,
-  "passed_count": 10,
-  "total_checks": 10,
+  "passed_count": 11,
+  "total_checks": 11,
   "checks": [
     {
       "check_id": "CHECK_01_ZERO_GLUE",
@@ -73,6 +73,13 @@
       "title": "Printable A4 Sheet Margin & Non-Overlap Check",
       "passed": true,
       "details": "Verified 15 cutout parts across 3 part sheets (>=5mm margin, >=2mm spacing).",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
+      "title": "MuJoCo 6-DOF Real Contact-Physics Tab-and-Slot Verification",
+      "passed": true,
+      "details": "6-DOF Contact Tests (ZERO <connect> pins): Pull-out dz=+0.236mm @ 0.50N (F=0.60N, ncon=16); 3-4-5 Contact Lift 89.9\u00b0->22.4\u00b0->88.1\u00b0 (slot_err=0.27mm).",
       "failures": []
     }
   ]

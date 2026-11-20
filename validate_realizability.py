@@ -209,6 +209,7 @@ def validate_manifest_dict(
     manifest: dict,
     mjcf_path: Optional[str] = None,
     sim_report_path: Optional[str] = None,
+    contact_report_path: Optional[str] = None,
 ) -> dict:
     """Run all 10 physical realizability checks on a parsed manifest dictionary."""
     results = []
@@ -658,9 +659,45 @@ def validate_manifest_dict(
         f10,
     )
 
+    # -----------------------------------------------------------------------
+    # CHECK 11: Real 6-DOF MuJoCo Contact-Physics Tab-and-Slot Verification (ZERO <connect> Pins!)
+    # -----------------------------------------------------------------------
+    f11 = []
+    c11_detail = "Missing tab_slot_contact_report.json (run simulate_tab_slot_contacts.py)."
+    if contact_report_path and os.path.exists(contact_report_path):
+        crep = json.load(open(contact_report_path))
+        sj = crep.get("single_joint_tests", {})
+        ta = sj.get("test_a_pullout", {})
+        tb = sj.get("test_b_shear", {})
+        tc = sj.get("test_c_fold_articulation", {})
+        td = crep.get("contact_driven_345_lift_test", {})
+        if not ta.get("passed", False):
+            f11.append(f"TEST A (Pull-Out 0.50N) FAILED: dz={ta.get('vertical_displacement_mm')}mm, ncon={ta.get('active_contacts')}")
+        if not tb.get("passed", False):
+            f11.append(f"TEST B (Lateral/Fore-Aft Shear Capture) FAILED: {tb.get('directions')}")
+        if not tc.get("passed", False):
+            f11.append(f"TEST C (90°->0°->90° Contact Fold) FAILED: tilt={tc.get('max_fold_tilt_deg')}°, return={tc.get('return_tilt_deg')}°")
+        if not td.get("passed", False):
+            f11.append(f"TEST D (Contact-Driven 3-4-5 Lift, ZERO <connect>) FAILED: start={td.get('wall_elev_start_deg')}°, folded={td.get('wall_elev_folded_deg')}°, reopened={td.get('wall_elev_reopened_deg')}°")
+        c11_detail = (
+            f"6-DOF Contact Tests (ZERO <connect> pins): Pull-out dz={ta.get('vertical_displacement_mm',0):+.3f}mm @ 0.50N "
+            f"(F={ta.get('contact_reaction_N',0):.2f}N, ncon={ta.get('active_contacts',0)}); "
+            f"3-4-5 Contact Lift {td.get('wall_elev_start_deg',0):.1f}°->{td.get('wall_elev_folded_deg',0):.1f}°->{td.get('wall_elev_reopened_deg',0):.1f}° "
+            f"(slot_err={td.get('slot_retention_err_mm',0):.2f}mm)."
+        )
+    else:
+        f11.append("6-DOF MuJoCo Tab-and-Slot contact physics report not provided or missing.")
+    record(
+        "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
+        "MuJoCo 6-DOF Real Contact-Physics Tab-and-Slot Verification",
+        len(f11) == 0,
+        c11_detail,
+        f11,
+    )
+
     all_passed = all(r["passed"] for r in results)
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "design_name": manifest.get("design_name", "Unnamed"),
         "all_passed": all_passed,
         "passed_count": sum(1 for r in results if r["passed"]),
@@ -673,11 +710,17 @@ def validate_manifest_file(
     manifest_path: str,
     mjcf_path: Optional[str] = None,
     sim_report_path: Optional[str] = None,
+    contact_report_path: Optional[str] = None,
     out_path: Optional[str] = None,
 ) -> dict:
     with open(manifest_path, "r") as f:
         manifest = json.load(f)
-    report = validate_manifest_dict(manifest, mjcf_path=mjcf_path, sim_report_path=sim_report_path)
+    report = validate_manifest_dict(
+        manifest,
+        mjcf_path=mjcf_path,
+        sim_report_path=sim_report_path,
+        contact_report_path=contact_report_path,
+    )
     if out_path:
         with open(out_path, "w") as f:
             json.dump(report, f, indent=2)
@@ -689,10 +732,17 @@ def main():
     ap.add_argument("manifest", help="Path to design_manifest.json")
     ap.add_argument("--mjcf", default=None, help="Path to MuJoCo MJCF XML for virtual-gear audit")
     ap.add_argument("--sim-report", default=None, help="Path to mujoco_verification_report.json")
+    ap.add_argument("--contact-report", default=None, help="Path to tab_slot_contact_report.json (6-DOF contact physics)")
     ap.add_argument("--out", default=None, help="Optional output path for realizability_report.json")
     args = ap.parse_args()
 
-    report = validate_manifest_file(args.manifest, mjcf_path=args.mjcf, sim_report_path=args.sim_report, out_path=args.out)
+    report = validate_manifest_file(
+        args.manifest,
+        mjcf_path=args.mjcf,
+        sim_report_path=args.sim_report,
+        contact_report_path=args.contact_report,
+        out_path=args.out,
+    )
 
     print(f"\n=== PHYSICAL REALIZABILITY VALIDATION: {report['design_name']} ===")
     for chk in report["checks"]:

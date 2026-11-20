@@ -22,15 +22,18 @@ A **100% physically realizable, 100% glue-free (tab-and-slot), true upright orth
 .venv/bin/python card_spec.py
 .venv/bin/python prepare_assets.py
 MUJOCO_GL=osmesa .venv/bin/python simulate_mujoco.py
+MUJOCO_GL=osmesa .venv/bin/python simulate_tab_slot_contacts.py
 .venv/bin/python generate_cutouts.py
 .venv/bin/python validate_realizability.py design_manifest.json \
     --mjcf third_temple_popup.xml \
     --sim-report mujoco_verification_report.json \
+    --contact-report tab_slot_contact_report.json \
     --out realizability_report.json
 ```
 
 ## Key Outputs
 
-* **Physical Realizability Validator:** `validate_realizability.py`, `design_manifest.json`, `realizability_report.json` (`10/10 CHECKS PASSED -> REALIZABLE`)
+* **Physical Realizability Validator (11/11 Checks):** `validate_realizability.py`, `design_manifest.json`, `realizability_report.json` (`11/11 CHECKS PASSED -> REALIZABLE`)
+* **MuJoCo 6-DOF Real Contact-Physics Tab-and-Slot Verification (ZERO `<connect>` Pins):** `simulate_tab_slot_contacts.py`, `tab_slot_joint_test.xml`, `tab_slot_345_contact_lift.xml`, `tab_slot_contact_report.json`, `renders/tab_slot_01_joint_anatomy_closeup.png`, `renders/tab_slot_02_pullout_and_fold_proof.png`, `renders/tab_slot_03_contact_driven_345_lift.png`, `renders/tab_slot_contact_physics.gif`
 * **1:1 Printable A4 Print Kit:** `cutouts/Third_Temple_Popup_Card_A4_Print_Kit.pdf` (+ 5 PNG sheets & `cutouts/cutout_kit_overview.png`)
 * **MuJoCo 3D Simulation & 360° Renders:** `third_temple_popup.xml`, `mujoco_verification_report.json`, `renders/3d_01_east_front_hero.png`..`3d_09_folded_envelope_xray_proof.png`, `renders/3d_multi_perspective_gallery.png`, `renders/3d_folding_sequence_storyboard.png`, `renders/third_temple_popup_animation.gif`
