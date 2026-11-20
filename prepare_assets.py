@@ -1,469 +1,682 @@
-"""Prepare high-resolution textures, bold cut-friendly polygonal RGBA cutouts,
-and UV-mapped 3D OBJ meshes for the 100% Glue-Free Tab-and-Slot 180° Parallel
-V-Fold + 3D Terrace Roof Third Temple Pop-Up Card.
+"""Museum-Grade Asset Preparation & 3D Mesh Generation for Upright Orthogonal 180° Third Temple.
+
+Key visual & realizability craft ("zoo nkauj" + 100% realizable):
+  - Tightly sculpted contours hugging the V3 elevations within ~0.5 mm (ZERO excess white slabs).
+  - Piecemeal architectural refinements on generated imagery:
+      * Seamless cloned limestone plinth extensions (+3.5 mm) under T2 & T4 arches.
+      * Warm shadowed temple alcove shading behind T3's outer bronze lavers & gentle amber halo
+        behind T3's sculpted flame crown/horns (zero harsh white gaps).
+      * Deep royal-lapis recessed parapet shadow behind T4's 2.5 mm battlements (clean straight top cut).
+      * Warm limestone pedestal backing behind T5's bronze urn bases.
+      * 1.8 mm outward edge-color bleed around cut contours & archways (ZERO white halos!).
+  - Coffered Jerusalem limestone, cedar, & lapis-gold textures extracted from art_v3_terrace_masonry.png
+    for ALL 6 horizontal terrace roofs and ALL 4 carved stone 3-4-5 courtyard drive ramps.
+  - Illuminated A4 Portrait (210 x 297 mm) Temple Mount Courtyard Spread with crisp Psalm 122:1 (NRSVue)
+    parchment cartouche and Luxury Landscape A5 (210 x 148.5 mm) Royal-Sapphire & Gold Front Cover.
+  - Double-sided UV-mapped 3D OBJ meshes for MuJoCo (zero plain white/grey backsides from any 360° angle!).
 """
 
-import os
 import math
+import os
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from scipy import ndimage
 
 from card_spec import (
-    TIERS, ROOFS, SPREAD_WIDTH_MM, SPREAD_DEPTH_MM, FOLDED_R_MAX_MM,
-    FOLDED_HALF_Y_MM, PAPER_THICKNESS_MM, BETA_RAD, SIN_B, COS_B,
-    SCRIPTURE_LINE_1, SCRIPTURE_LINE_2_PRE, SCRIPTURE_LORD, SCRIPTURE_LINE_2_POST,
-    SCRIPTURE_REF, CARD_TITLE,
+    A4_W, A4_H, HALF_W, HALF_H, PAPER_THICK,
+    DRIVE_L, TIERS, ROOFS, RAMPS,
+    ASSETS_RAW, ASSETS_PROC, ASSETS_MESH,
+    PSALM_REF, PSALM_LINE_1, PSALM_LINE_2,
+    TierSpec, RoofSpec, RampDriveSpec,
 )
 
-BASE_DIR = "/home/ubuntu/popupthethirdtemple"
-RAW_DIR = os.path.join(BASE_DIR, "assets", "raw")
-PROC_DIR = os.path.join(BASE_DIR, "assets", "processed")
-MESH_DIR = os.path.join(BASE_DIR, "assets", "meshes")
+os.makedirs(ASSETS_PROC, exist_ok=True)
+os.makedirs(ASSETS_MESH, exist_ok=True)
 
-FONT_SERIF_REG = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
-FONT_SERIF_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
-FONT_SERIF_ITALIC = "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"
-FONT_SERIF_BOLD_ITALIC = "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf"
-
-os.makedirs(PROC_DIR, exist_ok=True)
-os.makedirs(MESH_DIR, exist_ok=True)
+PX_PER_MM = 12  # 12 px/mm (~305 DPI) crisp print & render resolution
 
 
-def center_crop_to_aspect(img: Image.Image, target_w_px: int, target_h_px: int) -> Image.Image:
-    w, h = img.size
-    target_ar = target_w_px / target_h_px
-    cur_ar = w / h
-    if cur_ar > target_ar:
-        new_w = int(round(h * target_ar))
-        x0 = (w - new_w) // 2
-        img = img.crop((x0, 0, x0 + new_w, h))
+def load_font(size_px: int, bold: bool = False, italic: bool = False):
+    candidates = []
+    if bold and italic:
+        candidates = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf",
+        ]
+    elif bold:
+        candidates = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+        ]
+    elif italic:
+        candidates = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+        ]
     else:
-        new_h = int(round(w / target_ar))
-        y0 = (h - new_h) // 2
-        img = img.crop((0, y0, w, y0 + new_h))
-    return img.resize((target_w_px, target_h_px), Image.Resampling.LANCZOS)
+        candidates = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+        ]
+    for p in candidates:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size_px)
+    return ImageFont.load_default()
 
 
-def draw_small_caps_line(draw, cx, y, pre, sc_word, post, font_main, font_sc_cap, font_sc_small, fill):
-    parts = [
-        (pre, font_main, 0),
-        (sc_word[0], font_sc_cap, 0),
-        (sc_word[1:], font_sc_small, int(round((font_main.size - font_sc_small.size) * 0.65))),
-        (post, font_main, 0),
-    ]
-    widths = [draw.textbbox((0, 0), txt, font=f)[2] - draw.textbbox((0, 0), txt, font=f)[0] for txt, f, _ in parts]
-    x = cx - sum(widths) / 2.0
-    for (txt, f, dy), w in zip(parts, widths):
-        draw.text((x, y + dy), txt, font=f, fill=fill)
-        x += w
+def draw_centered_text(draw: ImageDraw.ImageDraw, cx: float, y: float, text: str, font, fill):
+    bbox = draw.textbbox((0, 0), text, font=font)
+    tw = bbox[2] - bbox[0]
+    draw.text((cx - tw / 2.0, y), text, font=font, fill=fill)
 
 
-def draw_centered_text(draw, cx, y, text, font, fill):
-    bb = draw.textbbox((0, 0), text, font=font)
-    draw.text((cx - (bb[2] - bb[0]) / 2.0, y), text, font=font, fill=fill)
+def _dilate_colors_into_white(rgb: np.ndarray, valid_mask: np.ndarray, iterations: int = 24) -> np.ndarray:
+    """Propagate nearest architectural RGB colors into white/background border pixels (zero white halo!)."""
+    out = rgb.copy()
+    if valid_mask.all() or not valid_mask.any():
+        return out
+    # Fast exact nearest-neighbor color fill via distance transform indices
+    _, indices = ndimage.distance_transform_edt(~valid_mask, return_indices=True)
+    filled = rgb[indices[0], indices[1]]
+    dist = ndimage.distance_transform_edt(~valid_mask)
+    blend = (~valid_mask) & (dist <= iterations)
+    out[blend] = filled[blend]
+    return out
 
 
-def build_spread_and_cover_textures():
-    """Compose the 297 x 210 mm 180° Landscape Courtyard Spread & Portrait A5 Covers."""
-    W_HALF, H_FULL = 1754, 2480
-    W_FULL = W_HALF * 2
-    lapis, sepia, gold_ink = (28, 52, 92), (48, 34, 22), (148, 108, 36)
+def _build_poly_mask(W: int, H: int, w_mm: float, h_mm: float, outer_xz, holes_xz) -> np.ndarray:
+    """Rasterize exact (x, z) polygon mask (row 0 = top z=h_mm, row H-1 = bottom z=0)."""
+    img = Image.new("L", (W, H), 0)
+    draw = ImageDraw.Draw(img)
 
-    raw_floor = Image.open(os.path.join(RAW_DIR, "art_floor_courtyard.png")).convert("RGB")
-    spread = center_crop_to_aspect(raw_floor, W_FULL, H_FULL)
-    sdraw = ImageDraw.Draw(spread, "RGBA")
+    def to_px(poly):
+        return [((x / w_mm + 0.5) * (W - 1), (1.0 - z / h_mm) * (H - 1)) for (x, z) in poly]
 
-    bm = 38
-    sdraw.rectangle([bm, bm, W_FULL - bm, H_FULL - bm], outline=(168, 128, 52, 255), width=8)
-    sdraw.rectangle([bm + 18, bm + 18, W_FULL - bm - 18, H_FULL - bm - 18], outline=(32, 58, 100, 220), width=4)
-
-    sx = W_FULL / SPREAD_WIDTH_MM
-    sy = H_FULL / SPREAD_DEPTH_MM
-
-    def rect_mm(x0, y0, x1, y1):
-        return [int(round((x0 + 148.5) * sx)), int(round((y0 + 105.0) * sy)),
-                int(round((x1 + 148.5) * sx)), int(round((y1 + 105.0) * sy))]
-
-    # Left Wing Illuminated Tablet (X in [-140, -76] mm -> completely clear of all V-fold wings |X| <= 67.5 mm!)
-    lt = rect_mm(-140.0, -82.0, -76.0, 82.0)
-    sdraw.rectangle(lt, fill=(249, 243, 229, 238), outline=(156, 118, 48, 255), width=6)
-    sdraw.rectangle([lt[0] + 16, lt[1] + 16, lt[2] - 16, lt[3] - 16], outline=(32, 58, 100, 210), width=3)
-    lcx = (lt[0] + lt[2]) / 2.0
-
-    f_k = ImageFont.truetype(FONT_SERIF_ITALIC, 33)
-    f_t = ImageFont.truetype(FONT_SERIF_BOLD, 46)
-    f_l1 = ImageFont.truetype(FONT_SERIF_ITALIC, 42)
-    f_l2 = ImageFont.truetype(FONT_SERIF_BOLD_ITALIC, 44)
-    f_sc_c = ImageFont.truetype(FONT_SERIF_BOLD, 44)
-    f_sc_s = ImageFont.truetype(FONT_SERIF_BOLD, 33)
-    f_ref = ImageFont.truetype(FONT_SERIF_BOLD, 34)
-    f_sm = ImageFont.truetype(FONT_SERIF_REG, 27)
-
-    draw_centered_text(sdraw, lcx, lt[1] + 140, "A SONG OF ASCENTS", f_k, gold_ink)
-    draw_centered_text(sdraw, lcx, lt[1] + 205, "PSALM 122:1", f_t, lapis)
-    sdraw.line([(lcx - 210, lt[1] + 292), (lcx + 210, lt[1] + 292)], fill=(165, 126, 52, 255), width=3)
-    draw_centered_text(sdraw, lcx, lt[1] + 380, "I was glad when", f_l1, sepia)
-    draw_centered_text(sdraw, lcx, lt[1] + 444, "they said to me,", f_l1, sepia)
-    draw_centered_text(sdraw, lcx, lt[1] + 545, "“Let us go to", f_l2, sepia)
-    draw_small_caps_line(sdraw, lcx, lt[1] + 612, "the house of the ", SCRIPTURE_LORD, "!”", f_l2, f_sc_c, f_sc_s, sepia)
-    sdraw.line([(lcx - 160, lt[1] + 732), (lcx + 160, lt[1] + 732)], fill=(165, 126, 52, 255), width=3)
-    draw_centered_text(sdraw, lcx, lt[1] + 782, "— Psalm 122:1 (NRSVue)", f_ref, gold_ink)
-
-    mc_y = lt[1] + 1230
-    sdraw.ellipse([lcx - 105, mc_y - 105, lcx + 105, mc_y + 105], outline=(165, 126, 52, 230), width=4, fill=(244, 233, 206, 220))
-    sdraw.ellipse([lcx - 82, mc_y - 82, lcx + 82, mc_y + 82], outline=(32, 58, 100, 180), width=2)
-    draw_centered_text(sdraw, lcx, mc_y - 40, "MOUNT", ImageFont.truetype(FONT_SERIF_BOLD, 28), lapis)
-    draw_centered_text(sdraw, lcx, mc_y + 2, "MORIAH", ImageFont.truetype(FONT_SERIF_BOLD, 28), gold_ink)
-    draw_centered_text(sdraw, lcx, lt[3] - 180, "100% Glue-Free Tab & Slot", f_k, sepia)
-    draw_centered_text(sdraw, lcx, lt[3] - 120, "180° Freestanding Sculpture", f_sm, lapis)
-
-    # Right Wing Architectural Key (X in [+76, +140] mm)
-    rt = rect_mm(76.0, -82.0, 140.0, 82.0)
-    sdraw.rectangle(rt, fill=(249, 243, 229, 238), outline=(156, 118, 48, 255), width=6)
-    sdraw.rectangle([rt[0] + 16, rt[1] + 16, rt[2] - 16, rt[3] - 16], outline=(32, 58, 100, 210), width=3)
-    rcx = (rt[0] + rt[2]) / 2.0
-
-    draw_centered_text(sdraw, rcx, rt[1] + 140, "EZEKIEL’S VISION", f_k, gold_ink)
-    draw_centered_text(sdraw, rcx, rt[1] + 205, "THE THIRD TEMPLE", ImageFont.truetype(FONT_SERIF_BOLD, 40), lapis)
-    sdraw.line([(rcx - 220, rt[1] + 292), (rcx + 220, rt[1] + 292)], fill=(165, 126, 52, 255), width=3)
-
-    legend_items = [
-        ("I. INNER SANCTUARY", "Heikhal & Holy of Holies", "Cedar & Gold Doors · 3-Story Wings"),
-        ("II. GRAND PORCH (ULAM)", "Twin Pillars Jachin & Boaz", "Open Arched Colonnade Portal"),
-        ("III. GREAT HORNED ALTAR", "Mizbeach of Burnt Offering", "Flanked by Bronze Laver Pavilions"),
-        ("IV. MONUMENTAL EAST GATE", "Sha’ar HaMizrah & Ramparts", "Open Processional Archway"),
-        ("V. PROCESSIONAL STEPS", "Pilgrim Ascent & Balustrade", "Interlocking 3D Terrace Roofs"),
-    ]
-    yy = rt[1] + 355
-    f_lh = ImageFont.truetype(FONT_SERIF_BOLD, 28)
-    f_ls = ImageFont.truetype(FONT_SERIF_ITALIC, 27)
-    f_ld = ImageFont.truetype(FONT_SERIF_REG, 24)
-    for h1, h2, h3 in legend_items:
-        draw_centered_text(sdraw, rcx, yy, h1, f_lh, lapis)
-        draw_centered_text(sdraw, rcx, yy + 36, h2, f_ls, gold_ink)
-        draw_centered_text(sdraw, rcx, yy + 72, h3, f_ld, sepia)
-        yy += 218
-
-    draw_centered_text(sdraw, rcx, rt[3] - 165, "N ←   WEST  ·  EAST   → S", ImageFont.truetype(FONT_SERIF_BOLD, 25), gold_ink)
-    draw_centered_text(sdraw, rcx, rt[3] - 115, "ISO A4 · 297 × 210 mm Flat Open", f_sm, lapis)
-
-    spread.save(os.path.join(PROC_DIR, "tex_spread_full.png"))
-    left_page = spread.crop((0, 0, W_HALF, H_FULL))
-    right_page = spread.crop((W_HALF, 0, W_FULL, H_FULL))
-    left_page.save(os.path.join(PROC_DIR, "tex_spread_left.png"))
-    right_page.save(os.path.join(PROC_DIR, "tex_spread_right.png"))
-    left_page.resize((905, 1280), Image.Resampling.LANCZOS).save(os.path.join(PROC_DIR, "mj_spread_left.png"))
-    right_page.resize((905, 1280), Image.Resampling.LANCZOS).save(os.path.join(PROC_DIR, "mj_spread_right.png"))
-
-    # Portrait A5 Front & Back Covers
-    front_cov = Image.new("RGB", (W_HALF, H_FULL), (247, 241, 227))
-    cdraw = ImageDraw.Draw(front_cov)
-    m1, m2 = 72, 94
-    cdraw.rectangle([m1, m1, W_HALF - m1, H_FULL - m1], outline=(168, 128, 52), width=10)
-    cdraw.rectangle([m2, m2, W_HALF - m2, H_FULL - m2], outline=(30, 56, 98), width=5)
-
-    raw_cov = Image.open(os.path.join(RAW_DIR, "art_front_cover.png")).convert("RGB")
-    rw, rh = raw_cov.size
-    vignette = raw_cov.crop((int(rw * 0.12), int(rh * 0.10), int(rw * 0.88), int(rh * 0.65)))
-    vw = W_HALF - 260
-    vh = int(round(vw * vignette.size[1] / vignette.size[0]))
-    front_cov.paste(vignette.resize((vw, vh), Image.Resampling.LANCZOS), ((W_HALF - vw) // 2, 230))
-
-    draw_centered_text(cdraw, W_HALF / 2, 140, "180° GLUE-FREE TAB & SLOT POP-UP EDITION", ImageFont.truetype(FONT_SERIF_ITALIC, 36), gold_ink)
-    y_div = 230 + vh + 55
-    cdraw.line([(W_HALF / 2 - 420, y_div), (W_HALF / 2 + 420, y_div)], fill=gold_ink, width=4)
-    cdraw.polygon([(W_HALF / 2, y_div - 12), (W_HALF / 2 + 12, y_div), (W_HALF / 2, y_div + 12), (W_HALF / 2 - 12, y_div)], fill=gold_ink)
-
-    draw_centered_text(cdraw, W_HALF / 2, y_div + 45, CARD_TITLE, ImageFont.truetype(FONT_SERIF_BOLD, 88), lapis)
-    draw_centered_text(cdraw, W_HALF / 2, y_div + 160, "Ezekiel’s Vision · Jerusalem", ImageFont.truetype(FONT_SERIF_ITALIC, 44), gold_ink)
-    draw_centered_text(cdraw, W_HALF / 2, y_div + 295, SCRIPTURE_LINE_1, ImageFont.truetype(FONT_SERIF_ITALIC, 58), sepia)
-    draw_small_caps_line(cdraw, W_HALF / 2, y_div + 380, SCRIPTURE_LINE_2_PRE, SCRIPTURE_LORD, SCRIPTURE_LINE_2_POST,
-                         ImageFont.truetype(FONT_SERIF_BOLD_ITALIC, 62), ImageFont.truetype(FONT_SERIF_BOLD, 62), ImageFont.truetype(FONT_SERIF_BOLD, 46), sepia)
-    draw_centered_text(cdraw, W_HALF / 2, y_div + 495, SCRIPTURE_REF, ImageFont.truetype(FONT_SERIF_BOLD, 44), gold_ink)
-    draw_centered_text(cdraw, W_HALF / 2, H_FULL - 210, "Open Flat to 180° · Zero Glue Construction", ImageFont.truetype(FONT_SERIF_REG, 34), lapis)
-
-    front_cov.save(os.path.join(PROC_DIR, "tex_front_cover.png"))
-    front_cov.resize((905, 1280), Image.Resampling.LANCZOS).save(os.path.join(PROC_DIR, "mj_front_cover.png"))
-
-    back_cov = Image.new("RGB", (W_HALF, H_FULL), (247, 241, 227))
-    bdraw = ImageDraw.Draw(back_cov)
-    bdraw.rectangle([m1, m1, W_HALF - m1, H_FULL - m1], outline=(168, 128, 52), width=10)
-    bdraw.rectangle([m2, m2, W_HALF - m2, H_FULL - m2], outline=(30, 56, 98), width=5)
-    draw_centered_text(bdraw, W_HALF / 2, 420, "THE THIRD TEMPLE", ImageFont.truetype(FONT_SERIF_BOLD, 68), lapis)
-    draw_centered_text(bdraw, W_HALF / 2, 515, "Glue-Free Tab & Slot 180° Pop-Up Card", ImageFont.truetype(FONT_SERIF_ITALIC, 42), gold_ink)
-    bdraw.line([(W_HALF / 2 - 360, 600), (W_HALF / 2 + 360, 600)], fill=gold_ink, width=4)
-    clines = [
-        "Five Parallel 60° Spherical V-Fold Architectural Tiers",
-        "Eight Interlocking 3D Horizontal Terrace Roof Decks",
-        "36 Locking T-Tabs · 40 Precision Slots · Zero Glue",
-        "",
-        "T1: Inner Sanctuary (Heikhal & Holy of Holies)",
-        "T2: Grand Porch (Ulam), Jachin & Boaz & Colonnade",
-        "T3: Great Horned Altar (Mizbeach) & Bronze Lavers",
-        "T4: Monumental East Gate & Outer Wall Ramparts",
-        "T5: Ceremonial Processional Steps & Balustrade",
-        "",
-        "Open: ISO A4 (297×210 mm) · Folded: 148.5×210 mm",
-        "Realizability & Kinematics Verified in MuJoCo 4.0",
-    ]
-    yy = 670
-    fb = ImageFont.truetype(FONT_SERIF_REG, 36)
-    for ln in clines:
-        if ln:
-            draw_centered_text(bdraw, W_HALF / 2, yy, ln, fb, sepia)
-        yy += 74
-    draw_centered_text(bdraw, W_HALF / 2, H_FULL - 240, SCRIPTURE_REF, ImageFont.truetype(FONT_SERIF_BOLD, 42), gold_ink)
-
-    back_cov.save(os.path.join(PROC_DIR, "tex_back_cover.png"))
-    back_cov.resize((905, 1280), Image.Resampling.LANCZOS).save(os.path.join(PROC_DIR, "mj_back_cover.png"))
-    print("Base spread and portrait covers generated.")
+    draw.polygon(to_px(outer_xz), fill=255)
+    for hpoly in holes_xz:
+        draw.polygon(to_px(hpoly), fill=0)
+    return np.array(img) > 127
 
 
-def write_quad_obj(corners_top, corners_bot, uvs, obj_path, flip_top=False):
-    verts = corners_top + corners_bot
-    uvs_all = uvs + uvs
-    if not flip_top:
-        faces = [(0, 1, 2), (0, 2, 3), (4, 7, 6), (4, 6, 5)]
-    else:
-        faces = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7)]
-    for a, b in [(0, 1), (1, 2), (2, 3), (3, 0)]:
-        faces.append((a, b, b + 4))
-        faces.append((a, b + 4, a + 4))
+def prepare_tier_artwork(tier: TierSpec):
+    """Piecemeal refine, color-bleed, and tightly clip each V3 upright tier elevation."""
+    W = int(round(tier.width * PX_PER_MM))
+    H = int(round(tier.height * PX_PER_MM))
+
+    raw = Image.open(os.path.join(ASSETS_RAW, tier.art_file)).convert("RGB")
+    arr = np.array(raw)
+    fg = (arr < 242).any(axis=2)
+    ys, xs = np.where(fg)
+    crop = arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+    # Reserve bottom plinth_add_mm if needed (T2 & T4 seamless stone stylobate extension)
+    plinth_px = int(round(tier.plinth_add_mm * PX_PER_MM))
+    art_H_px = H - plinth_px
+    art_resized = np.array(Image.fromarray(crop).resize((W, art_H_px), Image.Resampling.LANCZOS))
+
+    canvas = np.full((H, W, 3), 255, dtype=np.uint8)
+    canvas[:art_H_px, :, :] = art_resized
+
+    if plinth_px > 0:
+        # Seamlessly clone & sculpt a matching warm Jerusalem limestone stepped plinth at the bottom
+        # Sample warm stone colors from the existing lower stone base strip
+        strip_h = max(8, int(round(2.6 * PX_PER_MM)))
+        base_band = art_resized[art_H_px - strip_h:art_H_px, :, :]
+        # Compute median warm golden limestone RGB from non-white pixels in base_band
+        nw = (base_band < 238).any(axis=2)
+        stone_rgb = np.median(base_band[nw], axis=0) if nw.any() else np.array([228, 198, 140])
+        stone_hi = np.clip(stone_rgb * 1.07, 0, 255)
+        stone_lo = np.clip(stone_rgb * 0.80, 0, 255)
+        stone_line = np.clip(stone_rgb * 0.45, 0, 255)
+
+        # Fill plinth with two stepped ashlar courses + crisp architectural ink mortar lines
+        # Also bridge cleanly across the bottom of the doorway arches!
+        bridge_rows = int(round(1.6 * PX_PER_MM))
+        y_bridge0 = max(0, art_H_px - bridge_rows)
+        for y in range(y_bridge0, H):
+            t = (y - y_bridge0) / max(1, H - 1 - y_bridge0)
+            row_col = stone_hi * (1.0 - 0.16 * t) + stone_lo * (0.16 * t)
+            # Subtle horizontal stone bevel steps
+            if y in (y_bridge0, y_bridge0 + 1, art_H_px + plinth_px // 2, H - 2, H - 1):
+                row_col = stone_line
+            elif y == y_bridge0 + 2 or y == art_H_px + plinth_px // 2 + 1:
+                row_col = np.clip(stone_hi * 1.08, 0, 255)
+            # Only overwrite pure-white arch gap above art_H_px; fill full width below art_H_px
+            if y < art_H_px:
+                white_gap = (canvas[y, :, :].mean(axis=1) > 240)
+                canvas[y, white_gap, :] = row_col.astype(np.uint8)
+            else:
+                canvas[y, :, :] = row_col.astype(np.uint8)
+        # Subtle vertical ashlar masonry block joints along the plinth
+        block_w = int(round(7.5 * PX_PER_MM))
+        for bx in range(block_w // 2, W, block_w):
+            canvas[art_H_px:art_H_px + plinth_px // 2, bx:bx + 1, :] = (stone_line * 1.15).astype(np.uint8)
+        for bx in range(block_w, W, block_w):
+            canvas[art_H_px + plinth_px // 2:H - 1, bx:bx + 1, :] = (stone_line * 1.15).astype(np.uint8)
+
+    # ------------------------------------------------------------------
+    # PIECEMEAL VISUAL REFINEMENTS (Eliminate harsh internal white gaps!)
+    # ------------------------------------------------------------------
+    if tier.code == "tier3_altar":
+        # 1. Warm shadowed temple alcove gradient inside the two outer Bronze Laver Pavilion niches
+        #    (so bronze lavers gleam cleanly against richly shaded stone instead of stark white!)
+        for sgn in (-1.0, +1.0):
+            x0_px = int(round(((sgn * 58.0 - 9.0) / tier.width + 0.5) * W))
+            x1_px = int(round(((sgn * 58.0 + 9.0) / tier.width + 0.5) * W))
+            y0_px = int(round((1.0 - 33.5 / tier.height) * H))
+            y1_px = int(round((1.0 - 6.0 / tier.height) * H))
+            roi = canvas[y0_px:y1_px, x0_px:x1_px, :]
+            is_w = (roi[:, :, 0] > 235) & (roi[:, :, 1] > 235) & (roi[:, :, 2] > 235)
+            if is_w.any():
+                rh, rw = is_w.shape
+                yy, xx = np.mgrid[0:rh, 0:rw]
+                # Deep warm amber-umber stone alcove shadow (darker under arch top, warmer near laver)
+                ty = yy / max(1, rh - 1)
+                tx = np.abs(xx / max(1, rw - 1) - 0.5) * 2.0
+                r_col = np.clip(98 + 56 * ty - 28 * tx, 52, 165)
+                g_col = np.clip(78 + 46 * ty - 24 * tx, 42, 138)
+                b_col = np.clip(64 + 30 * ty - 14 * tx, 38, 108)
+                roi[is_w, 0] = r_col[is_w].astype(np.uint8)
+                roi[is_w, 1] = g_col[is_w].astype(np.uint8)
+                roi[is_w, 2] = b_col[is_w].astype(np.uint8)
+                canvas[y0_px:y1_px, x0_px:x1_px, :] = roi
+
+        # 2. Luminous warm golden-amber sanctuary glow behind any small white pixels inside
+        #    the sculpted altar flame crown / horns so ZERO stark white triangles remain!
+        x0_px = int(round(((-19.0) / tier.width + 0.5) * W))
+        x1_px = int(round(((+19.0) / tier.width + 0.5) * W))
+        y0_px = 0
+        y1_px = int(round((1.0 - 38.0 / tier.height) * H))
+        roi = canvas[y0_px:y1_px, x0_px:x1_px, :]
+        is_w = (roi[:, :, 0] > 238) & (roi[:, :, 1] > 238) & (roi[:, :, 2] > 238)
+        if is_w.any():
+            rh, rw = is_w.shape
+            yy, xx = np.mgrid[0:rh, 0:rw]
+            ty = yy / max(1, rh - 1)
+            # Warm sunlit honey-gold aura (softly matching Jerusalem limestone & sacred flame)
+            roi[is_w, 0] = np.clip(236 - 12 * (1 - ty), 215, 245)[is_w].astype(np.uint8)
+            roi[is_w, 1] = np.clip(198 - 22 * (1 - ty), 165, 212)[is_w].astype(np.uint8)
+            roi[is_w, 2] = np.clip(126 - 24 * (1 - ty), 90, 142)[is_w].astype(np.uint8)
+            canvas[y0_px:y1_px, x0_px:x1_px, :] = roi
+
+    elif tier.code == "tier4_east_gate":
+        # Fill the tiny 2.5mm recessed crenelation notches along the top battlements with deep royal-lapis
+        # recessed parapet shadow so the battlements stand out in crisp 3D relief with ZERO white sky notches!
+        bands = [
+            (-71.5, -55.0, 41.5, 45.2), (55.0, 71.5, 41.5, 45.2),
+            (-55.0, -33.5, 31.8, 35.3), (33.5, 55.0, 31.8, 35.3),
+            (-33.5, -15.0, 58.2, 62.0), (15.0, 33.5, 58.2, 62.0),
+            (-15.0,  15.0, 49.0, 52.6),
+        ]
+        for bx0, bx1, bz0, bz1 in bands:
+            px0 = max(0, int(round((bx0 / tier.width + 0.5) * W)))
+            px1 = min(W, int(round((bx1 / tier.width + 0.5) * W)))
+            py0 = max(0, int(round((1.0 - bz1 / tier.height) * H)))
+            py1 = min(H, int(round((1.0 - bz0 / tier.height) * H)))
+            roi = canvas[py0:py1, px0:px1, :]
+            is_w = (roi[:, :, 0] > 236) & (roi[:, :, 1] > 236) & (roi[:, :, 2] > 236)
+            if is_w.any():
+                # Deep warm twilight-lapis shadow behind merlons
+                roi[is_w, 0] = 52
+                roi[is_w, 1] = 66
+                roi[is_w, 2] = 108
+                canvas[py0:py1, px0:px1, :] = roi
+
+    elif tier.code == "tier5_steps":
+        # Warm carved limestone backing behind the outer bronze urn pedestal necks (zero white notches!)
+        for sgn in (-1.0, +1.0):
+            px0 = max(0, int(round(((sgn * 56.0 - 6.5) / tier.width + 0.5) * W)))
+            px1 = min(W, int(round(((sgn * 56.0 + 6.5) / tier.width + 0.5) * W)))
+            py0 = max(0, int(round((1.0 - 36.0 / tier.height) * H)))
+            py1 = min(H, int(round((1.0 - 24.0 / tier.height) * H)))
+            roi = canvas[py0:py1, px0:px1, :]
+            is_w = (roi[:, :, 0] > 236) & (roi[:, :, 1] > 236) & (roi[:, :, 2] > 236)
+            if is_w.any():
+                roi[is_w, 0] = 198
+                roi[is_w, 1] = 168
+                roi[is_w, 2] = 118
+                canvas[py0:py1, px0:px1, :] = roi
+
+    # Build exact cut mask (tightly sculpted outer polygon minus exact open arch holes)
+    outer_xz = tier.outer_polygon_xz()
+    holes_xz = [h.polygon() for h in tier.holes]
+    cut_mask = _build_poly_mask(W, H, tier.width, tier.height, outer_xz, holes_xz)
+
+    # Full-bleed edge-color dilation: replace any remaining near-white pixel INSIDE cut_mask
+    # (within 22px = 1.8mm of real painted stone/gold!) with nearest architectural color -> ZERO white halo!
+    painted_mask = ((canvas[:, :, 0] < 238) | (canvas[:, :, 1] < 238) | (canvas[:, :, 2] < 238)) & cut_mask
+    canvas_bled = _dilate_colors_into_white(canvas, painted_mask, iterations=28)
+
+    # Slightly enrich color warmth & contrast so MuJoCo & print look jewel-toned and never washed out
+    im_rgb = Image.fromarray(canvas_bled)
+    im_rgb = ImageEnhance.Color(im_rgb).enhance(1.12)
+    im_rgb = ImageEnhance.Contrast(im_rgb).enhance(1.06)
+    canvas_final = np.array(im_rgb)
+
+    # Save RGBA cutout PNG (transparent outside cut_mask & inside arch holes) for cutout sheets
+    rgba = np.zeros((H, W, 4), dtype=np.uint8)
+    rgba[:, :, :3] = canvas_final
+    rgba[:, :, 3] = np.where(cut_mask, 255, 0).astype(np.uint8)
+    cutout_path = os.path.join(ASSETS_PROC, f"cutout_{tier.code}.png")
+    Image.fromarray(rgba, mode="RGBA").save(cutout_path)
+
+    # Save MuJoCo RGB texture (dilate from painted_mask so ZERO white edge sliver ever appears in 3D!)
+    mj_rgb = _dilate_colors_into_white(canvas_final, painted_mask, iterations=80)
+    mj_path = os.path.join(ASSETS_PROC, f"mj_{tier.code}.png")
+    Image.fromarray(mj_rgb, mode="RGB").save(mj_path)
+
+    # Generate double-sided UV-mapped 3D OBJ mesh with true see-through arch holes!
+    obj_path = os.path.join(ASSETS_MESH, f"{tier.code}.obj")
+    nv, nf = build_double_sided_tier_mesh(obj_path, tier, cut_mask)
+    print(f"  {tier.code:18s}: art=({W}x{H}), mesh=({nv}v, {nf}f)")
+
+
+def build_double_sided_tier_mesh(obj_path: str, tier: TierSpec, cut_mask: np.ndarray):
+    """Build a crisp double-sided 3D OBJ slab (thickness = PAPER_THICK) with true cut-out arch holes.
+
+    Local coordinates (meters, for MuJoCo):
+      X in [-width/2, +width/2]  (left to right)
+      Y in [-t/2, +t/2]          (back face at -t/2, front face at +t/2 facing +Y viewer!)
+      Z in [0, height]           (bottom hinge at Z=0, upright along +Z!)
+    Both front (+Y) and back (-Y) faces map cleanly onto the architectural elevation texture
+    (back face mirrored in u so doors/arches line up front-to-back!) so 360° views are museum-grade.
+    """
+    H_img, W_img = cut_mask.shape
+    # High-resolution cell grid (~1.4 mm cells -> crisp smooth arched doorways & stepped crowns)
+    nx = max(60, int(round(tier.width / 1.4)))
+    nz = max(24, int(round(tier.height / 1.4)))
+
+    # Sample cell occupancy from cut_mask
+    occ = np.zeros((nz, nx), dtype=bool)
+    for iz in range(nz):
+        z_norm = (iz + 0.5) / nz  # 0 at bottom, 1 at top
+        py = min(H_img - 1, max(0, int(round((1.0 - z_norm) * (H_img - 1)))))
+        for ix in range(nx):
+            x_norm = (ix + 0.5) / nx
+            px = min(W_img - 1, max(0, int(round(x_norm * (W_img - 1)))))
+            occ[iz, ix] = bool(cut_mask[py, px])
+
+    w_m = tier.width / 1000.0
+    h_m = tier.height / 1000.0
+    ht = (PAPER_THICK / 1000.0) * 0.5
+
+    # Only emit vertices used by occupied cells
+    front_vid = {}
+    back_vid = {}
+    verts = []
+    uvs = []
+    faces = []
+
+    def get_v(is_front: bool, ix: int, iz: int) -> int:
+        table = front_vid if is_front else back_vid
+        key = (ix, iz)
+        if key not in table:
+            x = (ix / nx - 0.5) * w_m
+            z = (iz / nz) * h_m
+            y = +ht if is_front else -ht
+            u = ix / nx
+            v = iz / nz  # OBJ v=0 bottom, v=1 top
+            verts.append((x, y, z))
+            uvs.append((u, v))
+            table[key] = len(verts)  # 1-based OBJ index
+        return table[key]
+
+    for iz in range(nz):
+        for ix in range(nx):
+            if not occ[iz, ix]:
+                continue
+            # Front face (+Y normal): CCW when viewed from +Y -> (ix,iz), (ix+1,iz), (ix+1,iz+1), (ix,iz+1)?
+            # Wait: (v1-v0)x(v2-v0) = (+x)x(+z) = -Y! So for +Y normal use (ix,iz), (ix,iz+1), (ix+1,iz+1), (ix+1,iz)!
+            f00 = get_v(True, ix, iz)
+            f10 = get_v(True, ix + 1, iz)
+            f11 = get_v(True, ix + 1, iz + 1)
+            f01 = get_v(True, ix, iz + 1)
+            faces.append((f00, f01, f11))
+            faces.append((f00, f11, f10))
+
+            # Back face (-Y normal): (+x)x(+z) = -Y -> (b00, b10, b11), (b00, b11, b01)
+            b00 = get_v(False, ix, iz)
+            b10 = get_v(False, ix + 1, iz)
+            b11 = get_v(False, ix + 1, iz + 1)
+            b01 = get_v(False, ix, iz + 1)
+            faces.append((b00, b10, b11))
+            faces.append((b00, b11, b01))
+
+            # Clean closed side rim edges around outer perimeter & archways (looks like real solid cardstock!)
+            if ix == 0 or not occ[iz, ix - 1]:
+                faces.append((b00, b01, f01)); faces.append((b00, f01, f00))
+            if ix == nx - 1 or not occ[iz, ix + 1]:
+                faces.append((f10, f11, b11)); faces.append((f10, b11, b10))
+            if iz == 0 or not occ[iz - 1, ix]:
+                faces.append((b00, f00, f10)); faces.append((b00, f10, b10))
+            if iz == nz - 1 or not occ[iz + 1, ix]:
+                faces.append((f01, b01, b11)); faces.append((f01, b11, f11))
+
     with open(obj_path, "w") as f:
+        f.write(f"# Upright orthogonal Temple tier: {tier.code}\n")
         for x, y, z in verts:
             f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
-        for u, v in uvs_all:
-            f.write(f"vt {u:.6f} {v:.6f}\n")
-        for i, j, k in faces:
-            f.write(f"f {i+1}/{i+1} {j+1}/{j+1} {k+1}/{k+1}\n")
+        for u, v in uvs:
+            f.write(f"vt {u:.5f} {v:.5f}\n")
+        for a, b, c in faces:
+            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
+    return len(verts), len(faces)
 
 
-def build_base_book_meshes():
-    w = FOLDED_R_MAX_MM / 1000.0
-    hy = FOLDED_HALF_Y_MM / 1000.0
-    t = PAPER_THICKNESS_MM / 1000.0
-    eps = 0.00005
-
-    # Viewer at +Y (East) looking -Y (West): +X is Viewer's LEFT (tex_spread_left), -X is Viewer's RIGHT (tex_spread_right)
-    write_quad_obj(
-        [(w, -hy, 0), (0, -hy, 0), (0, hy, 0), (w, hy, 0)],
-        [(w, -hy, -t), (0, -hy, -t), (0, hy, -t), (w, hy, -t)],
-        [(0, 1), (1, 1), (1, 0), (0, 0)],
-        os.path.join(MESH_DIR, "base_page_pos_x.obj"),
-    )
-    write_quad_obj(
-        [(0, -hy, 0), (-w, -hy, 0), (-w, hy, 0), (0, hy, 0)],
-        [(0, -hy, -t), (-w, -hy, -t), (-w, hy, -t), (0, hy, -t)],
-        [(0, 1), (1, 1), (1, 0), (0, 0)],
-        os.path.join(MESH_DIR, "base_page_neg_x.obj"),
-    )
-    z0, z1 = -t - eps, -t - 2 * eps
-    write_quad_obj(
-        [(w, -hy, z1), (0, -hy, z1), (0, hy, z1), (w, hy, z1)],
-        [(w, -hy, z0), (0, -hy, z0), (0, hy, z0), (w, hy, z0)],
-        [(1, 1), (0, 1), (0, 0), (1, 0)],
-        os.path.join(MESH_DIR, "base_cover_front.obj"),
-        flip_top=True,
-    )
-    write_quad_obj(
-        [(0, -hy, z1), (-w, -hy, z1), (-w, hy, z1), (0, hy, z1)],
-        [(0, -hy, z0), (-w, -hy, z0), (-w, hy, z0), (0, hy, z0)],
-        [(1, 1), (0, 1), (0, 0), (1, 0)],
-        os.path.join(MESH_DIR, "base_cover_back.obj"),
-        flip_top=True,
-    )
-
-
-def rasterize_bold_tier_cutout(tier, res_px_per_mm: float = 12.0):
-    """Clip raw architectural artwork cleanly to the exact bold cuttable polygon & holes of `tier`."""
-    raw = Image.open(os.path.join(RAW_DIR, tier.art_file)).convert("RGB")
-    arr = np.array(raw)
-    nonw = np.any(arr < 244, axis=2)
-    ys, xs = np.where(nonw)
-    cropped = Image.fromarray(arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
-
-    W_px = int(round(tier.full_width * res_px_per_mm))
-    H_px = int(round(tier.h_total * res_px_per_mm))
-
-    # Fit artwork cleanly inside (W_px, H_px) anchored to bottom baseline (z = 0) with warm parchment fill
-    canvas_rgb = Image.new("RGB", (W_px, H_px), (249, 244, 232))
-    # Gentle fit preserving aspect within 6% tolerance so masonry fills the entire bold silhouette cleanly
-    art_resized = cropped.resize((W_px, H_px), Image.Resampling.LANCZOS)
-    canvas_rgb.paste(art_resized, (0, 0))
-
-    # Build exact crisp binary mask from tier.full_outer_polygon() minus tier.holes!
-    mask_img = Image.new("L", (W_px, H_px), 0)
-    mdraw = ImageDraw.Draw(mask_img)
-
-    def uz_to_px(poly):
-        return [((u + tier.wing_w) * res_px_per_mm, (tier.h_total - z) * res_px_per_mm) for u, z in poly]
-
-    mdraw.polygon(uz_to_px(tier.full_outer_polygon()), fill=255)
-    for h in tier.holes:
-        mdraw.polygon(uz_to_px(h.to_polygon(n_arc=16)), fill=0)
-
-    rgba = Image.fromarray(np.dstack([np.array(canvas_rgb), np.array(mask_img)]), mode="RGBA")
-    return rgba, (np.array(mask_img) > 127)
-
-
-def write_vfold_wing_obj(
-    opaque_full: np.ndarray,
-    tier,
-    side_tag: str,  # "L" (-X wing in world) or "R" (+X wing in world)
-    obj_path: str,
-    ns: int = 64,
-    nz: int = 72,
-):
-    """Write a hinge-local UV-mapped extruded 3D mesh for ONE wing (Left or Right) of a beta=60° V-fold tier!
-
-    Wing local coordinates (authored in its 180-deg open vertical pose, hinge along floor slot vector u_side!):
-      - Origin (0, 0, 0) = spine apex (0, y_apex, 0)
-      - Local +S axis (along wing) = (side_sgn * SIN_B, COS_B, 0) for s in [0, wing_w]
-      - Local +Z axis (vertical)   = (0, 0, 1) for z in [0, h_total]
-      - Thickness along local normal n = (-side_sgn * COS_B, SIN_B, 0) (so front face faces East +Y!)
-    """
-    H_img, W_img = opaque_full.shape
-    half_w_px = W_img // 2
-    side_sgn = -1.0 if side_tag == "L" else +1.0
-
-    # Image left (u_img=0) corresponds to Viewer's LEFT (+X -> side_tag='R'!).
-    # Image right (u_img=1) corresponds to Viewer's RIGHT (-X -> side_tag='L'!).
-    # Wait: along each wing, s=0 is at the CENTER (u_img = 0.5), and s=wing_w is at the OUTER EDGE:
-    #   For side_tag == 'R' (+X, Viewer's Left):  s goes 0 -> wing_w => u_img goes 0.5 -> 0.0!
-    #   For side_tag == 'L' (-X, Viewer's Right): s goes 0 -> wing_w => u_img goes 0.5 -> 1.0!
-    if side_tag == "R":
-        sub = opaque_full[:, :half_w_px][:, ::-1]  # col 0 = center (s=0), col end = outer left edge (s=wing_w)
-    else:
-        sub = opaque_full[:, half_w_px:]            # col 0 = center (s=0), col end = outer right edge (s=wing_w)
-
-    occ = (np.array(Image.fromarray((sub.astype(np.uint8) * 255)).resize((ns, nz), Image.Resampling.BILINEAR)) > 110)[::-1, :]
-
-    w_m = tier.wing_w / 1000.0
-    h_m = tier.h_total / 1000.0
-    ht = (PAPER_THICKNESS_MM / 1000.0) / 2.0
-
-    # Wing basis vectors in world/page frame at 180 deg open:
-    ux, uy = side_sgn * SIN_B, COS_B
-    # Outward East-facing normal perpendicular to (ux, uy, 0):
-    # For R (+SIN_B, +COS_B): (COS_B, -SIN_B) points -Y -> flip to (-COS_B, +SIN_B) (+Y East!)
-    # For L (-SIN_B, +COS_B): (+COS_B, +SIN_B) (+Y East!)
-    nx, ny = -side_sgn * COS_B, SIN_B
-
-    verts, uvs = [], []
-    vf = np.full((nz + 1, ns + 1), -1, dtype=int)
-    vb = np.full((nz + 1, ns + 1), -1, dtype=int)
-    uvi = np.full((nz + 1, ns + 1), -1, dtype=int)
-
-    active = np.zeros((nz + 1, ns + 1), dtype=bool)
-    active[:-1, :-1] |= occ
-    active[:-1, 1:] |= occ
-    active[1:, :-1] |= occ
-    active[1:, 1:] |= occ
-
-    for iz in range(nz + 1):
-        v_c = iz / nz
-        z = v_c * h_m
-        for is_ in range(ns + 1):
-            if not active[iz, is_]:
-                continue
-            fs = is_ / ns
-            s = fs * w_m
-            cx, cy = s * ux, s * uy
-            u_c = (0.5 - 0.5 * fs) if side_tag == "R" else (0.5 + 0.5 * fs)
-            verts.append((cx + ht * nx, cy + ht * ny, z))
-            vf[iz, is_] = len(verts)
-            verts.append((cx - ht * nx, cy - ht * ny, z))
-            vb[iz, is_] = len(verts)
-            uvs.append((u_c, v_c))
-            uvi[iz, is_] = len(uvs)
-
-    faces = []
-    # Check winding: for side_tag=='L' (u=(-sin,cos), n=(+cos,+sin)): u x z = (cos, sin, 0) = +n! So (00, 10, 11) is CCW from +n!
-    # For side_tag=='R' (u=(+sin,cos), n=(-cos,+sin)): u x z = (cos, -sin, 0) = -n! So (00, 01, 11) is CCW from +n!
-    flip_w = (side_tag == "R")
-    for iz in range(nz):
-        for is_ in range(ns):
-            if not occ[iz, is_]:
-                continue
-            f00, f10 = (vf[iz, is_], uvi[iz, is_]), (vf[iz, is_ + 1], uvi[iz, is_ + 1])
-            f11, f01 = (vf[iz + 1, is_ + 1], uvi[iz + 1, is_ + 1]), (vf[iz + 1, is_], uvi[iz + 1, is_])
-            b00, b10 = (vb[iz, is_], uvi[iz, is_]), (vb[iz, is_ + 1], uvi[iz, is_ + 1])
-            b11, b01 = (vb[iz + 1, is_ + 1], uvi[iz + 1, is_ + 1]), (vb[iz + 1, is_], uvi[iz + 1, is_])
-
-            if not flip_w:
-                faces.extend([(f00, f10, f11), (f00, f11, f01), (b00, b01, b11), (b00, b11, b10)])
-            else:
-                faces.extend([(f00, f01, f11), (f00, f11, f10), (b00, b10, b11), (b00, b11, b01)])
-
-            # Rim quads
-            if is_ == 0 or not occ[iz, is_ - 1]:
-                faces.extend([(b00, f00, f01), (b00, f01, b01)])
-            if is_ == ns - 1 or not occ[iz, is_ + 1]:
-                faces.extend([(f10, b10, b11), (f10, b11, f11)])
-            if iz == 0 or not occ[iz - 1, is_]:
-                faces.extend([(b00, b10, f10), (b00, f10, f00)])
-            if iz == nz - 1 or not occ[iz + 1, is_]:
-                faces.extend([(f01, f11, b11), (f01, b11, b01)])
-
+def write_box_quad_obj(obj_path: str, x0_mm: float, x1_mm: float, y0_mm: float, y1_mm: float,
+                       z0_mm: float, z1_mm: float, flip_u: bool = False, flip_v: bool = False):
+    """Write a clean UV-mapped thin rectangular 3D panel OBJ (meters)."""
+    x0, x1 = x0_mm / 1000.0, x1_mm / 1000.0
+    y0, y1 = y0_mm / 1000.0, y1_mm / 1000.0
+    z0, z1 = z0_mm / 1000.0, z1_mm / 1000.0
+    verts = [
+        (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1),  # 1..4 top (+Z)
+        (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),  # 5..8 bottom (-Z)
+    ]
+    u0, u1 = (1.0, 0.0) if flip_u else (0.0, 1.0)
+    v_top, v_bot = (0.0, 1.0) if flip_v else (1.0, 0.0)
+    uvs = [
+        (u0, v_top), (u1, v_top), (u1, v_bot), (u0, v_bot),
+        (u0, v_top), (u1, v_top), (u1, v_bot), (u0, v_bot),
+    ]
+    faces = [
+        # Top (+Z normal): (x0,y1)->(x1,y1)->(x1,y0)->(x0,y0) => (4,3,2), (4,2,1)
+        (4, 3, 2), (4, 2, 1),
+        # Bottom (-Z normal)
+        (5, 6, 7), (5, 7, 8),
+        # 4 narrow sides
+        (4, 8, 7), (4, 7, 3),
+        (3, 7, 6), (3, 6, 2),
+        (2, 6, 5), (2, 5, 1),
+        (1, 5, 8), (1, 8, 4),
+    ]
     with open(obj_path, "w") as f:
         for x, y, z in verts:
             f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
         for u, v in uvs:
-            f.write(f"vt {u:.6f} {v:.6f}\n")
-        for (v1, t1), (v2, t2), (v3, t3) in faces:
-            f.write(f"f {v1}/{t1} {v2}/{t2} {v3}/{t3}\n")
-    return len(verts), len(faces)
+            f.write(f"vt {u:.5f} {v:.5f}\n")
+        for a, b, c in faces:
+            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
 
 
-def build_tier_and_roof_meshes():
+def prepare_roofs_and_ramps():
+    """Extract rich coffered limestone/cedar/lapis textures & OBJ meshes for all 6 roofs and 4 ramps."""
+    src = Image.open(os.path.join(ASSETS_RAW, "art_v3_terrace_masonry.png")).convert("RGB")
+    src = ImageEnhance.Color(src).enhance(1.10)
+    sw, sh = src.size
+
+    # 1. Coffered cedar & limestone roof tile crop (square rich tile with lapis-gold trim!)
+    # Top-left coffered panel + lapis trim spans cleanly across [0..512, 0..512]
+    roof_tile = src.crop((0, 0, int(sw * 0.66), int(sh * 0.50)))
+
+    # 2. Carved limestone stair-tread texture crop for the 4 3-4-5 ceremonial stone ramps!
+    # Look at the clean horizontal carved stair treads in art_v3_terrace_masonry.png at y in [0.18..0.38], x in [0.18..0.32]
+    # Better: compose a crisp repeating carved stone step & lapis-bordered ramp texture!
+    step_strip = src.crop((int(sw * 0.195), int(sh * 0.21), int(sw * 0.305), int(sh * 0.44)))
+    ramp_W = int(round(16.0 * PX_PER_MM))
+    ramp_H = int(round(DRIVE_L * PX_PER_MM))
+    ramp_img = Image.new("RGB", (ramp_W, ramp_H), (222, 192, 138))
+    # Tile carved horizontal steps vertically along the 30mm ramp
+    tile_r = step_strip.resize((ramp_W - 24, ramp_H // 2), Image.Resampling.LANCZOS)
+    ramp_img.paste(tile_r, (12, 0))
+    ramp_img.paste(tile_r, (12, ramp_H // 2))
+    rdraw = ImageDraw.Draw(ramp_img)
+    # Royal lapis-lazuli & gold stone parapet borders on both left & right edges of each stone ramp
+    rdraw.rectangle([0, 0, 11, ramp_H - 1], fill=(198, 162, 104), outline=(92, 68, 38), width=2)
+    rdraw.rectangle([ramp_W - 12, 0, ramp_W - 1, ramp_H - 1], fill=(198, 162, 104), outline=(92, 68, 38), width=2)
+    rdraw.rectangle([3, 4, 8, ramp_H - 5], fill=(38, 66, 138))
+    rdraw.rectangle([ramp_W - 9, 4, ramp_W - 4, ramp_H - 5], fill=(38, 66, 138))
+    # Crisp carved step shadow lines
+    for s in range(1, 10):
+        sy = int(round(s * ramp_H / 10.0))
+        rdraw.line([(12, sy), (ramp_W - 13, sy)], fill=(125, 92, 52), width=2)
+        rdraw.line([(12, sy + 2), (ramp_W - 13, sy + 2)], fill=(246, 226, 180), width=1)
+    ramp_img.save(os.path.join(ASSETS_PROC, "tex_ramp_drive.png"))
+    ramp_img.save(os.path.join(ASSETS_PROC, "mj_ramp_drive.png"))
+
     tiers_by_id = {t.id: t for t in TIERS}
-    for tier in TIERS:
-        rgba, opaque = rasterize_bold_tier_cutout(tier, res_px_per_mm=12.0)
-        rgba.save(os.path.join(PROC_DIR, f"cutout_{tier.code}.png"))
-
-        # Clean MuJoCo RGB texture
-        arr_rgb = np.array(rgba.convert("RGB"))
-        arr_a = np.array(rgba)[:, :, 3]
-        bg = np.array([224, 206, 172], dtype=np.uint8)
-        tex_mj = Image.fromarray(np.where(arr_a[:, :, None] > 128, arr_rgb, bg), mode="RGB")
-        tw, th = tex_mj.size
-        sc = min(1.0, 1024 / max(tw, th))
-        tex_mj.resize((int(tw * sc), int(th * sc)), Image.Resampling.LANCZOS).save(
-            os.path.join(PROC_DIR, f"mj_{tier.code}.png")
-        )
-
-        # Left & Right wing OBJ meshes
-        nvl, nfl = write_vfold_wing_obj(opaque, tier, "L", os.path.join(MESH_DIR, f"{tier.code}_wing_L.obj"))
-        nvr, nfr = write_vfold_wing_obj(opaque, tier, "R", os.path.join(MESH_DIR, f"{tier.code}_wing_R.obj"))
-        print(f"  {tier.code:16s}: bold cutout={rgba.size}, L=({nvl}v,{nfl}f), R=({nvr}v,{nfr}f)")
-
-    # Build exact 60-deg parallelogram horizontal roof deck OBJs!
-    # Local frame of roof_{code}_{side} (child of rear tier's wing at its local origin (0, 0, 0)):
-    #   Hinge axis lies along u_side = (side_sgn * SIN_B, COS_B, 0) passing through (0, 0, z_height).
-    #   At 180 deg open: spans s in [s_min, s_max] along u_side, and y_shift in [0, dy] along +Y!
-    ht = (PAPER_THICKNESS_MM / 1000.0) / 2.0
+    # Generate roof textures & exact rectangular OBJ meshes (local frame: X in [-w/2, +w/2], Y in [0, dy], Z in [-ht, +ht])
     for roof in ROOFS:
-        t_rear = tiers_by_id[roof.rear_tier_id]
-        t_front = tiers_by_id[roof.front_tier_id]
-        dy_m = (t_front.y_apex - t_rear.y_apex) / 1000.0
-        s0_m = roof.s_min / 1000.0
-        s1_m = roof.s_max / 1000.0
-        for side_tag, side_sgn in [("L", -1.0), ("R", +1.0)]:
-            ux, uy = side_sgn * SIN_B, COS_B
-            # 4 corners in XY relative to hinge line at z = 0:
-            p00 = (s0_m * ux, s0_m * uy)
-            p10 = (s1_m * ux, s1_m * uy)
-            p11 = (s1_m * ux, s1_m * uy + dy_m)
-            p01 = (s0_m * ux, s0_m * uy + dy_m)
-            top = [(p00[0], p00[1], +ht), (p10[0], p10[1], +ht), (p11[0], p11[1], +ht), (p01[0], p01[1], +ht)]
-            bot = [(p00[0], p00[1], -ht), (p10[0], p10[1], -ht), (p11[0], p11[1], -ht), (p01[0], p01[1], -ht)]
-            uvs = [(0, 0), (1, 0), (1, 1), (0, 1)]
-            write_quad_obj(top, bot, uvs, os.path.join(MESH_DIR, f"roof_{roof.code}_{side_tag}.obj"), flip_top=(side_tag == "L"))
-    print("All bold V-fold wing meshes & 60-deg parallelogram roof OBJs generated.")
+        t_r = tiers_by_id[roof.rear_tier_id]
+        t_f = tiers_by_id[roof.front_tier_id]
+        dy = abs(t_f.y_pos - t_r.y_pos)
+        rw_px = int(round(roof.width_x * PX_PER_MM))
+        rh_px = int(round(dy * PX_PER_MM))
+        rt = roof_tile.resize((rw_px, rh_px), Image.Resampling.LANCZOS)
+        # Add crisp gilded-lapis architectural parapet border around each roof deck
+        dr = ImageDraw.Draw(rt)
+        dr.rectangle([0, 0, rw_px - 1, rh_px - 1], outline=(110, 78, 38), width=4)
+        dr.rectangle([6, 6, rw_px - 7, rh_px - 7], outline=(36, 62, 134), width=5)
+        dr.rectangle([13, 13, rw_px - 14, rh_px - 14], outline=(212, 174, 86), width=3)
+        rt.save(os.path.join(ASSETS_PROC, f"tex_roof_{roof.code}.png"))
+        rt.save(os.path.join(ASSETS_PROC, f"mj_roof_{roof.code}.png"))
+
+        for side in ("L", "R"):
+            obj_p = os.path.join(ASSETS_MESH, f"roof_{roof.code}_{side}.obj")
+            write_box_quad_obj(
+                obj_p,
+                -0.5 * roof.width_x, +0.5 * roof.width_x,
+                0.0, dy,
+                -0.5 * PAPER_THICK, +0.5 * PAPER_THICK,
+            )
+
+    # Ramp OBJ meshes (local frame: X in [-w/2, +w/2], Y in [0, DRIVE_L] along ramp from base hinge to wall tip!)
+    for rmp in RAMPS:
+        obj_p = os.path.join(ASSETS_MESH, f"ramp_{rmp.code}.obj")
+        write_box_quad_obj(
+            obj_p,
+            -0.5 * rmp.width_x, +0.5 * rmp.width_x,
+            0.0, DRIVE_L,
+            -0.5 * PAPER_THICK, +0.5 * PAPER_THICK,
+        )
+    print("Coffered limestone/cedar roof & carved stone ramp textures + OBJs generated.")
+
+
+def prepare_base_spread_and_covers():
+    """Compose the museum-grade 210x297mm Portrait A4 Courtyard Spread & 210x148.5mm Luxury A5 Covers."""
+    W = int(round(A4_W * PX_PER_MM))    # 2520 px (210 mm)
+    H = int(round(A4_H * PX_PER_MM))    # 3564 px (297 mm)
+    half_H = H // 2                     # 1782 px (148.5 mm)
+
+    # ------------------------------------------------------------------
+    # 1. INTERIOR A4 PORTRAIT COURTYARD SPREAD (210 x 297 mm, horizontal spine at Y=0)
+    # ------------------------------------------------------------------
+    floor_raw = Image.open(os.path.join(ASSETS_RAW, "art_floor_courtyard.png")).convert("RGB")
+    masonry_raw = Image.open(os.path.join(ASSETS_RAW, "art_v3_terrace_masonry.png")).convert("RGB")
+
+    # Warm, luminous tiled limestone courtyard background (rich inlaid flags, zero harsh white!)
+    spread = Image.new("RGB", (W, H), (236, 222, 192))
+    # Place rotated/fitted rich courtyard pavement in center + subtly warm-tiled masonry border
+    fl_tile = floor_raw.resize((W - 140, int(H * 0.72)), Image.Resampling.LANCZOS)
+    fl_tile = ImageEnhance.Color(fl_tile).enhance(1.08)
+    fl_tile = ImageEnhance.Brightness(fl_tile).enhance(1.03)
+    # Tile subtle golden-limestone base across full sheet first
+    ms_small = masonry_raw.resize((W // 2, W // 2), Image.Resampling.LANCZOS)
+    ms_soft = Image.blend(ms_small, Image.new("RGB", ms_small.size, (238, 224, 196)), 0.58)
+    for ty in range(0, H, ms_soft.size[1]):
+        for tx in range(0, W, ms_soft.size[0]):
+            spread.paste(ms_soft, (tx, ty))
+    # Composite warm marble courtyard pavement cleanly in the central temple precinct
+    spread.paste(fl_tile, (70, int(H * 0.10)))
+
+    draw = ImageDraw.Draw(spread)
+    # Exquisite royal lapis-lazuli & burnished antique gold architectural perimeter border
+    navy_lapis = (30, 54, 118)
+    gold_dark = (146, 108, 42)
+    gold_bright = (212, 174, 86)
+    ink_sepia = (56, 38, 22)
+
+    draw.rectangle([28, 28, W - 29, H - 29], outline=gold_dark, width=6)
+    draw.rectangle([42, 42, W - 43, H - 43], outline=navy_lapis, width=14)
+    draw.rectangle([60, 60, W - 61, H - 61], outline=gold_bright, width=5)
+    draw.rectangle([70, 70, W - 71, H - 71], outline=gold_dark, width=3)
+
+    # Corner royal lapis-and-gold rosette medallions
+    for cx, cy in [(52, 52), (W - 53, 52), (52, H - 53), (W - 53, H - 53)]:
+        draw.ellipse([cx - 28, cy - 28, cx + 28, cy + 28], fill=navy_lapis, outline=gold_bright, width=4)
+        draw.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=gold_bright, outline=gold_dark, width=2)
+
+    # Golden ceremonial processional runner axis running vertically down the center (X = 0)
+    cx_px = W // 2
+    runner_w = int(round(22.0 * PX_PER_MM))
+    y_sanct_px = int(round((HALF_H - 58.0) * PX_PER_MM))
+    y_cart_top = int(round((HALF_H + 58.0) * PX_PER_MM))
+    draw.rectangle([cx_px - runner_w, y_sanct_px, cx_px + runner_w, y_cart_top],
+                   fill=(228, 206, 162), outline=gold_dark, width=3)
+    draw.rectangle([cx_px - runner_w + 14, y_sanct_px + 8, cx_px + runner_w - 14, y_cart_top - 8],
+                   outline=navy_lapis, width=4)
+
+    # Subtle inlaid Temple Precinct Sanctuary dais behind T1 (Y in [-132, -48] mm — visible from aerial & rear!)
+    y_top_frame0 = int(round((HALF_H - 134.0) * PX_PER_MM))
+    y_top_frame1 = int(round((HALF_H - 102.0) * PX_PER_MM))
+    draw.rectangle([120, y_top_frame0, W - 120, y_top_frame1], fill=(246, 238, 220), outline=gold_dark, width=4)
+    draw.rectangle([132, y_top_frame0 + 10, W - 132, y_top_frame1 - 10], outline=navy_lapis, width=3)
+    f_hdr = load_font(56, bold=True)
+    f_sub = load_font(34, italic=True)
+    draw_centered_text(draw, cx_px, y_top_frame0 + 52, "THE THIRD TEMPLE  \u00b7  MOUNT MORIAH", f_hdr, navy_lapis)
+    draw_centered_text(draw, cx_px, y_top_frame0 + 132,
+                       "Inner Sanctuary  \u2022  Grand Porch (Ulam)  \u2022  Great Horned Altar  \u2022  Monumental East Gate  \u2022  Processional Steps",
+                       f_sub, ink_sepia)
+    draw_centered_text(draw, cx_px, y_top_frame0 + 198,
+                       "180\u00b0 Upright Architectural Pop-Up  \u00b7  100% Glue-Free Tab-and-Slot Engineering  \u00b7  ISO A4",
+                       load_font(28, bold=False), gold_dark)
+
+    # Grand Illuminated Psalm 122:1 (NRSVue) Scripture Cartouche in Lower Foreground (Y in [+60, +134] mm)
+    y_c0 = int(round((HALF_H + 62.0) * PX_PER_MM))
+    y_c1 = int(round((HALF_H + 134.0) * PX_PER_MM))
+    draw.rectangle([118, y_c0, W - 118, y_c1], fill=(248, 241, 224), outline=gold_dark, width=5)
+    draw.rectangle([132, y_c0 + 12, W - 132, y_c1 - 12], outline=navy_lapis, width=6)
+    draw.rectangle([144, y_c0 + 22, W - 144, y_c1 - 22], outline=gold_bright, width=3)
+
+    # Decorative gilded divider stars inside cartouche
+    f_ref = load_font(48, bold=True)
+    f_v1 = load_font(62, italic=True)
+    f_v2 = load_font(68, bold=True, italic=True)
+    f_tr = load_font(36, bold=False)
+
+    draw_centered_text(draw, cx_px, y_c0 + 78, "P S A L M   1 2 2 : 1", f_ref, navy_lapis)
+    draw.line([(cx_px - 340, y_c0 + 158), (cx_px + 340, y_c0 + 158)], fill=gold_bright, width=4)
+    draw_centered_text(draw, cx_px, y_c0 + 218, f"\u201c{PSALM_LINE_1}", f_v1, ink_sepia)
+    draw_centered_text(draw, cx_px, y_c0 + 318, f"{PSALM_LINE_2}\u201d", f_v2, navy_lapis)
+    draw.line([(cx_px - 220, y_c0 + 444), (cx_px + 220, y_c0 + 444)], fill=gold_bright, width=3)
+    draw_centered_text(draw, cx_px, y_c0 + 480, "\u2014 New Revised Standard Version Updated Edition (NRSVue) \u2014", f_tr, gold_dark)
+    draw_centered_text(draw, cx_px, y_c0 + 574, "N  \u2191  NORTH (SANCTUARY)   \u00b7   SOUTH (EAST GATE APPROACH)  \u2193  S",
+                       load_font(28, bold=True), (110, 86, 54))
+
+    spread.save(os.path.join(ASSETS_PROC, "tex_spread_full.png"))
+    # Split cleanly at horizontal midline (Y = 0): Back (top half, Y < 0) & Front (bottom half, Y > 0)
+    spread_back = spread.crop((0, 0, W, half_H))
+    spread_front = spread.crop((0, half_H, W, H))
+    spread_back.save(os.path.join(ASSETS_PROC, "tex_spread_back.png"))
+    spread_front.save(os.path.join(ASSETS_PROC, "tex_spread_front.png"))
+    spread_back.save(os.path.join(ASSETS_PROC, "mj_spread_back.png"))
+    spread_front.save(os.path.join(ASSETS_PROC, "mj_spread_front.png"))
+
+    # ------------------------------------------------------------------
+    # 2. LUXURY ILLUMINATED LANDSCAPE A5 FRONT & BACK COVERS (210 x 148.5 mm each)
+    # ------------------------------------------------------------------
+    fc_W, fc_H = W, half_H  # 2520 x 1782 px (Landscape A5!)
+    fc = Image.new("RGB", (fc_W, fc_H), (19, 34, 74))
+    # Subtle royal twilight-sapphire vertical gradient
+    grad = np.zeros((fc_H, fc_W, 3), dtype=np.uint8)
+    yy = np.linspace(0.0, 1.0, fc_H)[:, None]
+    grad[:, :, 0] = np.clip(16 + 22 * yy, 0, 255).astype(np.uint8)
+    grad[:, :, 1] = np.clip(30 + 34 * yy, 0, 255).astype(np.uint8)
+    grad[:, :, 2] = np.clip(68 + 44 * yy, 0, 255).astype(np.uint8)
+    fc = Image.fromarray(grad)
+
+    # Frame the glowing Temple Mount front cover artwork in an arched golden-lapis medallion!
+    cov_art = Image.open(os.path.join(ASSETS_RAW, "art_front_cover.png")).convert("RGB")
+    cov_art = ImageEnhance.Color(cov_art).enhance(1.18)
+    cov_art = ImageEnhance.Contrast(cov_art).enhance(1.08)
+    # Crop rich temple focal region & softly warm-tint the white sky into luminous antique golden parchment!
+    aw, ah = cov_art.size
+    art_crop = cov_art.crop((int(aw * 0.10), int(ah * 0.18), int(aw * 0.90), int(ah * 0.85)))
+    # Replace pure-white outer glow with warm golden-parchment sunlit halo so there is zero harsh white box on sapphire cover
+    ca = np.array(art_crop, dtype=np.float32)
+    # Subtle golden warm glaze across bright sky pixels
+    lum = ca.mean(axis=2, keepdims=True) / 255.0
+    glaze = np.clip((lum - 0.78) / 0.22, 0.0, 1.0)
+    warm_gold = np.array([[[246.0, 226.0, 174.0]]], dtype=np.float32)
+    ca = ca * (1.0 - 0.65 * glaze) + warm_gold * (0.65 * glaze)
+    art_crop = Image.fromarray(np.clip(ca, 0, 255).astype(np.uint8))
+    box_w, box_h = int(fc_W * 0.56), int(fc_H * 0.44)
+    art_fit = art_crop.resize((box_w, box_h), Image.Resampling.LANCZOS)
+    ax0 = (fc_W - box_w) // 2
+    ay0 = int(fc_H * 0.25)
+
+    fcd = ImageDraw.Draw(fc)
+    # Ornate burnished-gold & royal-lapis manuscript cover border
+    fcd.rectangle([38, 38, fc_W - 39, fc_H - 39], outline=gold_bright, width=8)
+    fcd.rectangle([58, 58, fc_W - 59, fc_H - 59], outline=(168, 130, 56), width=4)
+    fcd.rectangle([76, 76, fc_W - 77, fc_H - 77], outline=gold_bright, width=3)
+    for cx, cy in [(68, 68), (fc_W - 69, 68), (68, fc_H - 69), (fc_W - 69, fc_H - 69)]:
+        fcd.ellipse([cx - 32, cy - 32, cx + 32, cy + 32], fill=(28, 48, 98), outline=gold_bright, width=5)
+        fcd.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=gold_bright)
+
+    # Illuminated gilded inner frame around the Temple artwork
+    fcd.rectangle([ax0 - 16, ay0 - 16, ax0 + box_w + 16, ay0 + box_h + 16], fill=(32, 54, 108), outline=gold_bright, width=6)
+    fc.paste(art_fit, (ax0, ay0))
+    fcd.rectangle([ax0, ay0, ax0 + box_w, ay0 + box_h], outline=(238, 206, 128), width=4)
+
+    # Gilded calligraphy header & Psalm 122:1 footer on Front Cover
+    gold_text = (245, 220, 152)
+    cream_text = (252, 246, 232)
+    draw_centered_text(fcd, fc_W // 2, 122, "THE THIRD TEMPLE", load_font(104, bold=True), gold_text)
+    draw_centered_text(fcd, fc_W // 2, 248, "AN ARCHITECTURAL 180\u00b0 POP-UP EDITION", load_font(38, bold=False), (206, 186, 138))
+    fcd.line([(fc_W // 2 - 420, 314), (fc_W // 2 + 420, 314)], fill=gold_bright, width=3)
+
+    y_bot = ay0 + box_h + 52
+    draw_centered_text(fcd, fc_W // 2, y_bot, f"\u201c{PSALM_LINE_1}", load_font(56, italic=True), cream_text)
+    draw_centered_text(fcd, fc_W // 2, y_bot + 78, f"{PSALM_LINE_2}\u201d", load_font(62, bold=True, italic=True), gold_text)
+    draw_centered_text(fcd, fc_W // 2, y_bot + 174, f"\u2014  {PSALM_REF}  \u2014", load_font(38, bold=True), (196, 178, 136))
+
+    fc.save(os.path.join(ASSETS_PROC, "tex_front_cover.png"))
+    fc.save(os.path.join(ASSETS_PROC, "mj_front_cover.png"))
+
+    # Matching Royal-Sapphire & Gold Back Cover (colophon & seal)
+    bc = Image.fromarray(grad.copy())
+    bcd = ImageDraw.Draw(bc)
+    bcd.rectangle([38, 38, fc_W - 39, fc_H - 39], outline=gold_bright, width=8)
+    bcd.rectangle([58, 58, fc_W - 59, fc_H - 59], outline=(168, 130, 56), width=4)
+    # Central architectural seal medallion
+    sx, sy = fc_W // 2, fc_H // 2 - 40
+    bcd.ellipse([sx - 230, sy - 230, sx + 230, sy + 230], fill=(26, 44, 92), outline=gold_bright, width=6)
+    bcd.ellipse([sx - 202, sy - 202, sx + 202, sy + 202], outline=(198, 162, 78), width=3)
+    draw_centered_text(bcd, sx, sy - 96, "THE", load_font(44, bold=True), (210, 188, 136))
+    draw_centered_text(bcd, sx, sy - 38, "THIRD TEMPLE", load_font(52, bold=True), gold_text)
+    bcd.line([(sx - 130, sy + 36), (sx + 130, sy + 36)], fill=gold_bright, width=3)
+    draw_centered_text(bcd, sx, sy + 64, "PSALM 122:1", load_font(42, bold=True), cream_text)
+    draw_centered_text(bcd, sx, sy + 120, "NRSVue", load_font(34, italic=True), (196, 178, 136))
+
+    draw_centered_text(bcd, sx, fc_H - 280, "180\u00b0 Upright Orthogonal Pop-Up Card  \u00b7  100% Glue-Free Tab-and-Slot",
+                       load_font(38, bold=True), gold_text)
+    draw_centered_text(bcd, sx, fc_H - 210, "ISO A4 Open (210 \u00d7 297 mm)  \u00b7  ISO A5 Folded (210 \u00d7 148.5 mm)  \u00b7  MuJoCo Verified",
+                       load_font(32, italic=True), (196, 178, 136))
+    bc.save(os.path.join(ASSETS_PROC, "tex_back_cover.png"))
+    bc.save(os.path.join(ASSETS_PROC, "mj_back_cover.png"))
+
+    # Generate exact Base & Cover OBJ meshes (meters)
+    # Viewing from +Y toward -Y has +X on LEFT and -X on RIGHT -> flip_u=True makes text read cleanly left-to-right!
+    write_box_quad_obj(os.path.join(ASSETS_MESH, "base_page_back.obj"),
+                       -HALF_W, HALF_W, -HALF_H, 0.0, -PAPER_THICK, 0.0, flip_u=True, flip_v=False)
+    write_box_quad_obj(os.path.join(ASSETS_MESH, "base_page_front.obj"),
+                       -HALF_W, HALF_W, 0.0, HALF_H, -PAPER_THICK, 0.0, flip_u=True, flip_v=False)
+    # Outer cover sleeve: when closed upright (theta=0°), front cover faces +Y with outer edge (+148.5) at TOP (v=1) -> flip_v=True!
+    write_box_quad_obj(os.path.join(ASSETS_MESH, "base_cover_back.obj"),
+                       -HALF_W, HALF_W, -HALF_H, 0.0, -2.2 * PAPER_THICK, -1.1 * PAPER_THICK, flip_u=False, flip_v=False)
+    write_box_quad_obj(os.path.join(ASSETS_MESH, "base_cover_front.obj"),
+                       -HALF_W, HALF_W, 0.0, HALF_H, -2.2 * PAPER_THICK, -1.1 * PAPER_THICK, flip_u=True, flip_v=True)
+    print("Illuminated Portrait A4 courtyard spread & Royal-Sapphire Landscape A5 covers generated.")
+
+
+def main():
+    prepare_base_spread_and_covers()
+    for t in TIERS:
+        prepare_tier_artwork(t)
+    prepare_roofs_and_ramps()
+    print("ALL V3 MUSEUM-GRADE UPRIGHT ORTHOGONAL 180° ASSETS PREPARED SUCCESSFULLY!")
 
 
 if __name__ == "__main__":
-    build_spread_and_cover_textures()
-    build_base_book_meshes()
-    build_tier_and_roof_meshes()
-    print("ALL GLUE-FREE TAB-AND-SLOT 180° ASSETS PREPARED SUCCESSFULLY!")
+    main()
