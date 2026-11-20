@@ -1,24 +1,26 @@
-<mujoco model="third_temple_a4_popup_card">
+<mujoco model="third_temple_180deg_a4_popup_card">
   <compiler angle="radian" autolimits="true"/>
-  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" iterations="80" tolerance="1e-10"/>
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" iterations="100" tolerance="1e-10"/>
 
   <visual>
     <global offwidth="1600" offheight="1200"/>
     <quality shadowsize="4096" offsamples="8"/>
     <headlight diffuse="0.55 0.53 0.50" ambient="0.38 0.36 0.34" specular="0.15 0.14 0.12"/>
-    <rgba haze="0.12 0.13 0.16 1"/>
-    <map znear="0.01" zfar="5.0" shadowclip="0.6" shadowscale="0.4"/>
+    <rgba haze="0.11 0.12 0.15 1"/>
+    <map znear="0.01" zfar="5.0" shadowclip="0.7" shadowscale="0.4"/>
   </visual>
 
   <asset>
     <texture name="tex_floor" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_floor_courtyard.png"/>
     <material name="mat_floor" texture="tex_floor" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_back" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_back_wall.png"/>
-    <material name="mat_back" texture="tex_back" specular="0.12" shininess="0.2" reflectance="0.02"/>
+    <texture name="tex_page_a" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_page_a_spread.png"/>
+    <material name="mat_page_a" texture="tex_page_a" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <texture name="tex_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_front_cover.png"/>
     <material name="mat_cover" texture="tex_cover" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <texture name="tex_side" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_side_colonnade.png"/>
     <material name="mat_side" texture="tex_side" specular="0.12" shininess="0.2" reflectance="0.02"/>
+    <texture name="tex_layer0_backdrop" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_layer0_backdrop.png"/>
+    <material name="mat_layer0_backdrop" texture="tex_layer0_backdrop" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <texture name="tex_layer1_sanctuary" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_layer1_sanctuary.png"/>
     <material name="mat_layer1_sanctuary" texture="tex_layer1_sanctuary" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <texture name="tex_layer2_porch" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_layer2_porch.png"/>
@@ -30,12 +32,13 @@
     <texture name="tex_layer5_steps" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_layer5_steps.png"/>
     <material name="mat_layer5_steps" texture="tex_layer5_steps" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <material name="mat_cardstock" rgba="0.91 0.85 0.72 1" specular="0.08" shininess="0.15"/>
-    <material name="mat_gold_trim" rgba="0.78 0.61 0.25 1" specular="0.35" shininess="0.5"/>
-    <material name="mat_table" rgba="0.22 0.20 0.19 1" specular="0.05" shininess="0.1"/>
+    <material name="mat_table" rgba="0.20 0.18 0.17 1" specular="0.04" shininess="0.1"/>
     <mesh name="mesh_base_floor" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_floor.obj"/>
-    <mesh name="mesh_base_back" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_back.obj"/>
+    <mesh name="mesh_base_page_a" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_a.obj"/>
+    <mesh name="mesh_base_outer_cover" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_outer_cover.obj"/>
     <mesh name="mesh_sw_front" file="/home/ubuntu/popupthethirdtemple/assets/meshes/side_wall_front.obj"/>
     <mesh name="mesh_sw_back" file="/home/ubuntu/popupthethirdtemple/assets/meshes/side_wall_back.obj"/>
+    <mesh name="mesh_layer0_backdrop" file="/home/ubuntu/popupthethirdtemple/assets/meshes/layer0_backdrop.obj"/>
     <mesh name="mesh_layer1_sanctuary" file="/home/ubuntu/popupthethirdtemple/assets/meshes/layer1_sanctuary.obj"/>
     <mesh name="mesh_layer2_porch" file="/home/ubuntu/popupthethirdtemple/assets/meshes/layer2_porch.obj"/>
     <mesh name="mesh_layer3_altar" file="/home/ubuntu/popupthethirdtemple/assets/meshes/layer3_altar.obj"/>
@@ -45,155 +48,162 @@
 
   <worldbody>
     <!-- Studio Lighting -->
-    <light name="key_sun" pos="0.22 0.32 0.36" dir="-0.45 -0.60 -0.68" diffuse="0.92 0.86 0.76" specular="0.28 0.25 0.20" castshadow="true" directional="false"/>
-    <light name="fill_left" pos="-0.28 0.22 0.24" dir="0.65 -0.35 -0.55" diffuse="0.35 0.38 0.44" specular="0.05 0.05 0.05" castshadow="false"/>
-    <light name="rim_back" pos="0.0 -0.22 0.28" dir="0 0.65 -0.75" diffuse="0.26 0.24 0.20" specular="0.08 0.08 0.08" castshadow="false"/>
-
-    <!-- Multi-Perspective Cameras -->
-    <camera name="cam_front_34_right" pos="0.185 0.255 0.155" xyaxes="-0.80 0.60 0.0 -0.26 -0.34 0.90" fovy="38"/>
-    <camera name="cam_front_34_left"  pos="-0.185 0.255 0.155" xyaxes="-0.80 -0.60 0.0 0.26 -0.34 0.90" fovy="38"/>
-    <camera name="cam_front_hero"     pos="0.0 0.315 0.112" xyaxes="-1 0 0 0 -0.22 0.975" fovy="36"/>
-    <camera name="cam_low_procession" pos="0.028 0.245 0.058" xyaxes="-0.99 0.12 0.0 -0.02 -0.14 0.99" fovy="40"/>
-    <camera name="cam_top_aerial"     pos="0.0 0.145 0.355" xyaxes="-1 0 0 0 -0.96 0.28" fovy="40"/>
-    <camera name="cam_side_profile"   pos="0.300 0.085 0.095" xyaxes="0 1 0 -0.24 0 0.97" fovy="36"/>
-    <camera name="cam_rear_oblique"   pos="-0.170 -0.165 0.155" xyaxes="0.72 -0.69 0.0 0.35 0.36 0.86" fovy="38"/>
-    <camera name="cam_folded_top"     pos="0.0 0.075 0.340" xyaxes="1 0 0 0 1 0" fovy="40"/>
+    <light name="key_sun" pos="0.26 0.34 0.40" dir="-0.45 -0.55 -0.70" diffuse="0.92 0.86 0.76" specular="0.28 0.25 0.20" castshadow="true" directional="false"/>
+    <light name="fill_left" pos="-0.30 0.22 0.28" dir="0.62 -0.35 -0.58" diffuse="0.36 0.39 0.45" specular="0.05 0.05 0.05" castshadow="false"/>
+    <light name="rim_back" pos="0.0 -0.28 0.32" dir="0 0.65 -0.75" diffuse="0.34 0.31 0.26" specular="0.08 0.08 0.08" castshadow="false"/>
 
 
     <!-- Museum Display Table -->
-    <geom name="table_top" type="box" size="0.45 0.45 0.01" pos="0 0.075 -0.0105" material="mat_table" contype="0" conaffinity="0"/>
+    <geom name="table_top" type="box" size="0.55 0.55 0.01" pos="0 0.0 -0.0108" material="mat_table" contype="0" conaffinity="0"/>
 
-    <!-- Base Floor Panel (stationary on table, Y in [0, 148.5mm], X in [-105, +105mm]) -->
+    <!-- Base Page B (Front Courtyard Floor: stationary on table, Y in [0, +148.5 mm]) -->
     <body name="base_floor" pos="0 0 0">
       <geom name="geom_base_floor" type="mesh" mesh="mesh_base_floor" material="mat_floor" mass="0.008" contype="0" conaffinity="0"/>
-      <site name="env_fl" pos="-0.105000 0 0" size="0.0005" rgba="0 0 0 0"/>
-      <site name="env_fr" pos="0.105000 0 0" size="0.0005" rgba="0 0 0 0"/>
-      <site name="env_bl" pos="-0.105000 0.148500 0" size="0.0005" rgba="0 0 0 0"/>
-      <site name="env_br" pos="0.105000 0.148500 0" size="0.0005" rgba="0 0 0 0"/>
     </body>
 
-    <!-- Actuated Back Wall Panel (q=0 -> 90 deg open; q=pi/2 -> 0 deg folded flat onto floor) -->
-    <body name="base_back" pos="0 0 0">
-      <joint name="spine_hinge" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.01"/>
-      <geom name="geom_base_back" type="mesh" mesh="mesh_base_back" material="mat_back" mass="0.008" contype="0" conaffinity="0"/>
-      <!-- Outer Cover backing visible from behind the card -->
-      <geom name="geom_outer_cover" type="box" size="0.105000 0.000087 0.074250" pos="0 -0.000400 0.074250" material="mat_cover" mass="0.0005" contype="0" conaffinity="0"/>
+    <!-- Actuated Page A (q=0 -> 180 deg flat open; q=pi -> 0 deg folded flat onto Page B) -->
+    <body name="base_page_a" pos="0 0 0">
+      <joint name="spine_hinge" type="hinge" axis="-1 0 0" range="-0.02 3.1416" damping="0.012"/>
+      <geom name="geom_base_page_a" type="mesh" mesh="mesh_base_page_a" material="mat_page_a" mass="0.008" contype="0" conaffinity="0"/>
+      <geom name="geom_outer_cover" type="mesh" mesh="mesh_base_outer_cover" material="mat_cover" mass="0.0005" contype="0" conaffinity="0"/>
+      
+      <body name="drive_left" pos="-0.053000 -0.008000 0">
+        <joint name="j_drive_left" type="hinge" axis="1 0 0" range="-0.05 2.40" damping="0.0006"/>
+        <geom name="geom_drive_left" type="box" size="0.019000 0.020000 0.000175" pos="0 0.012000 0.016000" euler="0.927295 0 0" rgba="0.860 0.780 0.620 1.000" mass="0.0006" contype="0" conaffinity="0"/>
+        <site name="site_drive_left_tip" pos="0 0.024000 0.032000" size="0.0004" rgba="0 0 0 0"/>
+        <site name="site_drive_left_base" pos="0 0 0" size="0.0004" rgba="0 0 0 0"/>
+      </body>
+      <body name="drive_right" pos="0.053000 -0.008000 0">
+        <joint name="j_drive_right" type="hinge" axis="1 0 0" range="-0.05 2.40" damping="0.0006"/>
+        <geom name="geom_drive_right" type="box" size="0.019000 0.020000 0.000175" pos="0 0.012000 0.016000" euler="0.927295 0 0" rgba="0.860 0.780 0.620 1.000" mass="0.0006" contype="0" conaffinity="0"/>
+        <site name="site_drive_right_tip" pos="0 0.024000 0.032000" size="0.0004" rgba="0 0 0 0"/>
+        <site name="site_drive_right_base" pos="0 0 0" size="0.0004" rgba="0 0 0 0"/>
+      </body>
+    </body>
+
+    <body name="side_wall_left_front" pos="-0.082000 0.016000 0">
+      <joint name="j_side_wall_left_front" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0008"/>
+      <geom name="geom_side_wall_left_front" type="mesh" mesh="mesh_sw_front" material="mat_side" mass="0.0010" contype="0" conaffinity="0"/>
+      <site name="site_side_wall_left_front_apex" pos="0 0.018000 0.018000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_side_wall_left_front_far_top" pos="0 0.072000 0.018000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_side_wall_left_front_far_bot" pos="0 0.072000 0" size="0.0004" rgba="0 0 0 0"/>
+    </body>
+
+    <body name="side_wall_right_front" pos="0.082000 0.016000 0">
+      <joint name="j_side_wall_right_front" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0008"/>
+      <geom name="geom_side_wall_right_front" type="mesh" mesh="mesh_sw_front" material="mat_side" mass="0.0010" contype="0" conaffinity="0"/>
+      <site name="site_side_wall_right_front_apex" pos="0 0.018000 0.018000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_side_wall_right_front_far_top" pos="0 0.072000 0.018000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_side_wall_right_front_far_bot" pos="0 0.072000 0" size="0.0004" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- Layer 0: Golden Dawn Jerusalem Sky Backdrop (Psalm 122:1) -->
+    <body name="layer0_backdrop" pos="0 0.016000 0">
+      <joint name="j_layer0_backdrop" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.0008"/>
+      <geom name="geom_layer0_backdrop" type="mesh" mesh="mesh_layer0_backdrop" material="mat_layer0_backdrop" mass="0.0025" contype="0" conaffinity="0"/>
+      <site name="site_layer0_backdrop_tl" pos="-0.097000 0 0.124000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer0_backdrop_tc" pos="0 0 0.124000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer0_backdrop_tr" pos="0.097000 0 0.124000" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer0_backdrop_bl" pos="-0.097000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer0_backdrop_br" pos="0.097000 0 0" size="0.0004" rgba="0 0 0 0"/>
       
       <body name="side_wall_left_back" pos="-0.082000 0 0">
         <joint name="j_side_wall_left_back" type="hinge" axis="0 0 1" range="-0.02 1.5708" damping="0.0008"/>
         <geom name="geom_side_wall_left_back" type="mesh" mesh="mesh_sw_back" material="mat_side" mass="0.0004" contype="0" conaffinity="0"/>
         <site name="site_side_wall_left_back_apex" pos="0 0.018000 0.018000" size="0.0004" rgba="0 0 0 0"/>
-        <site name="site_side_wall_left_back_top" pos="0 0 0.018000" size="0.0004" rgba="0 0 0 0"/>
       </body>
       <body name="side_wall_right_back" pos="0.082000 0 0">
         <joint name="j_side_wall_right_back" type="hinge" axis="0 0 -1" range="-0.02 1.5708" damping="0.0008"/>
         <geom name="geom_side_wall_right_back" type="mesh" mesh="mesh_sw_back" material="mat_side" mass="0.0004" contype="0" conaffinity="0"/>
         <site name="site_side_wall_right_back_apex" pos="0 0.018000 0.018000" size="0.0004" rgba="0 0 0 0"/>
-        <site name="site_side_wall_right_back_top" pos="0 0 0.018000" size="0.0004" rgba="0 0 0 0"/>
       </body>
-    </body>
-
-    <body name="side_wall_left_front" pos="-0.082000 0 0">
-      <joint name="j_side_wall_left_front" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0008"/>
-      <geom name="geom_side_wall_left_front" type="mesh" mesh="mesh_sw_front" material="mat_side" mass="0.0012" contype="0" conaffinity="0"/>
-      <site name="site_side_wall_left_front_apex" pos="0 0.018000 0.018000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_side_wall_left_front_far_top" pos="0 0.084000 0.018000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_side_wall_left_front_far_bot" pos="0 0.084000 0" size="0.0004" rgba="0 0 0 0"/>
-    </body>
-
-    <body name="side_wall_right_front" pos="0.082000 0 0">
-      <joint name="j_side_wall_right_front" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0008"/>
-      <geom name="geom_side_wall_right_front" type="mesh" mesh="mesh_sw_front" material="mat_side" mass="0.0012" contype="0" conaffinity="0"/>
-      <site name="site_side_wall_right_front_apex" pos="0 0.018000 0.018000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_side_wall_right_front_far_top" pos="0 0.084000 0.018000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_side_wall_right_front_far_bot" pos="0 0.084000 0" size="0.0004" rgba="0 0 0 0"/>
     </body>
 
     <!-- Layer 1: Inner Sanctuary (Heikhal & Holy of Holies) -->
-    <body name="layer1_sanctuary" pos="0 0.022000 0">
+    <body name="layer1_sanctuary" pos="0 0.034000 0">
       <joint name="j_layer1_sanctuary" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.0008"/>
       <geom name="geom_layer1_sanctuary" type="mesh" mesh="mesh_layer1_sanctuary" material="mat_layer1_sanctuary" mass="0.0025" contype="0" conaffinity="0"/>
-      <site name="site_layer1_sanctuary_tl" pos="-0.077000 0 0.096800" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer1_sanctuary_tc" pos="0 0 0.096800" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer1_sanctuary_tr" pos="0.077000 0 0.096800" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer1_sanctuary_bl" pos="-0.077000 0 0" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer1_sanctuary_br" pos="0.077000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer1_sanctuary_tl" pos="-0.075000 0 0.094300" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer1_sanctuary_tc" pos="0 0 0.094300" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer1_sanctuary_tr" pos="0.075000 0 0.094300" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer1_sanctuary_bl" pos="-0.075000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer1_sanctuary_br" pos="0.075000 0 0" size="0.0004" rgba="0 0 0 0"/>
       
-      <body name="bridge1_center" pos="0.000000 0 0.058000">
+      <body name="bridge1_center" pos="0.000000 0 0.056000">
         <joint name="j_bridge1_center" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge1_center" type="box" size="0.028000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.900 0.830 0.680 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge1_center" type="box" size="0.028000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.900 0.830 0.680 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
-      <body name="bridge1_left" pos="-0.055000 0 0.044000">
+      <body name="bridge1_left" pos="-0.054000 0 0.044000">
         <joint name="j_bridge1_left" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge1_left" type="box" size="0.015000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge1_left" type="box" size="0.014000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
-      <body name="bridge1_right" pos="0.055000 0 0.044000">
+      <body name="bridge1_right" pos="0.054000 0 0.044000">
         <joint name="j_bridge1_right" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge1_right" type="box" size="0.015000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge1_right" type="box" size="0.014000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
     </body>
 
     <!-- Layer 2: Grand Porch (Ulam), Twin Pillars & Inner Colonnade -->
-    <body name="layer2_porch" pos="0 0.044000 0">
+    <body name="layer2_porch" pos="0 0.052000 0">
       <joint name="j_layer2_porch" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.0008"/>
       <geom name="geom_layer2_porch" type="mesh" mesh="mesh_layer2_porch" material="mat_layer2_porch" mass="0.0025" contype="0" conaffinity="0"/>
-      <site name="site_layer2_porch_tl" pos="-0.077000 0 0.082000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer2_porch_tc" pos="0 0 0.082000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer2_porch_tr" pos="0.077000 0 0.082000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer2_porch_bl" pos="-0.077000 0 0" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer2_porch_br" pos="0.077000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer2_porch_tl" pos="-0.075000 0 0.079900" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer2_porch_tc" pos="0 0 0.079900" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer2_porch_tr" pos="0.075000 0 0.079900" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer2_porch_bl" pos="-0.075000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer2_porch_br" pos="0.075000 0 0" size="0.0004" rgba="0 0 0 0"/>
       
-      <body name="bridge2_left" pos="-0.051000 0 0.048000">
+      <body name="bridge2_left" pos="-0.050000 0 0.046000">
         <joint name="j_bridge2_left" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge2_left" type="box" size="0.021000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.880 0.810 0.660 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge2_left" type="box" size="0.020000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.880 0.810 0.660 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
-      <body name="bridge2_right" pos="0.051000 0 0.048000">
+      <body name="bridge2_right" pos="0.050000 0 0.046000">
         <joint name="j_bridge2_right" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge2_right" type="box" size="0.021000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.880 0.810 0.660 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge2_right" type="box" size="0.020000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.880 0.810 0.660 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
     </body>
 
     <!-- Layer 3: Great Horned Altar (Mizbeach) & Bronze Laver Pavilions -->
-    <body name="layer3_altar" pos="0 0.066000 0">
+    <body name="layer3_altar" pos="0 0.070000 0">
       <joint name="j_layer3_altar" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.0008"/>
       <geom name="geom_layer3_altar" type="mesh" mesh="mesh_layer3_altar" material="mat_layer3_altar" mass="0.0025" contype="0" conaffinity="0"/>
-      <site name="site_layer3_altar_tl" pos="-0.074000 0 0.061200" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer3_altar_tc" pos="0 0 0.061200" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer3_altar_tr" pos="0.074000 0 0.061200" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer3_altar_bl" pos="-0.074000 0 0" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer3_altar_br" pos="0.074000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer3_altar_tl" pos="-0.072000 0 0.059600" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer3_altar_tc" pos="0 0 0.059600" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer3_altar_tr" pos="0.072000 0 0.059600" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer3_altar_bl" pos="-0.072000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer3_altar_br" pos="0.072000 0 0" size="0.0004" rgba="0 0 0 0"/>
       
-      <body name="bridge3_left" pos="-0.049000 0 0.033000">
+      <body name="bridge3_left" pos="-0.047000 0 0.032000">
         <joint name="j_bridge3_left" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge3_left" type="box" size="0.011000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.860 0.790 0.640 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge3_left" type="box" size="0.011000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.860 0.790 0.640 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
-      <body name="bridge3_right" pos="0.049000 0 0.033000">
+      <body name="bridge3_right" pos="0.047000 0 0.032000">
         <joint name="j_bridge3_right" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge3_right" type="box" size="0.011000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.860 0.790 0.640 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge3_right" type="box" size="0.011000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.860 0.790 0.640 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
-      <body name="bridge3_altar_hearth" pos="0.000000 0 0.022000">
+      <body name="bridge3_altar_hearth" pos="0.000000 0 0.021000">
         <joint name="j_bridge3_altar_hearth" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge3_altar_hearth" type="box" size="0.016000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.850 0.770 0.610 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge3_altar_hearth" type="box" size="0.016000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.850 0.770 0.610 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
     </body>
 
     <!-- Layer 4: Monumental East Gate (Sha'ar HaMizrah) & Outer Ramparts -->
-    <body name="layer4_east_gate" pos="0 0.084000 0">
+    <body name="layer4_east_gate" pos="0 0.088000 0">
       <joint name="j_layer4_east_gate" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.0008"/>
       <geom name="geom_layer4_east_gate" type="mesh" mesh="mesh_layer4_east_gate" material="mat_layer4_east_gate" mass="0.0025" contype="0" conaffinity="0"/>
-      <site name="site_layer4_east_gate_tl" pos="-0.068000 0 0.056500" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer4_east_gate_tc" pos="0 0 0.056500" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer4_east_gate_tr" pos="0.068000 0 0.056500" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer4_east_gate_bl" pos="-0.068000 0 0" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer4_east_gate_br" pos="0.068000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer4_east_gate_tl" pos="-0.064000 0 0.053200" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer4_east_gate_tc" pos="0 0 0.053200" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer4_east_gate_tr" pos="0.064000 0 0.053200" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer4_east_gate_bl" pos="-0.064000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer4_east_gate_br" pos="0.064000 0 0" size="0.0004" rgba="0 0 0 0"/>
       
-      <body name="bridge4_left" pos="-0.047000 0 0.024000">
+      <body name="bridge4_left" pos="-0.044000 0 0.022000">
         <joint name="j_bridge4_left" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge4_left" type="box" size="0.015000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge4_left" type="box" size="0.014000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
-      <body name="bridge4_right" pos="0.047000 0 0.024000">
+      <body name="bridge4_right" pos="0.044000 0 0.022000">
         <joint name="j_bridge4_right" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge4_right" type="box" size="0.015000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge4_right" type="box" size="0.014000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.870 0.800 0.650 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
     </body>
 
@@ -201,37 +211,39 @@
     <body name="layer5_steps" pos="0 0.106000 0">
       <joint name="j_layer5_steps" type="hinge" axis="-1 0 0" range="-0.02 1.5708" damping="0.0008"/>
       <geom name="geom_layer5_steps" type="mesh" mesh="mesh_layer5_steps" material="mat_layer5_steps" mass="0.0025" contype="0" conaffinity="0"/>
-      <site name="site_layer5_steps_tl" pos="-0.064000 0 0.028000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer5_steps_tc" pos="0 0 0.028000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer5_steps_tr" pos="0.064000 0 0.028000" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer5_steps_bl" pos="-0.064000 0 0" size="0.0004" rgba="0 0 0 0"/>
-      <site name="site_layer5_steps_br" pos="0.064000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer5_steps_tl" pos="-0.062000 0 0.027100" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer5_steps_tc" pos="0 0 0.027100" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer5_steps_tr" pos="0.062000 0 0.027100" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer5_steps_bl" pos="-0.062000 0 0" size="0.0004" rgba="0 0 0 0"/>
+      <site name="site_layer5_steps_br" pos="0.062000 0 0" size="0.0004" rgba="0 0 0 0"/>
       
       <body name="bridge5_terrace" pos="0.000000 0 0.010500">
         <joint name="j_bridge5_terrace" type="hinge" axis="1 0 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_bridge5_terrace" type="box" size="0.052000 0.011000 0.000175" pos="0 -0.011000 0" rgba="0.910 0.850 0.720 1.000" mass="0.0005" contype="0" conaffinity="0"/>
+        <geom name="geom_bridge5_terrace" type="box" size="0.050000 0.009000 0.000175" pos="0 -0.009000 0" rgba="0.910 0.850 0.720 1.000" mass="0.0005" contype="0" conaffinity="0"/>
       </body>
     </body>
 
   </worldbody>
 
   <equality>
+    <connect name="eq_drive_left" body1="drive_left" body2="layer0_backdrop" anchor="0 0.024000 0.032000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_drive_right" body1="drive_right" body2="layer0_backdrop" anchor="0 0.024000 0.032000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
     <connect name="eq_side_wall_left_gusset" body1="side_wall_left_front" body2="side_wall_left_back" anchor="0 0.018000 0.018000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
     <connect name="eq_side_wall_right_gusset" body1="side_wall_right_front" body2="side_wall_right_back" anchor="0 0.018000 0.018000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge1_center" body1="bridge1_center" body2="base_back" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge1_left" body1="bridge1_left" body2="base_back" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge1_right" body1="bridge1_right" body2="base_back" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge2_left" body1="bridge2_left" body2="layer1_sanctuary" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge2_right" body1="bridge2_right" body2="layer1_sanctuary" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge3_left" body1="bridge3_left" body2="layer2_porch" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge3_right" body1="bridge3_right" body2="layer2_porch" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge3_altar_hearth" body1="bridge3_altar_hearth" body2="layer2_porch" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge1_center" body1="bridge1_center" body2="layer0_backdrop" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge1_left" body1="bridge1_left" body2="layer0_backdrop" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge1_right" body1="bridge1_right" body2="layer0_backdrop" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge2_left" body1="bridge2_left" body2="layer1_sanctuary" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge2_right" body1="bridge2_right" body2="layer1_sanctuary" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge3_left" body1="bridge3_left" body2="layer2_porch" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge3_right" body1="bridge3_right" body2="layer2_porch" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge3_altar_hearth" body1="bridge3_altar_hearth" body2="layer2_porch" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
     <connect name="eq_bridge4_left" body1="bridge4_left" body2="layer3_altar" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
     <connect name="eq_bridge4_right" body1="bridge4_right" body2="layer3_altar" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_bridge5_terrace" body1="bridge5_terrace" body2="layer4_east_gate" anchor="0 -0.022000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_bridge5_terrace" body1="bridge5_terrace" body2="layer4_east_gate" anchor="0 -0.018000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
   </equality>
 
   <actuator>
-    <position name="act_spine" joint="spine_hinge" kp="14.0" kv="0.45"/>
+    <position name="act_spine" joint="spine_hinge" kp="18.0" kv="0.60"/>
   </actuator>
 </mujoco>
