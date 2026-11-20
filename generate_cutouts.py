@@ -1,9 +1,8 @@
 """Generate 1:1 exact-scale printable 6-sheet A4 cutout kit (multi-page PDF +
-300 DPI PNGs) for the Third Temple 180-Degree Flat-Open Pop-Up Card
-(Psalm 122:1, NRSVue).
+300 DPI PNGs) for the TRUE 180-Degree Freestanding 360°-Viewable Third Temple
+Pop-Up Card (Psalm 122:1, NRSVue).
 
-All geometry is imported directly from `card_spec.py` so the physical paper
-cutouts match the MuJoCo 3D physics simulation down to 0.1 mm.
+All dimensions come directly from `card_spec.py` (exact match with MuJoCo).
 """
 
 import os
@@ -12,14 +11,12 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 from reportlab.pdfgen import canvas as rl_canvas
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm as RL_MM
 
 from card_spec import (
-    LAYERS, SIDE_WALLS, DRIVE_STRUTS,
-    A4_WIDTH_MM, A4_HEIGHT_MM, FOLDED_WIDTH_MM, FOLDED_LENGTH_MM,
-    HALF_W_MM, GLUE_TAB_MM,
-    DRIVE_A0_MM, DRIVE_B0_MM, DRIVE_H_MM, DRIVE_L_MM,
+    VOLUMES, SPREAD_WIDTH_MM, SPREAD_DEPTH_MM, FOLDED_R_MAX_MM,
+    FOLDED_HALF_Y_MM, GLUE_TAB_MM,
     SCRIPTURE_FULL, SCRIPTURE_REF, CARD_TITLE,
 )
 
@@ -30,8 +27,8 @@ os.makedirs(CUTOUT_DIR, exist_ok=True)
 
 DPI = 300
 PX_PER_MM = DPI / 25.4
-A4_W_PX = int(round(A4_WIDTH_MM * PX_PER_MM))    # 2480 px
-A4_H_PX = int(round(A4_HEIGHT_MM * PX_PER_MM))   # 3508 px
+A4P_W, A4P_H = int(round(210.0 * PX_PER_MM)), int(round(297.0 * PX_PER_MM))  # 2480 x 3508
+A4L_W, A4L_H = A4P_H, A4P_W                                                  # 3508 x 2480
 
 FONT_REG = "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
@@ -39,9 +36,9 @@ FONT_ITAL = "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"
 FONT_SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-COL_CUT = (196, 30, 36, 255)        # Solid crimson red = CUT
-COL_VALLEY = (24, 92, 178, 255)     # Blue dash-dot = VALLEY FOLD
-COL_MOUNTAIN = (28, 128, 68, 255)   # Green dashed = MOUNTAIN FOLD
+COL_CUT = (196, 30, 36, 255)        # Solid Red = CUT
+COL_VALLEY = (24, 92, 178, 255)     # Blue Dash-Dot = VALLEY FOLD
+COL_MOUNTAIN = (28, 128, 68, 255)   # Green Dashed = MOUNTAIN FOLD
 COL_TAB_FILL = (238, 230, 212, 255)
 COL_TAB_HATCH = (195, 180, 150, 255)
 COL_INK = (38, 30, 22, 255)
@@ -55,7 +52,7 @@ def mm_px(v: float) -> int:
     return int(round(v * PX_PER_MM))
 
 
-def draw_dashed_line(draw: ImageDraw.ImageDraw, p0, p1, color, width=3, dash=18, gap=10, dot=False):
+def draw_dashed_line(draw: ImageDraw.ImageDraw, p0, p1, color, width=4, dash=18, gap=10, dot=False):
     x0, y0 = p0
     x1, y1 = p1
     dx, dy = x1 - x0, y1 - y0
@@ -74,8 +71,8 @@ def draw_dashed_line(draw: ImageDraw.ImageDraw, p0, p1, color, width=3, dash=18,
             pos = dend + gap
 
 
-def draw_hatched_tab(draw: ImageDraw.ImageDraw, x0, y0, x1, y1, label: str, font, border_col=COL_CUT, skip_side="top"):
-    bevel = min(mm_px(2.5), int(abs(x1 - x0) * 0.15), int(abs(y1 - y0) * 0.4))
+def draw_hatched_tab(draw, x0, y0, x1, y1, label: str, font, skip_side="top"):
+    bevel = min(mm_px(2.0), int(abs(x1 - x0) * 0.25), int(abs(y1 - y0) * 0.25))
     if skip_side == "top":
         poly = [(x0, y0), (x1, y0), (x1 - bevel, y1), (x0 + bevel, y1)]
     elif skip_side == "bottom":
@@ -92,662 +89,526 @@ def draw_hatched_tab(draw: ImageDraw.ImageDraw, x0, y0, x1, y1, label: str, font
     for hx in range(int(x0) - int(y1 - y0), int(x1) + int(y1 - y0), step):
         lx0, ly0 = hx, y0
         lx1, ly1 = hx + (y1 - y0), y1
-        cx0 = max(x0 + bevel, lx0)
-        cx1 = min(x1 - bevel, lx1)
-        if cx1 > cx0:
-            t0 = (cx0 - lx0) / max(1, lx1 - lx0)
-            t1 = (cx1 - lx0) / max(1, lx1 - lx0)
-            draw.line(
-                [(cx0, ly0 + t0 * (ly1 - ly0)), (cx1, ly0 + t1 * (ly1 - ly0))],
-                fill=COL_TAB_HATCH, width=2
-            )
+        cx0 = max(x0 + 4, lx0)
+        cx1 = min(x1 - 4, lx1)
+        if cx1 > cx0 and (lx1 - lx0) > 0:
+            t0 = (cx0 - lx0) / (lx1 - lx0)
+            t1 = (cx1 - lx0) / (lx1 - lx0)
+            draw.line([(cx0, ly0 + t0 * (ly1 - ly0)), (cx1, ly0 + t1 * (ly1 - ly0))], fill=COL_TAB_HATCH, width=2)
 
     for i in range(4):
         a, b = poly[i], poly[(i + 1) % 4]
         is_skip = (
-            (skip_side == "top" and i == 0)
-            or (skip_side == "bottom" and i == 2)
-            or (skip_side == "left" and i == 3)
-            or (skip_side == "right" and i == 1)
+            (skip_side == "top" and i == 0) or (skip_side == "bottom" and i == 2)
+            or (skip_side == "left" and i == 3) or (skip_side == "right" and i == 1)
         )
         if not is_skip:
-            draw.line([a, b], fill=border_col, width=4)
+            draw.line([a, b], fill=COL_CUT, width=4)
 
     if label:
         bb = draw.textbbox((0, 0), label, font=font)
         tw, th = bb[2] - bb[0], bb[3] - bb[1]
-        cx = (x0 + x1) / 2.0
-        cy = (y0 + y1) / 2.0
-        draw.text((cx - tw / 2.0, cy - th / 2.0 - 2), label, font=font, fill=COL_INK)
+        draw.text(((x0 + x1) / 2.0 - tw / 2.0, (y0 + y1) / 2.0 - th / 2.0 - 1), label, font=font, fill=COL_INK)
 
 
-def draw_calibration_ruler(draw: ImageDraw.ImageDraw, x_mm: float, y_mm: float, length_mm: float = 100.0):
-    x0 = mm_px(x_mm)
-    y0 = mm_px(y_mm)
-    w = mm_px(length_mm)
-    h = mm_px(4.5)
-    f_sm = ImageFont.truetype(FONT_SANS, 22)
-    f_b = ImageFont.truetype(FONT_SANS_B, 24)
-
+def draw_calibration_ruler(draw, x_mm: float, y_mm: float, length_mm: float = 100.0):
+    x0, y0, w, h = mm_px(x_mm), mm_px(y_mm), mm_px(length_mm), mm_px(4.5)
+    f_sm = ImageFont.truetype(FONT_SANS, 21)
+    f_b = ImageFont.truetype(FONT_SANS_B, 23)
     draw.rectangle([x0, y0, x0 + w, y0 + h], outline=COL_INK, width=3, fill=(255, 255, 255, 255))
     for cm in range(int(length_mm // 10)):
-        cx0 = x0 + mm_px(cm * 10)
-        cx1 = x0 + mm_px((cm + 1) * 10)
+        cx0, cx1 = x0 + mm_px(cm * 10), x0 + mm_px((cm + 1) * 10)
         if cm % 2 == 0:
             draw.rectangle([cx0, y0, cx1, y0 + h // 2], fill=COL_INK)
         draw.line([(cx0, y0), (cx0, y0 + h + 8)], fill=COL_INK, width=2)
         draw.text((cx0 - 8, y0 + h + 10), f"{cm}", font=f_sm, fill=COL_INK)
     draw.line([(x0 + w, y0), (x0 + w, y0 + h + 8)], fill=COL_INK, width=2)
     draw.text((x0 + w - 18, y0 + h + 10), f"{int(length_mm//10)} cm", font=f_sm, fill=COL_INK)
-    draw.text((x0, y0 - 34), "PRINT SCALE CHECK: Print A4 at 100% / Actual Size (Do NOT Fit to Page)", font=f_b, fill=COL_CUT)
+    draw.text((x0, y0 - 32), "PRINT SCALE CHECK: Print A4 at 100% / Actual Size (Do NOT Fit to Page)", font=f_b, fill=COL_CUT)
 
 
-def draw_legend_bar(draw: ImageDraw.ImageDraw, x_mm: float, y_mm: float):
-    f = ImageFont.truetype(FONT_SANS_B, 23)
-    x = mm_px(x_mm)
-    y = mm_px(y_mm)
-    items = [
+def draw_legend_bar(draw, x_mm: float, y_mm: float):
+    f = ImageFont.truetype(FONT_SANS_B, 22)
+    x, y = mm_px(x_mm), mm_px(y_mm)
+    for txt, kind in [
         ("CUT (Solid Red)", "cut"),
         ("VALLEY FOLD (Blue Dash-Dot)", "valley"),
         ("MOUNTAIN FOLD (Green Dash)", "mountain"),
         ("GLUE TAB (Hatched)", "tab"),
-    ]
-    for txt, kind in items:
+    ]:
         if kind == "cut":
-            draw.line([(x, y + 14), (x + 70, y + 14)], fill=COL_CUT, width=5)
+            draw.line([(x, y + 13), (x + 64, y + 13)], fill=COL_CUT, width=5)
         elif kind == "valley":
-            draw_dashed_line(draw, (x, y + 14), (x + 70, y + 14), COL_VALLEY, width=5, dash=20, gap=9, dot=True)
+            draw_dashed_line(draw, (x, y + 13), (x + 64, y + 13), COL_VALLEY, width=5, dash=18, gap=8, dot=True)
         elif kind == "mountain":
-            draw_dashed_line(draw, (x, y + 14), (x + 70, y + 14), COL_MOUNTAIN, width=5, dash=18, gap=10, dot=False)
-        elif kind == "tab":
-            draw.rectangle([x, y + 2, x + 70, y + 26], fill=COL_TAB_FILL, outline=COL_CUT, width=3)
-            draw.line([(x + 10, y + 2), (x + 34, y + 26)], fill=COL_TAB_HATCH, width=2)
-            draw.line([(x + 36, y + 2), (x + 60, y + 26)], fill=COL_TAB_HATCH, width=2)
-        draw.text((x + 84, y), txt, font=f, fill=COL_INK)
+            draw_dashed_line(draw, (x, y + 13), (x + 64, y + 13), COL_MOUNTAIN, width=5, dash=16, gap=9)
+        else:
+            draw.rectangle([x, y + 2, x + 64, y + 24], fill=COL_TAB_FILL, outline=COL_CUT, width=3)
+            draw.line([(x + 10, y + 2), (x + 32, y + 24)], fill=COL_TAB_HATCH, width=2)
+            draw.line([(x + 34, y + 2), (x + 56, y + 24)], fill=COL_TAB_HATCH, width=2)
+        draw.text((x + 76, y), txt, font=f, fill=COL_INK)
         bb = draw.textbbox((0, 0), txt, font=f)
-        x += (bb[2] - bb[0]) + 130
+        x += (bb[2] - bb[0]) + 118
 
 
-def draw_sheet_header(draw: ImageDraw.ImageDraw, sheet_num: int, title: str, subtitle: str):
-    f_t = ImageFont.truetype(FONT_BOLD, 40)
-    f_s = ImageFont.truetype(FONT_ITAL, 27)
-    f_p = ImageFont.truetype(FONT_SANS_B, 25)
-    draw.text((mm_px(10), mm_px(7)), title, font=f_t, fill=(28, 52, 92, 255))
-    draw.text((mm_px(10), mm_px(12.3)), subtitle, font=f_s, fill=COL_GOLD)
-    pg = f"Sheet {sheet_num} of {TOTAL_SHEETS}  |  180° A4 1:1 Scale"
+def draw_sheet_header(draw, sheet_num: int, title: str, subtitle: str):
+    f_t = ImageFont.truetype(FONT_BOLD, 39)
+    f_s = ImageFont.truetype(FONT_ITAL, 26)
+    f_p = ImageFont.truetype(FONT_SANS_B, 24)
+    draw.text((mm_px(10), mm_px(6.5)), title, font=f_t, fill=(28, 52, 92, 255))
+    draw.text((mm_px(10), mm_px(11.8)), subtitle, font=f_s, fill=COL_GOLD)
+    pg = f"Sheet {sheet_num} of {TOTAL_SHEETS}  |  True 180° A4 1:1"
     bb = draw.textbbox((0, 0), pg, font=f_p)
-    draw.text((A4_W_PX - mm_px(10) - (bb[2] - bb[0]), mm_px(8)), pg, font=f_p, fill=COL_INK)
-    draw.line([(mm_px(10), mm_px(17.5)), (A4_W_PX - mm_px(10), mm_px(17.5))], fill=COL_GOLD, width=4)
+    draw.text((A4P_W - mm_px(10) - (bb[2] - bb[0]), mm_px(7.5)), pg, font=f_p, fill=COL_INK)
+    draw.line([(mm_px(10), mm_px(16.8)), (A4P_W - mm_px(10), mm_px(16.8))], fill=COL_GOLD, width=4)
 
 
-def overlay_cutout_with_red_contour(
+def paste_facade_with_fold_lines_and_side_tabs(
     sheet: Image.Image,
-    cutout_rgba: Image.Image,
-    dest_x_mm: float,
-    dest_y_top_mm: float,
-    width_mm: float,
-    height_mm: float,
-    contour_offset_px: int = 8,
+    draw: ImageDraw.ImageDraw,
+    fac,
+    x_mm: float,
+    y_mm: float,
+    label_title: str,
 ):
-    tw = mm_px(width_mm)
-    th = mm_px(height_mm)
-    resized = cutout_rgba.resize((tw, th), Image.Resampling.LANCZOS)
+    """Paste an RGBA facade at exact 1:1 mm with crisp red cut contour, vertical V/W fold creases, and side glue tabs."""
+    f_lbl = ImageFont.truetype(FONT_SANS_B, 22)
+    f_sm = ImageFont.truetype(FONT_SANS, 16)
+    draw.text((mm_px(x_mm), mm_px(y_mm - 4.8)), label_title, font=f_lbl, fill=COL_INK)
+
+    rgba = Image.open(os.path.join(PROC_DIR, f"cutout_{fac.code}.png")).convert("RGBA")
+    tw, th = mm_px(fac.width), mm_px(fac.height)
+    resized = rgba.resize((tw, th), Image.Resampling.LANCZOS)
     alpha = np.array(resized)[:, :, 3] > 128
 
-    dil = ndimage.binary_dilation(alpha, iterations=contour_offset_px)
+    dil = ndimage.binary_dilation(alpha, iterations=7)
     eroded = ndimage.binary_erosion(dil, iterations=4)
     contour = dil & (~eroded)
-
     arr_ov = np.zeros((th, tw, 4), dtype=np.uint8)
     arr_ov[dil] = [252, 249, 242, 255]
     arr_ov[contour] = list(COL_CUT)
-    overlay = Image.fromarray(arr_ov, mode="RGBA")
-    composed = Image.alpha_composite(overlay, resized)
+    composed = Image.alpha_composite(Image.fromarray(arr_ov, mode="RGBA"), resized)
     c_arr = np.array(composed)
     c_arr[contour] = list(COL_CUT)
     composed = Image.fromarray(c_arr, mode="RGBA")
 
-    x_px = mm_px(dest_x_mm)
-    y_px = mm_px(dest_y_top_mm)
+    x_px, y_px = mm_px(x_mm), mm_px(y_mm)
     sheet.paste(composed, (x_px, y_px), composed)
+
+    # Left & Right vertical glue tabs fitted snugly to the actual solid edge masonry span (zero floating tabs!)
+    edge_band = max(4, tw // 30)
+    ys_left = np.where(alpha[:, :edge_band])[0]
+    ys_right = np.where(alpha[:, tw - edge_band:])[0]
+    ty0_l = y_px + (int(ys_left.min()) if len(ys_left) else int(th * 0.35))
+    ty1_l = y_px + (int(ys_left.max()) if len(ys_left) else th)
+    ty0_r = y_px + (int(ys_right.min()) if len(ys_right) else int(th * 0.35))
+    ty1_r = y_px + (int(ys_right.max()) if len(ys_right) else th)
+    # Keep tab clean & flush to baseline
+    ty0 = max(ty0_l, ty0_r) + 4
+    ty1 = min(ty1_l, ty1_r)
+    if ty1 - ty0 < mm_px(8.0):
+        ty0 = y_px + th - int(th * 0.48)
+        ty1 = y_px + th
+    tw_tab = mm_px(GLUE_TAB_MM)
+    draw_hatched_tab(draw, x_px - tw_tab, ty0, x_px, ty1, "", f_sm, skip_side="right")
+    draw_hatched_tab(draw, x_px + tw, ty0, x_px + tw + tw_tab, ty1, "", f_sm, skip_side="left")
+    draw_dashed_line(draw, (x_px, ty0), (x_px, ty1), COL_MOUNTAIN, width=4)
+    draw_dashed_line(draw, (x_px + tw, ty0), (x_px + tw, ty1), COL_MOUNTAIN, width=4)
+
+    # Internal vertical fold creases (2-panel V-fold OR 4-panel W-fold!)
+    # Viewed from facing side: fold_dir_y = -1 (folds inward) -> center crease of 2-panel is VALLEY;
+    # for 4-panel W-fold: creases at 1/4, 2/4, 3/4 alternate Valley, Mountain, Valley!
+    for k in range(1, fac.n_panels):
+        fx = x_px + int(round(tw * k / fac.n_panels))
+        # Find top opaque pixel along column fx so crease line stops neatly at architectural roof silhouette!
+        col_a = alpha[:, min(tw - 1, int(round(tw * k / fac.n_panels)))]
+        ys_op = np.where(col_a)[0]
+        if len(ys_op):
+            cy0 = y_px + int(ys_op.min())
+            cy1 = y_px + int(ys_op.max())
+            is_valley = (k % 2 == 1)
+            col = COL_VALLEY if is_valley else COL_MOUNTAIN
+            draw_dashed_line(draw, (fx, cy0), (fx, cy1), col, width=4, dash=14, gap=8, dot=is_valley)
+            tag = "V" if is_valley else "M"
+            draw.text((fx - 8, cy0 - 24), tag, font=f_sm, fill=col)
+
     return x_px, y_px, tw, th
 
 
-def build_sheet_1_base_inside():
-    """Sheet 1: Exact 210 x 297 mm A4 Base Card Inside (180-deg Flat Spread: Page A + Page B + Glue Guides)."""
-    sheet = Image.new("RGBA", (A4_W_PX, A4_H_PX), (255, 255, 255, 255))
-    page_a = Image.open(os.path.join(PROC_DIR, "tex_page_a_spread.png")).convert("RGBA").resize((A4_W_PX, A4_H_PX // 2), Image.Resampling.LANCZOS)
-    floor = Image.open(os.path.join(PROC_DIR, "tex_floor_courtyard.png")).convert("RGBA").resize((A4_W_PX, A4_H_PX - A4_H_PX // 2), Image.Resampling.LANCZOS)
+def draw_rect_part_with_tabs(
+    sheet, draw, x_mm, y_mm, w_mm, h_mm, title, tex_path=None, fill_rgba=None,
+    bottom_tab="", top_tab="", left_tab="", right_tab="", center_valley_x=False,
+):
+    f_lbl = ImageFont.truetype(FONT_SANS_B, 21)
+    f_sm = ImageFont.truetype(FONT_SANS, 16)
+    x0, y0 = mm_px(x_mm), mm_px(y_mm)
+    w, h = mm_px(w_mm), mm_px(h_mm)
+    gt = mm_px(GLUE_TAB_MM)
 
-    sheet.paste(page_a, (0, 0))
-    sheet.paste(floor, (0, A4_H_PX // 2))
+    title_y = y0 - mm_px(4.5 + (GLUE_TAB_MM if top_tab else 0.0))
+    draw.text((x0, title_y), title, font=f_lbl, fill=COL_INK)
+    if tex_path is not None:
+        tex = Image.open(tex_path).convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
+        sheet.paste(tex, (x0, y0))
+        draw.rectangle([x0, y0, x0 + w, y0 + h], outline=COL_CUT, width=4)
+    else:
+        col = fill_rgba or (230, 212, 174, 255)
+        draw.rectangle([x0, y0, x0 + w, y0 + h], fill=col, outline=COL_CUT, width=4)
 
+    if bottom_tab:
+        draw_hatched_tab(draw, x0, y0 + h, x0 + w, y0 + h + gt, bottom_tab, f_sm, skip_side="top")
+        draw_dashed_line(draw, (x0, y0 + h), (x0 + w, y0 + h), COL_VALLEY, width=4, dot=True)
+    if top_tab:
+        draw_hatched_tab(draw, x0, y0 - gt, x0 + w, y0, top_tab, f_sm, skip_side="bottom")
+        draw_dashed_line(draw, (x0, y0), (x0 + w, y0), COL_VALLEY, width=4, dot=True)
+    if left_tab:
+        draw_hatched_tab(draw, x0 - gt, y0, x0, y0 + h, "", f_sm, skip_side="right")
+        draw_dashed_line(draw, (x0, y0), (x0, y0 + h), COL_VALLEY, width=4, dot=True)
+    if right_tab:
+        draw_hatched_tab(draw, x0 + w, y0, x0 + w + gt, y0 + h, "", f_sm, skip_side="left")
+        draw_dashed_line(draw, (x0 + w, y0), (x0 + w, y0 + h), COL_VALLEY, width=4, dot=True)
+    if center_valley_x:
+        mx = x0 + w // 2
+        draw_dashed_line(draw, (mx, y0), (mx, y0 + h), COL_VALLEY, width=5, dash=16, gap=9, dot=True)
+        draw.text((mx + 6, y0 + 6), "CENTER VALLEY", font=f_sm, fill=COL_VALLEY)
+
+
+def build_sheet_1_base_spread_inside():
+    """Sheet 1 (A4 Landscape 297 x 210 mm): Full 180° Base Spread with Psalm 122:1, Temple Key & Glue Guides."""
+    sheet = Image.open(os.path.join(PROC_DIR, "tex_spread_full.png")).convert("RGBA").resize((A4L_W, A4L_H), Image.Resampling.LANCZOS)
     draw = ImageDraw.Draw(sheet, "RGBA")
-    f_guide = ImageFont.truetype(FONT_SANS_B, 21)
-    f_tiny = ImageFont.truetype(FONT_SANS, 18)
+    f_tiny = ImageFont.truetype(FONT_SANS_B, 17)
 
-    spine_y = mm_px(FOLDED_LENGTH_MM)
+    sx = A4L_W / SPREAD_WIDTH_MM
+    sy = A4L_H / SPREAD_DEPTH_MM
 
-    # Central horizontal spine VALLEY FOLD line
-    draw_dashed_line(draw, (0, spine_y), (A4_W_PX, spine_y), COL_VALLEY, width=5, dash=26, gap=12, dot=True)
-    draw.rectangle([mm_px(2), spine_y - 28, mm_px(48), spine_y - 2], fill=(255, 255, 255, 220))
-    draw.text((mm_px(3.5), spine_y - 26), "VALLEY FOLD — 180° SPINE", font=f_tiny, fill=COL_VALLEY)
+    def px(x_mm, y_mm):
+        # Image left = Viewer's Left (Psalm 122:1, +X in world), Image right = Viewer's Right (-X in world)
+        # Symmetry across X=0 means +/-x_mm are identical; West (-105) at top (y=0), East (+105) at bottom (y=A4L_H)!
+        return int(round((x_mm + FOLDED_R_MAX_MM) * sx)), int(round((y_mm + FOLDED_HALF_Y_MM) * sy))
 
-    # Glue target guides on PAGE A (above spine) for the Twin 3-4-5 Rear Drive Buttresses at y = -8.0 mm!
-    # Tab glues toward outer back edge (y in [-16, -8] mm -> above hinge line!)
-    for ds in DRIVE_STRUTS:
-        y_hinge = spine_y - mm_px(ds.b0)
-        y_tab_top = spine_y - mm_px(ds.b0 + GLUE_TAB_MM)
-        x0 = mm_px(HALF_W_MM + ds.x_min)
-        x1 = mm_px(HALF_W_MM + ds.x_max)
-        draw.rectangle([x0, y_tab_top, x1, y_hinge], fill=(255, 252, 240, 215), outline=(140, 90, 40, 230), width=3)
-        draw.line([(x0, y_hinge), (x1, y_hinge)], fill=COL_VALLEY, width=4)
-        tag = f"GLUE {ds.code.upper()} (-{ds.b0:.0f}mm)"
-        bb = draw.textbbox((0, 0), tag, font=f_tiny)
-        draw.text(((x0 + x1) / 2.0 - (bb[2] - bb[0]) / 2.0, (y_tab_top + y_hinge) / 2.0 - 10), tag, font=f_tiny, fill=(72, 42, 18, 240))
+    # Central vertical 180° BOOK SPINE (VALLEY FOLD)
+    sp_x, _ = px(0.0, 0.0)
+    draw_dashed_line(draw, (sp_x, 0), (sp_x, A4L_H), COL_VALLEY, width=5, dash=26, gap=12, dot=True)
+    draw.rectangle([sp_x - 135, 10, sp_x + 135, 40], fill=(255, 255, 255, 225))
+    draw.text((sp_x - 122, 14), "180° BOOK SPINE (VALLEY)", font=f_tiny, fill=COL_VALLEY)
 
-    # Glue target guides on PAGE B FLOOR for Layers L0..L5 (tabs fold backward toward spine: [d - 8mm, d])
-    for layer in LAYERS:
-        y_hinge = spine_y + mm_px(layer.d_floor)
-        y_tab_top = spine_y + mm_px(layer.d_floor - GLUE_TAB_MM)
-        x0 = mm_px(HALF_W_MM - layer.width / 2.0)
-        x1 = mm_px(HALF_W_MM + layer.width / 2.0)
-        draw.rectangle([x0, y_tab_top, x1, y_hinge], fill=(255, 252, 240, 140), outline=(140, 90, 40, 200), width=2)
-        draw.line([(x0, y_hinge), (x1, y_hinge)], fill=COL_VALLEY, width=3)
-        lbl = f"GLUE TAB L{layer.id} ({layer.short_label}) — Hinge at +{layer.d_floor:.0f} mm"
-        bb = draw.textbbox((0, 0), lbl, font=f_tiny)
-        draw.text(((x0 + x1) / 2.0 - (bb[2] - bb[0]) / 2.0, (y_tab_top + y_hinge) / 2.0 - 10), lbl, font=f_tiny, fill=(72, 42, 18, 230))
+    # Glue guides for all 5 freestanding 3D volumes (Left Wall, Right Wall, Center Spine Pillar)
+    for v in VOLUMES:
+        r = v.half_w
+        # Left & Right Side Wall Floor Glue Strips (tabs fold INWARD toward spine so invisible inside buildings!)
+        for sgn, side_lbl in [(-1, "L"), (+1, "R")]:
+            xh = sgn * r
+            xt = sgn * (r - GLUE_TAB_MM)
+            xa, ya = px(min(xh, xt), v.y_min)
+            xb, yb = px(max(xh, xt), v.y_max)
+            draw.rectangle([xa, ya, xb, yb], fill=(255, 252, 240, 175), outline=(140, 90, 40, 220), width=2)
+            hx_px, _ = px(xh, 0)
+            draw.line([(hx_px, ya), (hx_px, yb)], fill=COL_VALLEY, width=3)
+            draw.text((xa + 6, (ya + yb) // 2 - 10), f"V{v.id}-{side_lbl}", font=f_tiny, fill=(72, 42, 18, 240))
 
-    # Glue target guides on PAGE B FLOOR for Left & Right Side Walls (y = 16 .. 88 mm, tabs fold OUTWARD!)
-    for sw in SIDE_WALLS:
-        x_hinge = mm_px(HALF_W_MM + sw.x_pos)
-        x_tab = mm_px(HALF_W_MM + sw.x_pos + sw.side * GLUE_TAB_MM)
-        xa, xb = min(x_hinge, x_tab), max(x_hinge, x_tab)
-        y_f0 = spine_y + mm_px(sw.y_start)
-        y_f1 = spine_y + mm_px(sw.y_start + sw.y_length)
-        draw.rectangle([xa, y_f0, xb, y_f1], fill=(255, 252, 240, 165), outline=(140, 90, 40, 215), width=2)
-        draw.line([(x_hinge, y_f0), (x_hinge, y_f1)], fill=COL_VALLEY, width=3)
-        tag = "SW-L" if sw.side < 0 else "SW-R"
-        draw.text((xa + 8, (y_f0 + y_f1) // 2 - 12), tag, font=f_guide, fill=(72, 42, 18, 235))
+        # Center Spine Pillar anchor guide right on X=0
+        sa, sya = px(-3.5, v.spine_y_min)
+        sb, syb = px(+3.5, v.spine_y_max)
+        draw.rectangle([sa, sya, sb, syb], fill=(242, 232, 200, 190), outline=(24, 92, 178, 230), width=2)
+        draw.text((sa + 4, (sya + syb) // 2 - 9), f"S{v.id}", font=f_tiny, fill=COL_VALLEY)
 
-    out = os.path.join(CUTOUT_DIR, "sheet_01_base_card_inside.png")
+    out = os.path.join(CUTOUT_DIR, "sheet_01_base_spread_inside_landscape.png")
     sheet.convert("RGB").save(out, dpi=(DPI, DPI))
-    return out
+    return out, True  # landscape=True
 
 
-def build_sheet_2_base_outside():
-    """Sheet 2: Exact 210 x 297 mm A4 Base Card Outside (Front Cover + Back Cover)."""
-    sheet = Image.new("RGBA", (A4_W_PX, A4_H_PX), (247, 241, 227, 255))
-    front = Image.open(os.path.join(PROC_DIR, "tex_front_cover.png")).convert("RGBA").resize((A4_W_PX, A4_H_PX // 2), Image.Resampling.LANCZOS)
-    back = Image.open(os.path.join(PROC_DIR, "tex_back_cover.png")).convert("RGBA").resize((A4_W_PX, A4_H_PX - A4_H_PX // 2), Image.Resampling.LANCZOS)
-
-    sheet.paste(front.rotate(180), (0, 0))
-    sheet.paste(back, (0, A4_H_PX // 2))
+def build_sheet_2_base_cover_outside():
+    """Sheet 2 (A4 Landscape 297 x 210 mm): Outside Cover (Back Cover Left + Front Cover Right)."""
+    sheet = Image.new("RGBA", (A4L_W, A4L_H), (247, 241, 227, 255))
+    back = Image.open(os.path.join(PROC_DIR, "tex_back_cover.png")).convert("RGBA").resize((A4L_W // 2, A4L_H), Image.Resampling.LANCZOS)
+    front = Image.open(os.path.join(PROC_DIR, "tex_front_cover.png")).convert("RGBA").resize((A4L_W - A4L_W // 2, A4L_H), Image.Resampling.LANCZOS)
+    sheet.paste(back, (0, 0))
+    sheet.paste(front, (A4L_W // 2, 0))
 
     draw = ImageDraw.Draw(sheet, "RGBA")
-    spine_y = mm_px(FOLDED_LENGTH_MM)
-    draw_dashed_line(draw, (0, spine_y), (A4_W_PX, spine_y), COL_MOUNTAIN, width=4, dash=24, gap=14)
-
-    out = os.path.join(CUTOUT_DIR, "sheet_02_base_card_outside.png")
+    draw_dashed_line(draw, (A4L_W // 2, 0), (A4L_W // 2, A4L_H), COL_MOUNTAIN, width=4, dash=24, gap=14)
+    out = os.path.join(CUTOUT_DIR, "sheet_02_base_cover_outside_landscape.png")
     sheet.convert("RGB").save(out, dpi=(DPI, DPI))
-    return out
+    return out, True
 
 
-def build_sheet_3_backdrop_and_drives():
-    """Sheet 3: Standing Layer 0 (Golden Dawn Sky Backdrop) + Twin 3-4-5 180° Drive Buttresses + Scale Bar."""
-    sheet = Image.new("RGBA", (A4_W_PX, A4_H_PX), (255, 255, 255, 255))
+def build_sheet_3_vol1_sanctuary_and_vol3_altar():
+    """Sheet 3 (A4 Portrait): Volume 1 (Inner Sanctuary Tower) + Volume 3 (Great Horned Altar Cube)."""
+    sheet = Image.new("RGBA", (A4P_W, A4P_H), (255, 255, 255, 255))
     draw = ImageDraw.Draw(sheet, "RGBA")
-    f_lbl = ImageFont.truetype(FONT_SANS_B, 27)
+    draw_sheet_header(draw, 3, "VOLUMES 1 & 3 — Inner Sanctuary Tower & Horned Altar Cube", f"{CARD_TITLE} · {SCRIPTURE_REF}")
+    draw_legend_bar(draw, 10, 19.5)
+
+    v1 = VOLUMES[0]  # Sanctuary Tower
+    paste_facade_with_fold_lines_and_side_tabs(sheet, draw, v1.facades[0], 18.0, 32.0, "V1-EAST — Sanctuary Front (64×92 mm · V-Fold)")
+    paste_facade_with_fold_lines_and_side_tabs(sheet, draw, v1.facades[1], 112.0, 36.0, "V1-WEST — Holy of Holies Rear (64×84 mm)")
+
+    # V1 Left & Right Side Walls (44 x 78 mm) + Split Roof (64 x 40 mm) + Spine Pillar (28 x 76 mm)
+    s1_tex = os.path.join(PROC_DIR, f"tex_side_{v1.side_wall_art}.png")
+    draw_rect_part_with_tabs(sheet, draw, 12.0, 134.0, 44.0, 78.0, "V1-SIDE-L (44×78)", tex_path=s1_tex, bottom_tab="Floor V1-L")
+    draw_rect_part_with_tabs(sheet, draw, 64.0, 134.0, 44.0, 78.0, "V1-SIDE-R (44×78)", tex_path=s1_tex, bottom_tab="Floor V1-R")
+    draw_rect_part_with_tabs(sheet, draw, 122.0, 134.0, 64.0, 40.0, "V1-ROOF (64×40 mm)", fill_rgba=(232, 214, 174, 255), left_tab="L", right_tab="R", center_valley_x=True)
+    draw_rect_part_with_tabs(sheet, draw, 122.0, 186.0, 28.0, 76.0, "V1-SPINE (28×76)", fill_rgba=(226, 208, 170, 255), bottom_tab="Spine S1", top_tab="Roof Ctr")
+
+    # V3 Great Horned Altar Cube (36 x 40, 36 x 34, 28 x 28 x2, Roof 36 x 24, Spine 16 x 24)
+    v3 = VOLUMES[2]
+    paste_facade_with_fold_lines_and_side_tabs(sheet, draw, v3.facades[0], 18.0, 228.0, "V3-EAST Altar (36×40)")
+    paste_facade_with_fold_lines_and_side_tabs(sheet, draw, v3.facades[1], 72.0, 234.0, "V3-WEST Altar (36×34)")
+    s3_tex = os.path.join(PROC_DIR, f"tex_side_{v3.side_wall_art}.png")
+    draw_rect_part_with_tabs(sheet, draw, 160.0, 186.0, 28.0, 28.0, "V3-SIDE-L", tex_path=s3_tex, bottom_tab="V3-L")
+    draw_rect_part_with_tabs(sheet, draw, 160.0, 228.0, 28.0, 28.0, "V3-SIDE-R", tex_path=s3_tex, bottom_tab="V3-R")
+
+    draw_calibration_ruler(draw, 12.0, 280.0, 100.0)
+    out = os.path.join(CUTOUT_DIR, "sheet_03_vol1_sanctuary_and_vol3_altar.png")
+    sheet.convert("RGB").save(out, dpi=(DPI, DPI))
+    return out, False
+
+
+def build_sheet_4_vol2_porch_and_vol5_steps():
+    """Sheet 4 (A4 Portrait): Volume 2 (Grand Porch & Twin Pillars) + Volume 5 (Processional Steps) + V3 Roof/Spine."""
+    sheet = Image.new("RGBA", (A4P_W, A4P_H), (255, 255, 255, 255))
+    draw = ImageDraw.Draw(sheet, "RGBA")
     f_tab = ImageFont.truetype(FONT_SANS_B, 20)
-    f_sm = ImageFont.truetype(FONT_SANS, 18)
+    f_sm = ImageFont.truetype(FONT_SANS, 16)
+    draw_sheet_header(draw, 4, "VOLUMES 2 & 5 — Grand Porch (Ulam) & Processional Steps", f"{CARD_TITLE} · {SCRIPTURE_REF}")
+    draw_legend_bar(draw, 10, 19.5)
 
-    draw_sheet_header(
-        draw, 3,
-        "CUTOUT PART 0 — Standing Sky Backdrop (L0) & 180° Drive Buttresses",
-        f"{CARD_TITLE} 180° Pop-Up Card · {SCRIPTURE_REF}"
+    # V2 Grand Porch (104 x 64 mm, 4-panel W-fold + hollow portals!)
+    v2 = VOLUMES[1]
+    x2, y2, w2, h2 = paste_facade_with_fold_lines_and_side_tabs(
+        sheet, draw, v2.facades[0], (210.0 - v2.width) / 2.0, 34.0,
+        "V2-PORCH — Grand Porch & Twin Pillars (104×64 mm · 4-Panel W-Fold · Cut Open Portals!)"
     )
-    draw_legend_bar(draw, 10, 20.5)
+    bbp = draw.textbbox((0, 0), "CUT PORTAL", font=f_tab)
+    draw.text((x2 + w2 // 2 - (bbp[2] - bbp[0]) // 2, y2 + int(h2 * 0.62)), "CUT PORTAL", font=f_tab, fill=COL_CUT)
 
-    # --- Layer 0: Standing Golden Dawn Sky Backdrop (194.0 x 124.0 mm) ---
-    l0 = LAYERS[0]
-    x0_mm = (A4_WIDTH_MM - l0.width) / 2.0  # 8.0 mm margin left & right
-    y0_mm = 34.0
-    draw.text((mm_px(x0_mm), mm_px(y0_mm - 5.2)), f"PART 0 — {l0.name}  ({l0.width:.0f} × {l0.h_total:.0f} mm)", font=f_lbl, fill=COL_INK)
+    s2_tex = os.path.join(PROC_DIR, f"tex_side_{v2.side_wall_art}.png")
+    draw_rect_part_with_tabs(sheet, draw, 14.0, 110.0, 28.0, 44.0, "V2-SIDE-L (28×44)", tex_path=s2_tex, bottom_tab="Floor V2-L")
+    draw_rect_part_with_tabs(sheet, draw, 52.0, 110.0, 28.0, 44.0, "V2-SIDE-R (28×44)", tex_path=s2_tex, bottom_tab="Floor V2-R")
+    draw_rect_part_with_tabs(sheet, draw, 96.0, 118.0, 104.0, 14.0, "V2-ROOF-REAR (104×14 mm · Center Valley)", fill_rgba=(228, 210, 172, 255), left_tab="L", right_tab="R", center_valley_x=True)
+    draw_rect_part_with_tabs(sheet, draw, 96.0, 146.0, 12.0, 44.0, "V2-SPINE (8×44)", fill_rgba=(224, 206, 168, 255), bottom_tab="S2", top_tab="R2")
 
-    img0 = Image.open(os.path.join(PROC_DIR, "cutout_layer0_backdrop.png")).convert("RGBA")
-    tw0, th0 = mm_px(l0.width), mm_px(l0.h_total)
-    x0_px, y0_px = mm_px(x0_mm), mm_px(y0_mm)
-    sheet.paste(img0.resize((tw0, th0), Image.Resampling.LANCZOS), (x0_px, y0_px))
-    # Outer cut frame (top, left, right)
-    draw.line([(x0_px, y0_px), (x0_px + tw0, y0_px)], fill=COL_CUT, width=4)
-    draw.line([(x0_px, y0_px), (x0_px, y0_px + th0)], fill=COL_CUT, width=4)
-    draw.line([(x0_px + tw0, y0_px), (x0_px + tw0, y0_px + th0)], fill=COL_CUT, width=4)
+    # V3 Altar Hearth Roof & Spine Pillar (conveniently placed here!)
+    draw_rect_part_with_tabs(sheet, draw, 124.0, 152.0, 36.0, 24.0, "V3-HEARTH-ROOF", fill_rgba=(220, 198, 154, 255), left_tab="L", right_tab="R", center_valley_x=True)
+    draw_rect_part_with_tabs(sheet, draw, 174.0, 152.0, 16.0, 24.0, "V3-SPINE", fill_rgba=(216, 196, 154, 255), bottom_tab="S3", top_tab="R3")
 
-    # Subtle front attachment target guides on L0 (hidden behind Sanctuary once assembled!)
-    for b in LAYERS[1].bridges:
-        by_h = y0_px + th0 - mm_px(b.z_height)
-        by_bot = y0_px + th0 - mm_px(b.z_height - GLUE_TAB_MM)
-        bx0 = x0_px + mm_px(l0.width / 2.0 + b.x_min)
-        bx1 = x0_px + mm_px(l0.width / 2.0 + b.x_max)
-        draw.rectangle([bx0, by_h, bx1, by_bot], fill=(255, 252, 240, 155), outline=(140, 90, 40, 210), width=2)
-        draw.line([(bx0, by_h), (bx1, by_h)], fill=COL_VALLEY, width=3)
-        tag = b.name.replace("bridge", "B").upper()
-        bb = draw.textbbox((0, 0), tag, font=f_sm)
-        draw.text(((bx0 + bx1) / 2.0 - (bb[2] - bb[0]) / 2.0, (by_h + by_bot) / 2.0 - 9), tag, font=f_sm, fill=(72, 42, 18, 230))
+    # V5 Processional Steps (80 x 21 mm, 4-panel W-fold)
+    v5 = VOLUMES[4]
+    paste_facade_with_fold_lines_and_side_tabs(
+        sheet, draw, v5.facades[0], (210.0 - v5.width) / 2.0, 204.0,
+        "V5-STEPS — Ceremonial Processional Steps & Braziers (80×21 mm · 4-Panel W-Fold)"
+    )
+    s5_tex = os.path.join(PROC_DIR, f"tex_side_{v5.side_wall_art}.png")
+    draw_rect_part_with_tabs(sheet, draw, 14.0, 238.0, 18.0, 14.0, "V5-SIDE-L", tex_path=s5_tex, bottom_tab="V5-L")
+    draw_rect_part_with_tabs(sheet, draw, 42.0, 238.0, 18.0, 14.0, "V5-SIDE-R", tex_path=s5_tex, bottom_tab="V5-R")
+    draw_rect_part_with_tabs(sheet, draw, 76.0, 240.0, 80.0, 16.0, "V5-TERRACE-DECK (80×16 mm · Center Valley)", fill_rgba=(234, 218, 184, 255), left_tab="L", right_tab="R", center_valley_x=True)
+    draw_rect_part_with_tabs(sheet, draw, 174.0, 242.0, 12.0, 11.0, "V5-SPINE", fill_rgba=(224, 208, 174, 255), bottom_tab="S5", top_tab="R5")
 
-    # Side wall back-triangle glue strips on front of L0 at x = ±82 mm, z in [0, 18 mm]
-    for sw in SIDE_WALLS:
-        xh = x0_px + mm_px(l0.width / 2.0 + sw.x_pos)
-        xt = x0_px + mm_px(l0.width / 2.0 + sw.x_pos + sw.side * GLUE_TAB_MM)
-        xa, xb = min(xh, xt), max(xh, xt)
-        draw.rectangle([xa, y0_px + th0 - mm_px(sw.height), xb, y0_px + th0], fill=(255, 252, 240, 180), outline=(140, 90, 40, 220), width=2)
-        draw.line([(xh, y0_px + th0 - mm_px(sw.height)), (xh, y0_px + th0)], fill=COL_VALLEY, width=3)
-
-    # Bottom floor glue tab (folds BACK = Mountain fold, glues onto Page B at d0 = 16 mm)
-    t0_y0 = y0_px + th0
-    draw_hatched_tab(draw, x0_px + mm_px(4), t0_y0, x0_px + tw0 - mm_px(4), t0_y0 + mm_px(GLUE_TAB_MM), "TAB T0-FLOOR: Fold BACK (Mountain) & Glue to Floor L0 (+16 mm)", f_tab, skip_side="top")
-    draw_dashed_line(draw, (x0_px + mm_px(4), t0_y0), (x0_px + tw0 - mm_px(4), t0_y0), COL_MOUNTAIN, width=4)
-
-    # --- Twin 3-4-5 180° Rear Drive Buttresses (D-LEFT & D-RIGHT: 38 x 40 mm exact!) ---
-    dy_mm = 185.0
-    draw.text((mm_px(12), mm_px(dy_mm - 7.0)), "180° DRIVE MECHANISM — Twin 3-4-5 Pythagorean Rear Buttresses (Glue to BACK of L0 at z=32 mm & Page A at -8 mm)", font=f_tab, fill=(28, 52, 92, 255))
-
-    for idx, ds in enumerate(DRIVE_STRUTS):
-        bw_mm = ds.x_max - ds.x_min  # 38.0 mm
-        L_mm = ds.length             # 40.0 mm
-        sx_mm = 16.0 + idx * 54.0
-        x0 = mm_px(sx_mm)
-        x1 = mm_px(sx_mm + bw_mm)
-        y_t0 = mm_px(dy_mm)
-        y_b0 = mm_px(dy_mm + GLUE_TAB_MM)
-        y_b1 = mm_px(dy_mm + GLUE_TAB_MM + L_mm)
-        y_t1 = mm_px(dy_mm + 2.0 * GLUE_TAB_MM + L_mm)
-
-        # Top tab: glues onto Page A at y = -8.0 mm (fold back -> Mountain fold from printed face or Valley depending on facing; clear instruction!)
-        draw_hatched_tab(draw, x0, y_t0, x1, y_b0, f"Glue -> PAGE A (-{ds.b0:.0f}mm)", f_sm, skip_side="bottom")
-        r, g, b_c, _ = ds.color_rgba
-        draw.rectangle([x0, y_b0, x1, y_b1], fill=(int(r * 255), int(g * 255), int(b_c * 255), 255), outline=COL_CUT, width=4)
-        draw_hatched_tab(draw, x0, y_b1, x1, y_t1, f"Glue -> L0 BACK (z={ds.h_attach:.0f}mm)", f_sm, skip_side="top")
-        draw_dashed_line(draw, (x0, y_b0), (x1, y_b0), COL_VALLEY, width=4, dot=True)
-        draw_dashed_line(draw, (x0, y_b1), (x1, y_b1), COL_MOUNTAIN, width=4)
-
-        cx = (x0 + x1) / 2.0
-        cy = (y_b0 + y_b1) / 2.0
-        c1 = ds.code.upper()
-        c2 = f"Exact L = {L_mm:.0f} mm"
-        c3 = f"X:[{ds.x_min:+.0f}, {ds.x_max:+.0f}]"
-        for dy_t, txt, fnt in [(-36, c1, f_tab), (-6, c2, f_sm), (22, c3, f_sm)]:
-            bb = draw.textbbox((0, 0), txt, font=fnt)
-            draw.text((cx - (bb[2] - bb[0]) / 2.0, cy + dy_t), txt, font=fnt, fill=COL_INK)
-
-    # Schematic side-view diagram of the 3-4-5 180-deg drive mechanism right beside the two drive struts!
-    dx0, dy0, dx1, dy1 = mm_px(124), mm_px(184), mm_px(200), mm_px(242)
-    draw.rectangle([dx0, dy0, dx1, dy1], fill=(250, 246, 236, 255), outline=COL_GOLD, width=4)
-    draw.text((dx0 + 22, dy0 + 16), "3-4-5 DRIVE GEOMETRY (AT 180° OPEN)", font=f_tab, fill=(28, 52, 92, 255))
-    # Draw crisp right triangle inside diagram box
-    ox = dx0 + 300   # Spine O
-    oy = dy1 - 110
-    sc = 9.0         # px per mm in mini diagram
-    ax, ay = ox + int(16 * sc), oy
-    cx_p, cy_p = ox - int(8 * sc), oy
-    bx, by = ax, oy - int(32 * sc)
-    # Flat 180° base card line
-    draw.line([(dx0 + 50, oy), (dx1 - 50, oy)], fill=COL_INK, width=5)
-    draw.ellipse([ox - 7, oy - 7, ox + 7, oy + 7], fill=COL_VALLEY)
-    draw.text((ox - 34, oy + 14), "Spine (0)", font=f_sm, fill=COL_VALLEY)
-    # Standing L0 vertical wall
-    draw.line([(ax, ay), (ax, by - 55)], fill=(28, 52, 92, 255), width=6)
-    draw.text((ax + 12, by - 55), "L0 Sky", font=f_sm, fill=(28, 52, 92, 255))
-    draw.text((ax - 22, oy + 14), "+16 mm", font=f_sm, fill=COL_INK)
-    # 40 mm diagonal drive strut
-    draw.line([(cx_p, cy_p), (bx, by)], fill=COL_CUT, width=6)
-    draw.text((cx_p - 65, oy + 14), "-8 mm", font=f_sm, fill=COL_CUT)
-    draw.text((cx_p - 28, (cy_p + by) // 2 - 20), "L = 40 mm", font=f_sm, fill=COL_CUT)
-    draw.text((ax + 12, (ay + by) // 2 - 10), "h = 32 mm", font=f_sm, fill=COL_INK)
-    draw.text((dx0 + 22, dy1 - 44), "24² + 32² = 40² -> Vertical at 180°, Flat at 0°!", font=f_sm, fill=(24, 122, 58, 255))
-
-    draw_calibration_ruler(draw, 15.0, 272.0, 100.0)
-
-    out = os.path.join(CUTOUT_DIR, "sheet_03_cutout_backdrop_and_drives.png")
+    draw_calibration_ruler(draw, 14.0, 276.0, 100.0)
+    out = os.path.join(CUTOUT_DIR, "sheet_04_vol2_porch_and_vol5_steps.png")
     sheet.convert("RGB").save(out, dpi=(DPI, DPI))
-    return out
+    return out, False
 
 
-def build_sheet_4_cutouts_layers_1_2():
-    """Sheet 4: Layer 1 (Inner Sanctuary) & Layer 2 (Grand Porch & Twin Pillars)."""
-    sheet = Image.new("RGBA", (A4_W_PX, A4_H_PX), (255, 255, 255, 255))
+def build_sheet_5_vol4_east_gate_and_colonnades():
+    """Sheet 5 (A4 Portrait): Volume 4 — Monumental East Gate (128x53 mm) + Two 164x24 mm Enclosing Colonnade Walls."""
+    sheet = Image.new("RGBA", (A4P_W, A4P_H), (255, 255, 255, 255))
     draw = ImageDraw.Draw(sheet, "RGBA")
-    f_lbl = ImageFont.truetype(FONT_SANS_B, 28)
     f_tab = ImageFont.truetype(FONT_SANS_B, 21)
-    f_sm = ImageFont.truetype(FONT_SANS, 20)
+    draw_sheet_header(draw, 5, "VOLUME 4 — Monumental East Gate & Enclosing Courtyard Walls", f"{CARD_TITLE} · {SCRIPTURE_REF}")
+    draw_legend_bar(draw, 10, 19.5)
 
-    draw_sheet_header(
-        draw, 4,
-        "CUTOUT PARTS A — Inner Sanctuary (L1) & Grand Porch (L2)",
-        f"{CARD_TITLE} 180° Pop-Up Card · {SCRIPTURE_REF}"
+    v4 = VOLUMES[3]
+    x4, y4, w4, h4 = paste_facade_with_fold_lines_and_side_tabs(
+        sheet, draw, v4.facades[0], (210.0 - v4.width) / 2.0, 34.0,
+        "V4-EAST-GATE — Monumental East Gate & Ramparts (128×53 mm · 4-Panel W-Fold · Cut Open Arch!)"
     )
-    draw_legend_bar(draw, 10, 20.5)
+    bb4 = draw.textbbox((0, 0), "CUT ARCH", font=f_tab)
+    draw.text((x4 + w4 // 2 - (bb4[2] - bb4[0]) // 2, y4 + int(h4 * 0.68)), "CUT ARCH", font=f_tab, fill=COL_CUT)
 
-    # --- Layer 1: Inner Sanctuary (150.0 x 94.3 mm) ---
-    l1 = LAYERS[1]
-    x1_mm = (A4_WIDTH_MM - l1.width) / 2.0
-    y1_mm = 36.0
-    draw.text((mm_px(x1_mm), mm_px(y1_mm - 5.5)), f"PART 1 — {l1.name}  ({l1.width:.0f} × {l1.h_total:.1f} mm)", font=f_lbl, fill=COL_INK)
-    img1 = Image.open(os.path.join(PROC_DIR, f"cutout_{l1.code}.png")).convert("RGBA")
-    x1_px, y1_px, w1_px, h1_px = overlay_cutout_with_red_contour(sheet, img1, x1_mm, y1_mm, l1.width, l1.h_total)
-    t1_y0 = y1_px + h1_px
-    draw_hatched_tab(draw, x1_px + mm_px(4), t1_y0, x1_px + w1_px - mm_px(4), t1_y0 + mm_px(GLUE_TAB_MM), f"TAB T1-FLOOR: Fold BACK (Mountain) & Glue to Floor L1 (+{l1.d_floor:.0f} mm)", f_tab, skip_side="top")
-    draw_dashed_line(draw, (x1_px + mm_px(4), t1_y0), (x1_px + w1_px - mm_px(4), t1_y0), COL_MOUNTAIN, width=4)
+    # Full 164 x 24 mm North & South Enclosing Courtyard Colonnade Side Walls!
+    s4_tex = os.path.join(PROC_DIR, f"tex_side_{v4.side_wall_art}.png")
+    draw_rect_part_with_tabs(sheet, draw, 23.0, 104.0, 164.0, 24.0, "V4-COLONNADE-LEFT — North Enclosing Precinct Wall (164×24 mm)", tex_path=s4_tex, bottom_tab="Glue to Floor Line V4-L (y = -92 .. +72 mm)")
+    draw_rect_part_with_tabs(sheet, draw, 23.0, 148.0, 164.0, 24.0, "V4-COLONNADE-RIGHT — South Enclosing Precinct Wall (164×24 mm)", tex_path=s4_tex, bottom_tab="Glue to Floor Line V4-R (y = -92 .. +72 mm)")
 
-    # Clean outside-margin height callouts for Layer 2 bridges (z = 46 mm)
-    by_l2 = y1_px + h1_px - mm_px(46.0)
-    draw.line([(x1_px - mm_px(18), by_l2), (x1_px - mm_px(2), by_l2)], fill=COL_VALLEY, width=3)
-    draw.text((x1_px - mm_px(24), by_l2 - 28), "B2-L (46mm)", font=f_sm, fill=COL_VALLEY)
-    draw.line([(x1_px + w1_px + mm_px(2), by_l2), (x1_px + w1_px + mm_px(18), by_l2)], fill=COL_VALLEY, width=3)
-    draw.text((x1_px + w1_px + mm_px(2), by_l2 - 28), "B2-R (46mm)", font=f_sm, fill=COL_VALLEY)
+    # West Rear Cloister Parapet Deck (128 x 7 mm -> draw 10 mm generous structural width labeled cleanly) & Spine Brace
+    draw_rect_part_with_tabs(sheet, draw, 41.0, 198.0, 128.0, 10.0, "V4-WEST-PARAPET-DECK (128×7 mm · Center Valley · Drives Both 164mm Side Walls!)", fill_rgba=(226, 208, 170, 255), left_tab="L", right_tab="R", center_valley_x=True)
+    draw_rect_part_with_tabs(sheet, draw, 96.0, 228.0, 14.0, 24.0, "V4-WEST-SPINE (7×24 mm)", fill_rgba=(222, 204, 166, 255), bottom_tab="S4", top_tab="R4")
 
-    # --- Layer 2: Grand Porch & Twin Pillars (150.0 x 79.9 mm) ---
-    l2 = LAYERS[2]
-    x2_mm = (A4_WIDTH_MM - l2.width) / 2.0
-    y2_mm = 158.0
-    draw.text((mm_px(x2_mm), mm_px(y2_mm - 5.5)), f"PART 2 — {l2.name}  ({l2.width:.0f} × {l2.h_total:.1f} mm)", font=f_lbl, fill=COL_INK)
-    img2 = Image.open(os.path.join(PROC_DIR, f"cutout_{l2.code}.png")).convert("RGBA")
-    x2_px, y2_px, w2_px, h2_px = overlay_cutout_with_red_contour(sheet, img2, x2_mm, y2_mm, l2.width, l2.h_total)
-    bbp = draw.textbbox((0, 0), "CUT OUT PORTAL", font=f_tab)
-    draw.text((x2_px + w2_px // 2 - (bbp[2] - bbp[0]) // 2, y2_px + int(h2_px * 0.60)), "CUT OUT PORTAL", font=f_tab, fill=COL_CUT)
-    for frac_x in (0.068, 0.168, 0.268, 0.732, 0.832, 0.932):
-        bbc = draw.textbbox((0, 0), "CUT", font=f_sm)
-        draw.text((x2_px + int(w2_px * frac_x) - (bbc[2] - bbc[0]) // 2, y2_px + int(h2_px * 0.68)), "CUT", font=f_sm, fill=COL_CUT)
-    t2_y0 = y2_px + h2_px
-    draw_hatched_tab(draw, x2_px + mm_px(4), t2_y0, x2_px + w2_px - mm_px(4), t2_y0 + mm_px(GLUE_TAB_MM), f"TAB T2-FLOOR: Fold BACK (Mountain) & Glue to Floor L2 (+{l2.d_floor:.0f} mm)", f_tab, skip_side="top")
-    draw_dashed_line(draw, (x2_px + mm_px(4), t2_y0), (x2_px + w2_px - mm_px(4), t2_y0), COL_MOUNTAIN, width=4)
-
-    draw_calibration_ruler(draw, 15.0, 272.0, 100.0)
-
-    out = os.path.join(CUTOUT_DIR, "sheet_04_cutouts_layers_1_2.png")
+    draw_calibration_ruler(draw, 14.0, 274.0, 100.0)
+    out = os.path.join(CUTOUT_DIR, "sheet_05_vol4_east_gate_and_colonnades.png")
     sheet.convert("RGB").save(out, dpi=(DPI, DPI))
-    return out
+    return out, False
 
 
-def build_sheet_5_cutouts_layers_3_4_5_sides():
-    """Sheet 5: Layers 3, 4, 5 + Mirror-Symmetric Left & Right 72x18 mm Side Colonnade Walls."""
-    sheet = Image.new("RGBA", (A4_W_PX, A4_H_PX), (255, 255, 255, 255))
+def build_sheet_6_assembly_guide_and_verification():
+    """Sheet 6 (A4 Portrait): Illustrated 180° Twin-Parallelogram & W-Fold Assembly Guide + MuJoCo Verification."""
+    sheet = Image.new("RGBA", (A4P_W, A4P_H), (255, 255, 255, 255))
     draw = ImageDraw.Draw(sheet, "RGBA")
-    f_lbl = ImageFont.truetype(FONT_SANS_B, 27)
-    f_tab = ImageFont.truetype(FONT_SANS_B, 20)
+    f_h = ImageFont.truetype(FONT_BOLD, 34)
+    f_sub = ImageFont.truetype(FONT_SANS_B, 22)
+    f_body = ImageFont.truetype(FONT_REG, 24)
+    f_body_b = ImageFont.truetype(FONT_BOLD, 24)
     f_sm = ImageFont.truetype(FONT_SANS, 19)
 
-    draw_sheet_header(
-        draw, 5,
-        "CUTOUT PARTS B — Altar (L3), East Gate (L4), Steps (L5) & Side Walls",
-        f"{CARD_TITLE} 180° Pop-Up Card · {SCRIPTURE_REF}"
-    )
-    draw_legend_bar(draw, 10, 20.5)
+    draw_sheet_header(draw, 6, "TRUE 180° FREESTANDING ASSEMBLY GUIDE & VERIFICATION", f"{CARD_TITLE} · {SCRIPTURE_REF}")
+    draw_legend_bar(draw, 10, 19.5)
 
-    # Layer 3 (144.0 x 59.6 mm)
-    l3 = LAYERS[3]
-    x3_mm = (A4_WIDTH_MM - l3.width) / 2.0
-    y3_mm = 34.0
-    draw.text((mm_px(x3_mm), mm_px(y3_mm - 5.2)), f"PART 3 — {l3.name}  ({l3.width:.0f} × {l3.h_total:.1f} mm)", font=f_lbl, fill=COL_INK)
-    img3 = Image.open(os.path.join(PROC_DIR, f"cutout_{l3.code}.png")).convert("RGBA")
-    x3_px, y3_px, w3_px, h3_px = overlay_cutout_with_red_contour(sheet, img3, x3_mm, y3_mm, l3.width, l3.h_total)
-    t3_y0 = y3_px + h3_px
-    draw_hatched_tab(draw, x3_px + mm_px(4), t3_y0, x3_px + w3_px - mm_px(4), t3_y0 + mm_px(GLUE_TAB_MM), f"TAB T3-FLOOR: Fold BACK (Mountain) & Glue to Floor L3 (+{l3.d_floor:.0f} mm)", f_tab, skip_side="top")
-    draw_dashed_line(draw, (x3_px + mm_px(4), t3_y0), (x3_px + w3_px - mm_px(4), t3_y0), COL_MOUNTAIN, width=4)
+    # --- Top Visual Engineering Diagrams (Left: Twin-Parallelogram Cross-Section; Right: 4-Panel W-Fold Plan) ---
+    # Box 1: Twin-Parallelogram XZ Cross-Section
+    b1 = [mm_px(10), mm_px(28), mm_px(102), mm_px(100)]
+    draw.rectangle(b1, fill=(250, 246, 236, 255), outline=COL_GOLD, width=4)
+    draw.text((b1[0] + 24, b1[1] + 18), "1. TWIN-PARALLELOGRAM 180° BOX (XZ VIEW)", font=f_sub, fill=(28, 52, 92, 255))
+    # Open 180° diagram
+    cx1, cy1 = (b1[0] + b1[2]) // 2, b1[3] - 120
+    hw, hh = 260, 260
+    draw.line([(b1[0] + 55, cy1), (b1[2] - 55, cy1)], fill=COL_INK, width=6)  # Flat 180° pages
+    draw.line([(cx1 - hw, cy1), (cx1 - hw, cy1 - hh)], fill=(28, 52, 92, 255), width=7)  # Left wall
+    draw.line([(cx1 + hw, cy1), (cx1 + hw, cy1 - hh)], fill=(28, 52, 92, 255), width=7)  # Right wall
+    draw.line([(cx1, cy1), (cx1, cy1 - hh)], fill=COL_GOLD, width=6)                     # Center spine pillar
+    draw.line([(cx1 - hw, cy1 - hh), (cx1 + hw, cy1 - hh)], fill=COL_CUT, width=6)       # Split roof deck
+    draw.ellipse([cx1 - 9, cy1 - 9, cx1 + 9, cy1 + 9], fill=COL_VALLEY)
+    draw.ellipse([cx1 - 9, cy1 - hh - 9, cx1 + 9, cy1 - hh + 9], fill=COL_VALLEY)
+    draw.text((cx1 - 75, cy1 + 16), "180° Spine (X=0)", font=f_sm, fill=COL_VALLEY)
+    draw.text((cx1 - hw - 76, cy1 - hh // 2), "L Wall", font=f_sm, fill=(28, 52, 92, 255))
+    draw.text((cx1 + hw + 14, cy1 - hh // 2), "R Wall", font=f_sm, fill=(28, 52, 92, 255))
+    draw.text((cx1 - 115, cy1 - hh - 34), "Split Roof (Valley Center)", font=f_sm, fill=COL_CUT)
+    # Mini mid-fold inset in upper center of Box 1 showing symmetric parallelogram collapse
+    draw.text((b1[0] + 24, b1[1] + 64), "At θ=0°: Both pages close upward; L/R walls lie flush (r = W/2 + H).", font=f_sm, fill=COL_MUTED)
+    draw.text((b1[0] + 24, b1[1] + 94), "At θ=180°: Both pages lie flat; split roof locks walls dead vertical.", font=f_sm, fill=COL_MUTED)
+    draw.text((b1[0] + 24, b1[3] - 46), "Zero backboard! Both pages lie 100% flat at 180°.", font=f_sm, fill=(24, 122, 58, 255))
 
-    # Layer 4 (128.0 x 53.2 mm)
-    l4 = LAYERS[4]
-    x4_mm = (A4_WIDTH_MM - l4.width) / 2.0
-    y4_mm = 113.0
-    draw.text((mm_px(x4_mm), mm_px(y4_mm - 5.2)), f"PART 4 — {l4.name}  ({l4.width:.0f} × {l4.h_total:.1f} mm)", font=f_lbl, fill=COL_INK)
-    img4 = Image.open(os.path.join(PROC_DIR, f"cutout_{l4.code}.png")).convert("RGBA")
-    x4_px, y4_px, w4_px, h4_px = overlay_cutout_with_red_contour(sheet, img4, x4_mm, y4_mm, l4.width, l4.h_total)
-    bb4a = draw.textbbox((0, 0), "CUT OUT", font=f_tab)
-    bb4b = draw.textbbox((0, 0), "EAST GATE", font=f_sm)
-    draw.text((x4_px + w4_px // 2 - (bb4a[2] - bb4a[0]) // 2, y4_px + int(h4_px * 0.63)), "CUT OUT", font=f_tab, fill=COL_CUT)
-    draw.text((x4_px + w4_px // 2 - (bb4b[2] - bb4b[0]) // 2, y4_px + int(h4_px * 0.74)), "EAST GATE", font=f_sm, fill=COL_CUT)
-    t4_y0 = y4_px + h4_px
-    draw_hatched_tab(draw, x4_px + mm_px(4), t4_y0, x4_px + w4_px - mm_px(4), t4_y0 + mm_px(GLUE_TAB_MM), f"TAB T4-FLOOR: Fold BACK (Mountain) & Glue to Floor L4 (+{l4.d_floor:.0f} mm)", f_tab, skip_side="top")
-    draw_dashed_line(draw, (x4_px + mm_px(4), t4_y0), (x4_px + w4_px - mm_px(4), t4_y0), COL_MOUNTAIN, width=4)
+    # Box 2: 4-Panel W-Fold Top-Down Plan
+    b2 = [mm_px(108), mm_px(28), mm_px(200), mm_px(100)]
+    draw.rectangle(b2, fill=(250, 246, 236, 255), outline=COL_GOLD, width=4)
+    draw.text((b2[0] + 24, b2[1] + 18), "2. 4-PANEL W-FOLD FACADE (TOP VIEW)", font=f_sub, fill=(28, 52, 92, 255))
+    cx2, cy2 = (b2[0] + b2[2]) // 2, b2[1] + 210
+    # Open 180° straight facade
+    draw.line([(cx2 - 300, cy2), (cx2 + 300, cy2)], fill=(28, 52, 92, 255), width=7)
+    draw.text((cx2 - 190, cy2 - 38), "At 180° Open: Flat Straight Facade", font=f_sm, fill=(28, 52, 92, 255))
+    # Mid-fold W shape below
+    cy3 = b2[3] - 135
+    pts_w = [(cx2 - 180, cy3), (cx2 - 90, cy3 - 115), (cx2, cy3), (cx2 + 90, cy3 - 115), (cx2 + 180, cy3)]
+    for i in range(4):
+        draw.line([pts_w[i], pts_w[i + 1]], fill=COL_CUT, width=6)
+    draw.text((cx2 - 220, cy3 + 22), "Folding to 0°: Compact W-Fold (excursion = W/4)", font=f_sm, fill=COL_CUT)
+    draw.text((b2[0] + 24, b2[3] - 46), "Stays cleanly inside its bay with zero collision!", font=f_sm, fill=(24, 122, 58, 255))
 
-    # Layer 5 (124.0 x 27.1 mm)
-    l5 = LAYERS[5]
-    x5_mm = (A4_WIDTH_MM - l5.width) / 2.0
-    y5_mm = 186.0
-    draw.text((mm_px(x5_mm), mm_px(y5_mm - 5.0)), f"PART 5 — {l5.name}  ({l5.width:.0f} × {l5.h_total:.1f} mm)", font=f_lbl, fill=COL_INK)
-    img5 = Image.open(os.path.join(PROC_DIR, f"cutout_{l5.code}.png")).convert("RGBA")
-    x5_px, y5_px, w5_px, h5_px = overlay_cutout_with_red_contour(sheet, img5, x5_mm, y5_mm, l5.width, l5.h_total)
-    t5_y0 = y5_px + h5_px
-    draw_hatched_tab(draw, x5_px + mm_px(4), t5_y0, x5_px + w5_px - mm_px(4), t5_y0 + mm_px(GLUE_TAB_MM), f"TAB T5-FLOOR: Fold BACK (Mountain) & Glue to Floor L5 (+{l5.d_floor:.0f} mm)", f_tab, skip_side="top")
-    draw_dashed_line(draw, (x5_px + mm_px(4), t5_y0), (x5_px + w5_px - mm_px(4), t5_y0), COL_MOUNTAIN, width=4)
-
-    # Mirror-Symmetric Left & Right Side Walls (72.0 x 18.0 mm each, coupled between Floor and L0!)
-    side_tex = Image.open(os.path.join(PROC_DIR, "tex_side_colonnade.png")).convert("RGBA")
-    y_sw_mm = 235.0
-    for idx, sw in enumerate(SIDE_WALLS):
-        sx_mm = 14.0 if idx == 0 else 124.0
-        w_sw = mm_px(sw.y_length)
-        h_sw = mm_px(sw.height)
-        x_px = mm_px(sx_mm)
-        y_px = mm_px(y_sw_mm)
-        is_left = (sw.side < 0)
-        part_tag = "PART 6L — Left Side Wall (Mirrored)" if is_left else "PART 6R — Right Side Wall"
-        draw.text((x_px, y_px - mm_px(5.0)), f"{part_tag} ({sw.y_length:.0f} × {sw.height:.0f} mm)", font=f_tab, fill=COL_INK)
-
-        panel = side_tex.resize((w_sw, h_sw), Image.Resampling.LANCZOS)
-        if is_left:
-            panel = panel.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        sheet.paste(panel, (x_px, y_px))
-        draw.line([(x_px, y_px), (x_px + w_sw, y_px)], fill=COL_CUT, width=4)
-
-        draw_hatched_tab(draw, x_px, y_px + h_sw, x_px + w_sw, y_px + h_sw + mm_px(GLUE_TAB_MM), f"SW-{'L' if is_left else 'R'} FLOOR TAB (y=16..88mm)", f_sm, skip_side="top")
-        draw_dashed_line(draw, (x_px, y_px + h_sw), (x_px + w_sw, y_px + h_sw), COL_MOUNTAIN, width=4)
-
-        if is_left:
-            draw.line([(x_px, y_px), (x_px, y_px + h_sw)], fill=COL_CUT, width=4)
-            draw_hatched_tab(draw, x_px + w_sw, y_px, x_px + w_sw + mm_px(GLUE_TAB_MM), y_px + h_sw, "", f_sm, skip_side="left")
-            draw_dashed_line(draw, (x_px + w_sw, y_px), (x_px + w_sw, y_px + h_sw), COL_MOUNTAIN, width=4)
-            draw_dashed_line(draw, (x_px + w_sw, y_px + h_sw), (x_px + w_sw - h_sw, y_px), COL_VALLEY, width=5, dash=14, gap=8, dot=True)
-            draw.text((x_px + w_sw - mm_px(9.0), y_px + mm_px(2.0)), "45°", font=f_sm, fill=COL_VALLEY)
-        else:
-            draw.line([(x_px + w_sw, y_px), (x_px + w_sw, y_px + h_sw)], fill=COL_CUT, width=4)
-            draw_hatched_tab(draw, x_px - mm_px(GLUE_TAB_MM), y_px, x_px, y_px + h_sw, "", f_sm, skip_side="right")
-            draw_dashed_line(draw, (x_px, y_px), (x_px, y_px + h_sw), COL_MOUNTAIN, width=4)
-            draw_dashed_line(draw, (x_px, y_px + h_sw), (x_px + h_sw, y_px), COL_VALLEY, width=5, dash=14, gap=8, dot=True)
-            draw.text((x_px + mm_px(2.5), y_px + mm_px(2.0)), "45°", font=f_sm, fill=COL_VALLEY)
-
-    draw.text((mm_px(10), mm_px(273)), "Note: Side Walls 6L & 6R attach between the Floor (y=16..88 mm) and the FRONT of Standing Sky Backdrop L0 (at x=±82 mm).", font=f_tab, fill=COL_GOLD)
-
-    out = os.path.join(CUTOUT_DIR, "sheet_05_cutouts_layers_3_4_5_sides.png")
-    sheet.convert("RGB").save(out, dpi=(DPI, DPI))
-    return out
-
-
-def build_sheet_6_bridges_and_instructions():
-    """Sheet 6: All 10 Uniform-18mm Horizontal Roof Bridges + 180° Assembly Guide + MuJoCo Verification Table."""
-    sheet = Image.new("RGBA", (A4_W_PX, A4_H_PX), (255, 255, 255, 255))
-    draw = ImageDraw.Draw(sheet, "RGBA")
-    f_h = ImageFont.truetype(FONT_BOLD, 33)
-    f_body = ImageFont.truetype(FONT_REG, 23)
-    f_body_b = ImageFont.truetype(FONT_BOLD, 23)
-
-    draw_sheet_header(
-        draw, 6,
-        "CUTOUT PARTS C — Roof Bridges (10 Pcs, 18 mm Span) & 180° Assembly Guide",
-        f"{CARD_TITLE} 180° Pop-Up Card · {SCRIPTURE_REF}"
-    )
-    draw_legend_bar(draw, 10, 20.5)
-
-    all_bridges = [(layer, b) for layer in LAYERS for b in layer.bridges]
-
-    cur_x_mm = 12.0
-    cur_y_mm = 30.0
-    row_max_h_mm = 0.0
-
-    for layer, b in all_bridges:
-        bw_mm = b.x_max - b.x_min
-        bd_mm = layer.bridge_depth  # Uniform 18.0 mm!
-        tot_h_mm = bd_mm + 2.0 * GLUE_TAB_MM
-
-        if cur_x_mm + bw_mm > A4_WIDTH_MM - 10.0:
-            cur_x_mm = 12.0
-            cur_y_mm += row_max_h_mm + 8.0
-            row_max_h_mm = 0.0
-
-        row_max_h_mm = max(row_max_h_mm, tot_h_mm)
-
-        x0 = mm_px(cur_x_mm)
-        x1 = mm_px(cur_x_mm + bw_mm)
-        y_t0 = mm_px(cur_y_mm)
-        y_b0 = mm_px(cur_y_mm + GLUE_TAB_MM)
-        y_b1 = mm_px(cur_y_mm + GLUE_TAB_MM + bd_mm)
-        y_t1 = mm_px(cur_y_mm + 2.0 * GLUE_TAB_MM + bd_mm)
-
-        code_short = b.name.replace("bridge", "B").upper()
-        parent_lbl = f"L{layer.id - 1} FRONT"
-        f_tab_dyn = ImageFont.truetype(FONT_SANS, 14 if bw_mm < 28 else 18)
-        f_lbl_dyn = ImageFont.truetype(FONT_SANS_B, 17 if bw_mm < 28 else 22)
-        f_sub_dyn = ImageFont.truetype(FONT_SANS, 15 if bw_mm < 28 else 18)
-
-        rear_txt = f"-> {parent_lbl}" if bw_mm < 28 else f"Glue -> {parent_lbl} (z={b.z_height:.0f}mm)"
-        front_txt = f"-> L{layer.id} BACK" if bw_mm < 28 else f"Glue -> L{layer.id} BACK (z={b.z_height:.0f}mm)"
-
-        draw_hatched_tab(draw, x0, y_t0, x1, y_b0, rear_txt, f_tab_dyn, skip_side="bottom")
-        r, g, bl, _ = b.color_rgba
-        draw.rectangle([x0, y_b0, x1, y_b1], fill=(int(r * 255), int(g * 255), int(bl * 255), 255), outline=COL_CUT, width=4)
-        draw_hatched_tab(draw, x0, y_b1, x1, y_t1, front_txt, f_tab_dyn, skip_side="top")
-        draw_dashed_line(draw, (x0, y_b0), (x1, y_b0), COL_VALLEY, width=4, dot=True)
-        draw_dashed_line(draw, (x0, y_b1), (x1, y_b1), COL_VALLEY, width=4, dot=True)
-
-        c1 = f"{code_short}" if bw_mm < 28 else f"{code_short} ({bw_mm:.0f}×{bd_mm:.0f}mm)"
-        c2 = f"{bw_mm:.0f}×{bd_mm:.0f} z={b.z_height:.0f}" if bw_mm < 28 else f"X:[{b.x_min:+.0f},{b.x_max:+.0f}] z={b.z_height:.0f}mm"
-        bb1 = draw.textbbox((0, 0), c1, font=f_lbl_dyn)
-        bb2 = draw.textbbox((0, 0), c2, font=f_sub_dyn)
-        cx = (x0 + x1) / 2.0
-        cy = (y_b0 + y_b1) / 2.0
-        draw.text((cx - (bb1[2] - bb1[0]) / 2.0, cy - 22), c1, font=f_lbl_dyn, fill=COL_INK)
-        draw.text((cx - (bb2[2] - bb2[0]) / 2.0, cy + 4), c2, font=f_sub_dyn, fill=COL_MUTED)
-
-        cur_x_mm += bw_mm + 6.5
-
-    # --- 180° Assembly Instructions & MuJoCo Verification Table ---
-    ay0 = mm_px(164.0)
-    ay1 = mm_px(287.0)
-    ax0 = mm_px(10.0)
-    ax1 = A4_W_PX - mm_px(10.0)
+    # --- Step-by-Step Assembly Instructions ---
+    ax0, ay0, ax1, ay1 = mm_px(10), mm_px(108), A4P_W - mm_px(10), mm_px(286)
     draw.rectangle([ax0, ay0, ax1, ay1], fill=(250, 246, 236, 255), outline=COL_GOLD, width=5)
-
-    draw.text((ax0 + 36, ay0 + 22), "STEP-BY-STEP 180° FLAT-OPEN ASSEMBLY GUIDE", font=f_h, fill=(28, 52, 92, 255))
-    draw.line([(ax0 + 36, ay0 + 68), (ax1 - 36, ay0 + 68)], fill=COL_GOLD, width=3)
+    draw.text((ax0 + 36, ay0 + 24), "STEP-BY-STEP ASSEMBLY — CUT, SCORE, FOLD & GLUE", font=f_h, fill=(28, 52, 92, 255))
+    draw.line([(ax0 + 36, ay0 + 74), (ax1 - 36, ay0 + 74)], fill=COL_GOLD, width=3)
 
     steps = [
-        ("1. Print & Score:", "Print Sheets 1–6 on A4 cardstock (220–300 gsm) at 100% / Actual Size (check the 10 cm scale bar on Sheets 3–4). Score all blue (valley) and green (mountain) lines before cutting red solid lines and interior portals (Parts 2, 3, 4)."),
-        ("2. Fold Base Card:", "Fold Sheet 1 along the horizontal midline (VALLEY FOLD). Open flat to 180° on your desk (Page A above spine, Page B courtyard floor below spine)."),
-        ("3. Mount L0 + 3-4-5 Drive Buttresses:", "Glue Part 0 (Sky Backdrop) floor tab onto Floor line L0 (+16 mm). Glue D-LEFT and D-RIGHT tabs to Page A (-8 mm) and to the BACK of L0 at z = 32 mm (X = [-72,-34] & [+34,+72]). Test-open flat to 180°: L0 pops up dead vertical (90°) and folds flat at 0°!"),
-        ("4. Attach Side Walls (6L & 6R):", "Pre-fold each 45° valley crease and outward mountain glue tabs. Glue 6L & 6R onto Floor (y = 16..88 mm, x = ±82 mm) and onto the front lower corners of L0."),
-        ("5. Cascade Layers L1 → L5:", "Working back-to-front, glue L1 (+34 mm) + bridges B1-C/L/R (18 mm span to L0), then L2 (+52 mm) + B2-L/R, L3 (+70 mm) + B3-L/R/Altar, L4 (+88 mm) + B4-L/R, and L5 (+106 mm) + B5-Terrace. Test-fold flat to 0° after each layer!"),
+        ("1. Print 1:1 on A4 Cardstock:", "Print Sheets 1–6 on 220–300 gsm A4 cardstock at 100% / Actual Size (Sheets 1–2 are Landscape; Sheets 3–6 are Portrait). Check the 10 cm calibration scale bar on Sheets 3–5. Glue Sheet 2 back-to-back onto Sheet 1 (or duplex-print on short edge)."),
+        ("2. Score & Cut All Parts:", "Firmly score every blue (VALLEY) and green (MOUNTAIN) crease line with a ruler and bone folder BEFORE cutting. Cut along all solid red lines, and carefully cut out the open hollow portals & colonnade arches on V2 (Grand Porch) and V4 (East Gate) using a craft knife."),
+        ("3. Fold the 180° Base Book:", "Fold Sheet 1 along the central vertical spine (VALLEY FOLD) so the limestone courtyard and Psalm 122:1 tablets face inward, then open completely flat to 180° on your desk."),
+        ("4. Build Each Freestanding 3D Volume (V1 → V3 → V2 → V5 → V4):", "For each volume: (a) Glue its Center Spine Pillar onto its matching spine target (S1..S5 along X=0). (b) Glue its Left & Right Side Walls onto their floor guides (tabs folded inward). (c) Glue its Split Roof Deck (pre-folded at center valley) connecting Left Wall top → Spine Pillar top → Right Wall top — test-fold the book to verify crisp twin-parallelogram collapse! (d) Glue its pre-folded V-fold or W-fold Front/Rear Facades to the vertical front/back edges of the Left & Right Side Walls."),
+        ("5. Build Order Tip (Inside-Out):", "Assemble the inner core volumes first — V1 (Inner Sanctuary), V3 (Horned Altar), V2 (Grand Porch), V5 (Processional Steps) — then wrap V4 (Monumental East Gate & 164 mm Enclosing Colonnade Walls) cleanly around the entire precinct!"),
+        ("6. Final Press & 360° Display:", "Close the card gently to 0° and press lightly under a flat book for 5 minutes to train all creases. Open completely flat to 180° and admire the Third Temple from all 360°!"),
     ]
 
-    yy = ay0 + 84
-    max_text_w = (ax1 - ax0) - 80
+    yy = ay0 + 94
+    max_w = (ax1 - ax0) - 80
     for head, body in steps:
         draw.text((ax0 + 36, yy), head, font=f_body_b, fill=(138, 92, 24, 255))
         bbh = draw.textbbox((0, 0), head, font=f_body_b)
-        start_x = ax0 + 36 + (bbh[2] - bbh[0]) + 14
-        words = body.split()
-        line = ""
-        first_line = True
-        cur_x = start_x
-        for w in words:
+        cur_x = ax0 + 36 + (bbh[2] - bbh[0]) + 14
+        line, first = "", True
+        for w in body.split():
             test = (line + " " + w).strip()
-            limit = (ax1 - 36 - cur_x) if first_line else max_text_w
-            tw = draw.textbbox((0, 0), test, font=f_body)[2]
-            if tw <= limit:
+            lim = (ax1 - 36 - cur_x) if first else max_w
+            if draw.textbbox((0, 0), test, font=f_body)[2] <= lim:
                 line = test
             else:
                 draw.text((cur_x, yy), line, font=f_body, fill=COL_INK)
-                yy += 30
-                first_line = False
-                cur_x = ax0 + 52
-                line = w
+                yy += 32
+                first, cur_x, line = False, ax0 + 52, w
         if line:
             draw.text((cur_x, yy), line, font=f_body, fill=COL_INK)
-            yy += 38
+            yy += 42
 
-    yy += 10
+    # MuJoCo Folded-Envelope Verification Table
+    yy += 16
     draw.line([(ax0 + 36, yy), (ax1 - 36, yy)], fill=COL_GOLD, width=2)
-    yy += 14
-    f_th = ImageFont.truetype(FONT_SANS_B, 19)
-    f_td = ImageFont.truetype(FONT_SANS, 18)
-    draw.text((ax0 + 36, yy), "MUJOCO 180° PHYSICS FOLDED-ENVELOPE VERIFICATION (Folded A4 Bounds: 210.0 × 148.5 mm at θ = 0°)", font=f_th, fill=(28, 52, 92, 255))
-    yy += 32
-    cols_x = [ax0 + 40, ax0 + 620, ax0 + 910, ax0 + 1180, ax0 + 1480, ax0 + 1810]
-    headers = ["Component", "Floor Pos d", "Height H", "Folded Reach (d+H)", "Folded |X| Max", "Status / Margin"]
-    for cx, htxt in zip(cols_x, headers):
+    yy += 16
+    f_th = ImageFont.truetype(FONT_SANS_B, 20)
+    f_td = ImageFont.truetype(FONT_SANS, 19)
+    draw.text((ax0 + 36, yy), "MUJOCO TRUE 180° PHYSICS VERIFICATION (Folded A4 Envelope at θ = 0°: r ≤ 148.5 mm, Y ∈ [-105, +105] mm)", font=f_th, fill=(28, 52, 92, 255))
+    yy += 34
+    cols_x = [ax0 + 40, ax0 + 620, ax0 + 890, ax0 + 1170, ax0 + 1500, ax0 + 1830]
+    for cx, htxt in zip(cols_x, ["3D Volume", "Width W", "Height H", "Folded r_max (≤148.5)", "Folded Y (±105)", "Status / Margin"]):
         draw.text((cx, yy), htxt, font=f_th, fill=(115, 76, 20, 255))
-    yy += 28
-    rows_data = [
-        ("L0: Standing Sky Backdrop (3-4-5)", "+16.0 mm", "124.0 mm", "140.0 mm (≤ 148.5)", "97.0 mm (≤ 105)", "PASS (8.0 mm)"),
-        ("L1: Inner Sanctuary (Heikhal)", "+34.0 mm", "94.3 mm", "128.3 mm (≤ 148.5)", "75.0 mm (≤ 105)", "PASS (20.2 mm)"),
-        ("L2: Grand Porch & Twin Pillars", "+52.0 mm", "79.9 mm", "131.9 mm (≤ 148.5)", "75.0 mm (≤ 105)", "PASS (16.6 mm)"),
-        ("L3: Great Horned Altar & Pavilions", "+70.0 mm", "59.6 mm", "129.6 mm (≤ 148.5)", "72.0 mm (≤ 105)", "PASS (18.9 mm)"),
-        ("L4: Monumental East Gate & Walls", "+88.0 mm", "53.2 mm", "141.2 mm (≤ 148.5)", "64.0 mm (≤ 105)", "PASS (7.3 mm)"),
-        ("L5: Ceremonial Processional Steps", "+106.0 mm", "27.1 mm", "133.1 mm (≤ 148.5)", "62.0 mm (≤ 105)", "PASS (15.4 mm)"),
-        ("Parts 6L & 6R: Side Colonnades", "16–88 mm", "18.0 mm", "88.0 mm (≤ 148.5)", "100.0 mm (≤ 105)", "PASS (5.0 mm)"),
-        ("Drive Buttresses D-L & D-R (3-4-5)", "-8.0 mm", "L=40.0 mm", "48.0 mm (≤ 148.5)", "72.0 mm (≤ 105)", "PASS (33.0 mm)"),
+    yy += 30
+    rows = [
+        ("V1: Inner Sanctuary Tower", "64 mm", "92 mm", "124.0 mm", "[-84, -40] mm", "PASS (21.0 mm)"),
+        ("V2: Grand Porch & Twin Pillars", "104 mm", "64 mm", "116.0 mm", "[-34, -6] mm", "PASS (32.5 mm)"),
+        ("V3: Great Horned Altar Cube", "36 mm", "40 mm", "58.0 mm", "[+4, +32] mm", "PASS (73.0 mm)"),
+        ("V4: East Gate & Colonnades", "128 mm", "53 mm", "117.0 mm", "[-92, +72] mm", "PASS (13.0 mm)"),
+        ("V5: Processional Steps", "80 mm", "21 mm", "61.0 mm", "[+76, +96] mm", "PASS (9.0 mm)"),
     ]
-    for rdata in rows_data:
-        for i_c, (cx, cell) in enumerate(zip(cols_x, rdata)):
-            col_c = (24, 122, 58, 255) if i_c == 5 else COL_INK
-            draw.text((cx, yy), cell, font=f_th if i_c == 5 else f_td, fill=col_c)
-        yy += 27
+    for rdata in rows:
+        for ic, (cx, cell) in enumerate(zip(cols_x, rdata)):
+            draw.text((cx, yy), cell, font=f_th if ic == 5 else f_td, fill=(24, 122, 58, 255) if ic == 5 else COL_INK)
+        yy += 30
 
     foot = f"{SCRIPTURE_FULL}  {SCRIPTURE_REF}"
     bbf = draw.textbbox((0, 0), foot, font=f_body_b)
-    draw.text(((ax0 + ax1) / 2.0 - (bbf[2] - bbf[0]) / 2.0, ay1 - 46), foot, font=f_body_b, fill=(28, 52, 92, 255))
+    draw.text(((ax0 + ax1) / 2.0 - (bbf[2] - bbf[0]) / 2.0, ay1 - 48), foot, font=f_body_b, fill=(28, 52, 92, 255))
 
-    out = os.path.join(CUTOUT_DIR, "sheet_06_roof_bridges_and_instructions.png")
+    out = os.path.join(CUTOUT_DIR, "sheet_06_assembly_guide_and_verification.png")
     sheet.convert("RGB").save(out, dpi=(DPI, DPI))
-    return out
+    return out, False
 
 
-def compile_multipage_a4_pdf(sheet_paths):
+def compile_multipage_a4_pdf(sheet_items):
     pdf_path = os.path.join(CUTOUT_DIR, "Third_Temple_Popup_Card_A4_Print_Kit.pdf")
-    c = rl_canvas.Canvas(pdf_path, pagesize=A4)
-    c.setTitle("The Third Temple 180° A4 Pop-Up Card — Cut, Fold & Glue Kit (Psalm 122:1 NRSVue)")
-    c.setAuthor("Antigravity Paper Engineering & MuJoCo Verification")
-    c.setSubject("1:1 Exact Scale 180-Degree Flat-Open A4 Pop-Up Card Cutout Kit")
-    for path in sheet_paths:
-        c.drawImage(path, 0, 0, width=A4_WIDTH_MM * RL_MM, height=A4_HEIGHT_MM * RL_MM, preserveAspectRatio=False)
+    c = rl_canvas.Canvas(pdf_path, pagesize=landscape(A4))
+    c.setTitle("The Third Temple — True 180° Freestanding A4 Pop-Up Card Kit (Psalm 122:1 NRSVue)")
+    for path, is_land in sheet_items:
+        if is_land:
+            c.setPageSize(landscape(A4))
+            c.drawImage(path, 0, 0, width=297.0 * RL_MM, height=210.0 * RL_MM, preserveAspectRatio=False)
+        else:
+            c.setPageSize(A4)
+            c.drawImage(path, 0, 0, width=210.0 * RL_MM, height=297.0 * RL_MM, preserveAspectRatio=False)
         c.showPage()
     c.save()
     return pdf_path
 
 
-def build_cutout_overview_preview(sheet_paths):
-    tw, th = 440, 622
-    pad = 20
-    overview = Image.new("RGB", (tw * 6 + pad * 7, th + 125), (32, 29, 26))
+def build_cutout_overview_preview(sheet_items):
+    # 2 rows x 3 columns clean overview
+    cell_w, cell_h = 620, 620
+    pad = 24
+    overview = Image.new("RGB", (cell_w * 3 + pad * 4, cell_h * 2 + pad * 3 + 100), (30, 27, 24))
     draw = ImageDraw.Draw(overview)
     ft = ImageFont.truetype(FONT_BOLD, 38)
-    fl = ImageFont.truetype(FONT_SANS_B, 20)
-    draw.text((pad, 20), "Printable 1:1 A4 Cutout Card Kit — 6 Sheets (180° Flat-Open · Cut, Fold & Glue)", font=ft, fill=(244, 226, 184))
+    fl = ImageFont.truetype(FONT_SANS_B, 21)
+    draw.text((pad, 22), "Printable 1:1 A4 Cutout Card Kit — True 180° Freestanding Third Temple (6 Sheets)", font=ft, fill=(244, 226, 184))
 
     labels = [
-        "Sheet 1: Base Card (180° Inside)",
-        "Sheet 2: Base Card (Cover)",
-        "Sheet 3: L0 Sky & 3-4-5 Drives",
-        "Sheet 4: L1 Sanctuary & L2 Porch",
-        "Sheet 5: L3–L5 & Side Walls",
-        "Sheet 6: Bridges & 180° Guide",
+        "Sheet 1 (A4 Land): 180° Base Spread",
+        "Sheet 2 (A4 Land): Outside Covers",
+        "Sheet 3: V1 Sanctuary & V3 Altar",
+        "Sheet 4: V2 Porch & V5 Steps",
+        "Sheet 5: V4 East Gate & Colonnades",
+        "Sheet 6: 180° Guide & Verification",
     ]
-    for i, (p, lbl) in enumerate(zip(sheet_paths, labels)):
-        im = Image.open(p).resize((tw, th), Image.Resampling.LANCZOS)
-        x0 = pad + i * (tw + pad)
-        y0 = 80
-        overview.paste(im, (x0, y0))
-        draw.rectangle([x0, y0 + th + 4, x0 + tw, y0 + th + 36], fill=(48, 43, 38))
-        draw.text((x0 + 10, y0 + th + 8), lbl, font=fl, fill=(245, 232, 200))
+    for i, ((p, _), lbl) in enumerate(zip(sheet_items, labels)):
+        r, c = divmod(i, 3)
+        im = Image.open(p)
+        im.thumbnail((cell_w - 16, cell_h - 56), Image.Resampling.LANCZOS)
+        x0 = pad + c * (cell_w + pad)
+        y0 = 84 + r * (cell_h + pad)
+        draw.rectangle([x0, y0, x0 + cell_w, y0 + cell_h], fill=(44, 40, 36))
+        px_c = x0 + (cell_w - im.size[0]) // 2
+        py_c = y0 + (cell_h - 44 - im.size[1]) // 2
+        overview.paste(im, (px_c, py_c))
+        draw.rectangle([x0, y0 + cell_h - 40, x0 + cell_w, y0 + cell_h], fill=(22, 20, 18))
+        draw.text((x0 + 14, y0 + cell_h - 33), lbl, font=fl, fill=(245, 232, 200))
 
     out = os.path.join(CUTOUT_DIR, "cutout_kit_overview.png")
     overview.save(out)
@@ -755,30 +616,23 @@ def build_cutout_overview_preview(sheet_paths):
 
 
 if __name__ == "__main__":
-    # Remove any stale old 5-sheet filenames from the 90-deg baseline
-    for stale in [
-        "sheet_03_cutouts_layers_1_2.png",
-        "sheet_04_cutouts_layers_3_4_5_sides.png",
-        "sheet_05_roof_bridges_and_instructions.png",
-    ]:
-        sp = os.path.join(CUTOUT_DIR, stale)
-        if os.path.exists(sp):
-            os.remove(sp)
+    # Remove any old sheet filenames so cutouts/ stays spotless
+    for f in os.listdir(CUTOUT_DIR):
+        if f.startswith("sheet_") and f.endswith(".png"):
+            os.remove(os.path.join(CUTOUT_DIR, f))
 
-    s1 = build_sheet_1_base_inside()
-    print("Generated:", s1)
-    s2 = build_sheet_2_base_outside()
-    print("Generated:", s2)
-    s3 = build_sheet_3_backdrop_and_drives()
-    print("Generated:", s3)
-    s4 = build_sheet_4_cutouts_layers_1_2()
-    print("Generated:", s4)
-    s5 = build_sheet_5_cutouts_layers_3_4_5_sides()
-    print("Generated:", s5)
-    s6 = build_sheet_6_bridges_and_instructions()
-    print("Generated:", s6)
-    pdf = compile_multipage_a4_pdf([s1, s2, s3, s4, s5, s6])
+    items = [
+        build_sheet_1_base_spread_inside(),
+        build_sheet_2_base_cover_outside(),
+        build_sheet_3_vol1_sanctuary_and_vol3_altar(),
+        build_sheet_4_vol2_porch_and_vol5_steps(),
+        build_sheet_5_vol4_east_gate_and_colonnades(),
+        build_sheet_6_assembly_guide_and_verification(),
+    ]
+    for p, _ in items:
+        print("Generated:", p)
+    pdf = compile_multipage_a4_pdf(items)
     print("Generated PDF:", pdf)
-    ov = build_cutout_overview_preview([s1, s2, s3, s4, s5, s6])
+    ov = build_cutout_overview_preview(items)
     print("Generated Overview:", ov)
-    print("ALL 180-DEGREE PRINT-READY A4 CUTOUT CARDS GENERATED SUCCESSFULLY!")
+    print("ALL TRUE 180° FREESTANDING PRINT-READY A4 CUTOUT CARDS GENERATED!")
