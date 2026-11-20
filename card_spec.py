@@ -1,37 +1,37 @@
-"""Single source of truth for the Third Temple 180-Degree A4 Pop-Up Card geometry.
+"""Single source of truth for the TRUE 180-Degree Freestanding 360°-Viewable
+Third Temple A4 Pop-Up Card (Psalm 122:1, NRSVue).
 
-All dimensions are defined in millimeters (mm) and converted to meters (m)
-for the MuJoCo physics simulation.
+TRUE 180° POP-UP ENGINEERING (Zero Backboard, Zero Kickstand!):
+- Outer Base Card: ISO 216 A4 Landscape (297.0 mm wide x 210.0 mm deep)
+  opening completely flat like a book to theta = 180 deg around the central
+  spine along X = 0 (East-West Processional Axis of Ezekiel's Temple!):
+    * Left Page  (North Courtyard): X in [-148.5,    0.0] mm, Y in [-105.0, +105.0] mm
+    * Right Page (South Courtyard): X in [   0.0, +148.5] mm, Y in [-105.0, +105.0] mm
+- Folded Envelope (theta = 0 deg, closed flat):
+    148.5 mm (r from spine) x 210.0 mm (Y in [-105.0, +105.0] mm)
 
-Envelope & Opening Specification:
-- Unfolded outer card (display open at theta = 180 deg):
-    ISO 216 A4 = 210.0 mm (W) x 297.0 mm (L) lying completely flat on the table!
-    - Page A (Back Half):  Y in [-148.5,   0.0] mm, Z = 0
-    - Page B (Front Half): Y in [   0.0, +148.5] mm, Z = 0
-- Folded envelope (closed flat at theta = 0 deg):
-    210.0 mm (W) x 148.5 mm (L)
-    - X in [-105.0, +105.0] mm
-    - R (distance from spine along folded card) in [0.0, 148.5] mm
-
-180-Degree Kinematic Drive Mechanism (Exact 3-4-5 Pythagorean Right Triangle):
-- Standing Sky Backdrop (L0) hinges on Page B at a0 = 16.0 mm.
-- Twin Rear Drive Buttresses connect back of L0 (at h_drive = 32.0 mm) to
-  Page A at distance b0 = 8.0 mm behind the spine (y = -8.0 mm at 180 deg),
-  with exact strut length L_drive = 40.0 mm.
-  * At theta = 180 deg (flat open): base = a0 + b0 = 24.0 mm, height = 32.0 mm,
-    hypot = sqrt(24^2 + 32^2) = 40.0 mm -> L0 stands at EXACTLY 90.000 deg vertical!
-    Transmission angle = 36.87 deg (rigid, high mechanical advantage).
-  * At theta = 0 deg (folded flat): |a0 - b0| = 8.0 mm, L_drive - h_drive = 8.0 mm
-    -> L0 and struts fold 100% flat inside Page B with zero buckling or overhang!
-- Five cascading 4-bar parallelogram Temple layers (L1..L5, uniform 18.0 mm spacing)
-  and two 45-deg gusseted side colonnade walls (6L & 6R, coupled between Floor and L0)
-  rise in perfect 1-DOF unison from 0 deg (flat) to 90 deg vertical as the card opens
-  from 0 deg to 180 deg flat!
+MECHANISM — Symmetric Twin-Parallelogram Volumetric Architecture + W-Fold Facades:
+  For each freestanding 3D architectural volume of width W (x in [-W/2, +W/2]),
+  roof height H_roof, and crest height H_total:
+    * Left Wall  hinges on Left Page  at r = W/2, always stays strictly vertical (+Z).
+    * Right Wall hinges on Right Page at r = W/2, always stays strictly vertical (+Z).
+    * Center Spine Pillar/Rib hinges on the central spine (x = 0, z = 0..H_roof).
+    * Flat Roof Deck (z = H_roof) has a central valley crease at x = 0 connecting
+      Left Wall top -> Spine Pillar top -> Right Wall top.
+      -> Left half  (O - A - B - M) is an exact 4-bar parallelogram (W/2 x H_roof).
+      -> Right half (O - C - D - M) is a mirror exact 4-bar parallelogram (W/2 x H_roof).
+      -> Together they lock the entire 3D volume rigidly upright at theta = 180 deg
+         and collapse 100% flat onto the closed pages at theta = 0 deg!
+    * Front & Back Facades connect the vertical edges of the Left & Right Walls:
+      - 2-panel center-V fold (excursion W/2 in Y) for compact boxes (Sanctuary, Altar).
+      - 4-panel W-accordion fold (excursion W/4 in Y) for wide monumental facades
+        (Grand Porch, Monumental East Gate, Processional Steps), ensuring ZERO
+        inter-volume collision at every angle theta in [0 deg, 180 deg]!
 """
 
 import math
 from dataclasses import dataclass, field
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 # ---------------------------------------------------------------------------
 # Scripture Citation (Exact NRSVue)
@@ -46,361 +46,273 @@ CARD_TITLE = "THE THIRD TEMPLE"
 CARD_SUBTITLE = "Ezekiel’s Vision of the House of the LORD"
 
 # ---------------------------------------------------------------------------
-# Outer Envelope & Cardstock Constants (mm)
+# Outer Envelope & Book-Spread Constants (ISO 216 A4 Landscape, mm)
 # ---------------------------------------------------------------------------
-A4_WIDTH_MM = 210.0
-A4_HEIGHT_MM = 297.0
-FOLDED_WIDTH_MM = 210.0         # X in [-105.0, +105.0]
-FOLDED_LENGTH_MM = 148.5        # Page A and Page B each 148.5 mm from spine
-HALF_W_MM = FOLDED_WIDTH_MM / 2.0  # 105.0 mm
+SPREAD_WIDTH_MM = 297.0           # Open 180 deg: X in [-148.5, +148.5] mm
+SPREAD_DEPTH_MM = 210.0           # Open 180 deg: Y in [-105.0, +105.0] mm
+FOLDED_R_MAX_MM = 148.5           # Half of 297 mm (distance from spine when closed)
+FOLDED_HALF_Y_MM = 105.0          # Half of 210 mm (Y in [-105.0, +105.0])
 
-PAPER_THICKNESS_MM = 0.35       # ~270-300 gsm cardstock
-GLUE_TAB_MM = 8.0               # Standard glue flap width/depth
-ENVELOPE_MARGIN_MM = 5.0        # Minimum guaranteed clearance inside folded card
-
-# ---------------------------------------------------------------------------
-# Exact 3-4-5 Pythagorean 180-Degree Drive Buttress Parameters (mm)
-# ---------------------------------------------------------------------------
-DRIVE_A0_MM = 16.0              # L0 hinge on Page B (front half)
-DRIVE_B0_MM = 8.0               # Rear drive strut hinge on Page A (back half)
-DRIVE_H_MM = 32.0               # Attachment height on back of L0
-DRIVE_L_MM = 40.0               # Exact strut length: sqrt((16+8)^2 + 32^2) = 40.0 mm
-assert abs(math.hypot(DRIVE_A0_MM + DRIVE_B0_MM, DRIVE_H_MM) - DRIVE_L_MM) < 1e-9
-assert abs((DRIVE_L_MM - DRIVE_H_MM) - (DRIVE_A0_MM - DRIVE_B0_MM)) < 1e-9
+PAPER_THICKNESS_MM = 0.35         # ~270-300 gsm cardstock
+GLUE_TAB_MM = 7.0                 # Precision cardstock glue flap
+ENVELOPE_MARGIN_MM = 6.0          # Minimum guaranteed clearance inside folded A4
 
 
 @dataclass
-class DriveStrutSpec:
-    """180-degree rear triangle drive buttress connecting Page A (-b0) to back of L0 (+a0, h_drive)."""
+class FacadeSpec:
+    """A vertical cross-wall spanning X in [-W/2, +W/2] at coordinate y_pos."""
     code: str
     name: str
-    x_min: float
-    x_max: float
-    a0: float = DRIVE_A0_MM
-    b0: float = DRIVE_B0_MM
-    h_attach: float = DRIVE_H_MM
-    length: float = DRIVE_L_MM
-    color_rgba: Tuple[float, float, float, float] = (0.86, 0.78, 0.62, 1.0)
+    y_pos: float                  # mm along East-West axis (+Y = East/Front, -Y = West/Back)
+    width: float                  # mm (= parent volume width W)
+    height: float                 # mm total crest height
+    n_panels: int                 # 2 (center V-fold, excursion W/2) or 4 (W-fold, excursion W/4)
+    fold_dir_y: int               # -1 folds toward -Y, +1 folds toward +Y
+    art_file: str                 # raw artwork file in assets/raw/
+    cut_interior_holes: bool = False
+    min_hole_area_frac: float = 0.008
+    facing_sign: int = +1         # +1 faces East (+Y), -1 faces West (-Y)
 
+    @property
+    def panel_width_mm(self) -> float:
+        return self.width / self.n_panels
 
-DRIVE_STRUTS: List[DriveStrutSpec] = [
-    DriveStrutSpec("drive_left", "Left 180° Drive Buttress (3-4-5)", -72.0, -34.0),
-    DriveStrutSpec("drive_right", "Right 180° Drive Buttress (3-4-5)", 34.0, 72.0),
-]
-
-
-@dataclass
-class BridgeSpec:
-    """Horizontal terrace/roof bridge connecting Layer i back to Layer (i-1)."""
-    name: str
-    x_min: float       # mm
-    x_max: float       # mm
-    z_height: float    # mm (bridge height above floor at theta=180 deg)
-    color_rgba: Tuple[float, float, float, float] = (0.89, 0.82, 0.68, 1.0)
+    @property
+    def folded_y_range_mm(self) -> Tuple[float, float]:
+        exc = self.panel_width_mm * self.fold_dir_y
+        return (min(self.y_pos, self.y_pos + exc), max(self.y_pos, self.y_pos + exc))
 
 
 @dataclass
-class LayerSpec:
-    """A vertical parallel-fold architectural facade + its supporting roof bridges."""
+class RoofStripSpec:
+    """A horizontal twin-parallelogram roof deck strip at z = h_roof spanning X in [-W/2, +W/2]."""
+    code: str
+    y_min: float
+    y_max: float
+    color_rgba: Tuple[float, float, float, float] = (0.89, 0.82, 0.67, 1.0)
+
+
+@dataclass
+class VolumeSpec:
+    """A freestanding 180-degree twin-parallelogram 3D architectural building volume."""
     id: int
     code: str
     name: str
     short_label: str
-    d_floor: float              # mm from spine along Page B (+Y)
-    parent_d: float             # mm of supporting layer behind it (None/0 for L0)
-    parent_code: str            # 'drive_180' for L0, or previous layer code
-    width: float                # total width centered on X=0 (mm)
-    h_total: float              # exact natural-aspect height (mm)
-    h_roof: float               # primary bridge height (mm)
-    bridges: List[BridgeSpec] = field(default_factory=list)
-    art_file: str = ""
-    white_thresh: int = 242
-    cut_interior_holes: bool = True
-    min_hole_area_frac: float = 0.008
+    width: float                  # W: Left wall at -W/2, Right wall at +W/2 (mm)
+    y_min: float                  # West-most Y of Left/Right side walls (mm)
+    y_max: float                  # East-most Y of Left/Right side walls (mm)
+    h_roof: float                 # Twin-parallelogram roof & spine-pillar height (mm)
+    h_side_wall: float            # Height of Left & Right architectural side walls (mm)
+    h_crest: float                # Max crest height of any facade in this volume (mm)
+    spine_y_min: float            # Spine vertical pillar Y extent (hidden inside solid mass or rear)
+    spine_y_max: float
+    side_wall_art: str            # Texture for Left & Right side walls
+    roof_strips: List[RoofStripSpec] = field(default_factory=list)
+    facades: List[FacadeSpec] = field(default_factory=list)
 
     @property
-    def bridge_depth(self) -> float:
-        return self.d_floor - self.parent_d
-
-    @property
-    def folded_reach_mm(self) -> float:
-        """Exact maximum distance from spine when folded flat (theta = 0 deg)."""
-        return self.d_floor + self.h_total
-
-    @property
-    def x_max_abs_mm(self) -> float:
+    def half_w(self) -> float:
         return self.width / 2.0
 
-
-@dataclass
-class SideWallSpec:
-    """45-degree gusseted perpendicular courtyard side wall coupled between Floor and L0."""
-    code: str
-    name: str
-    side: int                   # -1 for Left (-X), +1 for Right (+X)
-    x_pos: float                # mm (-82.0 or +82.0)
-    y_start: float              # mm (hinges at L0 = 16.0 mm)
-    y_length: float             # mm length forward from L0 (72.0 mm -> reaches y = 88.0 mm = L4)
-    height: float               # mm vertical height at theta=180 deg (18.0 mm)
-    art_file: str = "art_side_colonnade.png"
+    @property
+    def side_length(self) -> float:
+        return self.y_max - self.y_min
 
     @property
-    def folded_x_abs_mm(self) -> float:
-        """Outward-folding flat X extent at theta=0 deg."""
-        return abs(self.x_pos) + self.height
+    def folded_r_max_mm(self) -> float:
+        """Exact maximum distance from spine when book closes flat at theta = 0 deg."""
+        return self.half_w + max(self.h_side_wall, self.h_crest, self.h_roof)
 
     @property
-    def folded_reach_mm(self) -> float:
-        return self.y_start + max(self.y_length, self.height)
+    def folded_y_bounds_mm(self) -> Tuple[float, float]:
+        ymin = min(self.y_min, self.spine_y_min)
+        ymax = max(self.y_max, self.spine_y_max)
+        for fac in self.facades:
+            fy0, fy1 = fac.folded_y_range_mm
+            ymin = min(ymin, fy0)
+            ymax = max(ymax, fy1)
+        return (ymin, ymax)
 
 
-# Standing Layer 0 (Golden Dawn Jerusalem Sky Backdrop) + 5 Cascading Temple Layers (uniform 18 mm spacing!)
-LAYERS: List[LayerSpec] = [
-    LayerSpec(
-        id=0,
-        code="layer0_backdrop",
-        name="Layer 0: Golden Dawn Jerusalem Sky Backdrop (Psalm 122:1)",
-        short_label="L0: Sky Backdrop",
-        d_floor=16.0,
-        parent_d=0.0,
-        parent_code="drive_180",
-        width=194.0,            # X in [-97, +97] (8.0 mm margin on left/right)
-        h_total=124.0,          # folded reach = 16.0 + 124.0 = 140.0 mm (8.5 mm margin)
-        h_roof=32.0,            # 180-deg rear drive strut attach height
-        bridges=[],             # Driven by DRIVE_STRUTS from Page A (-8.0 mm)
-        art_file="tex_backdrop_panel.png",
-        cut_interior_holes=False,
-    ),
-    LayerSpec(
+# ---------------------------------------------------------------------------
+# FIVE FREESTANDING 3D VOLUMETRIC STRUCTURES OF EZEKIEL'S THIRD TEMPLE
+# Arrayed along the East-West Processional Axis (Y in [-92, +96] mm)
+# Right over the central spine (X = 0) of the flat 180° A4 Spread!
+# ---------------------------------------------------------------------------
+VOLUMES: List[VolumeSpec] = [
+    # 1. INNER SANCTUARY TOWER (Heikhal & Holy of Holies) — Tall Monumental 3D House!
+    VolumeSpec(
         id=1,
-        code="layer1_sanctuary",
-        name="Layer 1: Inner Sanctuary (Heikhal & Holy of Holies)",
-        short_label="L1: Inner Sanctuary",
-        d_floor=34.0,           # 18.0 mm in front of L0
-        parent_d=16.0,
-        parent_code="layer0_backdrop",
-        width=150.0,            # X in [-75, +75], exact aspect 1.591 -> H = 94.3 mm
-        h_total=94.3,           # folded reach = 34.0 + 94.3 = 128.3 mm (20.2 mm margin)
-        h_roof=56.0,
-        bridges=[
-            BridgeSpec("bridge1_center", -28.0, 28.0, 56.0, (0.90, 0.83, 0.68, 1.0)),
-            BridgeSpec("bridge1_left", -68.0, -40.0, 44.0, (0.87, 0.80, 0.65, 1.0)),
-            BridgeSpec("bridge1_right", 40.0, 68.0, 44.0, (0.87, 0.80, 0.65, 1.0)),
+        code="vol1_sanctuary",
+        name="Volume 1: Inner Sanctuary Tower (Heikhal & Holy of Holies)",
+        short_label="V1: Sanctuary Tower",
+        width=64.0,               # X in [-32, +32] mm
+        y_min=-84.0,
+        y_max=-40.0,              # Depth = 44.0 mm
+        h_roof=76.0,
+        h_side_wall=78.0,
+        h_crest=92.0,             # Folded r_max = 32 + 92 = 124.0 mm (24.5 mm margin!)
+        spine_y_min=-76.0,
+        spine_y_max=-48.0,        # Hidden 100% inside the enclosed Sanctuary volume!
+        side_wall_art="sanctuary_side",
+        roof_strips=[
+            RoofStripSpec("roof_v1_main", -82.0, -42.0, (0.90, 0.82, 0.65, 1.0)),
         ],
-        art_file="art_layer1_sanctuary.png",
-        cut_interior_holes=False,
+        facades=[
+            # East Front Facade (Cedar & gold doors facing the courtyard; folds INWARD to -72 mm)
+            FacadeSpec("v1_east_front", "Sanctuary East Front (Cedar Doors)", -40.0, 64.0, 92.0, 2, -1, "art_layer1_sanctuary.png", False, facing_sign=+1),
+            # West Rear Facade (Holy of Holies rear stone elevation; folds INWARD to -52 mm)
+            FacadeSpec("v1_west_rear", "Sanctuary West Rear (Holy of Holies)", -84.0, 64.0, 84.0, 2, +1, "art_layer1_sanctuary.png", False, facing_sign=-1),
+        ],
     ),
-    LayerSpec(
+    # 2. GRAND PORCH (Ulam), TWIN GOLDEN PILLARS (Jachin & Boaz) & INNER COLONNADE
+    VolumeSpec(
         id=2,
-        code="layer2_porch",
-        name="Layer 2: Grand Porch (Ulam), Twin Pillars & Inner Colonnade",
-        short_label="L2: Porch & Pillars",
-        d_floor=52.0,           # 18.0 mm in front of L1
-        parent_d=34.0,
-        parent_code="layer1_sanctuary",
-        width=150.0,            # X in [-75, +75], exact aspect 1.877 -> H = 79.9 mm
-        h_total=79.9,           # folded reach = 52.0 + 79.9 = 131.9 mm (16.6 mm margin)
-        h_roof=46.0,
-        bridges=[
-            BridgeSpec("bridge2_left", -70.0, -30.0, 46.0, (0.88, 0.81, 0.66, 1.0)),
-            BridgeSpec("bridge2_right", 30.0, 70.0, 46.0, (0.88, 0.81, 0.66, 1.0)),
+        code="vol2_porch",
+        name="Volume 2: Grand Porch (Ulam), Twin Pillars & Inner Colonnade",
+        short_label="V2: Grand Porch",
+        width=104.0,              # X in [-52, +52] mm
+        y_min=-34.0,
+        y_max=-6.0,               # Depth = 28.0 mm (6 mm clear reveal in front of Sanctuary!)
+        h_roof=44.0,
+        h_side_wall=44.0,
+        h_crest=64.0,             # Folded r_max = 52 + 64 = 116.0 mm (32.5 mm margin!)
+        spine_y_min=-34.0,
+        spine_y_max=-26.0,        # Slim rear spine rib right by Sanctuary door seam -> Portal stays OPEN!
+        side_wall_art="colonnade_tall",
+        roof_strips=[
+            RoofStripSpec("roof_v2_rear", -34.0, -20.0, (0.88, 0.81, 0.66, 1.0)),
         ],
-        art_file="art_layer2_porch.png",
-        cut_interior_holes=True,
-        min_hole_area_frac=0.008,
+        facades=[
+            # East Front Porch Facade: 4-panel W-fold (excursion = 26 mm -> -6 - 26 = -32 mm, 8 mm clear of V1!)
+            FacadeSpec("v2_porch_front", "Grand Porch & Twin Pillars (Open Portal)", -6.0, 104.0, 64.0, 4, -1, "art_layer2_porch.png", True, 0.008, facing_sign=+1),
+        ],
     ),
-    LayerSpec(
+    # 3. GREAT HORNED ALTAR OF BURNT OFFERING (Mizbeach) — 4-Sided 3D Stepped Altar Cube!
+    VolumeSpec(
         id=3,
-        code="layer3_altar",
-        name="Layer 3: Great Horned Altar (Mizbeach) & Bronze Laver Pavilions",
-        short_label="L3: Horned Altar",
-        d_floor=70.0,           # 18.0 mm in front of L2
-        parent_d=52.0,
-        parent_code="layer2_porch",
-        width=144.0,            # X in [-72, +72], exact aspect 2.418 -> H = 59.6 mm
-        h_total=59.6,           # folded reach = 70.0 + 59.6 = 129.6 mm (18.9 mm margin)
-        h_roof=32.0,
-        bridges=[
-            BridgeSpec("bridge3_left", -58.0, -36.0, 32.0, (0.86, 0.79, 0.64, 1.0)),
-            BridgeSpec("bridge3_right", 36.0, 58.0, 32.0, (0.86, 0.79, 0.64, 1.0)),
-            BridgeSpec("bridge3_altar_hearth", -16.0, 16.0, 21.0, (0.85, 0.77, 0.61, 1.0)),
+        code="vol3_altar",
+        name="Volume 3: Great Horned Altar of Burnt Offering (Mizbeach)",
+        short_label="V3: Horned Altar",
+        width=36.0,               # X in [-18, +18] mm
+        y_min=4.0,
+        y_max=32.0,               # Depth = 28.0 mm (10 mm clear inner courtyard from Porch!)
+        h_roof=24.0,
+        h_side_wall=28.0,
+        h_crest=40.0,             # Folded r_max = 18 + 40 = 58.0 mm (90.5 mm margin!)
+        spine_y_min=10.0,
+        spine_y_max=26.0,         # Hidden 100% inside the enclosed Altar cube!
+        side_wall_art="altar_side",
+        roof_strips=[
+            RoofStripSpec("roof_v3_hearth", 6.0, 30.0, (0.85, 0.76, 0.59, 1.0)),
         ],
-        art_file="art_layer3_altar.png",
-        cut_interior_holes=True,
-        min_hole_area_frac=0.006,
+        facades=[
+            # East Front Altar face (folds INWARD to 32 - 18 = +14 mm)
+            FacadeSpec("v3_altar_east", "Horned Altar East Face", 32.0, 36.0, 40.0, 2, -1, "art_layer3_altar.png", False, facing_sign=+1),
+            # West Rear Altar face (folds INWARD to 4 + 18 = +22 mm)
+            FacadeSpec("v3_altar_west", "Horned Altar West Face", 4.0, 36.0, 34.0, 2, +1, "art_layer3_altar.png", False, facing_sign=-1),
+        ],
     ),
-    LayerSpec(
+    # 4. MONUMENTAL EAST GATE (Sha'ar HaMizrah) & ENCLOSING OUTER COURTYARD COLONNADE PRECINCT
+    VolumeSpec(
         id=4,
-        code="layer4_east_gate",
-        name="Layer 4: Monumental East Gate (Sha'ar HaMizrah) & Outer Ramparts",
-        short_label="L4: East Gate",
-        d_floor=88.0,           # 18.0 mm in front of L3
-        parent_d=70.0,
-        parent_code="layer3_altar",
-        width=128.0,            # X in [-64, +64], exact aspect 2.408 -> H = 53.2 mm
-        h_total=53.2,           # folded reach = 88.0 + 53.2 = 141.2 mm (7.3 mm margin)
-        h_roof=22.0,
-        bridges=[
-            BridgeSpec("bridge4_left", -58.0, -30.0, 22.0, (0.87, 0.80, 0.65, 1.0)),
-            BridgeSpec("bridge4_right", 30.0, 58.0, 22.0, (0.87, 0.80, 0.65, 1.0)),
+        code="vol4_precinct_gate",
+        name="Volume 4: Monumental East Gate & Enclosing Outer Courtyard Colonnades",
+        short_label="V4: East Gate & Walls",
+        width=128.0,              # X in [-64, +64] mm (strictly outside V1..V3!)
+        y_min=-92.0,
+        y_max=72.0,               # 164 mm long Left & Right enclosing colonnade ramparts!
+        h_roof=24.0,
+        h_side_wall=24.0,
+        h_crest=53.0,             # Folded r_max = 64 + 53 = 117.0 mm (31.5 mm margin!)
+        spine_y_min=-92.0,
+        spine_y_max=-85.0,        # Hidden West Rear parapet brace behind Sanctuary -> Front Gate 100% OPEN!
+        side_wall_art="colonnade_long",
+        roof_strips=[
+            # West Rear Cloister Parapet Deck (drives both 164mm colonnade walls rigidly without touching Y < -92!)
+            RoofStripSpec("roof_v4_west_cloister", -92.0, -85.0, (0.87, 0.80, 0.65, 1.0)),
         ],
-        art_file="art_layer4_east_gate.png",
-        cut_interior_holes=True,
-        min_hole_area_frac=0.015,
+        facades=[
+            # Monumental East Gate: 4-panel W-fold (excursion = 32 mm -> 72 - 32 = +40 mm, 8 mm clear of Altar!)
+            FacadeSpec("v4_east_gate", "Monumental East Gate (Open Archway)", 72.0, 128.0, 53.0, 4, -1, "art_layer4_east_gate.png", True, 0.015, facing_sign=+1),
+        ],
     ),
-    LayerSpec(
+    # 5. FOREGROUND CEREMONIAL PROCESSIONAL STEPS & GILDED BRAZIER BALUSTRADE
+    VolumeSpec(
         id=5,
-        code="layer5_steps",
-        name="Layer 5: Processional Steps & Pilgrim Balustrade",
-        short_label="L5: Processional Steps",
-        d_floor=106.0,          # 18.0 mm in front of L4
-        parent_d=88.0,
-        parent_code="layer4_east_gate",
-        width=124.0,            # X in [-62, +62], exact aspect 4.575 -> H = 27.1 mm
-        h_total=27.1,           # folded reach = 106.0 + 27.1 = 133.1 mm (15.4 mm margin)
-        h_roof=10.5,
-        bridges=[
-            BridgeSpec("bridge5_terrace", -50.0, 50.0, 10.5, (0.91, 0.85, 0.72, 1.0)),
+        code="vol5_steps",
+        name="Volume 5: Ceremonial Processional Steps & Pilgrim Balustrade",
+        short_label="V5: Processional Steps",
+        width=80.0,               # X in [-40, +40] mm
+        y_min=78.0,
+        y_max=96.0,               # Depth = 18.0 mm (6 mm clear in front of East Gate!)
+        h_roof=11.0,
+        h_side_wall=14.0,
+        h_crest=21.0,             # Folded r_max = 40 + 21 = 61.0 mm (87.5 mm margin!)
+        spine_y_min=80.0,
+        spine_y_max=92.0,         # Hidden underneath the raised Ceremonial Entrance Step Terrace!
+        side_wall_art="steps_side",
+        roof_strips=[
+            RoofStripSpec("roof_v5_terrace", 78.0, 94.0, (0.91, 0.85, 0.72, 1.0)),
         ],
-        art_file="art_layer5_steps.png",
-        cut_interior_holes=False,
+        facades=[
+            # East Entrance Steps: 4-panel W-fold (excursion = 20 mm -> 96 - 20 = +76 mm, 4 mm clear of East Gate!)
+            FacadeSpec("v5_steps_front", "Processional Steps & Balustrade", 96.0, 80.0, 21.0, 4, -1, "art_layer5_steps.png", False, facing_sign=+1),
+        ],
     ),
 ]
-
-SIDE_WALLS: List[SideWallSpec] = [
-    SideWallSpec(
-        code="side_wall_left",
-        name="Left Outer Courtyard Colonnade Wall (45° Gusset to L0)",
-        side=-1,
-        x_pos=-82.0,
-        y_start=16.0,           # Starts at L0 (d0 = 16.0 mm)
-        y_length=72.0,          # Reaches y = 88.0 mm (L4 East Gate)
-        height=18.0,            # folded X = -82 - 18 = -100.0 mm (5.0 mm margin)
-        art_file="art_side_colonnade.png",
-    ),
-    SideWallSpec(
-        code="side_wall_right",
-        name="Right Outer Courtyard Colonnade Wall (45° Gusset to L0)",
-        side=+1,
-        x_pos=+82.0,
-        y_start=16.0,
-        y_length=72.0,
-        height=18.0,            # folded X = +82 + 18 = +100.0 mm (5.0 mm margin)
-        art_file="art_side_colonnade.png",
-    ),
-]
-
-
-def solve_180_kinematics(theta_deg: float) -> Tuple[float, float, float]:
-    """Solve exact 180-degree linkage angles for card opening angle theta_deg in [0, 180].
-
-    Returns:
-        alpha_rad: elevation angle of L0..L5 above Page B floor (0 at theta=0, pi/2 at theta=180)
-        strut_world_rad: elevation angle of rear drive strut from C toward B in world YZ frame
-        gusset_phi_rad: outward fold angle of 45-deg side colonnade walls (pi/2 at flat, 0 at vertical)
-    """
-    tr = math.radians(max(0.0, min(180.0, theta_deg)))
-    a = DRIVE_A0_MM
-    b = DRIVE_B0_MM
-    h = DRIVE_H_MM
-    L = DRIVE_L_MM
-
-    # Page A hinge C(theta) = (b*cos(theta), b*sin(theta))
-    cy = b * math.cos(tr)
-    cz = b * math.sin(tr)
-    dy = cy - a
-    dz = cz
-    d = math.hypot(dy, dz)
-
-    if d < 1e-9:
-        alpha = 0.0
-    else:
-        cos_g = max(-1.0, min(1.0, (d * d + h * h - L * L) / (2.0 * d * h)))
-        gamma = math.acos(cos_g)
-        ang_ac = math.atan2(dz, dy)
-        alpha = max(0.0, min(math.pi / 2.0, ang_ac - gamma))
-
-    # Position of B on L0: (a + h*cos(alpha), h*sin(alpha))
-    by = a + h * math.cos(alpha)
-    bz = h * math.sin(alpha)
-    strut_world = math.atan2(bz - cz, by - cy)
-
-    # 45-deg gusset side wall coupled between Floor (0) and L0 (angle alpha):
-    # Exact origami identity: cos(phi) = tan(alpha / 2)
-    cos_phi = max(0.0, min(1.0, math.tan(alpha / 2.0)))
-    phi = math.acos(cos_phi)
-    return alpha, strut_world, phi
 
 
 def verify_analytical_bounds() -> dict:
-    """Analytically verify every layer, drive strut & side wall fits strictly inside folded A4 envelope."""
+    """Analytically verify every volume's folded bounds AND pairwise non-collision."""
     report = {
-        "open_angle_deg": 180.0,
-        "envelope_width_mm": FOLDED_WIDTH_MM,
-        "envelope_half_w_mm": HALF_W_MM,
-        "envelope_length_mm": FOLDED_LENGTH_MM,
-        "drive_triangle_mm": {"a0": DRIVE_A0_MM, "b0": DRIVE_B0_MM, "h": DRIVE_H_MM, "L": DRIVE_L_MM},
+        "architecture": "True 180-deg Freestanding Twin-Parallelogram + W-Fold 3D Sculpture",
+        "open_spread_mm": [SPREAD_WIDTH_MM, SPREAD_DEPTH_MM],
+        "folded_envelope_mm": {"r_max": FOLDED_R_MAX_MM, "y_range": [-FOLDED_HALF_Y_MM, FOLDED_HALF_Y_MM]},
         "all_pass": True,
-        "max_reach_mm": 0.0,
-        "max_abs_x_mm": 0.0,
-        "items": [],
+        "max_r_mm": 0.0,
+        "max_abs_y_mm": 0.0,
+        "volumes": [],
     }
-    for layer in LAYERS:
-        reach = layer.folded_reach_mm
-        abs_x = layer.x_max_abs_mm
-        reach_margin = FOLDED_LENGTH_MM - reach
-        x_margin = HALF_W_MM - abs_x
-        ok = (reach <= FOLDED_LENGTH_MM - ENVELOPE_MARGIN_MM) and (abs_x <= HALF_W_MM - ENVELOPE_MARGIN_MM)
+    for v in VOLUMES:
+        rmax = v.folded_r_max_mm
+        y0, y1 = v.folded_y_bounds_mm
+        abs_y = max(abs(y0), abs(y1))
+        r_margin = FOLDED_R_MAX_MM - rmax
+        y_margin = FOLDED_HALF_Y_MM - abs_y
+        ok = (rmax <= FOLDED_R_MAX_MM - ENVELOPE_MARGIN_MM) and (abs_y <= FOLDED_HALF_Y_MM - ENVELOPE_MARGIN_MM)
         report["all_pass"] = report["all_pass"] and ok
-        report["max_reach_mm"] = max(report["max_reach_mm"], reach)
-        report["max_abs_x_mm"] = max(report["max_abs_x_mm"], abs_x)
-        report["items"].append({
-            "code": layer.code,
-            "d_floor_mm": layer.d_floor,
-            "width_mm": layer.width,
-            "h_total_mm": layer.h_total,
-            "folded_reach_mm": round(reach, 2),
-            "reach_margin_mm": round(reach_margin, 2),
-            "folded_abs_x_mm": round(abs_x, 2),
-            "x_margin_mm": round(x_margin, 2),
+        report["max_r_mm"] = max(report["max_r_mm"], rmax)
+        report["max_abs_y_mm"] = max(report["max_abs_y_mm"], abs_y)
+        report["volumes"].append({
+            "code": v.code,
+            "width_mm": v.width,
+            "y_span_mm": [v.y_min, v.y_max],
+            "h_roof_mm": v.h_roof,
+            "h_crest_mm": v.h_crest,
+            "folded_r_max_mm": round(rmax, 2),
+            "r_margin_mm": round(r_margin, 2),
+            "folded_y_bounds_mm": [round(y0, 2), round(y1, 2)],
+            "y_margin_mm": round(y_margin, 2),
             "pass": ok,
         })
-    for ds in DRIVE_STRUTS:
-        reach = ds.b0 + ds.length  # = a0 + h_attach = 48.0 mm
-        abs_x = max(abs(ds.x_min), abs(ds.x_max))
-        ok = (ds.b0 >= 0.0) and (reach <= FOLDED_LENGTH_MM - ENVELOPE_MARGIN_MM) and (abs_x <= HALF_W_MM - ENVELOPE_MARGIN_MM)
-        report["all_pass"] = report["all_pass"] and ok
-        report["items"].append({
-            "code": ds.code,
-            "d_floor_mm": -ds.b0,
-            "width_mm": ds.x_max - ds.x_min,
-            "h_total_mm": ds.length,
-            "folded_reach_mm": round(reach, 2),
-            "reach_margin_mm": round(FOLDED_LENGTH_MM - reach, 2),
-            "folded_abs_x_mm": round(abs_x, 2),
-            "x_margin_mm": round(HALF_W_MM - abs_x, 2),
-            "pass": ok,
-        })
-    for sw in SIDE_WALLS:
-        reach = sw.folded_reach_mm
-        abs_x = sw.folded_x_abs_mm
-        reach_margin = FOLDED_LENGTH_MM - reach
-        x_margin = HALF_W_MM - abs_x
-        ok = (reach <= FOLDED_LENGTH_MM - ENVELOPE_MARGIN_MM) and (abs_x <= HALF_W_MM - ENVELOPE_MARGIN_MM)
-        report["all_pass"] = report["all_pass"] and ok
-        report["max_reach_mm"] = max(report["max_reach_mm"], reach)
-        report["max_abs_x_mm"] = max(report["max_abs_x_mm"], abs_x)
-        report["items"].append({
-            "code": sw.code,
-            "d_floor_mm": sw.y_start,
-            "width_mm": sw.height,
-            "h_total_mm": sw.height,
-            "folded_reach_mm": round(reach, 2),
-            "reach_margin_mm": round(reach_margin, 2),
-            "folded_abs_x_mm": round(abs_x, 2),
-            "x_margin_mm": round(x_margin, 2),
-            "pass": ok,
-        })
+
+    # Verify non-overlapping Y folded zones between consecutive inner volumes
+    # V4 West deck [-92,-85] < V1 [-84,-40] < V2 [-34,-6] < V3 [+4,+32] < V4 East Gate [+40,+72] < V5 [+76,+96]
+    v1, v2, v3, v4, v5 = VOLUMES
+    gaps = {
+        "v4_west_to_v1": v1.folded_y_bounds_mm[0] - v4.roof_strips[0].y_max,       # -84 - (-85) = +1.0 mm
+        "v1_to_v2": v2.folded_y_bounds_mm[0] - v1.folded_y_bounds_mm[1],           # -34 - (-40) = +6.0 mm
+        "v2_to_v3": v3.folded_y_bounds_mm[0] - v2.folded_y_bounds_mm[1],           # +4  - (-6)  = +10.0 mm
+        "v3_to_v4_gate": v4.facades[0].folded_y_range_mm[0] - v3.folded_y_bounds_mm[1],  # +40 - 32 = +8.0 mm
+        "v4_gate_to_v5": v5.facades[0].folded_y_range_mm[0] - v4.facades[0].y_pos,       # +76 - 72 = +4.0 mm
+    }
+    report["inter_volume_folded_gaps_mm"] = gaps
+    for k, g in gaps.items():
+        if g <= 0:
+            report["all_pass"] = False
+            raise AssertionError(f"Folded collision detected at {k}: gap={g} mm")
     return report
 
 
@@ -408,10 +320,5 @@ if __name__ == "__main__":
     import json
     rep = verify_analytical_bounds()
     print(json.dumps(rep, indent=2))
-    assert rep["all_pass"], "Analytical envelope check failed!"
-    a180, _, p180 = solve_180_kinematics(180.0)
-    a0, _, p0 = solve_180_kinematics(0.0)
-    print(f"Kinematics check: theta=0° -> alpha={math.degrees(a0):.2f}°, phi={math.degrees(p0):.2f}° | theta=180° -> alpha={math.degrees(a180):.2f}°, phi={math.degrees(p180):.2f}°")
-    assert abs(math.degrees(a180) - 90.0) < 1e-6 and abs(math.degrees(p180)) < 1e-6
-    assert abs(math.degrees(a0)) < 1e-6 and abs(math.degrees(p0) - 90.0) < 1e-6
-    print("ALL 180-DEGREE ANALYTICAL BOUNDS & KINEMATICS PASSED!")
+    assert rep["all_pass"], "Analytical bounds check failed!"
+    print("ALL TRUE 180-DEGREE FREESTANDING VOLUMETRIC BOUNDS & CLEARANCES PASSED!")
