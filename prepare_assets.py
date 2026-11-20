@@ -524,10 +524,9 @@ def build_side_wall_textures_and_meshes():
     rgba_side, _ = extract_clean_alpha_cutout(raw_side, white_thresh=244, cut_interior_holes=False)
     col_rgb = rgba_side.convert("RGB")
 
-    # 1. Sanctuary side wall: 3-story limestone masonry + arched windows + gilded top parapet (from left wing of Sanctuary!)
+    # 1. Sanctuary side wall: 3-story limestone masonry + arched windows + gilded cornice (strictly inside solid stonework!)
     sw, sh = raw_sanc.size
-    wing = raw_sanc.crop((int(sw * 0.04), int(sh * 0.34), int(sw * 0.32), int(sh * 0.95)))
-    # Stack slightly taller to match 44 x 78 mm architectural tower side elevation cleanly
+    wing = raw_sanc.crop((int(sw * 0.145), int(sh * 0.375), int(sw * 0.315), int(sh * 0.945)))
     sanc_side_tex = center_crop_to_aspect(wing, 512, 908)
     sanc_side_tex.save(os.path.join(PROC_DIR, "tex_side_sanctuary_side.png"))
 
@@ -535,9 +534,9 @@ def build_side_wall_textures_and_meshes():
     porch_side_tex = center_crop_to_aspect(col_rgb.crop((0, 0, int(col_rgb.size[0] * 0.32), col_rgb.size[1])), 512, 804)
     porch_side_tex.save(os.path.join(PROC_DIR, "tex_side_colonnade_tall.png"))
 
-    # 3. Horned Altar side wall (28 x 28 mm: clean stepped limestone altar masonry from center of art_layer3_altar!)
+    # 3. Horned Altar side wall (28 x 28 mm: strictly inside solid stepped limestone altar masonry!)
     aw, ah = raw_altar.size
-    altar_crop = raw_altar.crop((int(aw * 0.35), int(ah * 0.36), int(aw * 0.65), int(ah * 0.87)))
+    altar_crop = raw_altar.crop((int(aw * 0.385), int(ah * 0.465), int(aw * 0.615), int(ah * 0.865)))
     altar_side_tex = center_crop_to_aspect(altar_crop, 512, 512)
     altar_side_tex.save(os.path.join(PROC_DIR, "tex_side_altar_side.png"))
 
@@ -552,9 +551,9 @@ def build_side_wall_textures_and_meshes():
         x_cur += chunk
     long_col.resize((1600, 234), Image.Resampling.LANCZOS).save(os.path.join(PROC_DIR, "tex_side_colonnade_long.png"))
 
-    # 5. Processional Steps side balustrade (18 x 14 mm)
+    # 5. Processional Steps side balustrade (18 x 14 mm: strictly inside carved lattice balustrade!)
     stw, sth = raw_steps.size
-    st_crop = raw_steps.crop((int(stw * 0.05), int(sth * 0.43), int(stw * 0.30), int(sth * 0.80)))
+    st_crop = raw_steps.crop((int(stw * 0.10), int(sth * 0.565), int(stw * 0.29), int(sth * 0.795)))
     steps_side_tex = center_crop_to_aspect(st_crop, 512, 398)
     steps_side_tex.save(os.path.join(PROC_DIR, "tex_side_steps_side.png"))
 
