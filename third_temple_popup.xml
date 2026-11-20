@@ -1,11 +1,11 @@
-<mujoco model="third_temple_true_180deg_freestanding_popup">
+<mujoco model="third_temple_tab_slot_180deg_popup">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" iterations="100" tolerance="1e-10"/>
 
   <visual>
     <global offwidth="1600" offheight="1200"/>
     <quality shadowsize="4096" offsamples="8"/>
-    <headlight diffuse="0.55 0.53 0.50" ambient="0.40 0.38 0.35" specular="0.14 0.13 0.11"/>
+    <headlight diffuse="0.56 0.54 0.50" ambient="0.40 0.38 0.35" specular="0.14 0.13 0.11"/>
     <rgba haze="0.11 0.12 0.14 1"/>
     <map znear="0.01" zfar="5.0" shadowclip="0.7" shadowscale="0.4"/>
   </visual>
@@ -19,384 +19,180 @@
     <material name="mat_cover_front" texture="tex_cover_front" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <texture name="tex_cover_back" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_back_cover.png"/>
     <material name="mat_cover_back" texture="tex_cover_back" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_side_sanctuary_side" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/tex_side_sanctuary_side.png"/>
-    <material name="mat_side_sanctuary_side" texture="tex_side_sanctuary_side" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v1_east_front" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v1_east_front.png"/>
-    <material name="mat_v1_east_front" texture="tex_v1_east_front" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v1_west_rear" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v1_west_rear.png"/>
-    <material name="mat_v1_west_rear" texture="tex_v1_west_rear" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_side_colonnade_tall" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/tex_side_colonnade_tall.png"/>
-    <material name="mat_side_colonnade_tall" texture="tex_side_colonnade_tall" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v2_porch_front" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v2_porch_front.png"/>
-    <material name="mat_v2_porch_front" texture="tex_v2_porch_front" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_side_altar_side" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/tex_side_altar_side.png"/>
-    <material name="mat_side_altar_side" texture="tex_side_altar_side" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v3_altar_east" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v3_altar_east.png"/>
-    <material name="mat_v3_altar_east" texture="tex_v3_altar_east" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v3_altar_west" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v3_altar_west.png"/>
-    <material name="mat_v3_altar_west" texture="tex_v3_altar_west" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_side_colonnade_long" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/tex_side_colonnade_long.png"/>
-    <material name="mat_side_colonnade_long" texture="tex_side_colonnade_long" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v4_east_gate" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v4_east_gate.png"/>
-    <material name="mat_v4_east_gate" texture="tex_v4_east_gate" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_side_steps_side" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/tex_side_steps_side.png"/>
-    <material name="mat_side_steps_side" texture="tex_side_steps_side" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <texture name="tex_v5_steps_front" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_v5_steps_front.png"/>
-    <material name="mat_v5_steps_front" texture="tex_v5_steps_front" specular="0.12" shininess="0.2" reflectance="0.02"/>
-    <material name="mat_spine_rib" rgba="0.84 0.76 0.60 1" specular="0.1" shininess="0.2"/>
+    <texture name="tex_tier1_sanctuary" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier1_sanctuary.png"/>
+    <material name="mat_tier1_sanctuary" texture="tex_tier1_sanctuary" specular="0.12" shininess="0.2" reflectance="0.02"/>
+    <texture name="tex_tier2_porch" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier2_porch.png"/>
+    <material name="mat_tier2_porch" texture="tex_tier2_porch" specular="0.12" shininess="0.2" reflectance="0.02"/>
+    <texture name="tex_tier3_altar" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier3_altar.png"/>
+    <material name="mat_tier3_altar" texture="tex_tier3_altar" specular="0.12" shininess="0.2" reflectance="0.02"/>
+    <texture name="tex_tier4_east_gate" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier4_east_gate.png"/>
+    <material name="mat_tier4_east_gate" texture="tex_tier4_east_gate" specular="0.12" shininess="0.2" reflectance="0.02"/>
+    <texture name="tex_tier5_steps" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier5_steps.png"/>
+    <material name="mat_tier5_steps" texture="tex_tier5_steps" specular="0.12" shininess="0.2" reflectance="0.02"/>
     <material name="mat_table" rgba="0.20 0.18 0.17 1" specular="0.04" shininess="0.1"/>
     <mesh name="mesh_page_pos_x" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_pos_x.obj"/>
     <mesh name="mesh_page_neg_x" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_neg_x.obj"/>
     <mesh name="mesh_cover_front" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_cover_front.obj"/>
     <mesh name="mesh_cover_back" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_cover_back.obj"/>
-    <mesh name="mesh_vol1_sanctuary_side" file="/home/ubuntu/popupthethirdtemple/assets/meshes/vol1_sanctuary_side_wall.obj"/>
-    <mesh name="mesh_v1_east_front_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v1_east_front_p0.obj"/>
-    <mesh name="mesh_v1_east_front_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v1_east_front_p1.obj"/>
-    <mesh name="mesh_v1_west_rear_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v1_west_rear_p0.obj"/>
-    <mesh name="mesh_v1_west_rear_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v1_west_rear_p1.obj"/>
-    <mesh name="mesh_vol2_porch_side" file="/home/ubuntu/popupthethirdtemple/assets/meshes/vol2_porch_side_wall.obj"/>
-    <mesh name="mesh_v2_porch_front_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v2_porch_front_p0.obj"/>
-    <mesh name="mesh_v2_porch_front_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v2_porch_front_p1.obj"/>
-    <mesh name="mesh_v2_porch_front_p2" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v2_porch_front_p2.obj"/>
-    <mesh name="mesh_v2_porch_front_p3" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v2_porch_front_p3.obj"/>
-    <mesh name="mesh_vol3_altar_side" file="/home/ubuntu/popupthethirdtemple/assets/meshes/vol3_altar_side_wall.obj"/>
-    <mesh name="mesh_v3_altar_east_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v3_altar_east_p0.obj"/>
-    <mesh name="mesh_v3_altar_east_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v3_altar_east_p1.obj"/>
-    <mesh name="mesh_v3_altar_west_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v3_altar_west_p0.obj"/>
-    <mesh name="mesh_v3_altar_west_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v3_altar_west_p1.obj"/>
-    <mesh name="mesh_vol4_precinct_gate_side" file="/home/ubuntu/popupthethirdtemple/assets/meshes/vol4_precinct_gate_side_wall.obj"/>
-    <mesh name="mesh_v4_east_gate_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v4_east_gate_p0.obj"/>
-    <mesh name="mesh_v4_east_gate_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v4_east_gate_p1.obj"/>
-    <mesh name="mesh_v4_east_gate_p2" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v4_east_gate_p2.obj"/>
-    <mesh name="mesh_v4_east_gate_p3" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v4_east_gate_p3.obj"/>
-    <mesh name="mesh_vol5_steps_side" file="/home/ubuntu/popupthethirdtemple/assets/meshes/vol5_steps_side_wall.obj"/>
-    <mesh name="mesh_v5_steps_front_p0" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v5_steps_front_p0.obj"/>
-    <mesh name="mesh_v5_steps_front_p1" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v5_steps_front_p1.obj"/>
-    <mesh name="mesh_v5_steps_front_p2" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v5_steps_front_p2.obj"/>
-    <mesh name="mesh_v5_steps_front_p3" file="/home/ubuntu/popupthethirdtemple/assets/meshes/v5_steps_front_p3.obj"/>
+    <mesh name="mesh_tier1_sanctuary_wing_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier1_sanctuary_wing_L.obj"/>
+    <mesh name="mesh_tier1_sanctuary_wing_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier1_sanctuary_wing_R.obj"/>
+    <mesh name="mesh_tier2_porch_wing_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier2_porch_wing_L.obj"/>
+    <mesh name="mesh_tier2_porch_wing_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier2_porch_wing_R.obj"/>
+    <mesh name="mesh_tier3_altar_wing_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier3_altar_wing_L.obj"/>
+    <mesh name="mesh_tier3_altar_wing_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier3_altar_wing_R.obj"/>
+    <mesh name="mesh_tier4_east_gate_wing_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier4_east_gate_wing_L.obj"/>
+    <mesh name="mesh_tier4_east_gate_wing_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier4_east_gate_wing_R.obj"/>
+    <mesh name="mesh_tier5_steps_wing_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier5_steps_wing_L.obj"/>
+    <mesh name="mesh_tier5_steps_wing_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier5_steps_wing_R.obj"/>
+    <mesh name="mesh_roof_R12_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R12_L.obj"/>
+    <mesh name="mesh_roof_R12_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R12_R.obj"/>
+    <mesh name="mesh_roof_R23_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R23_L.obj"/>
+    <mesh name="mesh_roof_R23_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R23_R.obj"/>
+    <mesh name="mesh_roof_R34_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R34_L.obj"/>
+    <mesh name="mesh_roof_R34_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R34_R.obj"/>
+    <mesh name="mesh_roof_R45_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R45_L.obj"/>
+    <mesh name="mesh_roof_R45_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R45_R.obj"/>
   </asset>
 
   <worldbody>
-    <!-- 360-Degree Museum Studio Lighting -->
     <light name="key_sun" pos="0.28 0.32 0.42" dir="-0.45 -0.50 -0.74" diffuse="0.88 0.83 0.74" specular="0.24 0.22 0.18" castshadow="true" directional="false"/>
     <light name="fill_west" pos="-0.30 -0.28 0.34" dir="0.55 0.50 -0.66" diffuse="0.42 0.43 0.46" specular="0.06 0.06 0.06" castshadow="false"/>
     <light name="fill_north" pos="-0.32 0.24 0.30" dir="0.68 -0.35 -0.64" diffuse="0.32 0.34 0.38" specular="0.04 0.04 0.04" castshadow="false"/>
 
-    <!-- Museum Display Table -->
     <geom name="table_top" type="box" size="0.60 0.60 0.01" pos="0 0 -0.0108" material="mat_table" contype="0" conaffinity="0"/>
 
-    <!-- Center Spine Pillars (exact X=0 symmetry plane of Twin Parallelograms) -->
-
-    <!-- Volume 1: Inner Sanctuary Tower (Heikhal & Holy of Holies) — Center Spine Pillar -->
-    <body name="vol1_sanctuary_spine" pos="0 0 0">
-      <geom name="geom_vol1_sanctuary_spine" type="box" size="0.000175 0.014000 0.038000" pos="0 -0.062000 0.038000" material="mat_spine_rib" mass="0.0006" contype="0" conaffinity="0"/>
-      <site name="site_vol1_sanctuary_spine_top" pos="0 -0.062000 0.076000" size="0.0004" rgba="0 0 0 0"/>
-    </body>
-    <!-- Volume 2: Grand Porch (Ulam), Twin Pillars & Inner Colonnade — Center Spine Pillar -->
-    <body name="vol2_porch_spine" pos="0 0 0">
-      <geom name="geom_vol2_porch_spine" type="box" size="0.000175 0.004000 0.022000" pos="0 -0.030000 0.022000" material="mat_spine_rib" mass="0.0006" contype="0" conaffinity="0"/>
-      <site name="site_vol2_porch_spine_top" pos="0 -0.030000 0.044000" size="0.0004" rgba="0 0 0 0"/>
-    </body>
-    <!-- Volume 3: Great Horned Altar of Burnt Offering (Mizbeach) — Center Spine Pillar -->
-    <body name="vol3_altar_spine" pos="0 0 0">
-      <geom name="geom_vol3_altar_spine" type="box" size="0.000175 0.008000 0.012000" pos="0 0.018000 0.012000" material="mat_spine_rib" mass="0.0006" contype="0" conaffinity="0"/>
-      <site name="site_vol3_altar_spine_top" pos="0 0.018000 0.024000" size="0.0004" rgba="0 0 0 0"/>
-    </body>
-    <!-- Volume 4: Monumental East Gate & Enclosing Outer Courtyard Colonnades — Center Spine Pillar -->
-    <body name="vol4_precinct_gate_spine" pos="0 0 0">
-      <geom name="geom_vol4_precinct_gate_spine" type="box" size="0.000175 0.003500 0.012000" pos="0 -0.088500 0.012000" material="mat_spine_rib" mass="0.0006" contype="0" conaffinity="0"/>
-      <site name="site_vol4_precinct_gate_spine_top" pos="0 -0.088500 0.024000" size="0.0004" rgba="0 0 0 0"/>
-    </body>
-    <!-- Volume 5: Ceremonial Processional Steps & Pilgrim Balustrade — Center Spine Pillar -->
-    <body name="vol5_steps_spine" pos="0 0 0">
-      <geom name="geom_vol5_steps_spine" type="box" size="0.000175 0.006000 0.005500" pos="0 0.086000 0.005500" material="mat_spine_rib" mass="0.0006" contype="0" conaffinity="0"/>
-      <site name="site_vol5_steps_spine_top" pos="0 0.086000 0.011000" size="0.0004" rgba="0 0 0 0"/>
-    </body>
-
-    <!-- Book Page Neg-X (Viewer's Right Half: X in [-148.5, 0] mm; q=0 -> flat 180 deg, q=pi/2 -> closed 0 deg!) -->
+    <!-- Book Page Neg-X (Viewer's Right Half: X in [-148.5, 0] mm) -->
     <body name="page_neg_x" pos="0 0 0">
       <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.015"/>
       <geom name="geom_page_neg_x" type="mesh" mesh="mesh_page_neg_x" material="mat_spread_right" mass="0.010" contype="0" conaffinity="0"/>
       <geom name="geom_cover_back" type="mesh" mesh="mesh_cover_back" material="mat_cover_back" mass="0.0005" contype="0" conaffinity="0"/>
 
-      <body name="vol1_sanctuary_wall_neg" pos="-0.032000 0 0">
-        <joint name="j_vol1_sanctuary_wall_neg" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol1_sanctuary_wall_neg" type="mesh" mesh="mesh_vol1_sanctuary_side" material="mat_side_sanctuary_side" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol1_sanctuary_wn_tl" pos="0 -0.084000 0.078000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol1_sanctuary_wn_tr" pos="0 -0.040000 0.078000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier1_sanctuary_wing_L" pos="0 -0.012000 0">
+        <joint name="j_tier1_sanctuary_wing_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier1_sanctuary_wing_L" type="mesh" mesh="mesh_tier1_sanctuary_wing_L" material="mat_tier1_sanctuary" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier1_sanctuary_L_v0" pos="-0.065818 0.038000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_L_v1" pos="-0.065818 0.038000 0.050000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_L_v2" pos="-0.053694 0.031000 0.050000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_L_v3" pos="-0.053694 0.031000 0.062000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_L_v4" pos="-0.026847 0.015500 0.062000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_L_v5" pos="-0.026847 0.015500 0.092000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_L_v6" pos="-0.000000 0.000000 0.092000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v1_main_neg" pos="0 -0.062000 0.076000">
-            <joint name="j_roof_v1_main_neg" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v1_main_neg" type="box" size="0.016000 0.020000 0.000175" pos="0.016000 0 0" rgba="0.900 0.820 0.650 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
-        
-          <body name="v1_east_front_p0" pos="0 -0.040000 0">
-            <joint name="j_v1_east_front_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v1_east_front_p0" type="mesh" mesh="mesh_v1_east_front_p0" material="mat_v1_east_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v1_east_front_p0_top" pos="0.032000 0 0.092000" size="0.0003" rgba="0 0 0 0"/><site name="site_v1_east_front_p0_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v1_east_front_p1" pos="0.032000 0 0">
-            <joint name="j_v1_east_front_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v1_east_front_p1" type="mesh" mesh="mesh_v1_east_front_p1" material="mat_v1_east_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v1_east_front_p1_top" pos="0.032000 0 0.092000" size="0.0003" rgba="0 0 0 0"/><site name="site_v1_east_front_p1_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
-          <body name="v1_west_rear_p0" pos="0 -0.084000 0">
-            <joint name="j_v1_west_rear_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v1_west_rear_p0" type="mesh" mesh="mesh_v1_west_rear_p0" material="mat_v1_west_rear" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v1_west_rear_p0_top" pos="0.032000 0 0.084000" size="0.0003" rgba="0 0 0 0"/><site name="site_v1_west_rear_p0_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v1_west_rear_p1" pos="0.032000 0 0">
-            <joint name="j_v1_west_rear_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v1_west_rear_p1" type="mesh" mesh="mesh_v1_west_rear_p1" material="mat_v1_west_rear" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v1_west_rear_p1_top" pos="0.032000 0 0.084000" size="0.0003" rgba="0 0 0 0"/><site name="site_v1_west_rear_p1_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
+        <body name="roof_R12_L" pos="0 0 0.042000">
+          <joint name="j_roof_R12_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R12_L" type="mesh" mesh="mesh_roof_R12_L" rgba="0.890 0.820 0.670 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R12_L_front" pos="-0.046765 0.049000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol2_porch_wall_neg" pos="-0.052000 0 0">
-        <joint name="j_vol2_porch_wall_neg" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol2_porch_wall_neg" type="mesh" mesh="mesh_vol2_porch_side" material="mat_side_colonnade_tall" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol2_porch_wn_tl" pos="0 -0.034000 0.044000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol2_porch_wn_tr" pos="0 -0.006000 0.044000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier2_porch_wing_L" pos="0 0.010000 0">
+        <joint name="j_tier2_porch_wing_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier2_porch_wing_L" type="mesh" mesh="mesh_tier2_porch_wing_L" material="mat_tier2_porch" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier2_porch_L_v0" pos="-0.067550 0.039000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_L_v1" pos="-0.067550 0.039000 0.049000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_L_v2" pos="-0.025981 0.015000 0.049000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_L_v3" pos="-0.025981 0.015000 0.066000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_L_v4" pos="-0.000000 0.000000 0.076000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v2_rear_neg" pos="0 -0.027000 0.044000">
-            <joint name="j_roof_v2_rear_neg" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v2_rear_neg" type="box" size="0.026000 0.007000 0.000175" pos="0.026000 0 0" rgba="0.880 0.810 0.660 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
-        
-          <body name="v2_porch_front_p0" pos="0 -0.006000 0">
-            <joint name="j_v2_porch_front_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v2_porch_front_p0" type="mesh" mesh="mesh_v2_porch_front_p0" material="mat_v2_porch_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v2_porch_front_p0_top" pos="0.026000 0 0.064000" size="0.0003" rgba="0 0 0 0"/><site name="site_v2_porch_front_p0_bot" pos="0.026000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v2_porch_front_p1" pos="0.026000 0 0">
-            <joint name="j_v2_porch_front_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v2_porch_front_p1" type="mesh" mesh="mesh_v2_porch_front_p1" material="mat_v2_porch_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v2_porch_front_p1_top" pos="0.026000 0 0.064000" size="0.0003" rgba="0 0 0 0"/><site name="site_v2_porch_front_p1_bot" pos="0.026000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v2_porch_front_p2" pos="0.026000 0 0">
-            <joint name="j_v2_porch_front_p2" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v2_porch_front_p2" type="mesh" mesh="mesh_v2_porch_front_p2" material="mat_v2_porch_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v2_porch_front_p2_top" pos="0.026000 0 0.064000" size="0.0003" rgba="0 0 0 0"/><site name="site_v2_porch_front_p2_bot" pos="0.026000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v2_porch_front_p3" pos="0.026000 0 0">
-            <joint name="j_v2_porch_front_p3" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v2_porch_front_p3" type="mesh" mesh="mesh_v2_porch_front_p3" material="mat_v2_porch_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v2_porch_front_p3_top" pos="0.026000 0 0.064000" size="0.0003" rgba="0 0 0 0"/><site name="site_v2_porch_front_p3_bot" pos="0.026000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
-          </body>
-          </body>
+        <body name="roof_R23_L" pos="0 0 0.033000">
+          <joint name="j_roof_R23_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R23_L" type="mesh" mesh="mesh_roof_R23_L" rgba="0.870 0.800 0.650 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R23_L_front" pos="-0.050229 0.051000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol3_altar_wall_neg" pos="-0.018000 0 0">
-        <joint name="j_vol3_altar_wall_neg" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol3_altar_wall_neg" type="mesh" mesh="mesh_vol3_altar_side" material="mat_side_altar_side" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol3_altar_wn_tl" pos="0 0.004000 0.028000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol3_altar_wn_tr" pos="0 0.032000 0.028000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier3_altar_wing_L" pos="0 0.032000 0">
+        <joint name="j_tier3_altar_wing_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier3_altar_wing_L" type="mesh" mesh="mesh_tier3_altar_wing_L" material="mat_tier3_altar" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier3_altar_L_v0" pos="-0.064086 0.037000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v1" pos="-0.064086 0.037000 0.038000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v2" pos="-0.036373 0.021000 0.038000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v3" pos="-0.036373 0.021000 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v4" pos="-0.020785 0.012000 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v5" pos="-0.020785 0.012000 0.042000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v6" pos="-0.010392 0.006000 0.042000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v7" pos="-0.006928 0.004000 0.054000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_L_v8" pos="-0.000000 0.000000 0.054000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v3_hearth_neg" pos="0 0.018000 0.024000">
-            <joint name="j_roof_v3_hearth_neg" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v3_hearth_neg" type="box" size="0.009000 0.012000 0.000175" pos="0.009000 0 0" rgba="0.850 0.760 0.590 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
-        
-          <body name="v3_altar_east_p0" pos="0 0.032000 0">
-            <joint name="j_v3_altar_east_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v3_altar_east_p0" type="mesh" mesh="mesh_v3_altar_east_p0" material="mat_v3_altar_east" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v3_altar_east_p0_top" pos="0.018000 0 0.040000" size="0.0003" rgba="0 0 0 0"/><site name="site_v3_altar_east_p0_bot" pos="0.018000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v3_altar_east_p1" pos="0.018000 0 0">
-            <joint name="j_v3_altar_east_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v3_altar_east_p1" type="mesh" mesh="mesh_v3_altar_east_p1" material="mat_v3_altar_east" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v3_altar_east_p1_top" pos="0.018000 0 0.040000" size="0.0003" rgba="0 0 0 0"/><site name="site_v3_altar_east_p1_bot" pos="0.018000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
-          <body name="v3_altar_west_p0" pos="0 0.004000 0">
-            <joint name="j_v3_altar_west_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v3_altar_west_p0" type="mesh" mesh="mesh_v3_altar_west_p0" material="mat_v3_altar_west" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v3_altar_west_p0_top" pos="0.018000 0 0.034000" size="0.0003" rgba="0 0 0 0"/><site name="site_v3_altar_west_p0_bot" pos="0.018000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v3_altar_west_p1" pos="0.018000 0 0">
-            <joint name="j_v3_altar_west_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v3_altar_west_p1" type="mesh" mesh="mesh_v3_altar_west_p1" material="mat_v3_altar_west" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v3_altar_west_p1_top" pos="0.018000 0 0.034000" size="0.0003" rgba="0 0 0 0"/><site name="site_v3_altar_west_p1_bot" pos="0.018000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
+        <body name="roof_R34_L" pos="0 0 0.022000">
+          <joint name="j_roof_R34_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R34_L" type="mesh" mesh="mesh_roof_R34_L" rgba="0.860 0.790 0.640 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R34_L_front" pos="-0.050229 0.049000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol4_precinct_gate_wall_neg" pos="-0.064000 0 0">
-        <joint name="j_vol4_precinct_gate_wall_neg" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol4_precinct_gate_wall_neg" type="mesh" mesh="mesh_vol4_precinct_gate_side" material="mat_side_colonnade_long" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol4_precinct_gate_wn_tl" pos="0 -0.092000 0.024000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol4_precinct_gate_wn_tr" pos="0 0.072000 0.024000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier4_east_gate_wing_L" pos="0 0.052000 0">
+        <joint name="j_tier4_east_gate_wing_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier4_east_gate_wing_L" type="mesh" mesh="mesh_tier4_east_gate_wing_L" material="mat_tier4_east_gate" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier4_east_gate_L_v0" pos="-0.064086 0.037000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v1" pos="-0.064086 0.037000 0.032000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v2" pos="-0.053694 0.031000 0.032000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v3" pos="-0.053694 0.031000 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v4" pos="-0.026847 0.015500 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v5" pos="-0.026847 0.015500 0.052000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v6" pos="-0.012990 0.007500 0.052000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v7" pos="-0.012990 0.007500 0.046000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_L_v8" pos="-0.000000 0.000000 0.046000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v4_west_cloister_neg" pos="0 -0.088500 0.024000">
-            <joint name="j_roof_v4_west_cloister_neg" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v4_west_cloister_neg" type="box" size="0.032000 0.003500 0.000175" pos="0.032000 0 0" rgba="0.870 0.800 0.650 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
-        
-          <body name="v4_east_gate_p0" pos="0 0.072000 0">
-            <joint name="j_v4_east_gate_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v4_east_gate_p0" type="mesh" mesh="mesh_v4_east_gate_p0" material="mat_v4_east_gate" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v4_east_gate_p0_top" pos="0.032000 0 0.053000" size="0.0003" rgba="0 0 0 0"/><site name="site_v4_east_gate_p0_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v4_east_gate_p1" pos="0.032000 0 0">
-            <joint name="j_v4_east_gate_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v4_east_gate_p1" type="mesh" mesh="mesh_v4_east_gate_p1" material="mat_v4_east_gate" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v4_east_gate_p1_top" pos="0.032000 0 0.053000" size="0.0003" rgba="0 0 0 0"/><site name="site_v4_east_gate_p1_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v4_east_gate_p2" pos="0.032000 0 0">
-            <joint name="j_v4_east_gate_p2" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v4_east_gate_p2" type="mesh" mesh="mesh_v4_east_gate_p2" material="mat_v4_east_gate" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v4_east_gate_p2_top" pos="0.032000 0 0.053000" size="0.0003" rgba="0 0 0 0"/><site name="site_v4_east_gate_p2_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v4_east_gate_p3" pos="0.032000 0 0">
-            <joint name="j_v4_east_gate_p3" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v4_east_gate_p3" type="mesh" mesh="mesh_v4_east_gate_p3" material="mat_v4_east_gate" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v4_east_gate_p3_top" pos="0.032000 0 0.053000" size="0.0003" rgba="0 0 0 0"/><site name="site_v4_east_gate_p3_bot" pos="0.032000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
-          </body>
-          </body>
+        <body name="roof_R45_L" pos="0 0 0.011000">
+          <joint name="j_roof_R45_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R45_L" type="mesh" mesh="mesh_roof_R45_L" rgba="0.910 0.850 0.720 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R45_L_front" pos="-0.031177 0.036000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol5_steps_wall_neg" pos="-0.040000 0 0">
-        <joint name="j_vol5_steps_wall_neg" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol5_steps_wall_neg" type="mesh" mesh="mesh_vol5_steps_side" material="mat_side_steps_side" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol5_steps_wn_tl" pos="0 0.078000 0.014000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol5_steps_wn_tr" pos="0 0.096000 0.014000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier5_steps_wing_L" pos="0 0.070000 0">
+        <joint name="j_tier5_steps_wing_L" type="hinge" axis="-0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier5_steps_wing_L" type="mesh" mesh="mesh_tier5_steps_wing_L" material="mat_tier5_steps" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier5_steps_L_v0" pos="-0.048497 0.028000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_L_v1" pos="-0.048497 0.028000 0.024000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_L_v2" pos="-0.039837 0.023000 0.024000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_L_v3" pos="-0.039837 0.023000 0.018000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_L_v4" pos="-0.017321 0.010000 0.018000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_L_v5" pos="-0.017321 0.010000 0.014000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_L_v6" pos="-0.000000 0.000000 0.014000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v5_terrace_neg" pos="0 0.086000 0.011000">
-            <joint name="j_roof_v5_terrace_neg" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v5_terrace_neg" type="box" size="0.020000 0.008000 0.000175" pos="0.020000 0 0" rgba="0.910 0.850 0.720 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
-        
-          <body name="v5_steps_front_p0" pos="0 0.096000 0">
-            <joint name="j_v5_steps_front_p0" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v5_steps_front_p0" type="mesh" mesh="mesh_v5_steps_front_p0" material="mat_v5_steps_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v5_steps_front_p0_top" pos="0.020000 0 0.021000" size="0.0003" rgba="0 0 0 0"/><site name="site_v5_steps_front_p0_bot" pos="0.020000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v5_steps_front_p1" pos="0.020000 0 0">
-            <joint name="j_v5_steps_front_p1" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v5_steps_front_p1" type="mesh" mesh="mesh_v5_steps_front_p1" material="mat_v5_steps_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v5_steps_front_p1_top" pos="0.020000 0 0.021000" size="0.0003" rgba="0 0 0 0"/><site name="site_v5_steps_front_p1_bot" pos="0.020000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v5_steps_front_p2" pos="0.020000 0 0">
-            <joint name="j_v5_steps_front_p2" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v5_steps_front_p2" type="mesh" mesh="mesh_v5_steps_front_p2" material="mat_v5_steps_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v5_steps_front_p2_top" pos="0.020000 0 0.021000" size="0.0003" rgba="0 0 0 0"/><site name="site_v5_steps_front_p2_bot" pos="0.020000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          <body name="v5_steps_front_p3" pos="0.020000 0 0">
-            <joint name="j_v5_steps_front_p3" type="hinge" axis="0 0 1" range="-3.16 3.16" damping="0.0003"/>
-            <geom name="geom_v5_steps_front_p3" type="mesh" mesh="mesh_v5_steps_front_p3" material="mat_v5_steps_front" mass="0.0006" contype="0" conaffinity="0"/>
-            <site name="site_v5_steps_front_p3_top" pos="0.020000 0 0.021000" size="0.0003" rgba="0 0 0 0"/><site name="site_v5_steps_front_p3_bot" pos="0.020000 0 0" size="0.0003" rgba="0 0 0 0"/>
-            
-          </body>
-          </body>
-          </body>
-          </body>
       </body>
     </body>
 
-    <!-- Book Page Pos-X (Viewer's Left Half: X in [0, +148.5] mm; q=0 -> flat 180 deg, q=pi/2 -> closed 0 deg!) -->
+    <!-- Book Page Pos-X (Viewer's Left Half: X in [0, +148.5] mm) -->
     <body name="page_pos_x" pos="0 0 0">
       <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.015"/>
       <geom name="geom_page_pos_x" type="mesh" mesh="mesh_page_pos_x" material="mat_spread_left" mass="0.010" contype="0" conaffinity="0"/>
       <geom name="geom_cover_front" type="mesh" mesh="mesh_cover_front" material="mat_cover_front" mass="0.0005" contype="0" conaffinity="0"/>
 
-      <body name="vol1_sanctuary_wall_pos" pos="0.032000 0 0">
-        <joint name="j_vol1_sanctuary_wall_pos" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol1_sanctuary_wall_pos" type="mesh" mesh="mesh_vol1_sanctuary_side" material="mat_side_sanctuary_side" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol1_sanctuary_wp_tl" pos="0 -0.084000 0.078000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol1_sanctuary_wp_tr" pos="0 -0.040000 0.078000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier1_sanctuary_wing_R" pos="0 -0.012000 0">
+        <joint name="j_tier1_sanctuary_wing_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier1_sanctuary_wing_R" type="mesh" mesh="mesh_tier1_sanctuary_wing_R" material="mat_tier1_sanctuary" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier1_sanctuary_R_v0" pos="0.065818 0.038000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_R_v1" pos="0.065818 0.038000 0.050000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_R_v2" pos="0.053694 0.031000 0.050000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_R_v3" pos="0.053694 0.031000 0.062000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_R_v4" pos="0.026847 0.015500 0.062000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_R_v5" pos="0.026847 0.015500 0.092000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier1_sanctuary_R_v6" pos="0.000000 0.000000 0.092000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v1_main_pos" pos="0 -0.062000 0.076000">
-            <joint name="j_roof_v1_main_pos" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v1_main_pos" type="box" size="0.016000 0.020000 0.000175" pos="-0.016000 0 0" rgba="0.900 0.820 0.650 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
+        <body name="roof_R12_R" pos="0 0 0.042000">
+          <joint name="j_roof_R12_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R12_R" type="mesh" mesh="mesh_roof_R12_R" rgba="0.890 0.820 0.670 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R12_R_front" pos="0.046765 0.049000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol2_porch_wall_pos" pos="0.052000 0 0">
-        <joint name="j_vol2_porch_wall_pos" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol2_porch_wall_pos" type="mesh" mesh="mesh_vol2_porch_side" material="mat_side_colonnade_tall" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol2_porch_wp_tl" pos="0 -0.034000 0.044000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol2_porch_wp_tr" pos="0 -0.006000 0.044000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier2_porch_wing_R" pos="0 0.010000 0">
+        <joint name="j_tier2_porch_wing_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier2_porch_wing_R" type="mesh" mesh="mesh_tier2_porch_wing_R" material="mat_tier2_porch" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier2_porch_R_v0" pos="0.067550 0.039000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_R_v1" pos="0.067550 0.039000 0.049000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_R_v2" pos="0.025981 0.015000 0.049000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_R_v3" pos="0.025981 0.015000 0.066000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier2_porch_R_v4" pos="0.000000 0.000000 0.076000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v2_rear_pos" pos="0 -0.027000 0.044000">
-            <joint name="j_roof_v2_rear_pos" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v2_rear_pos" type="box" size="0.026000 0.007000 0.000175" pos="-0.026000 0 0" rgba="0.880 0.810 0.660 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
+        <body name="roof_R23_R" pos="0 0 0.033000">
+          <joint name="j_roof_R23_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R23_R" type="mesh" mesh="mesh_roof_R23_R" rgba="0.870 0.800 0.650 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R23_R_front" pos="0.050229 0.051000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol3_altar_wall_pos" pos="0.018000 0 0">
-        <joint name="j_vol3_altar_wall_pos" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol3_altar_wall_pos" type="mesh" mesh="mesh_vol3_altar_side" material="mat_side_altar_side" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol3_altar_wp_tl" pos="0 0.004000 0.028000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol3_altar_wp_tr" pos="0 0.032000 0.028000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier3_altar_wing_R" pos="0 0.032000 0">
+        <joint name="j_tier3_altar_wing_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier3_altar_wing_R" type="mesh" mesh="mesh_tier3_altar_wing_R" material="mat_tier3_altar" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier3_altar_R_v0" pos="0.064086 0.037000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v1" pos="0.064086 0.037000 0.038000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v2" pos="0.036373 0.021000 0.038000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v3" pos="0.036373 0.021000 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v4" pos="0.020785 0.012000 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v5" pos="0.020785 0.012000 0.042000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v6" pos="0.010392 0.006000 0.042000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v7" pos="0.006928 0.004000 0.054000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier3_altar_R_v8" pos="0.000000 0.000000 0.054000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v3_hearth_pos" pos="0 0.018000 0.024000">
-            <joint name="j_roof_v3_hearth_pos" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v3_hearth_pos" type="box" size="0.009000 0.012000 0.000175" pos="-0.009000 0 0" rgba="0.850 0.760 0.590 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
+        <body name="roof_R34_R" pos="0 0 0.022000">
+          <joint name="j_roof_R34_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R34_R" type="mesh" mesh="mesh_roof_R34_R" rgba="0.860 0.790 0.640 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R34_R_front" pos="0.050229 0.049000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol4_precinct_gate_wall_pos" pos="0.064000 0 0">
-        <joint name="j_vol4_precinct_gate_wall_pos" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol4_precinct_gate_wall_pos" type="mesh" mesh="mesh_vol4_precinct_gate_side" material="mat_side_colonnade_long" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol4_precinct_gate_wp_tl" pos="0 -0.092000 0.024000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol4_precinct_gate_wp_tr" pos="0 0.072000 0.024000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier4_east_gate_wing_R" pos="0 0.052000 0">
+        <joint name="j_tier4_east_gate_wing_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier4_east_gate_wing_R" type="mesh" mesh="mesh_tier4_east_gate_wing_R" material="mat_tier4_east_gate" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier4_east_gate_R_v0" pos="0.064086 0.037000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v1" pos="0.064086 0.037000 0.032000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v2" pos="0.053694 0.031000 0.032000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v3" pos="0.053694 0.031000 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v4" pos="0.026847 0.015500 0.028000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v5" pos="0.026847 0.015500 0.052000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v6" pos="0.012990 0.007500 0.052000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v7" pos="0.012990 0.007500 0.046000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier4_east_gate_R_v8" pos="0.000000 0.000000 0.046000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v4_west_cloister_pos" pos="0 -0.088500 0.024000">
-            <joint name="j_roof_v4_west_cloister_pos" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v4_west_cloister_pos" type="box" size="0.032000 0.003500 0.000175" pos="-0.032000 0 0" rgba="0.870 0.800 0.650 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
+        <body name="roof_R45_R" pos="0 0 0.011000">
+          <joint name="j_roof_R45_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0003"/>
+          <geom name="geom_roof_R45_R" type="mesh" mesh="mesh_roof_R45_R" rgba="0.910 0.850 0.720 1.000" mass="0.0004" contype="0" conaffinity="0"/>
+          <site name="site_roof_R45_R_front" pos="0.031177 0.036000 0" size="0.0003" rgba="0 0 0 0"/>
+        </body>
       </body>
-      <body name="vol5_steps_wall_pos" pos="0.040000 0 0">
-        <joint name="j_vol5_steps_wall_pos" type="hinge" axis="0 1 0" range="-0.02 1.5708" damping="0.0006"/>
-        <geom name="geom_vol5_steps_wall_pos" type="mesh" mesh="mesh_vol5_steps_side" material="mat_side_steps_side" mass="0.0015" contype="0" conaffinity="0"/>
-        <site name="site_vol5_steps_wp_tl" pos="0 0.078000 0.014000" size="0.0003" rgba="0 0 0 0"/>
-        <site name="site_vol5_steps_wp_tr" pos="0 0.096000 0.014000" size="0.0003" rgba="0 0 0 0"/>
+      <body name="tier5_steps_wing_R" pos="0 0.070000 0">
+        <joint name="j_tier5_steps_wing_R" type="hinge" axis="0.866025 0.500000 0" range="-3.14 3.14" damping="0.0006"/>
+        <geom name="geom_tier5_steps_wing_R" type="mesh" mesh="mesh_tier5_steps_wing_R" material="mat_tier5_steps" mass="0.0015" contype="0" conaffinity="0"/>
+        <site name="site_tier5_steps_R_v0" pos="0.048497 0.028000 0.000000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_R_v1" pos="0.048497 0.028000 0.024000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_R_v2" pos="0.039837 0.023000 0.024000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_R_v3" pos="0.039837 0.023000 0.018000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_R_v4" pos="0.017321 0.010000 0.018000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_R_v5" pos="0.017321 0.010000 0.014000" size="0.0003" rgba="0 0 0 0"/><site name="site_tier5_steps_R_v6" pos="0.000000 0.000000 0.014000" size="0.0003" rgba="0 0 0 0"/>
         
-          <body name="roof_v5_terrace_pos" pos="0 0.086000 0.011000">
-            <joint name="j_roof_v5_terrace_pos" type="hinge" axis="0 -1 0" range="-0.02 1.5708" damping="0.0004"/>
-            <geom name="geom_roof_v5_terrace_pos" type="box" size="0.020000 0.008000 0.000175" pos="-0.020000 0 0" rgba="0.910 0.850 0.720 1.000" mass="0.0004" contype="0" conaffinity="0"/>
-          </body>
       </body>
     </body>
   </worldbody>
 
   <equality>
     <joint name="eq_book_symmetry" joint1="spine_pos_x" joint2="spine_neg_x" polycoef="0 1 0 0 0" solref="0.0008 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="eq_roof_v1_main_neg" body1="roof_v1_main_neg" body2="vol1_sanctuary_spine" anchor="0.032000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v1_main_pos" body1="roof_v1_main_pos" body2="vol1_sanctuary_spine" anchor="-0.032000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v1_east_front_close" body1="v1_east_front_p1" body2="vol1_sanctuary_wall_pos" anchor="0.032000 0 0.046000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v1_east_front_sym1" joint1="j_v1_east_front_p1" joint2="j_v1_east_front_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v1_west_rear_close" body1="v1_west_rear_p1" body2="vol1_sanctuary_wall_pos" anchor="0.032000 0 0.042000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v1_west_rear_sym1" joint1="j_v1_west_rear_p1" joint2="j_v1_west_rear_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v2_rear_neg" body1="roof_v2_rear_neg" body2="vol2_porch_spine" anchor="0.052000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v2_rear_pos" body1="roof_v2_rear_pos" body2="vol2_porch_spine" anchor="-0.052000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v2_porch_front_close" body1="v2_porch_front_p3" body2="vol2_porch_wall_pos" anchor="0.026000 0 0.032000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v2_porch_front_sym1" joint1="j_v2_porch_front_p1" joint2="j_v2_porch_front_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v2_porch_front_sym2" joint1="j_v2_porch_front_p2" joint2="j_v2_porch_front_p0" polycoef="0 2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v2_porch_front_sym3" joint1="j_v2_porch_front_p3" joint2="j_v2_porch_front_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v3_hearth_neg" body1="roof_v3_hearth_neg" body2="vol3_altar_spine" anchor="0.018000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v3_hearth_pos" body1="roof_v3_hearth_pos" body2="vol3_altar_spine" anchor="-0.018000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v3_altar_east_close" body1="v3_altar_east_p1" body2="vol3_altar_wall_pos" anchor="0.018000 0 0.020000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v3_altar_east_sym1" joint1="j_v3_altar_east_p1" joint2="j_v3_altar_east_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v3_altar_west_close" body1="v3_altar_west_p1" body2="vol3_altar_wall_pos" anchor="0.018000 0 0.017000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v3_altar_west_sym1" joint1="j_v3_altar_west_p1" joint2="j_v3_altar_west_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v4_west_cloister_neg" body1="roof_v4_west_cloister_neg" body2="vol4_precinct_gate_spine" anchor="0.064000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v4_west_cloister_pos" body1="roof_v4_west_cloister_pos" body2="vol4_precinct_gate_spine" anchor="-0.064000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v4_east_gate_close" body1="v4_east_gate_p3" body2="vol4_precinct_gate_wall_pos" anchor="0.032000 0 0.026500" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v4_east_gate_sym1" joint1="j_v4_east_gate_p1" joint2="j_v4_east_gate_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v4_east_gate_sym2" joint1="j_v4_east_gate_p2" joint2="j_v4_east_gate_p0" polycoef="0 2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v4_east_gate_sym3" joint1="j_v4_east_gate_p3" joint2="j_v4_east_gate_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v5_terrace_neg" body1="roof_v5_terrace_neg" body2="vol5_steps_spine" anchor="0.040000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_roof_v5_terrace_pos" body1="roof_v5_terrace_pos" body2="vol5_steps_spine" anchor="-0.040000 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <connect name="eq_v5_steps_front_close" body1="v5_steps_front_p3" body2="vol5_steps_wall_pos" anchor="0.020000 0 0.010500" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v5_steps_front_sym1" joint1="j_v5_steps_front_p1" joint2="j_v5_steps_front_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v5_steps_front_sym2" joint1="j_v5_steps_front_p2" joint2="j_v5_steps_front_p0" polycoef="0 2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
-    <joint name="eq_v5_steps_front_sym3" joint1="j_v5_steps_front_p3" joint2="j_v5_steps_front_p0" polycoef="0 -2 0 0 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R12_L_slot" body1="roof_R12_L" body2="tier2_porch_wing_L" anchor="-0.046765 0.049000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R12_R_slot" body1="roof_R12_R" body2="tier2_porch_wing_R" anchor="0.046765 0.049000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_tier1_sanctuary_center_crease" body1="tier1_sanctuary_wing_L" body2="tier1_sanctuary_wing_R" anchor="0 0 0.092000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R23_L_slot" body1="roof_R23_L" body2="tier3_altar_wing_L" anchor="-0.050229 0.051000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R23_R_slot" body1="roof_R23_R" body2="tier3_altar_wing_R" anchor="0.050229 0.051000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_tier2_porch_center_crease" body1="tier2_porch_wing_L" body2="tier2_porch_wing_R" anchor="0 0 0.076000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R34_L_slot" body1="roof_R34_L" body2="tier4_east_gate_wing_L" anchor="-0.050229 0.049000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R34_R_slot" body1="roof_R34_R" body2="tier4_east_gate_wing_R" anchor="0.050229 0.049000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_tier3_altar_center_crease" body1="tier3_altar_wing_L" body2="tier3_altar_wing_R" anchor="0 0 0.054000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R45_L_slot" body1="roof_R45_L" body2="tier5_steps_wing_L" anchor="-0.031177 0.036000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_roof_R45_R_slot" body1="roof_R45_R" body2="tier5_steps_wing_R" anchor="0.031177 0.036000 0" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_tier4_east_gate_center_crease" body1="tier4_east_gate_wing_L" body2="tier4_east_gate_wing_R" anchor="0 0 0.046000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
+    <connect name="eq_tier5_steps_center_crease" body1="tier5_steps_wing_L" body2="tier5_steps_wing_R" anchor="0 0 0.014000" solref="0.001 1" solimp="0.98 0.998 0.0001"/>
   </equality>
 
   <actuator>
