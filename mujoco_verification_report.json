@@ -1,0 +1,144 @@
+{
+  "trajectory": [
+    {
+      "target_theta_deg": 90.0,
+      "simulated_theta_deg": 90.0,
+      "max_constraint_err_mm": 0.0006,
+      "max_abs_x_mm": 82.0,
+      "min_y_mm": 18.0,
+      "max_y_mm": 106.0,
+      "max_z_mm": 96.8
+    },
+    {
+      "target_theta_deg": 75.0,
+      "simulated_theta_deg": 74.99,
+      "max_constraint_err_mm": 0.0021,
+      "max_abs_x_mm": 93.55,
+      "min_y_mm": 18.0,
+      "max_y_mm": 113.26,
+      "max_z_mm": 93.5
+    },
+    {
+      "target_theta_deg": 60.0,
+      "simulated_theta_deg": 59.98,
+      "max_constraint_err_mm": 0.0044,
+      "max_abs_x_mm": 96.7,
+      "min_y_mm": 18.0,
+      "max_y_mm": 120.03,
+      "max_z_mm": 83.81
+    },
+    {
+      "target_theta_deg": 45.0,
+      "simulated_theta_deg": 44.97,
+      "max_constraint_err_mm": 0.0076,
+      "max_abs_x_mm": 98.39,
+      "min_y_mm": 18.0,
+      "max_y_mm": 125.85,
+      "max_z_mm": 68.4
+    },
+    {
+      "target_theta_deg": 30.0,
+      "simulated_theta_deg": 29.96,
+      "max_constraint_err_mm": 0.013,
+      "max_abs_x_mm": 99.34,
+      "min_y_mm": 18.0,
+      "max_y_mm": 133.01,
+      "max_z_mm": 48.3
+    },
+    {
+      "target_theta_deg": 15.0,
+      "simulated_theta_deg": 14.95,
+      "max_constraint_err_mm": 0.0262,
+      "max_abs_x_mm": 99.85,
+      "min_y_mm": 18.0,
+      "max_y_mm": 138.71,
+      "max_z_mm": 24.82
+    },
+    {
+      "target_theta_deg": 5.0,
+      "simulated_theta_deg": 4.95,
+      "max_constraint_err_mm": 0.1247,
+      "max_abs_x_mm": 99.99,
+      "min_y_mm": 18.0,
+      "max_y_mm": 140.41,
+      "max_z_mm": 7.91
+    },
+    {
+      "target_theta_deg": 0.2,
+      "simulated_theta_deg": 0.17,
+      "max_constraint_err_mm": 0.0285,
+      "max_abs_x_mm": 100.0,
+      "min_y_mm": 18.0,
+      "max_y_mm": 140.5,
+      "max_z_mm": 0.0
+    }
+  ],
+  "folded_verification": {
+    "envelope_bounds_mm": {
+      "x_range": [
+        -105.0,
+        105.0
+      ],
+      "y_range": [
+        0.0,
+        148.5
+      ]
+    },
+    "simulated_folded_extents_mm": {
+      "target_theta_deg": 0.2,
+      "simulated_theta_deg": 0.17,
+      "max_constraint_err_mm": 0.0285,
+      "max_abs_x_mm": 100.0,
+      "min_y_mm": 18.0,
+      "max_y_mm": 140.5,
+      "max_z_mm": 0.0
+    },
+    "per_part_folded_mm": {
+      "side_wall_left": {
+        "max_abs_x_mm": 100.0,
+        "min_y_mm": 18.0,
+        "max_y_mm": 84.0,
+        "max_z_mm": 0.0
+      },
+      "side_wall_right": {
+        "max_abs_x_mm": 100.0,
+        "min_y_mm": 18.0,
+        "max_y_mm": 84.0,
+        "max_z_mm": 0.0
+      },
+      "layer1_sanctuary": {
+        "max_abs_x_mm": 77.0,
+        "min_y_mm": 22.0,
+        "max_y_mm": 118.8,
+        "max_z_mm": 0.0
+      },
+      "layer2_porch": {
+        "max_abs_x_mm": 77.0,
+        "min_y_mm": 44.0,
+        "max_y_mm": 126.0,
+        "max_z_mm": 0.0
+      },
+      "layer3_altar": {
+        "max_abs_x_mm": 74.0,
+        "min_y_mm": 66.0,
+        "max_y_mm": 127.2,
+        "max_z_mm": 0.0
+      },
+      "layer4_east_gate": {
+        "max_abs_x_mm": 68.0,
+        "min_y_mm": 84.0,
+        "max_y_mm": 140.5,
+        "max_z_mm": 0.0
+      },
+      "layer5_steps": {
+        "max_abs_x_mm": 64.0,
+        "min_y_mm": 106.0,
+        "max_y_mm": 134.0,
+        "max_z_mm": 0.0
+      }
+    },
+    "x_margin_mm": 5.0,
+    "y_margin_mm": 8.0,
+    "envelope_check_passed": true
+  }
+}
