@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "method": "MuJoCo 6-DOF rigid-body contact simulation (<freejoint/> bodies, colliding 4-box 10.8x0.8mm slots, 16.0mm T-tab wings, ZERO <connect> pins)",
+  "all_passed": true,
+  "single_joint_tests": {
+    "test_a_pullout": {
+      "applied_force_N": 0.5,
+      "vertical_displacement_mm": 0.236,
+      "active_contacts": 16,
+      "contact_reaction_N": 0.6029,
+      "passed": true
+    },
+    "test_b_shear": {
+      "directions": {
+        "shear_pos_X": {
+          "disp_mm": 0.399,
+          "z_lift_mm": 0.224,
+          "ncon": 2,
+          "contact_force_N": 0.264,
+          "passed": true
+        },
+        "shear_neg_X": {
+          "disp_mm": 0.399,
+          "z_lift_mm": 0.224,
+          "ncon": 2,
+          "contact_force_N": 0.264,
+          "passed": true
+        },
+        "shear_pos_Y": {
+          "disp_mm": 0.163,
+          "z_lift_mm": 0.219,
+          "ncon": 8,
+          "contact_force_N": 0.646,
+          "passed": true
+        },
+        "shear_neg_Y": {
+          "disp_mm": 0.196,
+          "z_lift_mm": 0.24,
+          "ncon": 8,
+          "contact_force_N": 0.755,
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "test_c_fold_articulation": {
+      "max_fold_tilt_deg": 90.01,
+      "return_tilt_deg": 6.19,
+      "max_slot_lift_mm": 0.27,
+      "min_active_contacts": 2,
+      "passed": true
+    }
+  },
+  "contact_driven_345_lift_test": {
+    "wall_elev_start_deg": 89.9,
+    "wall_elev_folded_deg": 22.4,
+    "wall_elev_reopened_deg": 88.1,
+    "slot_retention_err_mm": 0.271,
+    "max_active_contacts": 22,
+    "numerically_stable": true,
+    "samples": [
+      {
+        "step": 120,
+        "card_angle_deg": 179.9,
+        "wall_elevation_deg": 89.9,
+        "active_contacts": 0
+      },
+      {
+        "step": 1000,
+        "card_angle_deg": 158.2,
+        "wall_elevation_deg": 81.5,
+        "active_contacts": 8
+      },
+      {
+        "step": 1900,
+        "card_angle_deg": 92.3,
+        "wall_elevation_deg": 51.4,
+        "active_contacts": 12
+      },
+      {
+        "step": 3000,
+        "card_angle_deg": 30.1,
+        "wall_elevation_deg": 22.4,
+        "active_contacts": 10
+      },
+      {
+        "step": 4800,
+        "card_angle_deg": 80.8,
+        "wall_elevation_deg": 44.4,
+        "active_contacts": 10
+      },
+      {
+        "step": 6580,
+        "card_angle_deg": 174.9,
+        "wall_elevation_deg": 88.1,
+        "active_contacts": 8
+      }
+    ],
+    "passed": true
+  }
+}
