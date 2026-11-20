@@ -1,139 +1,116 @@
 {
+  "mechanism": "Upright Orthogonal 5-Tier Parallelogram + 3-4-5 Carved Stone Drive (100% Glue-Free Tab-and-Slot)",
+  "virtual_gears_used": 0,
   "trajectory": [
     {
-      "target_theta_deg": 180.0,
-      "simulated_theta_deg": 180.11,
-      "max_constraint_err_mm": 0.0305,
-      "max_abs_x_mm": 67.55,
-      "min_y_mm": -11.84,
-      "max_y_mm": 98.04,
-      "max_z_mm": 92.0,
-      "max_r_from_spine_mm": 95.81
+      "target_angle_deg": 180.0,
+      "simulated_angle_deg": 180.105,
+      "max_r_from_spine_mm": 102.056,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 89.954,
+      "max_constraint_err_mm": 0.0548
     },
     {
-      "target_theta_deg": 150.0,
-      "simulated_theta_deg": 150.09,
-      "max_constraint_err_mm": 0.027,
-      "max_abs_x_mm": 65.26,
-      "min_y_mm": -49.54,
-      "max_y_mm": 98.0,
-      "max_z_mm": 90.92,
-      "max_r_from_spine_mm": 94.55
+      "target_angle_deg": 150.0,
+      "simulated_angle_deg": 150.101,
+      "max_r_from_spine_mm": 109.976,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 102.197,
+      "max_constraint_err_mm": 0.05283
     },
     {
-      "target_theta_deg": 120.0,
-      "simulated_theta_deg": 120.08,
-      "max_constraint_err_mm": 0.0245,
-      "max_abs_x_mm": 58.53,
-      "min_y_mm": -72.18,
-      "max_y_mm": 98.0,
-      "max_z_mm": 82.99,
-      "max_r_from_spine_mm": 91.85
+      "target_angle_deg": 120.0,
+      "simulated_angle_deg": 120.09,
+      "max_r_from_spine_mm": 118.322,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 113.573,
+      "max_constraint_err_mm": 0.04735
     },
     {
-      "target_theta_deg": 90.0,
-      "simulated_theta_deg": 90.07,
-      "max_constraint_err_mm": 0.0212,
-      "max_abs_x_mm": 47.8,
-      "min_y_mm": -83.25,
-      "max_y_mm": 98.0,
-      "max_z_mm": 78.74,
-      "max_r_from_spine_mm": 92.11
+      "target_angle_deg": 90.0,
+      "simulated_angle_deg": 90.073,
+      "max_r_from_spine_mm": 126.121,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 123.518,
+      "max_constraint_err_mm": 0.03866
     },
     {
-      "target_theta_deg": 60.0,
-      "simulated_theta_deg": 60.05,
-      "max_constraint_err_mm": 0.016,
-      "max_abs_x_mm": 33.8,
-      "min_y_mm": -88.54,
-      "max_y_mm": 98.0,
-      "max_z_mm": 85.67,
-      "max_r_from_spine_mm": 92.1
+      "target_angle_deg": 60.0,
+      "simulated_angle_deg": 60.052,
+      "max_r_from_spine_mm": 132.458,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 131.313,
+      "max_constraint_err_mm": 0.02733
     },
     {
-      "target_theta_deg": 30.0,
-      "simulated_theta_deg": 30.03,
-      "max_constraint_err_mm": 0.0087,
-      "max_abs_x_mm": 17.5,
-      "min_y_mm": -90.97,
-      "max_y_mm": 98.0,
-      "max_z_mm": 90.39,
-      "max_r_from_spine_mm": 92.06
+      "target_angle_deg": 30.0,
+      "simulated_angle_deg": 30.027,
+      "max_r_from_spine_mm": 136.581,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 136.292,
+      "max_constraint_err_mm": 0.01416
     },
     {
-      "target_theta_deg": 10.0,
-      "simulated_theta_deg": 10.01,
-      "max_constraint_err_mm": 0.003,
-      "max_abs_x_mm": 5.89,
-      "min_y_mm": -91.6,
-      "max_y_mm": 98.0,
-      "max_z_mm": 91.86,
-      "max_r_from_spine_mm": 92.05
+      "target_angle_deg": 10.0,
+      "simulated_angle_deg": 10.009,
+      "max_r_from_spine_mm": 137.845,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 137.81,
+      "max_constraint_err_mm": 0.00488
     },
     {
-      "target_theta_deg": 0.2,
-      "simulated_theta_deg": 0.2,
-      "max_constraint_err_mm": 0.0002,
-      "max_abs_x_mm": 0.12,
-      "min_y_mm": -91.67,
-      "max_y_mm": 98.0,
-      "max_z_mm": 92.05,
-      "max_r_from_spine_mm": 92.05
+      "target_angle_deg": 0.2,
+      "simulated_angle_deg": 0.201,
+      "max_r_from_spine_mm": 138.0,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 138.0,
+      "max_constraint_err_mm": 0.00028
     }
   ],
   "folded_verification": {
-    "architecture": "100% Glue-Free Tab-and-Slot 180\u00b0 Parallel V-Fold (60\u00b0) + Interlocking 3D Roofs",
-    "envelope_bounds_mm": {
-      "r_max": 148.5,
-      "y_range": [
-        -105.0,
-        105.0
-      ]
+    "envelope_check_passed": true,
+    "envelope_limits_mm": {
+      "max_r_from_spine_mm": 148.5,
+      "min_lat_mm": -105.0,
+      "max_lat_mm": 105.0
     },
     "simulated_folded_extents_mm": {
-      "target_theta_deg": 0.2,
-      "simulated_theta_deg": 0.2,
-      "max_constraint_err_mm": 0.0002,
-      "max_abs_x_mm": 0.12,
-      "min_y_mm": -91.67,
-      "max_y_mm": 98.0,
-      "max_z_mm": 92.05,
-      "max_r_from_spine_mm": 92.05
+      "target_angle_deg": 0.2,
+      "simulated_angle_deg": 0.201,
+      "max_r_from_spine_mm": 138.0,
+      "min_lat_mm": -84.0,
+      "max_lat_mm": 84.0,
+      "min_y_mm": -84.0,
+      "max_y_mm": 84.0,
+      "max_z_mm": 138.0,
+      "max_constraint_err_mm": 0.00028
     },
-    "per_tier_folded_mm": {
-      "tier1_sanctuary": {
-        "max_r_mm": 90.82,
-        "min_y_mm": -91.67,
-        "max_y_mm": 26.0,
-        "max_z_mm": 90.82
-      },
-      "tier2_porch": {
-        "max_r_mm": 92.05,
-        "min_y_mm": -55.82,
-        "max_y_mm": 49.0,
-        "max_z_mm": 92.05
-      },
-      "tier3_altar": {
-        "max_r_mm": 83.09,
-        "min_y_mm": -14.77,
-        "max_y_mm": 69.0,
-        "max_z_mm": 83.09
-      },
-      "tier4_east_gate": {
-        "max_r_mm": 80.09,
-        "min_y_mm": 12.16,
-        "max_y_mm": 89.0,
-        "max_z_mm": 80.09
-      },
-      "tier5_steps": {
-        "max_r_mm": 60.5,
-        "min_y_mm": 57.88,
-        "max_y_mm": 98.0,
-        "max_z_mm": 60.5
-      }
-    },
-    "r_margin_mm": 56.45,
-    "y_margin_mm": 7.0,
-    "envelope_check_passed": true
+    "r_margin_mm": 10.5,
+    "lat_margin_mm": 21.0,
+    "y_margin_mm": 21.0
   }
 }
