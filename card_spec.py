@@ -1,46 +1,48 @@
-"""Single Source of Truth: Upright Orthogonal 180° Glue-Free Tab-and-Slot Third Temple Pop-Up Card.
+"""Single Source of Truth: 180° Orthogonal Diagonal-Spine Sliceform Third Temple Pop-Up Card (ISO A4).
 
-A4 Envelope & Scripture:
-  - Unfolded open flat (180°): ISO A4 Portrait (210.0 mm wide x 297.0 mm deep)
-    * Horizontal spine along X-axis (Y = 0, X in [-105, +105] mm)
-    * Back (North) Page:  Y in [-148.5, 0.0] mm  (148.5 mm deep x 210.0 mm wide)
-    * Front (South) Page: Y in [0.0, +148.5] mm  (148.5 mm deep x 210.0 mm wide)
-  - Folded closed (0°): ISO A5 Landscape (210.0 mm wide x 148.5 mm tall)
-    * Every figure, roof, and ramp folds strictly inside r <= 148.5 mm, X in [-105, +105] mm.
-  - Scripture: Psalm 122:1 (NRSVue)
+Architecture (True Lovepop / Kirigami 180° Architectural Sliceform — 100% Upright, 90° Square Corners,
+ZERO Folds Through Any Building Facade, 100% Glue-Free Slide-Together Half-Slots & Locking T-Tabs):
+
+  Outer Envelope:
+    - Open Flat (180°): ISO A4 Landscape (297.0 mm wide x 210.0 mm tall), vertical spine at X = 0.
+        * Left Page:  X in [-148.5, 0.0] mm, Y in [-105.0, +105.0] mm
+        * Right Page: X in [0.0, +148.5] mm, Y in [-105.0, +105.0] mm
+    - Folded Closed (0°): ISO A5 Portrait (148.5 mm wide x 210.0 mm tall).
+        * Every slice collapses 100% coplanar inside r <= 148.5 mm, Y in [-105.0, +105.0] mm.
+
+  Exact 45° Diagonal-Spine Sliceform Kinematics:
+    - Grid origin O = (0, y0, 0) on the spine (y0 = -48.0 mm).
+    - Unit vectors at card opening angle theta in [0°, 180°]:
+        uL(theta) = (-s2*sin(theta/2),  s2,  s2*cos(theta/2))   [along Left Page,  beta = 45°]
+        uR(theta) = (+s2*sin(theta/2),  s2,  s2*cos(theta/2))   [along Right Page, beta = 45°]
+        v(theta)  = (0, cos(gamma), sin(gamma)),  tan(gamma) = -1 / cos(theta/2)
+      where s2 = sqrt(2)/2.
+    - Grid point: G(u, v, h; theta) = O + u*uL(theta) + v*uR(theta) + h*v(theta)
+      * uL(theta) . v(theta) === 0  and  uR(theta) . v(theta) === 0  for ALL theta in [0°, 180°]
+        -> Every U-slice and V-slice stays a 100% rigid flat rectangle (ZERO stretch, ZERO bending!).
+      * At theta = 180°: uL . uR = 0 (EXACT 90.000° square architectural corners!), v = (0,0,1) (DEAD UPRIGHT!).
+      * At theta =   0°: uL = uR = (0, s2, s2), v = (0, -s2, s2) -> ALL 9 slices collapse 100% flat in X = 0!
+      * For all u >= 0, v >= 0, h >= 0: G . n_L >= 0 and G . n_R >= 0 -> ZERO page penetration!
+
+  5 x 4 Interlocking Egg-Crate Slices (9 Flat Slices Total):
+    - 5 U-Slices (Front-to-Back Architectural Facades, Lu = 104.0 mm, along uL at v = 0, 18, 36, 54, 70 mm):
+        U1 (v= 0): Inner Sanctuary (anchored on Left Page via 2 base T-tabs)
+        U2 (v=18): Grand Porch (Ulam) & Twin Pillars Jachin & Boaz (3 bold open arches)
+        U3 (v=36): Great Horned Altar & Bronze Laver Pavilions (2 open courtyard arches)
+        U4 (v=54): Monumental East Gate (Sha'ar HaMizrah) (wide open central gateway)
+        U5 (v=70): Grand Processional Steps & Pilgrim Balustrade
+    - 4 V-Slices (Perpendicular Side Colonnade & Sanctuary Profiles, Lv = 78.0 mm, along uR at u = 0, 38, 66, 96 mm):
+        V1 (u= 0): West Outer Colonnade Wall (anchored on Right Page via 2 base T-tabs)
+        V2 (u=38): West Inner Sanctuary & Courtyard Profile Wall
+        V3 (u=66): East Inner Sanctuary & Courtyard Profile Wall
+        V4 (u=96): East Outer Colonnade Wall
+    - Interlocking Joints:
+        * 12 pure slide-together half-slots (U2..U5 top-down x V2..V4 bottom-up, slot width 0.60 mm)
+        * 7 perimeter vertical locking T-tabs (V2..V4 into U1; U2..U5 into V1)
+        * ONLY 4 base locking T-tabs on the entire A4 card (2 on Left Page for U1, 2 on Right Page for V1)!
+
+  Scripture: Psalm 122:1 (NRSVue)
     "I was glad when they said to me, 'Let us go to the house of the LORD!'"
-
-Upright Orthogonal 180° Mechanism (ZERO V-Fold Bend, ZERO Skew, ZERO Glue, ZERO Virtual Gears):
-  1. FIVE STRAIGHT, FLAT, DEAD-UPRIGHT (90.000°) ARCHITECTURAL ELEVATIONS:
-       Back Half  (on Back Page, folding cleanly toward -Y):
-         T1: Inner Sanctuary (Heikhal & Holy of Holies)     at Y = -48.0 mm (168 x 90 mm)
-         T2: Grand Porch (Ulam), Jachin & Boaz, Colonnade   at Y = -28.0 mm (152 x 72 mm)
-         T3: Great Horned Altar & Bronze Laver Pavilions    at Y = -12.0 mm (148 x 64 mm)
-       Front Half (on Front Page, folding cleanly toward +Y):
-         T4: Monumental East Gate (Sha'ar HaMizrah)         at Y = +12.0 mm (144 x 62 mm)
-         T5: Grand Processional Steps & Pilgrim Balustrade  at Y = +32.0 mm (128 x 36 mm)
-
-  2. EXACT 3-4-5 ORTHOGONAL SPINE DRIVE (H = 2ab / (a - b)):
-       a = 12.0 mm, b = 6.0 mm  =>  H_drive = 24.0 mm, L_drive = 30.0 mm (exact 6 x (3,4,5)!)
-       - Open at theta = 180°: base = a + b = 18.0 mm => 18^2 + 24^2 = 30^2 => DEAD VERTICAL 90.000°!
-       - Closed at theta = 0°: base = a - b =  6.0 mm => 30 - 24 = 6.0 mm   => DEAD FLAT 180.000°!
-       - Strictly monotonic 90.00° -> 180.00° with ZERO dead-center toggle and ZERO stretching!
-       - 2 Back-Half Carved Stone Drive Ramps (D_back_L/R at X = ±58 mm): lock T3 (Y=-12) to Front Page (Y=+6)
-       - 2 Front-Half Carved Stone Drive Ramps (D_front_L/R at X = ±25 mm, tucked invisibly behind T4's massive
-         gatehouse towers!): lock T4 (Y=+12) to Back Page (Y=-6). Lateral separation = 33.0 mm -> ZERO collision!
-
-  3. SIX TRUE 90° RECTANGULAR COFFERED HORIZONTAL TERRACE ROOFS (Parallelogram Cascade):
-       - R12_L / R12_R: T1 (-48) <-> T2 (-28), dy = 20.0 mm, Z = 49.5 mm, X in [±40, ±66] mm (Cloister Roofs)
-       - R23_L / R23_R: T2 (-28) <-> T3 (-12), dy = 16.0 mm, Z = 22.0 mm, X in [±10, ±26] mm (Porch-Altar Decks)
-       - R45_L / R45_R: T4 (+12) <-> T5 (+32), dy = 20.0 mm, Z = 15.0 mm, X in [±34, ±56] mm (Gate Terraces)
-       Because each roof connects two parallel tiers on the SAME page at identical height Z, the exact
-       parallelogram linkage forces ALL 5 tiers (T1..T5) to stand DEAD UPRIGHT (90.000°) at 180° and fold
-       DEAD FLAT (180.000°) at 0° with ZERO stretch!
-
-  4. 100% GLUE-FREE LOCKING T-TAB & STRAIGHT HORIZONTAL SLOT ASSEMBLY:
-       - Every single slot on the base spread and vertical walls is a straight horizontal line (parallel to X).
-       - Every tab is a 10.0 mm neck / 16.0 mm wing / 6.5 mm depth locking T-tab inserting into a 10.8 x 0.8 mm slot.
-       - Outer Cover Sleeve (Sheet 2) uses 4 diagonal corner pocket slits to hold Sheet 1 with ZERO adhesive.
 """
 
 import json
@@ -57,30 +59,45 @@ RENDERS_DIR = os.path.join(ROOT_DIR, "renders")
 CUTOUTS_DIR = os.path.join(ROOT_DIR, "cutouts")
 
 # ---------------------------------------------------------------------------
-# A4 Envelope Constants (mm) — Horizontal Spine at Y = 0 (210 x 297 mm Open)
+# A4 Envelope Constants (mm) — Landscape Open (297 x 210 mm), Vertical Spine X = 0
 # ---------------------------------------------------------------------------
-A4_W = 210.0         # Full width along X: [-105.0, +105.0] mm
-A4_H = 297.0         # Full depth along Y: [-148.5, +148.5] mm
-HALF_W = A4_W / 2.0  # 105.0 mm lateral bound (|X| <= 105.0 mm)
-HALF_H = A4_H / 2.0  # 148.5 mm folded page length (r from spine <= 148.5 mm)
-PAPER_THICK = 0.35   # 250–300 gsm luxury cardstock thickness (mm)
+A4_W = 297.0         # Full open width along X: [-148.5, +148.5] mm
+A4_H = 210.0         # Full open height along Y: [-105.0, +105.0] mm
+HALF_W = A4_W / 2.0  # 148.5 mm folded radial limit from spine
+HALF_H = A4_H / 2.0  # 105.0 mm vertical limit (Y in [-105, +105] mm)
+SHEET_PORTRAIT_W = 210.0
+SHEET_PORTRAIT_H = 297.0
+PAPER_THICK = 0.35   # 250–300 gsm luxury cardstock (mm)
 
 # ---------------------------------------------------------------------------
-# Exact 3-4-5 Orthogonal Drive Constants (mm)
+# Sliceform Grid Constants (mm) — Exact 45° Diagonal Spine
 # ---------------------------------------------------------------------------
-DRIVE_A = 12.0       # Wall hinge distance from spine (T3 at -12, T4 at +12)
-DRIVE_B = 6.0        # Opposite-page floor slot distance from spine (+6, -6)
-DRIVE_H = 2.0 * DRIVE_A * DRIVE_B / (DRIVE_A - DRIVE_B)  # 24.0 mm exact
-DRIVE_L = DRIVE_H + (DRIVE_A - DRIVE_B)                  # 30.0 mm exact (hypot(18, 24) = 30.0)
+BETA_DEG = 45.0
+S2 = math.sqrt(2.0) / 2.0
+ORIGIN_Y = -48.0     # Spine origin O = (0, -48.0, 0) mm
+
+L_U = 104.0          # Width of every U-slice (front-to-back elevations)
+L_V = 78.0           # Depth of every V-slice (side colonnade profiles)
+
+V_POS_OF_U = [0.0, 18.0, 36.0, 54.0, 70.0]   # v coordinates of U1..U5 along uR
+U_POS_OF_V = [0.0, 38.0, 66.0, 96.0]         # u coordinates of V1..V4 along uL
 
 # ---------------------------------------------------------------------------
-# Glue-Free Locking T-Tab & Precision Slot Standards (mm)
+# Glue-Free Half-Slot & Locking T-Tab Standards (mm)
 # ---------------------------------------------------------------------------
-TAB_NECK_W = 10.0
-TAB_WING_W = 16.0
-TAB_DEPTH = 6.5
-SLOT_LEN = 10.8
-SLOT_W = 0.8
+HALF_SLOT_W = 1.00   # 1.00 mm hand-cuttable slot width (clears 0.35mm cardstock smoothly down through steep shear!)
+TAB_NECK_W = 10.0    # Base locking T-tab neck (on U1 & V1)
+TAB_WING_W = 16.0    # Base locking T-tab wings
+TAB_DEPTH = 6.5      # Locking T-tab depth
+SLOT_LEN = 10.8      # Base T-tab slot length
+SLOT_W = 0.80        # Base T-tab slot width
+
+# Vertical perimeter locking T-tabs (connecting V2..V4 into U1 and U2..U5 into V1)
+VTAB_NECK_W = 8.0    # 8.0 mm vertical neck (fits cleanly even on 24 mm tall U5!)
+VTAB_WING_W = 13.0   # 13.0 mm locking wings
+VTAB_DEPTH = 5.5     # 5.5 mm depth
+VSLOT_LEN = 8.6      # 8.6 x 0.80 mm vertical slot
+VSLOT_W = 0.80
 
 # ---------------------------------------------------------------------------
 # Exact Scripture Citation (Psalm 122:1, NRSVue)
@@ -93,314 +110,340 @@ PSALM_FULL = f"{PSALM_LINE_1} {PSALM_LINE_2}"
 
 @dataclass
 class ArchHoleSpec:
-    """Clean cuttable interior doorway / courtyard vista opening in (x, z) mm."""
-    x0: float
-    x1: float
+    """Clean cuttable interior archway in local (s, z) mm where s in [0, length]."""
+    s0: float
+    s1: float
     z0: float
     z1: float
     arched_top: bool = True
 
     def polygon(self, n_arc: int = 12) -> List[Tuple[float, float]]:
-        cx = 0.5 * (self.x0 + self.x1)
-        rx = 0.5 * (self.x1 - self.x0)
-        if not self.arched_top or (self.z1 - self.z0) <= rx + 1.5:
-            return [(self.x0, self.z0), (self.x1, self.z0), (self.x1, self.z1), (self.x0, self.z1)]
-        z_spring = self.z1 - min(rx, 0.42 * (self.z1 - self.z0))
-        ry = self.z1 - z_spring
-        pts = [(self.x0, self.z0), (self.x1, self.z0), (self.x1, z_spring)]
+        cs = 0.5 * (self.s0 + self.s1)
+        rs = 0.5 * (self.s1 - self.s0)
+        if not self.arched_top or (self.z1 - self.z0) <= rs + 1.5:
+            return [(self.s0, self.z0), (self.s1, self.z0), (self.s1, self.z1), (self.s0, self.z1)]
+        z_spring = self.z1 - min(rs, 0.42 * (self.z1 - self.z0))
+        rz = self.z1 - z_spring
+        pts = [(self.s0, self.z0), (self.s1, self.z0), (self.s1, z_spring)]
         for k in range(1, n_arc):
             ang = math.pi * k / n_arc
-            pts.append((cx + rx * math.cos(ang), z_spring + ry * math.sin(ang)))
-        pts.append((self.x0, z_spring))
+            pts.append((cs + rs * math.cos(ang), z_spring + rz * math.sin(ang)))
+        pts.append((self.s0, z_spring))
         return pts
 
 
 @dataclass
-class TierSpec:
-    """One upright orthogonal architectural tier (straight flat wall parallel to X-axis)."""
-    id: int
-    code: str
+class SliceSpec:
+    """One flat upright sliceform plate in Family U (along uL) or Family V (along uR)."""
+    family: str                    # "U" or "V"
+    index: int                     # 1..5 for U, 1..4 for V
+    code: str                      # e.g. "U1_sanctuary", "V1_outer_west"
     name: str
     short_label: str
-    page: str                      # "back" (Y < 0, folds toward -Y) or "front" (Y > 0, folds toward +Y)
-    y_pos: float                   # Hinge line Y position on open A4 spread (mm)
-    width: float                   # Total width along X (mm)
-    height: float                  # Total height along Z (mm)
-    art_file: str                  # Source V3 artwork in assets/raw/
-    plinth_add_mm: float           # Seamless limestone plinth extension added at bottom (mm)
-    right_half_xz: List[Tuple[float, float]]  # Tight sculpted architectural contour for x >= 0 (bottom-right to top-center)
+    grid_pos_mm: float             # v_pos for U-slices, u_pos for V-slices
+    length_mm: float               # L_U = 104.0 for U, L_V = 78.0 for V
+    max_height_mm: float
+    art_file: str                  # source image (or procedural side elevation recipe)
+    plinth_add_mm: float
+    top_profile_sz: List[Tuple[float, float]]  # monotonic s from 0 -> length_mm giving top contour z(s)
     holes: List[ArchHoleSpec] = field(default_factory=list)
-    base_tab_centers_x: List[float] = field(default_factory=list)
+    base_tab_centers_s: List[float] = field(default_factory=list)  # ONLY U1 & V1 have base tabs!
+    end_vtab_z_center: float = -1.0  # >0 if slice has vertical locking T-tab at s=0 (into U1 or V1!)
     sheet_num: int = 3
     sheet_origin_mm: Tuple[float, float] = (20.0, 30.0)
 
-    def outer_polygon_xz(self) -> List[Tuple[float, float]]:
-        """Full symmetric closed polygon in (x, z) mm (CCW)."""
-        pts = list(self.right_half_xz)
-        # Mirror excluding duplicate x=0 endpoint
-        left_rev = [(-x, z) for (x, z) in reversed(self.right_half_xz) if abs(x) > 1e-6]
-        return pts + left_rev
+    def height_at(self, s: float) -> float:
+        """Exact top contour height z(s) at coordinate s in [0, length_mm]."""
+        pts = self.top_profile_sz
+        if s <= pts[0][0]:
+            return pts[0][1]
+        if s >= pts[-1][0]:
+            return pts[-1][1]
+        for i in range(len(pts) - 1):
+            s0, z0 = pts[i]
+            s1, z1 = pts[i + 1]
+            if s0 - 1e-6 <= s <= s1 + 1e-6:
+                if abs(s1 - s0) < 1e-6:
+                    return max(z0, z1)
+                t = (s - s0) / (s1 - s0)
+                return z0 + t * (z1 - z0)
+        return pts[-1][1]
+
+    def outer_polygon_sz(self) -> List[Tuple[float, float]]:
+        """Closed CCW polygon in (s, z) mm: bottom edge (0,0)->(L,0), then top profile right-to-left."""
+        pts = [(0.0, 0.0), (self.length_mm, 0.0)]
+        for s, z in reversed(self.top_profile_sz):
+            if abs(s - self.length_mm) < 1e-6 and abs(z) < 1e-6:
+                continue
+            pts.append((s, z))
+        # Deduplicate tiny adjacent duplicates
+        clean = []
+        for p in pts:
+            if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-4:
+                clean.append(p)
+        return clean
 
 
-@dataclass
-class RoofSpec:
-    """True 90° rectangular horizontal coffered terrace roof connecting two parallel tiers on the same page."""
-    code: str
-    rear_tier_id: int
-    front_tier_id: int
-    x_inner: float                 # Inner |X| edge (mm)
-    x_outer: float                 # Outer |X| edge (mm)
-    z_height: float                # Exact horizontal height Z (mm)
-    label: str
-
-    @property
-    def width_x(self) -> float:
-        return self.x_outer - self.x_inner
-
-    @property
-    def tab_center_x_abs(self) -> float:
-        return 0.5 * (self.x_inner + self.x_outer)
-
-
-@dataclass
-class RampDriveSpec:
-    """Carved limestone 3-4-5 courtyard ramp driving Back half (T3) or Front half (T4) dead upright at 180°."""
-    code: str
-    driven_tier_id: int
-    page: str                      # "back" (drives T3 at Y=-12 from Front floor Y=+6) or "front" (drives T4 at Y=+12 from Back floor Y=-6)
-    x_center: float                # Lateral center X (mm)
-    width_x: float                 # Width along X (mm), >= 16 mm for T-tab
-    label: str
+def _mirror_right_profile(half_xz: List[Tuple[float, float]], width: float) -> List[Tuple[float, float]]:
+    """Convert right-half profile (x >= 0, from outer edge to x=0) into monotonic s in [0, width]."""
+    half = 0.5 * width
+    # Left side: x goes from -half to 0 (s = half + x from 0 to half)
+    left = [(round(half - x, 3), round(z, 3)) for (x, z) in half_xz if z > 1e-6]
+    # Right side: x goes from 0 to +half (s = half + x from half to width)
+    right = [(round(half + x, 3), round(z, 3)) for (x, z) in reversed(half_xz) if z > 1e-6]
+    merged = left + right
+    clean = []
+    for p in merged:
+        if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-3:
+            clean.append(p)
+    return clean
 
 
 # ---------------------------------------------------------------------------
-# FIVE STRAIGHT, UPRIGHT, TIGHTLY SCULPTED ARCHITECTURAL TIERS (ZERO WASTED WHITE!)
+# FIVE U-SLICES (Front-to-Back Architectural Elevations, Lu = 104.0 mm)
 # ---------------------------------------------------------------------------
-TIERS: List[TierSpec] = [
-    TierSpec(
-        id=1,
-        code="tier1_sanctuary",
-        name="Tier 1: Inner Sanctuary (Heikhal & Holy of Holies)",
-        short_label="T1: Inner Sanctuary",
-        page="back",
-        y_pos=-48.0,
-        width=168.0,
-        height=90.0,               # Folds flat to Y = -48 - 90 = -138.0 mm (10.5 mm inside -148.5!)
-        art_file="art_v3_tier1_sanctuary.png",
-        plinth_add_mm=0.0,
-        right_half_xz=[
-            (84.0, 0.0), (84.0, 5.0), (80.8, 5.0), (80.8, 61.5),
-            (68.0, 61.5), (68.0, 54.8), (32.8, 54.8), (32.8, 90.0), (0.0, 90.0),
-        ],
+U_SLICES: List[SliceSpec] = [
+    SliceSpec(
+        family="U", index=1, code="U1_sanctuary",
+        name="U1: Inner Sanctuary (Heikhal & Holy of Holies)",
+        short_label="U1: Sanctuary",
+        grid_pos_mm=0.0, length_mm=L_U, max_height_mm=74.0,
+        art_file="art_v3_tier1_sanctuary.png", plinth_add_mm=0.0,
+        # Tightly hugs V3 Sanctuary (scaled cleanly to 104 x 74 mm; tower u in [32, 72], cloister wings 46mm, outer bastions 50mm)
+        top_profile_sz=_mirror_right_profile([
+            (52.0, 50.0), (42.5, 50.0), (42.5, 45.0), (20.5, 45.0), (20.5, 74.0), (0.0, 74.0),
+        ], L_U),
         holes=[],
-        base_tab_centers_x=[-56.0, 0.0, 56.0],
-        sheet_num=3,
-        sheet_origin_mm=(21.0, 34.0),
+        base_tab_centers_s=[22.0, 82.0],   # 2 base locking T-tabs on Left Page (v = 0)!
+        end_vtab_z_center=-1.0,
+        sheet_num=3, sheet_origin_mm=(53.0, 32.0),
     ),
-    TierSpec(
-        id=2,
-        code="tier2_porch",
-        name="Tier 2: Grand Porch (Ulam), Twin Pillars & Inner Colonnade",
-        short_label="T2: Grand Porch",
-        page="back",
-        y_pos=-28.0,
-        width=152.0,
-        height=72.0,               # Folds flat to Y = -28 - 72 = -100.0 mm (48.5 mm margin!)
-        art_file="art_v3_tier2_porch.png",
-        plinth_add_mm=3.5,
-        right_half_xz=[
-            (75.5, 0.0), (75.5, 56.3), (28.5, 56.3), (28.5, 61.4), (0.0, 72.0),
-        ],
+    SliceSpec(
+        family="U", index=2, code="U2_porch",
+        name="U2: Grand Porch (Ulam), Twin Pillars & Colonnade",
+        short_label="U2: Grand Porch",
+        grid_pos_mm=18.0, length_mm=L_U, max_height_mm=58.0,
+        art_file="art_v3_tier2_porch.png", plinth_add_mm=3.0,
+        top_profile_sz=_mirror_right_profile([
+            (52.0, 45.2), (19.5, 45.2), (19.5, 49.4), (0.0, 58.0),
+        ], L_U),
         holes=[
-            # All 5 open archways hugging the painted limestone intrados (solid 6.2mm plinth below, >=8mm columns!)
-            ArchHoleSpec(-7.8, 7.8, 6.2, 45.2, arched_top=True),
-            ArchHoleSpec(-41.1, -28.2, 6.2, 44.0, arched_top=True),
-            ArchHoleSpec(28.2, 41.1, 6.2, 44.0, arched_top=True),
-            ArchHoleSpec(-62.0, -49.3, 6.2, 44.0, arched_top=True),
-            ArchHoleSpec(49.3, 62.0, 6.2, 44.0, arched_top=True),
+            # 3 grand bold open arches (Central Portal + Twin Inner Colonnade Arches; >=5.2mm solid masonry to V2/V3 half-slots at u=38,66!)
+            ArchHoleSpec(46.7, 57.3, 5.2, 36.4, arched_top=True),
+            ArchHoleSpec(24.0, 32.6, 5.2, 35.4, arched_top=True),
+            ArchHoleSpec(71.4, 80.0, 5.2, 35.4, arched_top=True),
         ],
-        base_tab_centers_x=[-53.0, 0.0, 53.0],
-        sheet_num=3,
-        sheet_origin_mm=(29.0, 152.0),
+        base_tab_centers_s=[],
+        end_vtab_z_center=22.0,            # Vertical locking T-tab at u=0 into V1!
+        sheet_num=3, sheet_origin_mm=(53.0, 124.0),
     ),
-    TierSpec(
-        id=3,
-        code="tier3_altar",
-        name="Tier 3: Great Horned Altar (Mizbeach) & Bronze Laver Pavilions",
-        short_label="T3: Horned Altar",
-        page="back",
-        y_pos=-12.0,
-        width=148.0,
-        height=64.0,               # Folds flat to Y = -12 - 64 = -76.0 mm (72.5 mm margin!)
-        art_file="art_v3_tier3_altar.png",
-        plinth_add_mm=0.0,
-        right_half_xz=[
-            (74.0, 0.0), (74.0, 38.4), (70.0, 38.4), (67.5, 44.5),
-            (63.0, 49.0), (58.0, 51.8), (53.0, 49.0), (48.5, 44.5),
-            (46.0, 38.4), (43.0, 38.4), (43.0, 30.1), (18.0, 30.1),
-            (18.0, 48.2), (12.0, 48.2), (8.0, 46.5), (5.0, 57.5), (0.0, 64.0),
-        ],
+    SliceSpec(
+        family="U", index=3, code="U3_altar",
+        name="U3: Great Horned Altar & Bronze Laver Pavilions",
+        short_label="U3: Horned Altar",
+        grid_pos_mm=36.0, length_mm=L_U, max_height_mm=48.0,
+        art_file="art_v3_tier3_altar.png", plinth_add_mm=0.0,
+        top_profile_sz=_mirror_right_profile([
+            (52.0, 30.0), (49.2, 30.0), (47.5, 34.5), (44.2, 38.0),
+            (40.8, 39.8), (37.2, 38.0), (34.0, 34.5), (32.2, 30.0),
+            (30.2, 30.0), (30.2, 23.0), (13.0, 23.0), (13.0, 36.2),
+            (8.5, 36.2), (5.8, 35.0), (3.6, 43.2), (0.0, 48.0),
+        ], L_U),
         holes=[
-            # Twin bold open courtyard vista arches between central Altar & Bronze Laver Pavilions
-            ArchHoleSpec(-39.0, -29.8, 8.0, 22.0, arched_top=True),
-            ArchHoleSpec(29.8, 39.0, 8.0, 22.0, arched_top=True),
+            ArchHoleSpec(24.8, 31.0, 6.0, 16.5, arched_top=True),
+            ArchHoleSpec(73.0, 79.2, 6.0, 16.5, arched_top=True),
         ],
-        base_tab_centers_x=[-54.0, 0.0, 54.0],
-        sheet_num=4,
-        sheet_origin_mm=(31.0, 30.0),
+        base_tab_centers_s=[],
+        end_vtab_z_center=15.0,            # Vertical locking T-tab at u=0 into V1!
+        sheet_num=3, sheet_origin_mm=(53.0, 200.0),
     ),
-    TierSpec(
-        id=4,
-        code="tier4_east_gate",
-        name="Tier 4: Monumental East Gate (Sha'ar HaMizrah) & Ramparts",
-        short_label="T4: East Gate",
-        page="front",
-        y_pos=+12.0,
-        width=144.0,
-        height=62.0,               # Folds flat to Y = +12 + 62 = +74.0 mm (74.5 mm margin!)
-        art_file="art_v3_tier4_east_gate.png",
-        plinth_add_mm=3.5,
-        right_half_xz=[
-            (71.5, 0.0), (71.5, 45.2), (55.0, 45.2), (55.0, 35.3),
-            (33.5, 35.3), (33.5, 62.0), (15.0, 62.0), (15.0, 52.6), (0.0, 52.6),
-        ],
+    SliceSpec(
+        family="U", index=4, code="U4_east_gate",
+        name="U4: Monumental East Gate (Sha'ar HaMizrah) & Ramparts",
+        short_label="U4: East Gate",
+        grid_pos_mm=54.0, length_mm=L_U, max_height_mm=46.0,
+        art_file="art_v3_tier4_east_gate.png", plinth_add_mm=2.8,
+        top_profile_sz=_mirror_right_profile([
+            (52.0, 33.6), (39.8, 33.6), (39.8, 26.2), (24.2, 26.2),
+            (24.2, 46.0), (10.8, 46.0), (10.8, 39.0), (0.0, 39.0),
+        ], L_U),
         holes=[
-            # Monumental see-through central East Gate archway (5.5mm solid threshold, 11.1mm top bridge!)
-            ArchHoleSpec(-12.0, 12.0, 5.5, 41.5, arched_top=True),
+            # Wide central see-through gateway (5.2mm solid masonry to V2/V3 half-slots at u=38,66!)
+            ArchHoleSpec(43.4, 60.6, 4.8, 30.8, arched_top=True),
         ],
-        base_tab_centers_x=[-50.0, 0.0, 50.0],
-        sheet_num=4,
-        sheet_origin_mm=(33.0, 118.0),
+        base_tab_centers_s=[],
+        end_vtab_z_center=16.5,            # Vertical locking T-tab at u=0 into V1!
+        sheet_num=4, sheet_origin_mm=(53.0, 32.0),
     ),
-    TierSpec(
-        id=5,
-        code="tier5_steps",
-        name="Tier 5: Grand Processional Steps & Pilgrim Balustrade",
-        short_label="T5: Processional Steps",
-        page="front",
-        y_pos=+32.0,
-        width=128.0,
-        height=36.0,               # Folds flat to Y = +32 + 36 = +68.0 mm (80.5 mm margin!)
-        art_file="art_v3_tier5_steps.png",
-        plinth_add_mm=0.0,
-        right_half_xz=[
-            (64.0, 0.0), (64.0, 25.0), (61.5, 29.0), (61.5, 36.0),
-            (50.5, 36.0), (50.5, 29.0), (48.5, 25.0), (48.5, 22.7),
-            (25.5, 22.7), (25.5, 25.3), (19.0, 25.3), (19.0, 15.5), (0.0, 15.5),
-        ],
+    SliceSpec(
+        family="U", index=5, code="U5_steps",
+        name="U5: Grand Processional Steps & Pilgrim Balustrade",
+        short_label="U5: Processional Steps",
+        grid_pos_mm=70.0, length_mm=L_U, max_height_mm=24.0,
+        art_file="art_v3_tier5_steps.png", plinth_add_mm=0.0,
+        top_profile_sz=_mirror_right_profile([
+            (52.0, 18.0), (50.0, 24.0), (41.0, 24.0), (39.2, 17.5),
+            (20.5, 17.5), (20.5, 19.0), (15.4, 19.0), (15.4, 12.2), (0.0, 12.2),
+        ], L_U),
         holes=[],
-        base_tab_centers_x=[-44.0, 0.0, 44.0],
-        sheet_num=4,
-        sheet_origin_mm=(41.0, 206.0),
+        base_tab_centers_s=[],
+        end_vtab_z_center=9.5,             # Vertical locking T-tab at u=0 into V1!
+        sheet_num=4, sheet_origin_mm=(53.0, 96.0),
     ),
 ]
 
 # ---------------------------------------------------------------------------
-# SIX TRUE 90° RECTANGULAR COFFERED TERRACE ROOFS (3 Symmetric Pairs)
+# FOUR V-SLICES (Perpendicular Side Colonnade & Sanctuary Profiles, Lv = 78.0 mm)
+# Stepped architectural silhouettes matching the exact U-slice heights at v = 0, 18, 36, 54, 70!
 # ---------------------------------------------------------------------------
-ROOFS: List[RoofSpec] = [
-    RoofSpec("R12", 1, 2, 41.0, 65.0, 49.5, "Sanctuary Cloister Roof (T1-T2)"),
-    RoofSpec("R23", 2, 3, 10.5, 25.5, 22.0, "Porch-Altar Terrace Deck (T2-T3)"),
-    RoofSpec("R45", 4, 5, 35.0, 55.0, 15.0, "East Gate Rampart Terrace (T4-T5)"),
+_V_OUTER_PROFILE = [
+    (0.0, 48.0), (14.0, 48.0), (16.0, 44.0), (30.0, 44.0), (33.0, 34.0),
+    (46.0, 34.0), (49.0, 33.6), (62.0, 33.6), (65.0, 24.0), (78.0, 24.0),
+]
+_V_INNER_PROFILE = [
+    (0.0, 68.0), (13.0, 68.0), (15.0, 48.0), (26.0, 48.0), (29.0, 28.0),
+    (45.0, 28.0), (48.0, 44.0), (60.0, 44.0), (63.0, 19.0), (78.0, 19.0),
 ]
 
-# ---------------------------------------------------------------------------
-# FOUR CARVED LIMESTONE 3-4-5 DRIVE RAMPS (2 Back-Half + 2 Front-Half)
-# ---------------------------------------------------------------------------
-RAMPS: List[RampDriveSpec] = [
-    RampDriveSpec("D_back_L",  3, "back",  -58.0, 16.0, "Back-Half Stone Ramp L (T3 -> Front Y=+6)"),
-    RampDriveSpec("D_back_R",  3, "back",  +58.0, 16.0, "Back-Half Stone Ramp R (T3 -> Front Y=+6)"),
-    RampDriveSpec("D_front_L", 4, "front", -25.0, 16.0, "Front-Half Gate Ramp L (T4 -> Back Y=-6)"),
-    RampDriveSpec("D_front_R", 4, "front", +25.0, 16.0, "Front-Half Gate Ramp R (T4 -> Back Y=-6)"),
+V_SLICES: List[SliceSpec] = [
+    SliceSpec(
+        family="V", index=1, code="V1_outer_west",
+        name="V1: West Outer Colonnade Wall (Right Page Base Anchor)",
+        short_label="V1: West Colonnade",
+        grid_pos_mm=0.0, length_mm=L_V, max_height_mm=48.0,
+        art_file="art_side_colonnade.png", plinth_add_mm=0.0,
+        top_profile_sz=_V_OUTER_PROFILE,
+        holes=[],
+        base_tab_centers_s=[16.0, 62.0],   # 2 base locking T-tabs on Right Page (u = 0)!
+        end_vtab_z_center=-1.0,
+        sheet_num=4, sheet_origin_mm=(18.0, 146.0),
+    ),
+    SliceSpec(
+        family="V", index=4, code="V4_outer_east",
+        name="V4: East Outer Colonnade Wall",
+        short_label="V4: East Colonnade",
+        grid_pos_mm=96.0, length_mm=L_V, max_height_mm=48.0,
+        art_file="art_side_colonnade.png", plinth_add_mm=0.0,
+        top_profile_sz=_V_OUTER_PROFILE,
+        holes=[],
+        base_tab_centers_s=[],
+        end_vtab_z_center=24.0,            # Vertical locking T-tab at v=0 into U1 (u=96)!
+        sheet_num=4, sheet_origin_mm=(114.0, 146.0),
+    ),
+    SliceSpec(
+        family="V", index=2, code="V2_inner_west",
+        name="V2: West Inner Sanctuary & Courtyard Side Profile",
+        short_label="V2: West Sanctuary Wall",
+        grid_pos_mm=38.0, length_mm=L_V, max_height_mm=68.0,
+        art_file="art_side_colonnade.png", plinth_add_mm=0.0,
+        top_profile_sz=_V_INNER_PROFILE,
+        holes=[],
+        base_tab_centers_s=[],
+        end_vtab_z_center=34.0,            # Vertical locking T-tab at v=0 into U1 (u=38)!
+        sheet_num=5, sheet_origin_mm=(18.0, 32.0),
+    ),
+    SliceSpec(
+        family="V", index=3, code="V3_inner_east",
+        name="V3: East Inner Sanctuary & Courtyard Side Profile",
+        short_label="V3: East Sanctuary Wall",
+        grid_pos_mm=66.0, length_mm=L_V, max_height_mm=68.0,
+        art_file="art_side_colonnade.png", plinth_add_mm=0.0,
+        top_profile_sz=_V_INNER_PROFILE,
+        holes=[],
+        base_tab_centers_s=[],
+        end_vtab_z_center=34.0,            # Vertical locking T-tab at v=0 into U1 (u=66)!
+        sheet_num=5, sheet_origin_mm=(114.0, 32.0),
+    ),
 ]
 
+ALL_SLICES: List[SliceSpec] = U_SLICES + V_SLICES
 
-def solve_orthogonal_345_kinematics(theta_deg: float):
-    """Exact rigid-body kinematics of the 3-4-5 drive for card opening angle theta_deg in [0, 180].
 
-    In the symmetric card frame where the spine lies along X (Y=0):
-      - Back page lies at angle +(90 - theta/2) from -Y? No, simpler:
-        Work in Back-page-local (Y, Z) frame:
-          * Back page runs along -Y: unit vector (-1, 0)
-          * Front page runs at angle (pi - theta) from +Y: unit vector (-cos(theta), sin(theta))
-            - At theta = 180°: Front page = (+1, 0) (flat open!)
-            - At theta =   0°: Front page = (-1, 0) (folded flat onto Back page!)
-      - Returns wall_angle_rad (angle of vertical wall from +Y in Back-page frame:
-        pi/2 = 90.0° dead upright at theta=180°, pi = 180.0° flat along -Y at theta=0°).
+def get_half_slot_intersections() -> List[dict]:
+    """Compute all 12 interior slide-together half-slot intersections (U2..U5 x V2..V4).
+
+    At each intersection (U_i, V_j):
+      - h_u = U_i.height_at(u_j)
+      - h_v = V_j.height_at(v_i)
+      - z_mid = 0.5 * min(h_u, h_v)
+      - U_i has a TOP-DOWN vertical half-slot from z = h_u down to z_mid  (solid bottom bridge = z_mid)
+      - V_j has a BOTTOM-UP vertical half-slot from z = 0.0 up to z_mid   (solid top bridge = h_v - z_mid)
+    """
+    joints = []
+    for us in U_SLICES:
+        if us.index == 1:
+            continue
+        for vs in V_SLICES:
+            if vs.index == 1:
+                continue
+            u = vs.grid_pos_mm
+            v = us.grid_pos_mm
+            h_u = us.height_at(u)
+            h_v = vs.height_at(v)
+            h_min = min(h_u, h_v)
+            z_mid = round(0.5 * h_min, 2)
+            joints.append({
+                "id": f"hslot_U{us.index}_V{vs.index}",
+                "u_code": us.code,
+                "v_code": vs.code,
+                "u_mm": u,
+                "v_mm": v,
+                "h_u_mm": round(h_u, 2),
+                "h_v_mm": round(h_v, 2),
+                "z_mid_mm": z_mid,
+                "u_solid_bridge_mm": round(z_mid, 2),
+                "v_solid_bridge_mm": round(h_v - z_mid, 2),
+                "slot_width_mm": HALF_SLOT_W,
+            })
+    return joints
+
+
+def solve_sliceform_kinematics(theta_deg: float):
+    """Exact 45° diagonal-spine rigid-origami kinematics for theta_deg in [0, 180].
+
+    Returns (uL, uR, v_up, gamma_rad, shear_angle_deg):
+      - uL: unit vector along Left Page 45° axis (U-slices)
+      - uR: unit vector along Right Page 45° axis (V-slices)
+      - v_up: unit vector along vertical intersection lines (0, cos gamma, sin gamma)
+      - shear_angle_deg: angle between uL and uR (90.000° square at 180°, 0.000° flat at 0°)
     """
     th = math.radians(max(0.0, min(180.0, theta_deg)))
-    ax, az = -DRIVE_A, 0.0
-    bx, bz = -DRIVE_B * math.cos(th), DRIVE_B * math.sin(th)
-    dx, dz = bx - ax, bz - az
-    d = math.hypot(dx, dz)
-    cos_a = max(-1.0, min(1.0, (DRIVE_H**2 + d**2 - DRIVE_L**2) / (2.0 * DRIVE_H * d)))
-    ang_ac = math.atan2(dz, dx) + math.acos(cos_a)
-    return ang_ac  # pi/2 at 180°, pi at 0°
-
-
-def get_sheet5_layout():
-    """Deterministic non-overlapping Sheet 5 (A4 Portrait 210x297mm) layout for all 6 roofs + 4 ramps."""
-    tiers_by_id = {t.id: t for t in TIERS}
-    roof_items = []
-    # 6 rectangular roofs: 3 rows x 2 columns (Left & Right) in y = 26..136 mm
-    y_cur = 28.0
-    for roof in ROOFS:
-        t_r = tiers_by_id[roof.rear_tier_id]
-        t_f = tiers_by_id[roof.front_tier_id]
-        dy = abs(t_f.y_pos - t_r.y_pos)
-        w = roof.width_x
-        for s_idx, s_tag in enumerate(["L", "R"]):
-            x_org = 32.0 if s_idx == 0 else 124.0
-            roof_items.append({
-                "kind": "roof",
-                "roof": roof,
-                "side": s_tag,
-                "id": f"{roof.code}_{s_tag}",
-                "w_mm": w,
-                "h_mm": dy,
-                "x0_mm": x_org,
-                "y0_mm": y_cur,
-                # Total bbox including top & bottom T-tabs (6.5mm each)
-                "bbox_mm": (x_org, y_cur - TAB_DEPTH, x_org + w, y_cur + dy + TAB_DEPTH),
-            })
-        y_cur += dy + 2 * TAB_DEPTH + 9.0
-
-    # 4 carved stone 3-4-5 drive ramps (each 16 x 30 mm + top/bottom T-tabs): 1 row of 4 across y = 152..196 mm
-    ramp_items = []
-    y_ramp = y_cur + 8.0
-    for idx, rmp in enumerate(RAMPS):
-        x_org = 22.0 + idx * 44.0
-        ramp_items.append({
-            "kind": "ramp",
-            "ramp": rmp,
-            "id": rmp.code,
-            "w_mm": rmp.width_x,
-            "h_mm": DRIVE_L,
-            "x0_mm": x_org,
-            "y0_mm": y_ramp,
-            "bbox_mm": (x_org, y_ramp - TAB_DEPTH, x_org + rmp.width_x, y_ramp + DRIVE_L + TAB_DEPTH),
-        })
-    return roof_items, ramp_items
+    uL = (-S2 * math.sin(th / 2.0), S2, S2 * math.cos(th / 2.0))
+    uR = (+S2 * math.sin(th / 2.0), S2, S2 * math.cos(th / 2.0))
+    if abs(math.cos(th / 2.0)) < 1e-12:
+        gamma = math.pi / 2.0
+    else:
+        gamma = math.atan2(S2, -S2 * math.cos(th / 2.0))
+        if gamma < 0:
+            gamma += math.pi
+    v_up = (0.0, math.cos(gamma), math.sin(gamma))
+    dot_uv = max(-1.0, min(1.0, uL[0] * uR[0] + uL[1] * uR[1] + uL[2] * uR[2]))
+    shear_deg = math.degrees(math.acos(dot_uv))
+    return uL, uR, v_up, gamma, shear_deg
 
 
 def analytical_folded_extents_mm() -> Dict[str, float]:
-    """Exact analytical folded bounds (theta = 0°) inside folded A5 half-envelope (210 x 148.5 mm)."""
+    """Exact folded (theta = 0°) extents inside the ISO A5 half-envelope (r <= 148.5, Y in [-105, +105])."""
     max_r = 0.0
-    min_x, max_x = 1e9, -1e9
-    for t in TIERS:
-        # Folded away from spine along its own page: r_max = |y_pos| + height
-        r_tip = abs(t.y_pos) + t.height
-        max_r = max(max_r, r_tip)
-        min_x = min(min_x, -0.5 * t.width)
-        max_x = max(max_x, +0.5 * t.width)
-    # Ramps fold to r = DRIVE_A + DRIVE_H = 36.0 mm (well inside!)
-    max_r = max(max_r, DRIVE_A + DRIVE_H)
+    min_y, max_y = 1e9, -1e9
+    for sl in ALL_SLICES:
+        for s, z in sl.outer_polygon_sz():
+            u = s if sl.family == "U" else sl.grid_pos_mm
+            v = sl.grid_pos_mm if sl.family == "U" else s
+            r = (u + v + z) * S2
+            y = ORIGIN_Y + (u + v - z) * S2
+            max_r = max(max_r, r)
+            min_y = min(min_y, y)
+            max_y = max(max_y, y)
     return {
         "max_r_mm": round(max_r, 3),
-        "min_lat_mm": round(min_x, 3),
-        "max_lat_mm": round(max_x, 3),
-        "r_margin_mm": round(HALF_H - max_r, 3),
-        "lat_margin_mm": round(min(HALF_W + min_x, HALF_W - max_x), 3),
+        "min_y_mm": round(min_y, 3),
+        "max_y_mm": round(max_y, 3),
+        "min_lat_mm": round(min_y, 3),
+        "max_lat_mm": round(max_y, 3),
+        "r_margin_mm": round(HALF_W - max_r, 3),
+        "y_margin_mm": round(min(HALF_H + min_y, HALF_H - max_y), 3),
+        "lat_margin_mm": round(min(HALF_H + min_y, HALF_H - max_y), 3),
     }
 
 
@@ -409,37 +452,31 @@ def export_realizability_manifest(out_path: str = None) -> dict:
     if out_path is None:
         out_path = os.path.join(ROOT_DIR, "design_manifest.json")
 
-    tiers_by_id = {t.id: t for t in TIERS}
+    uL_open, uR_open, _, _, _ = solve_sliceform_kinematics(180.0)
     parts = []
 
-    # 1. Sheet 1: Base Interior Courtyard Spread (210 x 297 mm Portrait A4, horizontal spine at Y=0)
+    # 1. Sheet 1: Landscape A4 Interior Courtyard Spread (ONLY 4 base slots: 2 on Left Page for U1, 2 on Right Page for V1!)
     base_slots = []
-    # Tier base slots (3 horizontal slots per tier = 15 base slots)
-    for t in TIERS:
-        for idx, cx in enumerate(t.base_tab_centers_x, start=1):
-            base_slots.append({
-                "id": f"slot_base_T{t.id}_{idx}",
-                "p0_mm": [round(cx - 0.5 * SLOT_LEN, 3), round(t.y_pos, 3)],
-                "p1_mm": [round(cx + 0.5 * SLOT_LEN, 3), round(t.y_pos, 3)],
-                "length_mm": SLOT_LEN,
-                "width_mm": SLOT_W,
-                "kind": "tab_lock",
-            })
-    # Ramp drive base slots (4 horizontal slots: Back ramps on Front page Y=+6, Front ramps on Back page Y=-6)
-    for rmp in RAMPS:
-        y_slot = +DRIVE_B if rmp.page == "back" else -DRIVE_B
+    u1 = U_SLICES[0]
+    for idx, cs in enumerate(u1.base_tab_centers_s, start=1):
+        p0 = [round((cs - 0.5 * SLOT_LEN) * uL_open[0], 3), round(ORIGIN_Y + (cs - 0.5 * SLOT_LEN) * uL_open[1], 3)]
+        p1 = [round((cs + 0.5 * SLOT_LEN) * uL_open[0], 3), round(ORIGIN_Y + (cs + 0.5 * SLOT_LEN) * uL_open[1], 3)]
         base_slots.append({
-            "id": f"slot_base_{rmp.code}",
-            "p0_mm": [round(rmp.x_center - 0.5 * SLOT_LEN, 3), round(y_slot, 3)],
-            "p1_mm": [round(rmp.x_center + 0.5 * SLOT_LEN, 3), round(y_slot, 3)],
-            "length_mm": SLOT_LEN,
-            "width_mm": SLOT_W,
-            "kind": "tab_lock",
+            "id": f"slot_base_U1_{idx}", "p0_mm": p0, "p1_mm": p1,
+            "length_mm": SLOT_LEN, "width_mm": SLOT_W, "kind": "tab_lock",
+        })
+    v1 = V_SLICES[0]
+    for idx, cs in enumerate(v1.base_tab_centers_s, start=1):
+        p0 = [round((cs - 0.5 * SLOT_LEN) * uR_open[0], 3), round(ORIGIN_Y + (cs - 0.5 * SLOT_LEN) * uR_open[1], 3)]
+        p1 = [round((cs + 0.5 * SLOT_LEN) * uR_open[0], 3), round(ORIGIN_Y + (cs + 0.5 * SLOT_LEN) * uR_open[1], 3)]
+        base_slots.append({
+            "id": f"slot_base_V1_{idx}", "p0_mm": p0, "p1_mm": p1,
+            "length_mm": SLOT_LEN, "width_mm": SLOT_W, "kind": "tab_lock",
         })
 
     parts.append({
         "id": "sheet1_base_spread",
-        "name": "Interior A4 Temple Courtyard Spread (19 Horizontal Base Slots)",
+        "name": "Interior A4 Landscape Courtyard Spread (4 Base Slots for Sliceform Core)",
         "sheet_num": 1,
         "sheet_size_mm": [A4_W, A4_H],
         "sheet_bbox_mm": [0.0, 0.0, A4_W, A4_H],
@@ -447,8 +484,8 @@ def export_realizability_manifest(out_path: str = None) -> dict:
         "interior_holes_mm": [],
         "fold_lines": [{
             "id": "fold_card_spine",
-            "p0_mm": [-HALF_W, 0.0],
-            "p1_mm": [HALF_W, 0.0],
+            "p0_mm": [0.0, -HALF_H],
+            "p1_mm": [0.0, HALF_H],
             "kind": "valley",
             "min_solid_span_mm": 180.0,
         }],
@@ -457,16 +494,16 @@ def export_realizability_manifest(out_path: str = None) -> dict:
         "is_base_sheet": True,
     })
 
-    # 2. Sheet 2: Outer Cover Sleeve (210 x 297 mm Portrait A4, 4 glue-free corner pocket slits)
+    # 2. Sheet 2: Landscape A4 Outer Royal-Sapphire & Gold Cover Sleeve (4 corner pocket slits OR optional border glue/staple)
     pocket_slots = [
-        {"id": "pocket_TL", "p0_mm": [-97.0, -124.0], "p1_mm": [-81.0, -140.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
-        {"id": "pocket_TR", "p0_mm": [81.0, -140.0], "p1_mm": [97.0, -124.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
-        {"id": "pocket_BL", "p0_mm": [-97.0, 124.0], "p1_mm": [-81.0, 140.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
-        {"id": "pocket_BR", "p0_mm": [81.0, 140.0], "p1_mm": [97.0, 124.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
+        {"id": "pocket_TL", "p0_mm": [-140.0, -82.0], "p1_mm": [-124.0, -98.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
+        {"id": "pocket_TR", "p0_mm": [124.0, -98.0], "p1_mm": [140.0, -82.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
+        {"id": "pocket_BL", "p0_mm": [-140.0, 82.0], "p1_mm": [-124.0, 98.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
+        {"id": "pocket_BR", "p0_mm": [124.0, 98.0], "p1_mm": [140.0, 82.0], "length_mm": 22.63, "width_mm": 0.8, "kind": "cover_corner_pocket"},
     ]
     parts.append({
         "id": "sheet2_outer_cover_sleeve",
-        "name": "Outer Illuminated Cover Sleeve (Glue-Free Corner Pocket Slits)",
+        "name": "Outer Illuminated Cover Sleeve (Glue-Free Corner Pockets or Optional Border Bond)",
         "sheet_num": 2,
         "sheet_size_mm": [A4_W, A4_H],
         "sheet_bbox_mm": [0.0, 0.0, A4_W, A4_H],
@@ -474,8 +511,8 @@ def export_realizability_manifest(out_path: str = None) -> dict:
         "interior_holes_mm": [],
         "fold_lines": [{
             "id": "fold_cover_spine",
-            "p0_mm": [-HALF_W, 0.0],
-            "p1_mm": [HALF_W, 0.0],
+            "p0_mm": [0.0, -HALF_H],
+            "p1_mm": [0.0, HALF_H],
             "kind": "mountain",
             "min_solid_span_mm": 180.0,
         }],
@@ -484,176 +521,117 @@ def export_realizability_manifest(out_path: str = None) -> dict:
         "is_base_sheet": True,
     })
 
-    # 3. Five Upright Architectural Tiers (Sheets 3 & 4)
-    for t in TIERS:
-        outer = [[round(x, 3), round(z, 3)] for (x, z) in t.outer_polygon_xz()]
-        holes = [[[round(x, 3), round(z, 3)] for (x, z) in h.polygon()] for h in t.holes]
+    # 3. All 9 Sliceform Plates (U1..U5 on Sheets 3 & 4; V1..V4 on Sheets 4 & 5)
+    half_slots = get_half_slot_intersections()
+    for sl in ALL_SLICES:
+        outer = [[round(s, 3), round(z, 3)] for (s, z) in sl.outer_polygon_sz()]
+        holes = [[[round(s, 3), round(z, 3)] for (s, z) in h.polygon()] for h in sl.holes]
         tabs = []
-        for idx, cx in enumerate(t.base_tab_centers_x, start=1):
+        slots = []
+
+        # Base locking T-tabs (ONLY U1 & V1!)
+        for idx, cs in enumerate(sl.base_tab_centers_s, start=1):
             tabs.append({
-                "id": f"tab_T{t.id}_{idx}",
-                "edge_p0_mm": [round(cx - 0.5 * TAB_NECK_W, 3), 0.0],
-                "edge_p1_mm": [round(cx + 0.5 * TAB_NECK_W, 3), 0.0],
+                "id": f"tab_base_{sl.family}{sl.index}_{idx}",
+                "edge_p0_mm": [round(cs - 0.5 * TAB_NECK_W, 3), 0.0],
+                "edge_p1_mm": [round(cs + 0.5 * TAB_NECK_W, 3), 0.0],
                 "neck_width_mm": TAB_NECK_W,
                 "wing_width_mm": TAB_WING_W,
                 "depth_mm": TAB_DEPTH,
                 "target_part_id": "sheet1_base_spread",
-                "target_slot_id": f"slot_base_T{t.id}_{idx}",
+                "target_slot_id": f"slot_base_{sl.family}{sl.index}_{idx}",
             })
 
-        wall_slots = []
-        # Horizontal roof slots on this tier
-        for roof in ROOFS:
-            if t.id in (roof.rear_tier_id, roof.front_tier_id):
-                cx_abs = roof.tab_center_x_abs
-                for side_tag, sgn in [("L", -1.0), ("R", +1.0)]:
-                    cx = sgn * cx_abs
-                    wall_slots.append({
-                        "id": f"slot_{roof.code}_{side_tag}_on_T{t.id}",
-                        "p0_mm": [round(cx - 0.5 * SLOT_LEN, 3), round(roof.z_height, 3)],
-                        "p1_mm": [round(cx + 0.5 * SLOT_LEN, 3), round(roof.z_height, 3)],
-                        "length_mm": SLOT_LEN,
-                        "width_mm": SLOT_W,
-                        "kind": "tab_lock",
-                    })
-        # Horizontal 3-4-5 drive ramp slots on T3 & T4 at Z = DRIVE_H (24.0 mm)
-        for rmp in RAMPS:
-            if t.id == rmp.driven_tier_id:
-                wall_slots.append({
-                    "id": f"slot_{rmp.code}_on_T{t.id}",
-                    "p0_mm": [round(rmp.x_center - 0.5 * SLOT_LEN, 3), round(DRIVE_H, 3)],
-                    "p1_mm": [round(rmp.x_center + 0.5 * SLOT_LEN, 3), round(DRIVE_H, 3)],
-                    "length_mm": SLOT_LEN,
-                    "width_mm": SLOT_W,
+        # Perimeter vertical locking T-tabs (U2..U5 into V1; V2..V4 into U1!)
+        if sl.end_vtab_z_center > 0:
+            zc = sl.end_vtab_z_center
+            target_part = "V1_outer_west" if sl.family == "U" else "U1_sanctuary"
+            tabs.append({
+                "id": f"tab_vlock_{sl.family}{sl.index}",
+                "edge_p0_mm": [0.0, round(zc - 0.5 * VTAB_NECK_W, 3)],
+                "edge_p1_mm": [0.0, round(zc + 0.5 * VTAB_NECK_W, 3)],
+                "neck_width_mm": VTAB_NECK_W,
+                "wing_width_mm": VTAB_WING_W,
+                "depth_mm": VTAB_DEPTH,
+                "target_part_id": target_part,
+                "target_slot_id": f"slot_vlock_{sl.family}{sl.index}_on_{target_part[:2]}",
+            })
+
+        # Vertical locking slots on U1 (receiving V2..V4) and V1 (receiving U2..U5)
+        if sl.code == "U1_sanctuary":
+            for vs in V_SLICES:
+                if vs.index == 1:
+                    continue
+                zc = vs.end_vtab_z_center
+                slots.append({
+                    "id": f"slot_vlock_V{vs.index}_on_U1",
+                    "p0_mm": [round(vs.grid_pos_mm, 3), round(zc - 0.5 * VSLOT_LEN, 3)],
+                    "p1_mm": [round(vs.grid_pos_mm, 3), round(zc + 0.5 * VSLOT_LEN, 3)],
+                    "length_mm": VSLOT_LEN,
+                    "width_mm": VSLOT_W,
+                    "kind": "tab_lock",
+                })
+        elif sl.code == "V1_outer_west":
+            for us in U_SLICES:
+                if us.index == 1:
+                    continue
+                zc = us.end_vtab_z_center
+                slots.append({
+                    "id": f"slot_vlock_U{us.index}_on_V1",
+                    "p0_mm": [round(us.grid_pos_mm, 3), round(zc - 0.5 * VSLOT_LEN, 3)],
+                    "p1_mm": [round(us.grid_pos_mm, 3), round(zc + 0.5 * VSLOT_LEN, 3)],
+                    "length_mm": VSLOT_LEN,
+                    "width_mm": VSLOT_W,
                     "kind": "tab_lock",
                 })
 
-        sx0, sy0 = t.sheet_origin_mm
-        bbox = [round(sx0, 2), round(sy0, 2), round(sx0 + t.width, 2), round(sy0 + t.height + TAB_DEPTH, 2)]
+        # Sheet bounding box (including bottom base T-tabs or left-end vertical T-tab)
+        sx0, sy0 = sl.sheet_origin_mm
+        pad_left = VTAB_DEPTH if sl.end_vtab_z_center > 0 else 0.0
+        pad_bot = TAB_DEPTH if sl.base_tab_centers_s else 0.0
+        bbox = [
+            round(sx0 - pad_left, 2),
+            round(sy0, 2),
+            round(sx0 + sl.length_mm, 2),
+            round(sy0 + sl.max_height_mm + pad_bot, 2),
+        ]
         parts.append({
-            "id": t.code,
-            "name": t.name,
-            "sheet_num": t.sheet_num,
-            "sheet_size_mm": [A4_W, A4_H],
+            "id": sl.code,
+            "name": sl.name,
+            "sheet_num": sl.sheet_num,
+            "sheet_size_mm": [SHEET_PORTRAIT_W, SHEET_PORTRAIT_H],
             "sheet_bbox_mm": bbox,
             "outer_polygon_mm": outer,
             "interior_holes_mm": holes,
-            "fold_lines": [],  # ZERO vertical fold creases slicing through any Temple facade!
+            "fold_lines": [],  # ZERO vertical folds slicing through ANY architectural facade!
             "tabs": tabs,
-            "slots": wall_slots,
-            "is_base_sheet": False,
-        })
-
-    # 4. Six Rectangular Coffered Terrace Roofs & Four Carved Stone Drive Ramps (Sheet 5)
-    roof_items, ramp_items = get_sheet5_layout()
-    for item in roof_items:
-        roof: RoofSpec = item["roof"]
-        side_tag = item["side"]
-        w, h = item["w_mm"], item["h_mm"]
-        t_r = tiers_by_id[roof.rear_tier_id]
-        t_f = tiers_by_id[roof.front_tier_id]
-        cx = 0.5 * w
-        parts.append({
-            "id": f"roof_{item['id']}",
-            "name": f"{roof.label} ({side_tag})",
-            "sheet_num": 5,
-            "sheet_size_mm": [A4_W, A4_H],
-            "sheet_bbox_mm": [round(v, 2) for v in item["bbox_mm"]],
-            "outer_polygon_mm": [[0.0, 0.0], [round(w, 3), 0.0], [round(w, 3), round(h, 3)], [0.0, round(h, 3)]],
-            "interior_holes_mm": [],
-            "fold_lines": [],
-            "tabs": [
-                {
-                    "id": f"tab_{item['id']}_rear",
-                    "edge_p0_mm": [round(cx - 0.5 * TAB_NECK_W, 3), 0.0],
-                    "edge_p1_mm": [round(cx + 0.5 * TAB_NECK_W, 3), 0.0],
-                    "neck_width_mm": TAB_NECK_W,
-                    "wing_width_mm": TAB_WING_W,
-                    "depth_mm": TAB_DEPTH,
-                    "target_part_id": t_r.code,
-                    "target_slot_id": f"slot_{roof.code}_{side_tag}_on_T{t_r.id}",
-                },
-                {
-                    "id": f"tab_{item['id']}_front",
-                    "edge_p0_mm": [round(cx - 0.5 * TAB_NECK_W, 3), round(h, 3)],
-                    "edge_p1_mm": [round(cx + 0.5 * TAB_NECK_W, 3), round(h, 3)],
-                    "neck_width_mm": TAB_NECK_W,
-                    "wing_width_mm": TAB_WING_W,
-                    "depth_mm": TAB_DEPTH,
-                    "target_part_id": t_f.code,
-                    "target_slot_id": f"slot_{roof.code}_{side_tag}_on_T{t_f.id}",
-                },
-            ],
-            "slots": [],
-            "is_base_sheet": False,
-        })
-
-    for item in ramp_items:
-        rmp: RampDriveSpec = item["ramp"]
-        w, h = item["w_mm"], item["h_mm"]
-        t_drv = tiers_by_id[rmp.driven_tier_id]
-        cx = 0.5 * w
-        parts.append({
-            "id": f"ramp_{item['id']}",
-            "name": rmp.label,
-            "sheet_num": 5,
-            "sheet_size_mm": [A4_W, A4_H],
-            "sheet_bbox_mm": [round(v, 2) for v in item["bbox_mm"]],
-            "outer_polygon_mm": [[0.0, 0.0], [round(w, 3), 0.0], [round(w, 3), round(h, 3)], [0.0, round(h, 3)]],
-            "interior_holes_mm": [],
-            "fold_lines": [],
-            "tabs": [
-                {
-                    "id": f"tab_{item['id']}_wall",
-                    "edge_p0_mm": [round(cx - 0.5 * TAB_NECK_W, 3), 0.0],
-                    "edge_p1_mm": [round(cx + 0.5 * TAB_NECK_W, 3), 0.0],
-                    "neck_width_mm": TAB_NECK_W,
-                    "wing_width_mm": TAB_WING_W,
-                    "depth_mm": TAB_DEPTH,
-                    "target_part_id": t_drv.code,
-                    "target_slot_id": f"slot_{rmp.code}_on_T{t_drv.id}",
-                },
-                {
-                    "id": f"tab_{item['id']}_base",
-                    "edge_p0_mm": [round(cx - 0.5 * TAB_NECK_W, 3), round(h, 3)],
-                    "edge_p1_mm": [round(cx + 0.5 * TAB_NECK_W, 3), round(h, 3)],
-                    "neck_width_mm": TAB_NECK_W,
-                    "wing_width_mm": TAB_WING_W,
-                    "depth_mm": TAB_DEPTH,
-                    "target_part_id": "sheet1_base_spread",
-                    "target_slot_id": f"slot_base_{rmp.code}",
-                },
-            ],
-            "slots": [],
+            "slots": slots,
             "is_base_sheet": False,
         })
 
     manifest = {
-        "schema_version": "1.0",
-        "design_name": "The Third Temple \u2014 Upright Orthogonal 180\u00b0 Glue-Free Pop-Up Card (Psalm 122:1 NRSVue)",
+        "schema_version": "1.1",
+        "design_name": "The Third Temple \u2014 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
         "scripture": {"reference": PSALM_REF, "text": PSALM_FULL},
         "assembly_mode": "tab_and_slot_only",
         "glue_joints": [],
         "envelope": {
-            "folded_r_max_mm": HALF_H,        # 148.5 mm from spine
-            "folded_y_min_mm": -HALF_W,       # backward-compat alias
-            "folded_y_max_mm": HALF_W,
-            "folded_lat_min_mm": -HALF_W,     # X in [-105.0, +105.0] mm
-            "folded_lat_max_mm": HALF_W,
-            "lateral_axis_name": "X",
+            "folded_r_max_mm": HALF_W,        # 148.5 mm from vertical spine
+            "folded_y_min_mm": -HALF_H,       # -105.0 mm
+            "folded_y_max_mm": HALF_H,        # +105.0 mm
+            "folded_lat_min_mm": -HALF_H,
+            "folded_lat_max_mm": HALF_H,
+            "lateral_axis_name": "Y",
             "paper_thickness_mm": PAPER_THICK,
             "min_margin_mm": 5.0,
         },
         "kinematics": {
-            "mechanism_type": "orthogonal_parallelogram_345",
-            "drive_a_mm": DRIVE_A,
-            "drive_b_mm": DRIVE_B,
-            "drive_h_mm": DRIVE_H,
-            "drive_l_mm": DRIVE_L,
-            "back_tier_y_mm": [t.y_pos for t in TIERS if t.page == "back"],
-            "front_tier_y_mm": [t.y_pos for t in TIERS if t.page == "front"],
-            "back_drive_x_ranges_mm": [[r.x_center - 0.5 * r.width_x, r.x_center + 0.5 * r.width_x] for r in RAMPS if r.page == "back"],
-            "front_drive_x_ranges_mm": [[r.x_center - 0.5 * r.width_x, r.x_center + 0.5 * r.width_x] for r in RAMPS if r.page == "front"],
+            "mechanism_type": "diagonal_sliceform_45",
+            "beta_deg": BETA_DEG,
+            "origin_y_mm": ORIGIN_Y,
+            "u_slice_v_mm": V_POS_OF_U,
+            "v_slice_u_mm": U_POS_OF_V,
+            "half_slot_intersections": half_slots,
             "open_angle_deg": 180.0,
             "closed_angle_deg": 0.0,
         },
@@ -667,7 +645,7 @@ def export_realizability_manifest(out_path: str = None) -> dict:
 
 if __name__ == "__main__":
     m = export_realizability_manifest()
-    print(f"Exported realizability manifest: {os.path.join(ROOT_DIR, 'design_manifest.json')}")
+    print(f"Exported Sliceform manifest: {os.path.join(ROOT_DIR, 'design_manifest.json')}")
     print("Analytical folded extents:", json.dumps(m["analytical_folded_extents_mm"], indent=2))
-    for t in TIERS:
-        print(f"  {t.code:18s}: page={t.page:5s}, y={t.y_pos:+5.1f}mm, W={t.width:5.1f}mm, H={t.height:4.1f}mm | folded r={abs(t.y_pos)+t.height:5.1f}mm (<=148.5)")
+    hs = get_half_slot_intersections()
+    print(f"Total slices: {len(ALL_SLICES)} (5 U + 4 V) | Slide-together half-slots: {len(hs)} | Min solid bridge: {min(min(j['u_solid_bridge_mm'], j['v_solid_bridge_mm']) for j in hs):.2f} mm")

@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "design_name": "The Third Temple \u2014 Upright Orthogonal 180\u00b0 Glue-Free Pop-Up Card (Psalm 122:1 NRSVue)",
+  "schema_version": "1.1",
+  "design_name": "The Third Temple \u2014 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
   "scripture": {
     "reference": "Psalm 122:1 (NRSVue)",
     "text": "I was glad when they said to me, \u2018Let us go to the house of the LORD!\u2019"
@@ -13,86 +13,229 @@
     "folded_y_max_mm": 105.0,
     "folded_lat_min_mm": -105.0,
     "folded_lat_max_mm": 105.0,
-    "lateral_axis_name": "X",
+    "lateral_axis_name": "Y",
     "paper_thickness_mm": 0.35,
     "min_margin_mm": 5.0
   },
   "kinematics": {
-    "mechanism_type": "orthogonal_parallelogram_345",
-    "drive_a_mm": 12.0,
-    "drive_b_mm": 6.0,
-    "drive_h_mm": 24.0,
-    "drive_l_mm": 30.0,
-    "back_tier_y_mm": [
-      -48.0,
-      -28.0,
-      -12.0
+    "mechanism_type": "diagonal_sliceform_45",
+    "beta_deg": 45.0,
+    "origin_y_mm": -48.0,
+    "u_slice_v_mm": [
+      0.0,
+      18.0,
+      36.0,
+      54.0,
+      70.0
     ],
-    "front_tier_y_mm": [
-      12.0,
-      32.0
+    "v_slice_u_mm": [
+      0.0,
+      38.0,
+      66.0,
+      96.0
     ],
-    "back_drive_x_ranges_mm": [
-      [
-        -66.0,
-        -50.0
-      ],
-      [
-        50.0,
-        66.0
-      ]
-    ],
-    "front_drive_x_ranges_mm": [
-      [
-        -33.0,
-        -17.0
-      ],
-      [
-        17.0,
-        33.0
-      ]
+    "half_slot_intersections": [
+      {
+        "id": "hslot_U2_V4",
+        "u_code": "U2_porch",
+        "v_code": "V4_outer_east",
+        "u_mm": 96.0,
+        "v_mm": 18.0,
+        "h_u_mm": 45.2,
+        "h_v_mm": 44.0,
+        "z_mid_mm": 22.0,
+        "u_solid_bridge_mm": 22.0,
+        "v_solid_bridge_mm": 22.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U2_V2",
+        "u_code": "U2_porch",
+        "v_code": "V2_inner_west",
+        "u_mm": 38.0,
+        "v_mm": 18.0,
+        "h_u_mm": 51.83,
+        "h_v_mm": 48.0,
+        "z_mid_mm": 24.0,
+        "u_solid_bridge_mm": 24.0,
+        "v_solid_bridge_mm": 24.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U2_V3",
+        "u_code": "U2_porch",
+        "v_code": "V3_inner_east",
+        "u_mm": 66.0,
+        "v_mm": 18.0,
+        "h_u_mm": 51.83,
+        "h_v_mm": 48.0,
+        "z_mid_mm": 24.0,
+        "u_solid_bridge_mm": 24.0,
+        "v_solid_bridge_mm": 24.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U3_V4",
+        "u_code": "U3_altar",
+        "v_code": "V4_outer_east",
+        "u_mm": 96.0,
+        "v_mm": 36.0,
+        "h_u_mm": 38.11,
+        "h_v_mm": 34.0,
+        "z_mid_mm": 17.0,
+        "u_solid_bridge_mm": 17.0,
+        "v_solid_bridge_mm": 17.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U3_V2",
+        "u_code": "U3_altar",
+        "v_code": "V2_inner_west",
+        "u_mm": 38.0,
+        "v_mm": 36.0,
+        "h_u_mm": 23.0,
+        "h_v_mm": 28.0,
+        "z_mid_mm": 11.5,
+        "u_solid_bridge_mm": 11.5,
+        "v_solid_bridge_mm": 16.5,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U3_V3",
+        "u_code": "U3_altar",
+        "v_code": "V3_inner_east",
+        "u_mm": 66.0,
+        "v_mm": 36.0,
+        "h_u_mm": 23.0,
+        "h_v_mm": 28.0,
+        "z_mid_mm": 11.5,
+        "u_solid_bridge_mm": 11.5,
+        "v_solid_bridge_mm": 16.5,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U4_V4",
+        "u_code": "U4_east_gate",
+        "v_code": "V4_outer_east",
+        "u_mm": 96.0,
+        "v_mm": 54.0,
+        "h_u_mm": 33.6,
+        "h_v_mm": 33.6,
+        "z_mid_mm": 16.8,
+        "u_solid_bridge_mm": 16.8,
+        "v_solid_bridge_mm": 16.8,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U4_V2",
+        "u_code": "U4_east_gate",
+        "v_code": "V2_inner_west",
+        "u_mm": 38.0,
+        "v_mm": 54.0,
+        "h_u_mm": 46.0,
+        "h_v_mm": 44.0,
+        "z_mid_mm": 22.0,
+        "u_solid_bridge_mm": 22.0,
+        "v_solid_bridge_mm": 22.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U4_V3",
+        "u_code": "U4_east_gate",
+        "v_code": "V3_inner_east",
+        "u_mm": 66.0,
+        "v_mm": 54.0,
+        "h_u_mm": 46.0,
+        "h_v_mm": 44.0,
+        "z_mid_mm": 22.0,
+        "u_solid_bridge_mm": 22.0,
+        "v_solid_bridge_mm": 22.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U5_V4",
+        "u_code": "U5_steps",
+        "v_code": "V4_outer_east",
+        "u_mm": 96.0,
+        "v_mm": 70.0,
+        "h_u_mm": 24.0,
+        "h_v_mm": 24.0,
+        "z_mid_mm": 12.0,
+        "u_solid_bridge_mm": 12.0,
+        "v_solid_bridge_mm": 12.0,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U5_V2",
+        "u_code": "U5_steps",
+        "v_code": "V2_inner_west",
+        "u_mm": 38.0,
+        "v_mm": 70.0,
+        "h_u_mm": 12.2,
+        "h_v_mm": 19.0,
+        "z_mid_mm": 6.1,
+        "u_solid_bridge_mm": 6.1,
+        "v_solid_bridge_mm": 12.9,
+        "slot_width_mm": 1.0
+      },
+      {
+        "id": "hslot_U5_V3",
+        "u_code": "U5_steps",
+        "v_code": "V3_inner_east",
+        "u_mm": 66.0,
+        "v_mm": 70.0,
+        "h_u_mm": 12.2,
+        "h_v_mm": 19.0,
+        "z_mid_mm": 6.1,
+        "u_solid_bridge_mm": 6.1,
+        "v_solid_bridge_mm": 12.9,
+        "slot_width_mm": 1.0
+      }
     ],
     "open_angle_deg": 180.0,
     "closed_angle_deg": 0.0
   },
   "analytical_folded_extents_mm": {
-    "max_r_mm": 138.0,
-    "min_lat_mm": -84.0,
-    "max_lat_mm": 84.0,
-    "r_margin_mm": 10.5,
-    "lat_margin_mm": 21.0
+    "max_r_mm": 140.007,
+    "min_y_mm": -83.355,
+    "max_y_mm": 75.037,
+    "min_lat_mm": -83.355,
+    "max_lat_mm": 75.037,
+    "r_margin_mm": 8.493,
+    "y_margin_mm": 21.645,
+    "lat_margin_mm": 21.645
   },
   "parts": [
     {
       "id": "sheet1_base_spread",
-      "name": "Interior A4 Temple Courtyard Spread (19 Horizontal Base Slots)",
+      "name": "Interior A4 Landscape Courtyard Spread (4 Base Slots for Sliceform Core)",
       "sheet_num": 1,
       "sheet_size_mm": [
-        210.0,
-        297.0
+        297.0,
+        210.0
       ],
       "sheet_bbox_mm": [
         0.0,
         0.0,
-        210.0,
-        297.0
+        297.0,
+        210.0
       ],
       "outer_polygon_mm": [
         [
-          -105.0,
-          -148.5
+          -148.5,
+          -105.0
         ],
         [
-          105.0,
-          -148.5
+          148.5,
+          -105.0
         ],
         [
-          105.0,
-          148.5
+          148.5,
+          105.0
         ],
         [
-          -105.0,
-          148.5
+          -148.5,
+          105.0
         ]
       ],
       "interior_holes_mm": [],
@@ -100,12 +243,12 @@
         {
           "id": "fold_card_spine",
           "p0_mm": [
-            -105.0,
-            0.0
+            0.0,
+            -105.0
           ],
           "p1_mm": [
-            105.0,
-            0.0
+            0.0,
+            105.0
           ],
           "kind": "valley",
           "min_solid_span_mm": 180.0
@@ -114,266 +257,56 @@
       "tabs": [],
       "slots": [
         {
-          "id": "slot_base_T1_1",
+          "id": "slot_base_U1_1",
           "p0_mm": [
-            -61.4,
-            -48.0
+            -11.738,
+            -36.262
           ],
           "p1_mm": [
-            -50.6,
-            -48.0
+            -19.375,
+            -28.625
           ],
           "length_mm": 10.8,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_base_T1_2",
+          "id": "slot_base_U1_2",
           "p0_mm": [
-            -5.4,
-            -48.0
+            -54.164,
+            6.164
           ],
           "p1_mm": [
-            5.4,
-            -48.0
+            -61.801,
+            13.801
           ],
           "length_mm": 10.8,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_base_T1_3",
+          "id": "slot_base_V1_1",
           "p0_mm": [
-            50.6,
-            -48.0
+            7.495,
+            -40.505
           ],
           "p1_mm": [
-            61.4,
-            -48.0
+            15.132,
+            -32.868
           ],
           "length_mm": 10.8,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_base_T2_1",
+          "id": "slot_base_V1_2",
           "p0_mm": [
-            -58.4,
-            -28.0
+            40.022,
+            -7.978
           ],
           "p1_mm": [
-            -47.6,
-            -28.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T2_2",
-          "p0_mm": [
-            -5.4,
-            -28.0
-          ],
-          "p1_mm": [
-            5.4,
-            -28.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T2_3",
-          "p0_mm": [
-            47.6,
-            -28.0
-          ],
-          "p1_mm": [
-            58.4,
-            -28.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T3_1",
-          "p0_mm": [
-            -59.4,
-            -12.0
-          ],
-          "p1_mm": [
-            -48.6,
-            -12.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T3_2",
-          "p0_mm": [
-            -5.4,
-            -12.0
-          ],
-          "p1_mm": [
-            5.4,
-            -12.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T3_3",
-          "p0_mm": [
-            48.6,
-            -12.0
-          ],
-          "p1_mm": [
-            59.4,
-            -12.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T4_1",
-          "p0_mm": [
-            -55.4,
-            12.0
-          ],
-          "p1_mm": [
-            -44.6,
-            12.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T4_2",
-          "p0_mm": [
-            -5.4,
-            12.0
-          ],
-          "p1_mm": [
-            5.4,
-            12.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T4_3",
-          "p0_mm": [
-            44.6,
-            12.0
-          ],
-          "p1_mm": [
-            55.4,
-            12.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T5_1",
-          "p0_mm": [
-            -49.4,
-            32.0
-          ],
-          "p1_mm": [
-            -38.6,
-            32.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T5_2",
-          "p0_mm": [
-            -5.4,
-            32.0
-          ],
-          "p1_mm": [
-            5.4,
-            32.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_T5_3",
-          "p0_mm": [
-            38.6,
-            32.0
-          ],
-          "p1_mm": [
-            49.4,
-            32.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_D_back_L",
-          "p0_mm": [
-            -63.4,
-            6.0
-          ],
-          "p1_mm": [
-            -52.6,
-            6.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_D_back_R",
-          "p0_mm": [
-            52.6,
-            6.0
-          ],
-          "p1_mm": [
-            63.4,
-            6.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_D_front_L",
-          "p0_mm": [
-            -30.4,
-            -6.0
-          ],
-          "p1_mm": [
-            -19.6,
-            -6.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_base_D_front_R",
-          "p0_mm": [
-            19.6,
-            -6.0
-          ],
-          "p1_mm": [
-            30.4,
-            -6.0
+            47.659,
+            -0.341
           ],
           "length_mm": 10.8,
           "width_mm": 0.8,
@@ -384,34 +317,34 @@
     },
     {
       "id": "sheet2_outer_cover_sleeve",
-      "name": "Outer Illuminated Cover Sleeve (Glue-Free Corner Pocket Slits)",
+      "name": "Outer Illuminated Cover Sleeve (Glue-Free Corner Pockets or Optional Border Bond)",
       "sheet_num": 2,
       "sheet_size_mm": [
-        210.0,
-        297.0
+        297.0,
+        210.0
       ],
       "sheet_bbox_mm": [
         0.0,
         0.0,
-        210.0,
-        297.0
+        297.0,
+        210.0
       ],
       "outer_polygon_mm": [
         [
-          -105.0,
-          -148.5
+          -148.5,
+          -105.0
         ],
         [
-          105.0,
-          -148.5
+          148.5,
+          -105.0
         ],
         [
-          105.0,
-          148.5
+          148.5,
+          105.0
         ],
         [
-          -105.0,
-          148.5
+          -148.5,
+          105.0
         ]
       ],
       "interior_holes_mm": [],
@@ -419,12 +352,12 @@
         {
           "id": "fold_cover_spine",
           "p0_mm": [
-            -105.0,
-            0.0
+            0.0,
+            -105.0
           ],
           "p1_mm": [
-            105.0,
-            0.0
+            0.0,
+            105.0
           ],
           "kind": "mountain",
           "min_solid_span_mm": 180.0
@@ -435,12 +368,12 @@
         {
           "id": "pocket_TL",
           "p0_mm": [
-            -97.0,
-            -124.0
+            -140.0,
+            -82.0
           ],
           "p1_mm": [
-            -81.0,
-            -140.0
+            -124.0,
+            -98.0
           ],
           "length_mm": 22.63,
           "width_mm": 0.8,
@@ -449,12 +382,12 @@
         {
           "id": "pocket_TR",
           "p0_mm": [
-            81.0,
-            -140.0
+            124.0,
+            -98.0
           ],
           "p1_mm": [
-            97.0,
-            -124.0
+            140.0,
+            -82.0
           ],
           "length_mm": 22.63,
           "width_mm": 0.8,
@@ -463,12 +396,12 @@
         {
           "id": "pocket_BL",
           "p0_mm": [
-            -97.0,
-            124.0
+            -140.0,
+            82.0
           ],
           "p1_mm": [
-            -81.0,
-            140.0
+            -124.0,
+            98.0
           ],
           "length_mm": 22.63,
           "width_mm": 0.8,
@@ -477,12 +410,12 @@
         {
           "id": "pocket_BR",
           "p0_mm": [
-            81.0,
-            140.0
+            124.0,
+            98.0
           ],
           "p1_mm": [
-            97.0,
-            124.0
+            140.0,
+            82.0
           ],
           "length_mm": 22.63,
           "width_mm": 0.8,
@@ -492,167 +425,149 @@
       "is_base_sheet": true
     },
     {
-      "id": "tier1_sanctuary",
-      "name": "Tier 1: Inner Sanctuary (Heikhal & Holy of Holies)",
+      "id": "U1_sanctuary",
+      "name": "U1: Inner Sanctuary (Heikhal & Holy of Holies)",
       "sheet_num": 3,
       "sheet_size_mm": [
         210.0,
         297.0
       ],
       "sheet_bbox_mm": [
-        21.0,
-        34.0,
-        189.0,
-        130.5
+        53.0,
+        32.0,
+        157.0,
+        112.5
       ],
       "outer_polygon_mm": [
         [
-          84.0,
+          0.0,
           0.0
         ],
         [
-          84.0,
-          5.0
+          104.0,
+          0.0
         ],
         [
-          80.8,
-          5.0
+          104.0,
+          50.0
         ],
         [
-          80.8,
-          61.5
+          94.5,
+          50.0
         ],
         [
-          68.0,
-          61.5
+          94.5,
+          45.0
         ],
         [
-          68.0,
-          54.8
+          72.5,
+          45.0
         ],
         [
-          32.8,
-          54.8
+          72.5,
+          74.0
         ],
         [
-          32.8,
-          90.0
+          52.0,
+          74.0
+        ],
+        [
+          31.5,
+          74.0
+        ],
+        [
+          31.5,
+          45.0
+        ],
+        [
+          9.5,
+          45.0
+        ],
+        [
+          9.5,
+          50.0
         ],
         [
           0.0,
-          90.0
-        ],
-        [
-          -32.8,
-          90.0
-        ],
-        [
-          -32.8,
-          54.8
-        ],
-        [
-          -68.0,
-          54.8
-        ],
-        [
-          -68.0,
-          61.5
-        ],
-        [
-          -80.8,
-          61.5
-        ],
-        [
-          -80.8,
-          5.0
-        ],
-        [
-          -84.0,
-          5.0
-        ],
-        [
-          -84.0,
-          0.0
+          50.0
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_T1_1",
+          "id": "tab_base_U1_1",
           "edge_p0_mm": [
-            -61.0,
+            17.0,
             0.0
           ],
           "edge_p1_mm": [
-            -51.0,
+            27.0,
             0.0
           ],
           "neck_width_mm": 10.0,
           "wing_width_mm": 16.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T1_1"
+          "target_slot_id": "slot_base_U1_1"
         },
         {
-          "id": "tab_T1_2",
+          "id": "tab_base_U1_2",
           "edge_p0_mm": [
-            -5.0,
+            77.0,
             0.0
           ],
           "edge_p1_mm": [
-            5.0,
+            87.0,
             0.0
           ],
           "neck_width_mm": 10.0,
           "wing_width_mm": 16.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T1_2"
-        },
-        {
-          "id": "tab_T1_3",
-          "edge_p0_mm": [
-            51.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            61.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T1_3"
+          "target_slot_id": "slot_base_U1_2"
         }
       ],
       "slots": [
         {
-          "id": "slot_R12_L_on_T1",
+          "id": "slot_vlock_V4_on_U1",
           "p0_mm": [
-            -58.4,
-            49.5
+            96.0,
+            19.7
           ],
           "p1_mm": [
-            -47.6,
-            49.5
+            96.0,
+            28.3
           ],
-          "length_mm": 10.8,
+          "length_mm": 8.6,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_R12_R_on_T1",
+          "id": "slot_vlock_V2_on_U1",
           "p0_mm": [
-            47.6,
-            49.5
+            38.0,
+            29.7
           ],
           "p1_mm": [
-            58.4,
-            49.5
+            38.0,
+            38.3
           ],
-          "length_mm": 10.8,
+          "length_mm": 8.6,
+          "width_mm": 0.8,
+          "kind": "tab_lock"
+        },
+        {
+          "id": "slot_vlock_V3_on_U1",
+          "p0_mm": [
+            66.0,
+            29.7
+          ],
+          "p1_mm": [
+            66.0,
+            38.3
+          ],
+          "length_mm": 8.6,
           "width_mm": 0.8,
           "kind": "tab_lock"
         }
@@ -660,859 +575,1002 @@
       "is_base_sheet": false
     },
     {
-      "id": "tier2_porch",
-      "name": "Tier 2: Grand Porch (Ulam), Twin Pillars & Inner Colonnade",
+      "id": "U2_porch",
+      "name": "U2: Grand Porch (Ulam), Twin Pillars & Colonnade",
       "sheet_num": 3,
       "sheet_size_mm": [
         210.0,
         297.0
       ],
       "sheet_bbox_mm": [
-        29.0,
-        152.0,
-        181.0,
-        230.5
+        47.5,
+        124.0,
+        157.0,
+        182.0
       ],
       "outer_polygon_mm": [
         [
-          75.5,
+          0.0,
           0.0
         ],
         [
-          75.5,
-          56.3
+          104.0,
+          0.0
         ],
         [
-          28.5,
-          56.3
+          104.0,
+          45.2
         ],
         [
-          28.5,
-          61.4
+          71.5,
+          45.2
+        ],
+        [
+          71.5,
+          49.4
+        ],
+        [
+          52.0,
+          58.0
+        ],
+        [
+          32.5,
+          49.4
+        ],
+        [
+          32.5,
+          45.2
         ],
         [
           0.0,
-          72.0
-        ],
-        [
-          -28.5,
-          61.4
-        ],
-        [
-          -28.5,
-          56.3
-        ],
-        [
-          -75.5,
-          56.3
-        ],
-        [
-          -75.5,
-          0.0
+          45.2
         ]
       ],
       "interior_holes_mm": [
         [
           [
-            -7.8,
-            6.2
+            46.7,
+            5.2
           ],
           [
-            7.8,
-            6.2
+            57.3,
+            5.2
           ],
           [
-            7.8,
-            37.4
+            57.3,
+            31.1
           ],
           [
-            7.534,
-            39.419
+            57.119,
+            32.472
           ],
           [
-            6.755,
-            41.3
+            56.59,
+            33.75
           ],
           [
-            5.515,
-            42.915
+            55.748,
+            34.848
           ],
           [
-            3.9,
-            44.155
+            54.65,
+            35.69
           ],
           [
-            2.019,
-            44.934
+            53.372,
+            36.219
           ],
           [
-            0.0,
-            45.2
+            52.0,
+            36.4
           ],
           [
-            -2.019,
-            44.934
+            50.628,
+            36.219
           ],
           [
-            -3.9,
-            44.155
+            49.35,
+            35.69
           ],
           [
-            -5.515,
-            42.915
+            48.252,
+            34.848
           ],
           [
-            -6.755,
-            41.3
+            47.41,
+            33.75
           ],
           [
-            -7.534,
-            39.419
+            46.881,
+            32.472
           ],
           [
-            -7.8,
-            37.4
+            46.7,
+            31.1
           ]
         ],
         [
           [
-            -41.1,
-            6.2
+            24.0,
+            5.2
           ],
           [
-            -28.2,
-            6.2
+            32.6,
+            5.2
           ],
           [
-            -28.2,
-            37.55
+            32.6,
+            31.1
           ],
           [
-            -28.42,
-            39.219
+            32.453,
+            32.213
           ],
           [
-            -29.064,
-            40.775
+            32.024,
+            33.25
           ],
           [
-            -30.089,
-            42.111
+            31.341,
+            34.141
           ],
           [
-            -31.425,
-            43.136
+            30.45,
+            34.824
           ],
           [
-            -32.981,
-            43.78
+            29.413,
+            35.253
           ],
           [
-            -34.65,
-            44.0
+            28.3,
+            35.4
           ],
           [
-            -36.319,
-            43.78
+            27.187,
+            35.253
           ],
           [
-            -37.875,
-            43.136
+            26.15,
+            34.824
           ],
           [
-            -39.211,
-            42.111
+            25.259,
+            34.141
           ],
           [
-            -40.236,
-            40.775
+            24.576,
+            33.25
           ],
           [
-            -40.88,
-            39.219
+            24.147,
+            32.213
           ],
           [
-            -41.1,
-            37.55
+            24.0,
+            31.1
           ]
         ],
         [
           [
-            28.2,
-            6.2
+            71.4,
+            5.2
           ],
           [
-            41.1,
-            6.2
+            80.0,
+            5.2
           ],
           [
-            41.1,
-            37.55
+            80.0,
+            31.1
           ],
           [
-            40.88,
-            39.219
+            79.853,
+            32.213
           ],
           [
-            40.236,
-            40.775
+            79.424,
+            33.25
           ],
           [
-            39.211,
-            42.111
+            78.741,
+            34.141
           ],
           [
-            37.875,
-            43.136
+            77.85,
+            34.824
           ],
           [
-            36.319,
-            43.78
+            76.813,
+            35.253
           ],
           [
-            34.65,
-            44.0
+            75.7,
+            35.4
           ],
           [
-            32.981,
-            43.78
+            74.587,
+            35.253
           ],
           [
-            31.425,
-            43.136
+            73.55,
+            34.824
           ],
           [
-            30.089,
-            42.111
+            72.659,
+            34.141
           ],
           [
-            29.064,
-            40.775
+            71.976,
+            33.25
           ],
           [
-            28.42,
-            39.219
+            71.547,
+            32.213
           ],
           [
-            28.2,
-            37.55
-          ]
-        ],
-        [
-          [
-            -62.0,
-            6.2
-          ],
-          [
-            -49.3,
-            6.2
-          ],
-          [
-            -49.3,
-            37.65
-          ],
-          [
-            -49.516,
-            39.294
-          ],
-          [
-            -50.151,
-            40.825
-          ],
-          [
-            -51.16,
-            42.14
-          ],
-          [
-            -52.475,
-            43.149
-          ],
-          [
-            -54.006,
-            43.784
-          ],
-          [
-            -55.65,
-            44.0
-          ],
-          [
-            -57.294,
-            43.784
-          ],
-          [
-            -58.825,
-            43.149
-          ],
-          [
-            -60.14,
-            42.14
-          ],
-          [
-            -61.149,
-            40.825
-          ],
-          [
-            -61.784,
-            39.294
-          ],
-          [
-            -62.0,
-            37.65
-          ]
-        ],
-        [
-          [
-            49.3,
-            6.2
-          ],
-          [
-            62.0,
-            6.2
-          ],
-          [
-            62.0,
-            37.65
-          ],
-          [
-            61.784,
-            39.294
-          ],
-          [
-            61.149,
-            40.825
-          ],
-          [
-            60.14,
-            42.14
-          ],
-          [
-            58.825,
-            43.149
-          ],
-          [
-            57.294,
-            43.784
-          ],
-          [
-            55.65,
-            44.0
-          ],
-          [
-            54.006,
-            43.784
-          ],
-          [
-            52.475,
-            43.149
-          ],
-          [
-            51.16,
-            42.14
-          ],
-          [
-            50.151,
-            40.825
-          ],
-          [
-            49.516,
-            39.294
-          ],
-          [
-            49.3,
-            37.65
+            71.4,
+            31.1
           ]
         ]
       ],
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_T2_1",
+          "id": "tab_vlock_U2",
           "edge_p0_mm": [
-            -58.0,
-            0.0
+            0.0,
+            18.0
           ],
           "edge_p1_mm": [
-            -48.0,
-            0.0
+            0.0,
+            26.0
           ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T2_1"
-        },
-        {
-          "id": "tab_T2_2",
-          "edge_p0_mm": [
-            -5.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            5.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T2_2"
-        },
-        {
-          "id": "tab_T2_3",
-          "edge_p0_mm": [
-            48.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            58.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T2_3"
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "V1_outer_west",
+          "target_slot_id": "slot_vlock_U2_on_V1"
         }
       ],
-      "slots": [
-        {
-          "id": "slot_R12_L_on_T2",
-          "p0_mm": [
-            -58.4,
-            49.5
-          ],
-          "p1_mm": [
-            -47.6,
-            49.5
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_R12_R_on_T2",
-          "p0_mm": [
-            47.6,
-            49.5
-          ],
-          "p1_mm": [
-            58.4,
-            49.5
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_R23_L_on_T2",
-          "p0_mm": [
-            -23.4,
-            22.0
-          ],
-          "p1_mm": [
-            -12.6,
-            22.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_R23_R_on_T2",
-          "p0_mm": [
-            12.6,
-            22.0
-          ],
-          "p1_mm": [
-            23.4,
-            22.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        }
-      ],
+      "slots": [],
       "is_base_sheet": false
     },
     {
-      "id": "tier3_altar",
-      "name": "Tier 3: Great Horned Altar (Mizbeach) & Bronze Laver Pavilions",
+      "id": "U3_altar",
+      "name": "U3: Great Horned Altar & Bronze Laver Pavilions",
+      "sheet_num": 3,
+      "sheet_size_mm": [
+        210.0,
+        297.0
+      ],
+      "sheet_bbox_mm": [
+        47.5,
+        200.0,
+        157.0,
+        248.0
+      ],
+      "outer_polygon_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          104.0,
+          0.0
+        ],
+        [
+          104.0,
+          30.0
+        ],
+        [
+          101.2,
+          30.0
+        ],
+        [
+          99.5,
+          34.5
+        ],
+        [
+          96.2,
+          38.0
+        ],
+        [
+          92.8,
+          39.8
+        ],
+        [
+          89.2,
+          38.0
+        ],
+        [
+          86.0,
+          34.5
+        ],
+        [
+          84.2,
+          30.0
+        ],
+        [
+          82.2,
+          30.0
+        ],
+        [
+          82.2,
+          23.0
+        ],
+        [
+          65.0,
+          23.0
+        ],
+        [
+          65.0,
+          36.2
+        ],
+        [
+          60.5,
+          36.2
+        ],
+        [
+          57.8,
+          35.0
+        ],
+        [
+          55.6,
+          43.2
+        ],
+        [
+          52.0,
+          48.0
+        ],
+        [
+          48.4,
+          43.2
+        ],
+        [
+          46.2,
+          35.0
+        ],
+        [
+          43.5,
+          36.2
+        ],
+        [
+          39.0,
+          36.2
+        ],
+        [
+          39.0,
+          23.0
+        ],
+        [
+          21.8,
+          23.0
+        ],
+        [
+          21.8,
+          30.0
+        ],
+        [
+          19.8,
+          30.0
+        ],
+        [
+          18.0,
+          34.5
+        ],
+        [
+          14.8,
+          38.0
+        ],
+        [
+          11.2,
+          39.8
+        ],
+        [
+          7.8,
+          38.0
+        ],
+        [
+          4.5,
+          34.5
+        ],
+        [
+          2.8,
+          30.0
+        ],
+        [
+          0.0,
+          30.0
+        ]
+      ],
+      "interior_holes_mm": [
+        [
+          [
+            24.8,
+            6.0
+          ],
+          [
+            31.0,
+            6.0
+          ],
+          [
+            31.0,
+            13.4
+          ],
+          [
+            30.894,
+            14.202
+          ],
+          [
+            30.585,
+            14.95
+          ],
+          [
+            30.092,
+            15.592
+          ],
+          [
+            29.45,
+            16.085
+          ],
+          [
+            28.702,
+            16.394
+          ],
+          [
+            27.9,
+            16.5
+          ],
+          [
+            27.098,
+            16.394
+          ],
+          [
+            26.35,
+            16.085
+          ],
+          [
+            25.708,
+            15.592
+          ],
+          [
+            25.215,
+            14.95
+          ],
+          [
+            24.906,
+            14.202
+          ],
+          [
+            24.8,
+            13.4
+          ]
+        ],
+        [
+          [
+            73.0,
+            6.0
+          ],
+          [
+            79.2,
+            6.0
+          ],
+          [
+            79.2,
+            13.4
+          ],
+          [
+            79.094,
+            14.202
+          ],
+          [
+            78.785,
+            14.95
+          ],
+          [
+            78.292,
+            15.592
+          ],
+          [
+            77.65,
+            16.085
+          ],
+          [
+            76.902,
+            16.394
+          ],
+          [
+            76.1,
+            16.5
+          ],
+          [
+            75.298,
+            16.394
+          ],
+          [
+            74.55,
+            16.085
+          ],
+          [
+            73.908,
+            15.592
+          ],
+          [
+            73.415,
+            14.95
+          ],
+          [
+            73.106,
+            14.202
+          ],
+          [
+            73.0,
+            13.4
+          ]
+        ]
+      ],
+      "fold_lines": [],
+      "tabs": [
+        {
+          "id": "tab_vlock_U3",
+          "edge_p0_mm": [
+            0.0,
+            11.0
+          ],
+          "edge_p1_mm": [
+            0.0,
+            19.0
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "V1_outer_west",
+          "target_slot_id": "slot_vlock_U3_on_V1"
+        }
+      ],
+      "slots": [],
+      "is_base_sheet": false
+    },
+    {
+      "id": "U4_east_gate",
+      "name": "U4: Monumental East Gate (Sha'ar HaMizrah) & Ramparts",
       "sheet_num": 4,
       "sheet_size_mm": [
         210.0,
         297.0
       ],
       "sheet_bbox_mm": [
-        31.0,
-        30.0,
-        179.0,
-        100.5
+        47.5,
+        32.0,
+        157.0,
+        78.0
       ],
       "outer_polygon_mm": [
         [
-          74.0,
+          0.0,
           0.0
         ],
         [
-          74.0,
-          38.4
+          104.0,
+          0.0
         ],
         [
-          70.0,
-          38.4
+          104.0,
+          33.6
         ],
         [
-          67.5,
-          44.5
+          91.8,
+          33.6
         ],
         [
-          63.0,
-          49.0
+          91.8,
+          26.2
         ],
         [
-          58.0,
-          51.8
+          76.2,
+          26.2
         ],
         [
-          53.0,
-          49.0
+          76.2,
+          46.0
         ],
         [
-          48.5,
-          44.5
+          62.8,
+          46.0
+        ],
+        [
+          62.8,
+          39.0
+        ],
+        [
+          52.0,
+          39.0
+        ],
+        [
+          41.2,
+          39.0
+        ],
+        [
+          41.2,
+          46.0
+        ],
+        [
+          27.8,
+          46.0
+        ],
+        [
+          27.8,
+          26.2
+        ],
+        [
+          12.2,
+          26.2
+        ],
+        [
+          12.2,
+          33.6
+        ],
+        [
+          0.0,
+          33.6
+        ]
+      ],
+      "interior_holes_mm": [
+        [
+          [
+            43.4,
+            4.8
+          ],
+          [
+            60.6,
+            4.8
+          ],
+          [
+            60.6,
+            22.2
+          ],
+          [
+            60.307,
+            24.426
+          ],
+          [
+            59.448,
+            26.5
+          ],
+          [
+            58.081,
+            28.281
+          ],
+          [
+            56.3,
+            29.648
+          ],
+          [
+            54.226,
+            30.507
+          ],
+          [
+            52.0,
+            30.8
+          ],
+          [
+            49.774,
+            30.507
+          ],
+          [
+            47.7,
+            29.648
+          ],
+          [
+            45.919,
+            28.281
+          ],
+          [
+            44.552,
+            26.5
+          ],
+          [
+            43.693,
+            24.426
+          ],
+          [
+            43.4,
+            22.2
+          ]
+        ]
+      ],
+      "fold_lines": [],
+      "tabs": [
+        {
+          "id": "tab_vlock_U4",
+          "edge_p0_mm": [
+            0.0,
+            12.5
+          ],
+          "edge_p1_mm": [
+            0.0,
+            20.5
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "V1_outer_west",
+          "target_slot_id": "slot_vlock_U4_on_V1"
+        }
+      ],
+      "slots": [],
+      "is_base_sheet": false
+    },
+    {
+      "id": "U5_steps",
+      "name": "U5: Grand Processional Steps & Pilgrim Balustrade",
+      "sheet_num": 4,
+      "sheet_size_mm": [
+        210.0,
+        297.0
+      ],
+      "sheet_bbox_mm": [
+        47.5,
+        96.0,
+        157.0,
+        120.0
+      ],
+      "outer_polygon_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          104.0,
+          0.0
+        ],
+        [
+          104.0,
+          18.0
+        ],
+        [
+          102.0,
+          24.0
+        ],
+        [
+          93.0,
+          24.0
+        ],
+        [
+          91.2,
+          17.5
+        ],
+        [
+          72.5,
+          17.5
+        ],
+        [
+          72.5,
+          19.0
+        ],
+        [
+          67.4,
+          19.0
+        ],
+        [
+          67.4,
+          12.2
+        ],
+        [
+          52.0,
+          12.2
+        ],
+        [
+          36.6,
+          12.2
+        ],
+        [
+          36.6,
+          19.0
+        ],
+        [
+          31.5,
+          19.0
+        ],
+        [
+          31.5,
+          17.5
+        ],
+        [
+          12.8,
+          17.5
+        ],
+        [
+          11.0,
+          24.0
+        ],
+        [
+          2.0,
+          24.0
+        ],
+        [
+          0.0,
+          18.0
+        ]
+      ],
+      "interior_holes_mm": [],
+      "fold_lines": [],
+      "tabs": [
+        {
+          "id": "tab_vlock_U5",
+          "edge_p0_mm": [
+            0.0,
+            5.5
+          ],
+          "edge_p1_mm": [
+            0.0,
+            13.5
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "V1_outer_west",
+          "target_slot_id": "slot_vlock_U5_on_V1"
+        }
+      ],
+      "slots": [],
+      "is_base_sheet": false
+    },
+    {
+      "id": "V1_outer_west",
+      "name": "V1: West Outer Colonnade Wall (Right Page Base Anchor)",
+      "sheet_num": 4,
+      "sheet_size_mm": [
+        210.0,
+        297.0
+      ],
+      "sheet_bbox_mm": [
+        18.0,
+        146.0,
+        96.0,
+        200.5
+      ],
+      "outer_polygon_mm": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          78.0,
+          0.0
+        ],
+        [
+          78.0,
+          24.0
+        ],
+        [
+          65.0,
+          24.0
+        ],
+        [
+          62.0,
+          33.6
+        ],
+        [
+          49.0,
+          33.6
         ],
         [
           46.0,
-          38.4
+          34.0
         ],
         [
-          43.0,
-          38.4
+          33.0,
+          34.0
         ],
         [
-          43.0,
-          30.1
+          30.0,
+          44.0
         ],
         [
-          18.0,
-          30.1
+          16.0,
+          44.0
         ],
         [
-          18.0,
-          48.2
-        ],
-        [
-          12.0,
-          48.2
-        ],
-        [
-          8.0,
-          46.5
-        ],
-        [
-          5.0,
-          57.5
+          14.0,
+          48.0
         ],
         [
           0.0,
-          64.0
-        ],
-        [
-          -5.0,
-          57.5
-        ],
-        [
-          -8.0,
-          46.5
-        ],
-        [
-          -12.0,
-          48.2
-        ],
-        [
-          -18.0,
-          48.2
-        ],
-        [
-          -18.0,
-          30.1
-        ],
-        [
-          -43.0,
-          30.1
-        ],
-        [
-          -43.0,
-          38.4
-        ],
-        [
-          -46.0,
-          38.4
-        ],
-        [
-          -48.5,
-          44.5
-        ],
-        [
-          -53.0,
-          49.0
-        ],
-        [
-          -58.0,
-          51.8
-        ],
-        [
-          -63.0,
-          49.0
-        ],
-        [
-          -67.5,
-          44.5
-        ],
-        [
-          -70.0,
-          38.4
-        ],
-        [
-          -74.0,
-          38.4
-        ],
-        [
-          -74.0,
-          0.0
+          48.0
         ]
       ],
-      "interior_holes_mm": [
-        [
-          [
-            -39.0,
-            8.0
-          ],
-          [
-            -29.8,
-            8.0
-          ],
-          [
-            -29.8,
-            17.4
-          ],
-          [
-            -29.957,
-            18.591
-          ],
-          [
-            -30.416,
-            19.7
-          ],
-          [
-            -31.147,
-            20.653
-          ],
-          [
-            -32.1,
-            21.384
-          ],
-          [
-            -33.209,
-            21.843
-          ],
-          [
-            -34.4,
-            22.0
-          ],
-          [
-            -35.591,
-            21.843
-          ],
-          [
-            -36.7,
-            21.384
-          ],
-          [
-            -37.653,
-            20.653
-          ],
-          [
-            -38.384,
-            19.7
-          ],
-          [
-            -38.843,
-            18.591
-          ],
-          [
-            -39.0,
-            17.4
-          ]
-        ],
-        [
-          [
-            29.8,
-            8.0
-          ],
-          [
-            39.0,
-            8.0
-          ],
-          [
-            39.0,
-            17.4
-          ],
-          [
-            38.843,
-            18.591
-          ],
-          [
-            38.384,
-            19.7
-          ],
-          [
-            37.653,
-            20.653
-          ],
-          [
-            36.7,
-            21.384
-          ],
-          [
-            35.591,
-            21.843
-          ],
-          [
-            34.4,
-            22.0
-          ],
-          [
-            33.209,
-            21.843
-          ],
-          [
-            32.1,
-            21.384
-          ],
-          [
-            31.147,
-            20.653
-          ],
-          [
-            30.416,
-            19.7
-          ],
-          [
-            29.957,
-            18.591
-          ],
-          [
-            29.8,
-            17.4
-          ]
-        ]
-      ],
+      "interior_holes_mm": [],
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_T3_1",
+          "id": "tab_base_V1_1",
           "edge_p0_mm": [
-            -59.0,
+            11.0,
             0.0
           ],
           "edge_p1_mm": [
-            -49.0,
+            21.0,
             0.0
           ],
           "neck_width_mm": 10.0,
           "wing_width_mm": 16.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T3_1"
+          "target_slot_id": "slot_base_V1_1"
         },
         {
-          "id": "tab_T3_2",
+          "id": "tab_base_V1_2",
           "edge_p0_mm": [
-            -5.0,
+            57.0,
             0.0
           ],
           "edge_p1_mm": [
-            5.0,
+            67.0,
             0.0
           ],
           "neck_width_mm": 10.0,
           "wing_width_mm": 16.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T3_2"
-        },
-        {
-          "id": "tab_T3_3",
-          "edge_p0_mm": [
-            49.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            59.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T3_3"
+          "target_slot_id": "slot_base_V1_2"
         }
       ],
       "slots": [
         {
-          "id": "slot_R23_L_on_T3",
+          "id": "slot_vlock_U2_on_V1",
           "p0_mm": [
-            -23.4,
-            22.0
+            18.0,
+            17.7
           ],
           "p1_mm": [
-            -12.6,
-            22.0
+            18.0,
+            26.3
           ],
-          "length_mm": 10.8,
+          "length_mm": 8.6,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_R23_R_on_T3",
+          "id": "slot_vlock_U3_on_V1",
           "p0_mm": [
-            12.6,
-            22.0
+            36.0,
+            10.7
           ],
           "p1_mm": [
-            23.4,
-            22.0
+            36.0,
+            19.3
           ],
-          "length_mm": 10.8,
+          "length_mm": 8.6,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_D_back_L_on_T3",
+          "id": "slot_vlock_U4_on_V1",
           "p0_mm": [
-            -63.4,
-            24.0
+            54.0,
+            12.2
           ],
           "p1_mm": [
-            -52.6,
-            24.0
+            54.0,
+            20.8
           ],
-          "length_mm": 10.8,
+          "length_mm": 8.6,
           "width_mm": 0.8,
           "kind": "tab_lock"
         },
         {
-          "id": "slot_D_back_R_on_T3",
+          "id": "slot_vlock_U5_on_V1",
           "p0_mm": [
-            52.6,
-            24.0
+            70.0,
+            5.2
           ],
           "p1_mm": [
-            63.4,
-            24.0
+            70.0,
+            13.8
           ],
-          "length_mm": 10.8,
+          "length_mm": 8.6,
           "width_mm": 0.8,
           "kind": "tab_lock"
         }
@@ -1520,477 +1578,105 @@
       "is_base_sheet": false
     },
     {
-      "id": "tier4_east_gate",
-      "name": "Tier 4: Monumental East Gate (Sha'ar HaMizrah) & Ramparts",
+      "id": "V4_outer_east",
+      "name": "V4: East Outer Colonnade Wall",
       "sheet_num": 4,
       "sheet_size_mm": [
         210.0,
         297.0
       ],
       "sheet_bbox_mm": [
-        33.0,
-        118.0,
-        177.0,
-        186.5
+        108.5,
+        146.0,
+        192.0,
+        194.0
       ],
       "outer_polygon_mm": [
         [
-          71.5,
+          0.0,
           0.0
         ],
         [
-          71.5,
-          45.2
+          78.0,
+          0.0
         ],
         [
-          55.0,
-          45.2
+          78.0,
+          24.0
         ],
         [
-          55.0,
-          35.3
+          65.0,
+          24.0
         ],
         [
-          33.5,
-          35.3
+          62.0,
+          33.6
         ],
         [
-          33.5,
-          62.0
+          49.0,
+          33.6
         ],
         [
-          15.0,
-          62.0
+          46.0,
+          34.0
         ],
         [
-          15.0,
-          52.6
+          33.0,
+          34.0
+        ],
+        [
+          30.0,
+          44.0
+        ],
+        [
+          16.0,
+          44.0
+        ],
+        [
+          14.0,
+          48.0
         ],
         [
           0.0,
-          52.6
-        ],
-        [
-          -15.0,
-          52.6
-        ],
-        [
-          -15.0,
-          62.0
-        ],
-        [
-          -33.5,
-          62.0
-        ],
-        [
-          -33.5,
-          35.3
-        ],
-        [
-          -55.0,
-          35.3
-        ],
-        [
-          -55.0,
-          45.2
-        ],
-        [
-          -71.5,
-          45.2
-        ],
-        [
-          -71.5,
-          0.0
+          48.0
         ]
       ],
-      "interior_holes_mm": [
-        [
-          [
-            -12.0,
-            5.5
-          ],
-          [
-            12.0,
-            5.5
-          ],
-          [
-            12.0,
-            29.5
-          ],
-          [
-            11.591,
-            32.606
-          ],
-          [
-            10.392,
-            35.5
-          ],
-          [
-            8.485,
-            37.985
-          ],
-          [
-            6.0,
-            39.892
-          ],
-          [
-            3.106,
-            41.091
-          ],
-          [
+      "interior_holes_mm": [],
+      "fold_lines": [],
+      "tabs": [
+        {
+          "id": "tab_vlock_V4",
+          "edge_p0_mm": [
             0.0,
-            41.5
-          ],
-          [
-            -3.106,
-            41.091
-          ],
-          [
-            -6.0,
-            39.892
-          ],
-          [
-            -8.485,
-            37.985
-          ],
-          [
-            -10.392,
-            35.5
-          ],
-          [
-            -11.591,
-            32.606
-          ],
-          [
-            -12.0,
-            29.5
-          ]
-        ]
-      ],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_T4_1",
-          "edge_p0_mm": [
-            -55.0,
-            0.0
+            20.0
           ],
           "edge_p1_mm": [
-            -45.0,
-            0.0
+            0.0,
+            28.0
           ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T4_1"
-        },
-        {
-          "id": "tab_T4_2",
-          "edge_p0_mm": [
-            -5.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            5.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T4_2"
-        },
-        {
-          "id": "tab_T4_3",
-          "edge_p0_mm": [
-            45.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            55.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T4_3"
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "U1_sanctuary",
+          "target_slot_id": "slot_vlock_V4_on_U1"
         }
       ],
-      "slots": [
-        {
-          "id": "slot_R45_L_on_T4",
-          "p0_mm": [
-            -50.4,
-            15.0
-          ],
-          "p1_mm": [
-            -39.6,
-            15.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_R45_R_on_T4",
-          "p0_mm": [
-            39.6,
-            15.0
-          ],
-          "p1_mm": [
-            50.4,
-            15.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_D_front_L_on_T4",
-          "p0_mm": [
-            -30.4,
-            24.0
-          ],
-          "p1_mm": [
-            -19.6,
-            24.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_D_front_R_on_T4",
-          "p0_mm": [
-            19.6,
-            24.0
-          ],
-          "p1_mm": [
-            30.4,
-            24.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        }
-      ],
+      "slots": [],
       "is_base_sheet": false
     },
     {
-      "id": "tier5_steps",
-      "name": "Tier 5: Grand Processional Steps & Pilgrim Balustrade",
-      "sheet_num": 4,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        41.0,
-        206.0,
-        169.0,
-        248.5
-      ],
-      "outer_polygon_mm": [
-        [
-          64.0,
-          0.0
-        ],
-        [
-          64.0,
-          25.0
-        ],
-        [
-          61.5,
-          29.0
-        ],
-        [
-          61.5,
-          36.0
-        ],
-        [
-          50.5,
-          36.0
-        ],
-        [
-          50.5,
-          29.0
-        ],
-        [
-          48.5,
-          25.0
-        ],
-        [
-          48.5,
-          22.7
-        ],
-        [
-          25.5,
-          22.7
-        ],
-        [
-          25.5,
-          25.3
-        ],
-        [
-          19.0,
-          25.3
-        ],
-        [
-          19.0,
-          15.5
-        ],
-        [
-          0.0,
-          15.5
-        ],
-        [
-          -19.0,
-          15.5
-        ],
-        [
-          -19.0,
-          25.3
-        ],
-        [
-          -25.5,
-          25.3
-        ],
-        [
-          -25.5,
-          22.7
-        ],
-        [
-          -48.5,
-          22.7
-        ],
-        [
-          -48.5,
-          25.0
-        ],
-        [
-          -50.5,
-          29.0
-        ],
-        [
-          -50.5,
-          36.0
-        ],
-        [
-          -61.5,
-          36.0
-        ],
-        [
-          -61.5,
-          29.0
-        ],
-        [
-          -64.0,
-          25.0
-        ],
-        [
-          -64.0,
-          0.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_T5_1",
-          "edge_p0_mm": [
-            -49.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            -39.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T5_1"
-        },
-        {
-          "id": "tab_T5_2",
-          "edge_p0_mm": [
-            -5.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            5.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T5_2"
-        },
-        {
-          "id": "tab_T5_3",
-          "edge_p0_mm": [
-            39.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            49.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_T5_3"
-        }
-      ],
-      "slots": [
-        {
-          "id": "slot_R45_L_on_T5",
-          "p0_mm": [
-            -50.4,
-            15.0
-          ],
-          "p1_mm": [
-            -39.6,
-            15.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_R45_R_on_T5",
-          "p0_mm": [
-            39.6,
-            15.0
-          ],
-          "p1_mm": [
-            50.4,
-            15.0
-          ],
-          "length_mm": 10.8,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        }
-      ],
-      "is_base_sheet": false
-    },
-    {
-      "id": "roof_R12_L",
-      "name": "Sanctuary Cloister Roof (T1-T2) (L)",
+      "id": "V2_inner_west",
+      "name": "V2: West Inner Sanctuary & Courtyard Side Profile",
       "sheet_num": 5,
       "sheet_size_mm": [
         210.0,
         297.0
       ],
       "sheet_bbox_mm": [
+        12.5,
         32.0,
-        21.5,
-        56.0,
-        54.5
+        96.0,
+        100.0
       ],
       "outer_polygon_mm": [
         [
@@ -1998,691 +1684,155 @@
           0.0
         ],
         [
-          24.0,
+          78.0,
           0.0
         ],
         [
-          24.0,
-          20.0
+          78.0,
+          19.0
+        ],
+        [
+          63.0,
+          19.0
+        ],
+        [
+          60.0,
+          44.0
+        ],
+        [
+          48.0,
+          44.0
+        ],
+        [
+          45.0,
+          28.0
+        ],
+        [
+          29.0,
+          28.0
+        ],
+        [
+          26.0,
+          48.0
+        ],
+        [
+          15.0,
+          48.0
+        ],
+        [
+          13.0,
+          68.0
         ],
         [
           0.0,
-          20.0
+          68.0
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_R12_L_rear",
+          "id": "tab_vlock_V2",
           "edge_p0_mm": [
-            7.0,
-            0.0
+            0.0,
+            30.0
           ],
           "edge_p1_mm": [
-            17.0,
-            0.0
+            0.0,
+            38.0
           ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier1_sanctuary",
-          "target_slot_id": "slot_R12_L_on_T1"
-        },
-        {
-          "id": "tab_R12_L_front",
-          "edge_p0_mm": [
-            7.0,
-            20.0
-          ],
-          "edge_p1_mm": [
-            17.0,
-            20.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier2_porch",
-          "target_slot_id": "slot_R12_L_on_T2"
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "U1_sanctuary",
+          "target_slot_id": "slot_vlock_V2_on_U1"
         }
       ],
       "slots": [],
       "is_base_sheet": false
     },
     {
-      "id": "roof_R12_R",
-      "name": "Sanctuary Cloister Roof (T1-T2) (R)",
+      "id": "V3_inner_east",
+      "name": "V3: East Inner Sanctuary & Courtyard Side Profile",
       "sheet_num": 5,
       "sheet_size_mm": [
         210.0,
         297.0
       ],
       "sheet_bbox_mm": [
-        124.0,
-        21.5,
-        148.0,
-        54.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          24.0,
-          0.0
-        ],
-        [
-          24.0,
-          20.0
-        ],
-        [
-          0.0,
-          20.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_R12_R_rear",
-          "edge_p0_mm": [
-            7.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            17.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier1_sanctuary",
-          "target_slot_id": "slot_R12_R_on_T1"
-        },
-        {
-          "id": "tab_R12_R_front",
-          "edge_p0_mm": [
-            7.0,
-            20.0
-          ],
-          "edge_p1_mm": [
-            17.0,
-            20.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier2_porch",
-          "target_slot_id": "slot_R12_R_on_T2"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "roof_R23_L",
-      "name": "Porch-Altar Terrace Deck (T2-T3) (L)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
+        108.5,
         32.0,
-        63.5,
-        47.0,
-        92.5
+        192.0,
+        100.0
       ],
       "outer_polygon_mm": [
         [
           0.0,
           0.0
+        ],
+        [
+          78.0,
+          0.0
+        ],
+        [
+          78.0,
+          19.0
+        ],
+        [
+          63.0,
+          19.0
+        ],
+        [
+          60.0,
+          44.0
+        ],
+        [
+          48.0,
+          44.0
+        ],
+        [
+          45.0,
+          28.0
+        ],
+        [
+          29.0,
+          28.0
+        ],
+        [
+          26.0,
+          48.0
         ],
         [
           15.0,
-          0.0
+          48.0
         ],
         [
-          15.0,
-          16.0
+          13.0,
+          68.0
         ],
         [
           0.0,
-          16.0
+          68.0
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_R23_L_rear",
+          "id": "tab_vlock_V3",
           "edge_p0_mm": [
-            2.5,
-            0.0
-          ],
-          "edge_p1_mm": [
-            12.5,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier2_porch",
-          "target_slot_id": "slot_R23_L_on_T2"
-        },
-        {
-          "id": "tab_R23_L_front",
-          "edge_p0_mm": [
-            2.5,
-            16.0
-          ],
-          "edge_p1_mm": [
-            12.5,
-            16.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier3_altar",
-          "target_slot_id": "slot_R23_L_on_T3"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "roof_R23_R",
-      "name": "Porch-Altar Terrace Deck (T2-T3) (R)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        124.0,
-        63.5,
-        139.0,
-        92.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          15.0,
-          0.0
-        ],
-        [
-          15.0,
-          16.0
-        ],
-        [
-          0.0,
-          16.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_R23_R_rear",
-          "edge_p0_mm": [
-            2.5,
-            0.0
-          ],
-          "edge_p1_mm": [
-            12.5,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier2_porch",
-          "target_slot_id": "slot_R23_R_on_T2"
-        },
-        {
-          "id": "tab_R23_R_front",
-          "edge_p0_mm": [
-            2.5,
-            16.0
-          ],
-          "edge_p1_mm": [
-            12.5,
-            16.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier3_altar",
-          "target_slot_id": "slot_R23_R_on_T3"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "roof_R45_L",
-      "name": "East Gate Rampart Terrace (T4-T5) (L)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        32.0,
-        101.5,
-        52.0,
-        134.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          20.0,
-          0.0
-        ],
-        [
-          20.0,
-          20.0
-        ],
-        [
-          0.0,
-          20.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_R45_L_rear",
-          "edge_p0_mm": [
-            5.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            15.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier4_east_gate",
-          "target_slot_id": "slot_R45_L_on_T4"
-        },
-        {
-          "id": "tab_R45_L_front",
-          "edge_p0_mm": [
-            5.0,
-            20.0
-          ],
-          "edge_p1_mm": [
-            15.0,
-            20.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier5_steps",
-          "target_slot_id": "slot_R45_L_on_T5"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "roof_R45_R",
-      "name": "East Gate Rampart Terrace (T4-T5) (R)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        124.0,
-        101.5,
-        144.0,
-        134.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          20.0,
-          0.0
-        ],
-        [
-          20.0,
-          20.0
-        ],
-        [
-          0.0,
-          20.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_R45_R_rear",
-          "edge_p0_mm": [
-            5.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            15.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier4_east_gate",
-          "target_slot_id": "slot_R45_R_on_T4"
-        },
-        {
-          "id": "tab_R45_R_front",
-          "edge_p0_mm": [
-            5.0,
-            20.0
-          ],
-          "edge_p1_mm": [
-            15.0,
-            20.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier5_steps",
-          "target_slot_id": "slot_R45_R_on_T5"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "ramp_D_back_L",
-      "name": "Back-Half Stone Ramp L (T3 -> Front Y=+6)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        22.0,
-        151.5,
-        38.0,
-        194.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          16.0,
-          0.0
-        ],
-        [
-          16.0,
-          30.0
-        ],
-        [
-          0.0,
-          30.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_D_back_L_wall",
-          "edge_p0_mm": [
-            3.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier3_altar",
-          "target_slot_id": "slot_D_back_L_on_T3"
-        },
-        {
-          "id": "tab_D_back_L_base",
-          "edge_p0_mm": [
-            3.0,
+            0.0,
             30.0
           ],
           "edge_p1_mm": [
-            13.0,
-            30.0
+            0.0,
+            38.0
           ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_D_back_L"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "ramp_D_back_R",
-      "name": "Back-Half Stone Ramp R (T3 -> Front Y=+6)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        66.0,
-        151.5,
-        82.0,
-        194.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          16.0,
-          0.0
-        ],
-        [
-          16.0,
-          30.0
-        ],
-        [
-          0.0,
-          30.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_D_back_R_wall",
-          "edge_p0_mm": [
-            3.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier3_altar",
-          "target_slot_id": "slot_D_back_R_on_T3"
-        },
-        {
-          "id": "tab_D_back_R_base",
-          "edge_p0_mm": [
-            3.0,
-            30.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            30.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_D_back_R"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "ramp_D_front_L",
-      "name": "Front-Half Gate Ramp L (T4 -> Back Y=-6)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        110.0,
-        151.5,
-        126.0,
-        194.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          16.0,
-          0.0
-        ],
-        [
-          16.0,
-          30.0
-        ],
-        [
-          0.0,
-          30.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_D_front_L_wall",
-          "edge_p0_mm": [
-            3.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier4_east_gate",
-          "target_slot_id": "slot_D_front_L_on_T4"
-        },
-        {
-          "id": "tab_D_front_L_base",
-          "edge_p0_mm": [
-            3.0,
-            30.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            30.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_D_front_L"
-        }
-      ],
-      "slots": [],
-      "is_base_sheet": false
-    },
-    {
-      "id": "ramp_D_front_R",
-      "name": "Front-Half Gate Ramp R (T4 -> Back Y=-6)",
-      "sheet_num": 5,
-      "sheet_size_mm": [
-        210.0,
-        297.0
-      ],
-      "sheet_bbox_mm": [
-        154.0,
-        151.5,
-        170.0,
-        194.5
-      ],
-      "outer_polygon_mm": [
-        [
-          0.0,
-          0.0
-        ],
-        [
-          16.0,
-          0.0
-        ],
-        [
-          16.0,
-          30.0
-        ],
-        [
-          0.0,
-          30.0
-        ]
-      ],
-      "interior_holes_mm": [],
-      "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_D_front_R_wall",
-          "edge_p0_mm": [
-            3.0,
-            0.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            0.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "tier4_east_gate",
-          "target_slot_id": "slot_D_front_R_on_T4"
-        },
-        {
-          "id": "tab_D_front_R_base",
-          "edge_p0_mm": [
-            3.0,
-            30.0
-          ],
-          "edge_p1_mm": [
-            13.0,
-            30.0
-          ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
-          "depth_mm": 6.5,
-          "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_D_front_R"
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "depth_mm": 5.5,
+          "target_part_id": "U1_sanctuary",
+          "target_slot_id": "slot_vlock_V3_on_U1"
         }
       ],
       "slots": [],

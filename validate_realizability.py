@@ -414,7 +414,34 @@ def validate_manifest_dict(
     mech_type = kin.get("mechanism_type", "spherical_v_fold")
     dihedrals = []
 
-    if mech_type == "orthogonal_parallelogram_345":
+    if mech_type == "diagonal_sliceform_45":
+        beta_deg = float(kin.get("beta_deg", 45.0))
+        beta = math.radians(beta_deg)
+        max_ortho_err = 0.0
+        min_page_clear = 1e9
+        for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 5.0, 0.2]:
+            th = math.radians(th_deg)
+            uL = np.array([-math.sin(beta) * math.sin(th / 2), math.cos(beta), math.sin(beta) * math.cos(th / 2)])
+            uR = np.array([+math.sin(beta) * math.sin(th / 2), math.cos(beta), math.sin(beta) * math.cos(th / 2)])
+            gamma = math.pi / 2.0 if abs(math.cos(th / 2)) < 1e-12 else math.atan2(math.cos(beta), -math.sin(beta) * math.cos(th / 2))
+            if gamma < 0:
+                gamma += math.pi
+            v_vec = np.array([0.0, math.cos(gamma), math.sin(gamma)])
+            max_ortho_err = max(max_ortho_err, abs(float(np.dot(uL, v_vec))), abs(float(np.dot(uR, v_vec))))
+            # Check positive page clearance for all u >= 0, v >= 0 (uR . n_L >= 0)
+            n_L = np.array([math.cos(th / 2), 0.0, math.sin(th / 2)])
+            min_page_clear = min(min_page_clear, float(np.dot(uR, n_L)), float(np.dot(v_vec, n_L)))
+            shear = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(uL, uR))))))
+            dihedrals.append(180.0 - shear)  # 90.0° square open -> 180.0° flat collapsed (monotonic!)
+        if max_ortho_err > 1e-6:
+            f5.append(f"Sliceform rectangular isometry violated: |u.v|={max_ortho_err:.2e}")
+        if min_page_clear < -1e-6:
+            f5.append(f"Sliceform dips below folding page: min_dot={min_page_clear:.4f}")
+        f5_detail = (
+            f"45° Diagonal-Spine Sliceform: |uL.v|=|uR.v|={max_ortho_err:.1e}, "
+            f"exact 90.00° square open -> 0.00° coplanar collapsed, min_page_dot={min_page_clear:.4f} (>=0)."
+        )
+    elif mech_type == "orthogonal_parallelogram_345":
         a_drv = float(kin["drive_a_mm"])
         b_drv = float(kin["drive_b_mm"])
         h_drv = float(kin["drive_h_mm"])
@@ -540,7 +567,28 @@ def validate_manifest_dict(
     # CHECK 08: Collision-Free Parallel Tier & Ramp Separation Across 0°–180°
     # -----------------------------------------------------------------------
     f8 = []
-    if mech_type == "orthogonal_parallelogram_345":
+    if mech_type == "diagonal_sliceform_45":
+        u_vs = sorted(kin.get("u_slice_v_mm", []))
+        v_us = sorted(kin.get("v_slice_u_mm", []))
+        gaps_u = [u_vs[i + 1] - u_vs[i] for i in range(len(u_vs) - 1)]
+        gaps_v = [v_us[i + 1] - v_us[i] for i in range(len(v_us) - 1)]
+        min_gap = min(gaps_u + gaps_v) if (gaps_u + gaps_v) else 0.0
+        if min_gap < 10.0 * t_paper:
+            f8.append(f"Sliceform bay spacing {min_gap:.2f}mm too narrow!")
+        hs_list = kin.get("half_slot_intersections", [])
+        min_bridge = 1e9
+        for hs in hs_list:
+            b_min = min(float(hs["u_solid_bridge_mm"]), float(hs["v_solid_bridge_mm"]))
+            min_bridge = min(min_bridge, b_min)
+            if b_min < 4.5:
+                f8.append(f"{hs['id']}: solid half-slot bridge {b_min:.2f}mm (< 4.5mm fragile!)")
+            if float(hs["slot_width_mm"]) < t_paper + 0.10:
+                f8.append(f"{hs['id']}: half-slot width {hs['slot_width_mm']:.2f}mm too tight for {t_paper}mm cardstock!")
+        f8_detail = (
+            f"5x4 Sliceform ({len(hs_list)} half-slots): min bay gap={min_gap:.1f}mm >> {t_paper:.2f}mm, "
+            f"min solid bridge above/below half-slot={min_bridge:.2f}mm (>=4.5mm)."
+        )
+    elif mech_type == "orthogonal_parallelogram_345":
         back_ys = sorted(kin.get("back_tier_y_mm", []))
         front_ys = sorted(kin.get("front_tier_y_mm", []))
         gaps = [back_ys[i + 1] - back_ys[i] for i in range(len(back_ys) - 1)]
@@ -669,22 +717,30 @@ def validate_manifest_dict(
         sj = crep.get("single_joint_tests", {})
         ta = sj.get("test_a_pullout", {})
         tb = sj.get("test_b_shear", {})
-        tc = sj.get("test_c_fold_articulation", {})
-        td = crep.get("contact_driven_345_lift_test", {})
+        tc = sj.get("test_c_fold_articulation", sj.get("test_c_halfslot_shear", {}))
+        td = crep.get("contact_driven_345_lift_test", crep.get("contact_driven_sliceform_test", {}))
         if not ta.get("passed", False):
             f11.append(f"TEST A (Pull-Out 0.50N) FAILED: dz={ta.get('vertical_displacement_mm')}mm, ncon={ta.get('active_contacts')}")
         if not tb.get("passed", False):
             f11.append(f"TEST B (Lateral/Fore-Aft Shear Capture) FAILED: {tb.get('directions')}")
         if not tc.get("passed", False):
-            f11.append(f"TEST C (90°->0°->90° Contact Fold) FAILED: tilt={tc.get('max_fold_tilt_deg')}°, return={tc.get('return_tilt_deg')}°")
+            f11.append(f"TEST C (Half-Slot / Contact Fold) FAILED: {tc}")
         if not td.get("passed", False):
-            f11.append(f"TEST D (Contact-Driven 3-4-5 Lift, ZERO <connect>) FAILED: start={td.get('wall_elev_start_deg')}°, folded={td.get('wall_elev_folded_deg')}°, reopened={td.get('wall_elev_reopened_deg')}°")
-        c11_detail = (
-            f"6-DOF Contact Tests (ZERO <connect> pins): Pull-out dz={ta.get('vertical_displacement_mm',0):+.3f}mm @ 0.50N "
-            f"(F={ta.get('contact_reaction_N',0):.2f}N, ncon={ta.get('active_contacts',0)}); "
-            f"3-4-5 Contact Lift {td.get('wall_elev_start_deg',0):.1f}°->{td.get('wall_elev_folded_deg',0):.1f}°->{td.get('wall_elev_reopened_deg',0):.1f}° "
-            f"(slot_err={td.get('slot_retention_err_mm',0):.2f}mm)."
-        )
+            f11.append(f"TEST D (Contact-Driven Lift, ZERO <connect>) FAILED: {td}")
+        if "contact_driven_sliceform_test" in crep:
+            c11_detail = (
+                f"6-DOF Sliceform Contacts (ZERO <connect>): Base T-tab dz={ta.get('vertical_displacement_mm',0):+.3f}mm @ 0.50N; "
+                f"Half-slot shear {tc.get('open_angle_deg',90):.1f}°->{tc.get('min_shear_deg',0):.1f}°->{tc.get('reopen_angle_deg',90):.1f}°; "
+                f"2x2 Sliceform contact fold {td.get('start_shear_deg',90):.1f}°->{td.get('folded_shear_deg',0):.1f}°->{td.get('reopened_shear_deg',90):.1f}° "
+                f"(max_ncon={td.get('max_active_contacts',0)})."
+            )
+        else:
+            c11_detail = (
+                f"6-DOF Contact Tests (ZERO <connect> pins): Pull-out dz={ta.get('vertical_displacement_mm',0):+.3f}mm @ 0.50N "
+                f"(F={ta.get('contact_reaction_N',0):.2f}N, ncon={ta.get('active_contacts',0)}); "
+                f"3-4-5 Contact Lift {td.get('wall_elev_start_deg',0):.1f}°->{td.get('wall_elev_folded_deg',0):.1f}°->{td.get('wall_elev_reopened_deg',0):.1f}° "
+                f"(slot_err={td.get('slot_retention_err_mm',0):.2f}mm)."
+            )
     else:
         f11.append("6-DOF MuJoCo Tab-and-Slot contact physics report not provided or missing.")
     record(
