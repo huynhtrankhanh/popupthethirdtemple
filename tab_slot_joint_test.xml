@@ -1,50 +1,31 @@
-<mujoco model="tab_slot_6dof_contact_test">
+<mujoco model="sliceform_base_tab_6dof_contact">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
-
-  <default>
-    <geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/>
-  </default>
-
+  <default><geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/></default>
   <visual>
     <global offwidth="1280" offheight="960" fovy="36"/>
     <headlight ambient="0.38 0.36 0.34" diffuse="0.45 0.43 0.40" specular="0.12 0.12 0.12"/>
   </visual>
-
-  <asset>
-    <texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/>
-  </asset>
-
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
   <worldbody>
     <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
     <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
-
-    <!-- FIXED SLOTTED RECEIVER PLATE (4 colliding box lips/cheeks forming real 10.8 x 0.8 mm slot!) -->
     <body name="receiver_plate" pos="0 0 0">
       <geom name="recv_lip_lo" type="box" pos="0.000000 -0.008700 0" size="0.023000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
       <geom name="recv_lip_hi" type="box" pos="0.000000 0.008700 0" size="0.023000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
       <geom name="recv_cheek_L" type="box" pos="-0.014200 0.000000 0" size="0.008800 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
       <geom name="recv_cheek_R" type="box" pos="0.014200 0.000000 0" size="0.008800 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="plate_frame_L" type="box" pos="-0.022500 0 0" size="0.000500 0.017000 0.000250" rgba="0.16 0.26 0.54 1" contype="0" conaffinity="0"/>
-      <geom name="plate_frame_R" type="box" pos="0.022500 0 0" size="0.000500 0.017000 0.000250" rgba="0.16 0.26 0.54 1" contype="0" conaffinity="0"/>
     </body>
-
-    <!-- FREE-FLOATING 6-DOF TEMPLE WALL WITH REAL 3D LOCKING T-TAB (ZERO <connect> PINS!) -->
     <body name="wall_panel" pos="0 0 0.000255">
       <freejoint name="wall_free"/>
-      <!-- Wall slab starting at local Z = +0.20 mm above inside fold crease (clears plate smoothly across 0°..90°!) -->
       <geom name="wall_body" type="box" pos="0 0 0.016200" size="0.018000 0.000175 0.016000"
             rgba="0.90 0.76 0.44 1.0" mass="0.0025" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
       <geom name="wall_frieze" type="box" pos="0 0.000220 0.025200" size="0.017800 0.000040 0.001800"
             rgba="0.14 0.26 0.58 1.0" contype="0" conaffinity="0"/>
-
-      <!-- HINGED LOCKING T-TAB (real cardstock score crease at local Z = 0 along X-axis!) -->
       <body name="t_tab_locked" pos="0 0 0">
         <joint name="j_tab_crease" type="hinge" axis="1 0 0" range="-105 105" stiffness="0.00001" damping="0.00008"/>
-        <!-- T-Tab Neck (10.0 mm wide x 0.35 mm thick, passing physically through the 10.8 x 0.8 mm slot!) -->
         <geom name="tab_neck" type="box" pos="0 0 -0.000380" size="0.005000 0.000175 0.000380"
               rgba="0.78 0.32 0.18 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-        <!-- Unfolded Locking T-Tab Wings (16.0 mm wide x 4.4 mm deep x 0.35 mm thick, bearing under BOTH cheeks!) -->
         <geom name="tab_wings_flat" type="box" pos="0 -0.000500 -0.000840" size="0.008000 0.002200 0.000175"
               rgba="0.82 0.24 0.16 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.35 0.005 0.0005"/>
       </body>

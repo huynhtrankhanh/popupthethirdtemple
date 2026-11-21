@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0",
-  "method": "MuJoCo 6-DOF rigid-body contact simulation (<freejoint/> bodies, colliding 4-box 10.8x0.8mm slots, 16.0mm T-tab wings, ZERO <connect> pins)",
+  "schema_version": "1.1",
+  "method": "MuJoCo 6-DOF rigid-body contact simulation for 180\u00b0 Sliceform (base T-tab + 0.60mm half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
   "all_passed": true,
   "single_joint_tests": {
     "test_a_pullout": {
@@ -16,84 +16,82 @@
           "disp_mm": 0.399,
           "z_lift_mm": 0.224,
           "ncon": 2,
-          "contact_force_N": 0.264,
           "passed": true
         },
         "shear_neg_X": {
           "disp_mm": 0.399,
           "z_lift_mm": 0.224,
           "ncon": 2,
-          "contact_force_N": 0.264,
           "passed": true
         },
         "shear_pos_Y": {
           "disp_mm": 0.163,
           "z_lift_mm": 0.219,
           "ncon": 8,
-          "contact_force_N": 0.646,
           "passed": true
         },
         "shear_neg_Y": {
           "disp_mm": 0.196,
           "z_lift_mm": 0.24,
           "ncon": 8,
-          "contact_force_N": 0.755,
           "passed": true
         }
       },
       "passed": true
     },
-    "test_c_fold_articulation": {
-      "max_fold_tilt_deg": 90.01,
-      "return_tilt_deg": 6.19,
-      "max_slot_lift_mm": 0.27,
-      "min_active_contacts": 2,
+    "test_c_halfslot_shear": {
+      "pull_apart_x_mm": 0.993,
+      "pull_apart_contacts": 2,
+      "open_angle_deg": 87.07,
+      "min_shear_deg": 38.57,
+      "reopen_angle_deg": 84.07,
+      "max_center_drift_mm": 0.06,
       "passed": true
     }
   },
-  "contact_driven_345_lift_test": {
-    "wall_elev_start_deg": 89.9,
-    "wall_elev_folded_deg": 22.4,
-    "wall_elev_reopened_deg": 88.1,
-    "slot_retention_err_mm": 0.271,
-    "max_active_contacts": 22,
+  "contact_driven_sliceform_test": {
+    "start_shear_deg": 90.0,
+    "folded_shear_deg": 38.1,
+    "reopened_shear_deg": 87.1,
+    "slot_retention_err_mm": 0.405,
+    "max_active_contacts": 12,
     "numerically_stable": true,
     "samples": [
       {
-        "step": 120,
-        "card_angle_deg": 179.9,
-        "wall_elevation_deg": 89.9,
-        "active_contacts": 0
+        "step": 100,
+        "card_deg": 180.0,
+        "slice_shear_deg": 90.0,
+        "ncon": 0
       },
       {
-        "step": 1000,
-        "card_angle_deg": 158.2,
-        "wall_elevation_deg": 81.5,
-        "active_contacts": 8
+        "step": 900,
+        "card_deg": 160.4,
+        "slice_shear_deg": 85.2,
+        "ncon": 2
       },
       {
-        "step": 1900,
-        "card_angle_deg": 92.3,
-        "wall_elevation_deg": 51.4,
-        "active_contacts": 12
+        "step": 1800,
+        "card_deg": 93.9,
+        "slice_shear_deg": 61.3,
+        "ncon": 3
       },
       {
-        "step": 3000,
-        "card_angle_deg": 30.1,
-        "wall_elevation_deg": 22.4,
-        "active_contacts": 10
+        "step": 2550,
+        "card_deg": 52.6,
+        "slice_shear_deg": 38.1,
+        "ncon": 5
       },
       {
-        "step": 4800,
-        "card_angle_deg": 80.8,
-        "wall_elevation_deg": 44.4,
-        "active_contacts": 10
+        "step": 4100,
+        "card_deg": 92.0,
+        "slice_shear_deg": 62.0,
+        "ncon": 1
       },
       {
-        "step": 6580,
-        "card_angle_deg": 174.9,
-        "wall_elevation_deg": 88.1,
-        "active_contacts": 8
+        "step": 5580,
+        "card_deg": 173.1,
+        "slice_shear_deg": 87.1,
+        "ncon": 3
       }
     ],
     "passed": true
