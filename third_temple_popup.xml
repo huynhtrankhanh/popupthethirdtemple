@@ -1,10 +1,10 @@
-<mujoco model="third_temple_upright_180_popup">
+<mujoco model="third_temple_sliceform_180_popup">
   <compiler angle="degree" coordinate="local"/>
-  <option timestep="0.002" gravity="0 0 -1.5" integrator="implicitfast" solver="Newton" iterations="120" tolerance="1e-10"/>
+  <option timestep="0.002" gravity="0 0 -1.0" integrator="implicitfast" solver="Newton" iterations="120" tolerance="1e-10"/>
 
   <visual>
     <global offwidth="1440" offheight="1080" fovy="38"/>
-    <headlight ambient="0.34 0.32 0.30" diffuse="0.30 0.28 0.25" specular="0.08 0.08 0.08"/>
+    <headlight ambient="0.36 0.34 0.32" diffuse="0.32 0.30 0.27" specular="0.08 0.08 0.08"/>
     <rgba haze="0.06 0.08 0.14 1"/>
   </visual>
 
@@ -12,177 +12,143 @@
     <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>
     <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>
     <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>
-    <texture name="tex_spread_back" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_spread_back.png"/>
-    <texture name="tex_spread_front" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_spread_front.png"/>
+    <texture name="tex_spread_L" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_spread_L.png"/>
+    <texture name="tex_spread_R" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_spread_R.png"/>
     <texture name="tex_front_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_front_cover.png"/>
     <texture name="tex_back_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_back_cover.png"/>
-    <texture name="tex_ramp_drive" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_ramp_drive.png"/>
-    <material name="mat_spread_back" texture="tex_spread_back" specular="0.06" shininess="0.05" reflectance="0.0"/>
-    <material name="mat_spread_front" texture="tex_spread_front" specular="0.06" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
     <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
     <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <material name="mat_ramp_drive" texture="tex_ramp_drive" specular="0.06" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_base_back" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_back.obj"/>
-    <mesh name="mesh_base_front" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_front.obj"/>
-    <mesh name="mesh_cover_back" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_cover_back.obj"/>
-    <mesh name="mesh_cover_front" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_cover_front.obj"/>
-    <texture name="tex_tier1_sanctuary" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier1_sanctuary.png"/>
-    <material name="mat_tier1_sanctuary" texture="tex_tier1_sanctuary" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_tier1_sanctuary" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier1_sanctuary.obj"/>
-    <texture name="tex_tier2_porch" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier2_porch.png"/>
-    <material name="mat_tier2_porch" texture="tex_tier2_porch" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_tier2_porch" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier2_porch.obj"/>
-    <texture name="tex_tier3_altar" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier3_altar.png"/>
-    <material name="mat_tier3_altar" texture="tex_tier3_altar" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_tier3_altar" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier3_altar.obj"/>
-    <texture name="tex_tier4_east_gate" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier4_east_gate.png"/>
-    <material name="mat_tier4_east_gate" texture="tex_tier4_east_gate" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_tier4_east_gate" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier4_east_gate.obj"/>
-    <texture name="tex_tier5_steps" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_tier5_steps.png"/>
-    <material name="mat_tier5_steps" texture="tex_tier5_steps" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_tier5_steps" file="/home/ubuntu/popupthethirdtemple/assets/meshes/tier5_steps.obj"/>
-    <texture name="tex_roof_R12" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_roof_R12.png"/>
-    <material name="mat_roof_R12" texture="tex_roof_R12" specular="0.06" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_roof_R12_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R12_L.obj"/>
-    <mesh name="mesh_roof_R12_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R12_R.obj"/>
-    <texture name="tex_roof_R23" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_roof_R23.png"/>
-    <material name="mat_roof_R23" texture="tex_roof_R23" specular="0.06" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_roof_R23_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R23_L.obj"/>
-    <mesh name="mesh_roof_R23_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R23_R.obj"/>
-    <texture name="tex_roof_R45" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_roof_R45.png"/>
-    <material name="mat_roof_R45" texture="tex_roof_R45" specular="0.06" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_roof_R45_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R45_L.obj"/>
-    <mesh name="mesh_roof_R45_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/roof_R45_R.obj"/>
-    <mesh name="mesh_ramp_D_back_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/ramp_D_back_L.obj"/>
-    <mesh name="mesh_ramp_D_back_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/ramp_D_back_R.obj"/>
-    <mesh name="mesh_ramp_D_front_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/ramp_D_front_L.obj"/>
-    <mesh name="mesh_ramp_D_front_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/ramp_D_front_R.obj"/>
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_L.obj"/>
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_page_R.obj"/>
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_cover_L.obj"/>
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/assets/meshes/base_cover_R.obj"/>
+    <texture name="tex_U1_sanctuary" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_U1_sanctuary.png"/>
+    <material name="mat_U1_sanctuary" texture="tex_U1_sanctuary" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U1_sanctuary" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_U1_sanctuary.obj"/>
+    <texture name="tex_U2_porch" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_U2_porch.png"/>
+    <material name="mat_U2_porch" texture="tex_U2_porch" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U2_porch" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_U2_porch.obj"/>
+    <texture name="tex_U3_altar" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_U3_altar.png"/>
+    <material name="mat_U3_altar" texture="tex_U3_altar" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U3_altar" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_U3_altar.obj"/>
+    <texture name="tex_U4_east_gate" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_U4_east_gate.png"/>
+    <material name="mat_U4_east_gate" texture="tex_U4_east_gate" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U4_east_gate" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_U4_east_gate.obj"/>
+    <texture name="tex_U5_steps" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_U5_steps.png"/>
+    <material name="mat_U5_steps" texture="tex_U5_steps" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U5_steps" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_U5_steps.obj"/>
+    <texture name="tex_V1_outer_west" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_V1_outer_west.png"/>
+    <material name="mat_V1_outer_west" texture="tex_V1_outer_west" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V1_outer_west" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_V1_outer_west.obj"/>
+    <texture name="tex_V4_outer_east" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_V4_outer_east.png"/>
+    <material name="mat_V4_outer_east" texture="tex_V4_outer_east" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V4_outer_east" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_V4_outer_east.obj"/>
+    <texture name="tex_V2_inner_west" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_V2_inner_west.png"/>
+    <material name="mat_V2_inner_west" texture="tex_V2_inner_west" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V2_inner_west" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_V2_inner_west.obj"/>
+    <texture name="tex_V3_inner_east" type="2d" file="/home/ubuntu/popupthethirdtemple/assets/processed/mj_V3_inner_east.png"/>
+    <material name="mat_V3_inner_east" texture="tex_V3_inner_east" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V3_inner_east" file="/home/ubuntu/popupthethirdtemple/assets/meshes/slice_V3_inner_east.obj"/>
   </asset>
 
   <worldbody>
-    <!-- Museum-Studio Presentation Lights (Warm Golden Key + Soft Cool Twilight Rim + Subtle Fill) -->
-    <light name="key_warm" pos="0.22 0.34 0.42" dir="-0.40 -0.62 -0.78" directional="true" diffuse="0.72 0.67 0.58" specular="0.10 0.09 0.08" castshadow="true"/>
-    <light name="rim_cool" pos="-0.28 -0.30 0.32" dir="0.55 0.58 -0.60" directional="true" diffuse="0.28 0.32 0.42" specular="0.05 0.05 0.07" castshadow="false"/>
-    <light name="fill_soft" pos="0.0 0.18 0.36" dir="0.0 -0.35 -0.94" directional="true" diffuse="0.22 0.21 0.20" specular="0.0 0.0 0.0" castshadow="false"/>
+    <!-- Museum-Studio Presentation Lights -->
+    <light name="key_warm" pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" specular="0.10 0.09 0.08" castshadow="true"/>
+    <light name="rim_cool" pos="-0.30 -0.25 0.34" dir="0.55 0.48 -0.62" directional="true" diffuse="0.30 0.34 0.44" specular="0.05 0.05 0.07" castshadow="false"/>
+    <light name="fill_soft" pos="0.0 -0.22 0.38" dir="0.0 0.40 -0.90" directional="true" diffuse="0.24 0.23 0.21" specular="0.0 0.0 0.0" castshadow="false"/>
 
     <!-- Dark Walnut Gallery Presentation Table -->
-    <geom name="table_floor" type="plane" pos="0 0 -0.0016" size="1.5 1.5 0.01" material="mat_table" contype="0" conaffinity="0"/>
+    <geom name="table_floor" type="plane" pos="0 0 -0.0018" size="1.5 1.5 0.01" material="mat_table" contype="0" conaffinity="0"/>
 
     <body name="card_spine_root" pos="0 0 0">
-      <!-- BACK (NORTH) PAGE: Y in [-148.5, 0] mm -->
-      <body name="page_back" pos="0 0 0">
-        <joint name="spine_back" type="hinge" axis="-1 0 0" range="-2 91" damping="0.04"/>
-        <geom name="geom_base_back" type="mesh" mesh="mesh_base_back" material="mat_spread_back" contype="0" conaffinity="0" mass="0.03"/>
-        <geom name="geom_cover_back" type="mesh" mesh="mesh_cover_back" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
-        <body name="body_tier1_sanctuary" pos="0 -0.048000 0">
-          <joint name="j_tier1_sanctuary" type="hinge" axis="1 0 0" range="-5 95" damping="0.004"/>
-          <geom name="geom_tier1_sanctuary" type="mesh" mesh="mesh_tier1_sanctuary" material="mat_tier1_sanctuary" contype="0" conaffinity="0" mass="0.003"/>
-          <body name="body_roof_R12_L" pos="-0.053000 0 0.049500">
-            <joint name="j_roof_R12_L" type="hinge" axis="1 0 0" range="-105 105" damping="0.002"/>
-            <geom name="geom_roof_R12_L" type="mesh" mesh="mesh_roof_R12_L" material="mat_roof_R12" contype="0" conaffinity="0" mass="0.0005"/>
-            <site name="pin_roof_R12_L_L" pos="-0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
-            <site name="pin_roof_R12_L_R" pos="0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
+      <!-- LEFT PAGE: X in [-148.5, 0] mm (axis 0 -1 0 folds Left Page UP toward +Z as q: 0 -> 90°!) -->
+      <body name="page_L" pos="0 0 0">
+        <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-2 91" damping="0.04"/>
+        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0" mass="0.03"/>
+        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
+
+        <!-- U1: INNER SANCTUARY anchored along 45° axis u_L on Left Page (2 base locking T-tabs!) -->
+        <body name="body_U1_sanctuary" pos="0 -0.048000 0" euler="0 0 135">
+          <joint name="j_U1_sanctuary" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
+          <geom name="geom_U1_sanctuary" type="mesh" mesh="mesh_U1_sanctuary" material="mat_U1_sanctuary" contype="0" conaffinity="0" mass="0.0028"/>
+          <body name="body_V4_outer_east" pos="0.096000 0 0" euler="0 0 -90">
+            <joint name="j_V4_outer_east" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_V4_outer_east" type="mesh" mesh="mesh_V4_outer_east" material="mat_V4_outer_east" contype="0" conaffinity="0" mass="0.0018"/>
           </body>
-          <body name="body_roof_R12_R" pos="0.053000 0 0.049500">
-            <joint name="j_roof_R12_R" type="hinge" axis="1 0 0" range="-105 105" damping="0.002"/>
-            <geom name="geom_roof_R12_R" type="mesh" mesh="mesh_roof_R12_R" material="mat_roof_R12" contype="0" conaffinity="0" mass="0.0005"/>
-            <site name="pin_roof_R12_R_L" pos="-0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
-            <site name="pin_roof_R12_R_R" pos="0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
+          <body name="body_V2_inner_west" pos="0.038000 0 0" euler="0 0 -90">
+            <joint name="j_V2_inner_west" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_V2_inner_west" type="mesh" mesh="mesh_V2_inner_west" material="mat_V2_inner_west" contype="0" conaffinity="0" mass="0.0018"/>
           </body>
-        </body>
-        <body name="body_tier2_porch" pos="0 -0.028000 0">
-          <joint name="j_tier2_porch" type="hinge" axis="1 0 0" range="-5 95" damping="0.004"/>
-          <geom name="geom_tier2_porch" type="mesh" mesh="mesh_tier2_porch" material="mat_tier2_porch" contype="0" conaffinity="0" mass="0.003"/>
-          <body name="body_roof_R23_L" pos="-0.018000 0 0.022000">
-            <joint name="j_roof_R23_L" type="hinge" axis="1 0 0" range="-105 105" damping="0.002"/>
-            <geom name="geom_roof_R23_L" type="mesh" mesh="mesh_roof_R23_L" material="mat_roof_R23" contype="0" conaffinity="0" mass="0.0005"/>
-            <site name="pin_roof_R23_L_L" pos="-0.004000 0.016000 0" size="0.001" rgba="1 0 0 0"/>
-            <site name="pin_roof_R23_L_R" pos="0.004000 0.016000 0" size="0.001" rgba="1 0 0 0"/>
+          <body name="body_V3_inner_east" pos="0.066000 0 0" euler="0 0 -90">
+            <joint name="j_V3_inner_east" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_V3_inner_east" type="mesh" mesh="mesh_V3_inner_east" material="mat_V3_inner_east" contype="0" conaffinity="0" mass="0.0018"/>
           </body>
-          <body name="body_roof_R23_R" pos="0.018000 0 0.022000">
-            <joint name="j_roof_R23_R" type="hinge" axis="1 0 0" range="-105 105" damping="0.002"/>
-            <geom name="geom_roof_R23_R" type="mesh" mesh="mesh_roof_R23_R" material="mat_roof_R23" contype="0" conaffinity="0" mass="0.0005"/>
-            <site name="pin_roof_R23_R_L" pos="-0.004000 0.016000 0" size="0.001" rgba="1 0 0 0"/>
-            <site name="pin_roof_R23_R_R" pos="0.004000 0.016000 0" size="0.001" rgba="1 0 0 0"/>
-          </body>
-        </body>
-        <body name="body_tier3_altar" pos="0 -0.012000 0">
-          <joint name="j_tier3_altar" type="hinge" axis="1 0 0" range="-5 95" damping="0.004"/>
-          <geom name="geom_tier3_altar" type="mesh" mesh="mesh_tier3_altar" material="mat_tier3_altar" contype="0" conaffinity="0" mass="0.003"/>
-        </body>
-        <body name="body_ramp_D_front_L" pos="-0.025000 -0.006000 0" euler="53.130102 0 0">
-          <joint name="j_ramp_D_front_L" type="hinge" axis="1 0 0" range="-150 150" damping="0.002"/>
-          <geom name="geom_ramp_D_front_L" type="mesh" mesh="mesh_ramp_D_front_L" material="mat_ramp_drive" contype="0" conaffinity="0" mass="0.0005"/>
-        </body>
-        <body name="body_ramp_D_front_R" pos="0.025000 -0.006000 0" euler="53.130102 0 0">
-          <joint name="j_ramp_D_front_R" type="hinge" axis="1 0 0" range="-150 150" damping="0.002"/>
-          <geom name="geom_ramp_D_front_R" type="mesh" mesh="mesh_ramp_D_front_R" material="mat_ramp_drive" contype="0" conaffinity="0" mass="0.0005"/>
         </body>
       </body>
 
-      <!-- FRONT (SOUTH) PAGE: Y in [0, +148.5] mm -->
-      <body name="page_front" pos="0 0 0">
-        <joint name="spine_front" type="hinge" axis="1 0 0" range="-2 91" damping="0.04"/>
-        <geom name="geom_base_front" type="mesh" mesh="mesh_base_front" material="mat_spread_front" contype="0" conaffinity="0" mass="0.03"/>
-        <geom name="geom_cover_front" type="mesh" mesh="mesh_cover_front" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
-        <body name="body_tier4_east_gate" pos="0 0.012000 0">
-          <joint name="j_tier4_east_gate" type="hinge" axis="-1 0 0" range="-5 95" damping="0.004"/>
-          <geom name="geom_tier4_east_gate" type="mesh" mesh="mesh_tier4_east_gate" material="mat_tier4_east_gate" contype="0" conaffinity="0" mass="0.003"/>
-          <body name="body_roof_R45_L" pos="-0.045000 0 0.015000">
-            <joint name="j_roof_R45_L" type="hinge" axis="1 0 0" range="-105 105" damping="0.002"/>
-            <geom name="geom_roof_R45_L" type="mesh" mesh="mesh_roof_R45_L" material="mat_roof_R45" contype="0" conaffinity="0" mass="0.0005"/>
-            <site name="pin_roof_R45_L_L" pos="-0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
-            <site name="pin_roof_R45_L_R" pos="0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
+      <!-- RIGHT PAGE: X in [0, +148.5] mm (axis 0 +1 0 folds Right Page UP toward +Z as q: 0 -> 90°!) -->
+      <body name="page_R" pos="0 0 0">
+        <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-2 91" damping="0.04"/>
+        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0" mass="0.03"/>
+        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
+
+        <!-- V1: WEST OUTER COLONNADE anchored along 45° axis u_R on Right Page (2 base locking T-tabs!) -->
+        <body name="body_V1_outer_west" pos="0 -0.048000 0" euler="0 0 45">
+          <joint name="j_V1_outer_west" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
+          <geom name="geom_V1_outer_west" type="mesh" mesh="mesh_V1_outer_west" material="mat_V1_outer_west" contype="0" conaffinity="0" mass="0.0022"/>
+          <body name="body_U2_porch" pos="0.018000 0 0" euler="0 0 90">
+            <joint name="j_U2_porch" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_U2_porch" type="mesh" mesh="mesh_U2_porch" material="mat_U2_porch" contype="0" conaffinity="0" mass="0.0022"/>
           </body>
-          <body name="body_roof_R45_R" pos="0.045000 0 0.015000">
-            <joint name="j_roof_R45_R" type="hinge" axis="1 0 0" range="-105 105" damping="0.002"/>
-            <geom name="geom_roof_R45_R" type="mesh" mesh="mesh_roof_R45_R" material="mat_roof_R45" contype="0" conaffinity="0" mass="0.0005"/>
-            <site name="pin_roof_R45_R_L" pos="-0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
-            <site name="pin_roof_R45_R_R" pos="0.004000 0.020000 0" size="0.001" rgba="1 0 0 0"/>
+          <body name="body_U3_altar" pos="0.036000 0 0" euler="0 0 90">
+            <joint name="j_U3_altar" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_U3_altar" type="mesh" mesh="mesh_U3_altar" material="mat_U3_altar" contype="0" conaffinity="0" mass="0.0022"/>
           </body>
-        </body>
-        <body name="body_tier5_steps" pos="0 0.032000 0">
-          <joint name="j_tier5_steps" type="hinge" axis="-1 0 0" range="-5 95" damping="0.004"/>
-          <geom name="geom_tier5_steps" type="mesh" mesh="mesh_tier5_steps" material="mat_tier5_steps" contype="0" conaffinity="0" mass="0.003"/>
-        </body>
-        <body name="body_ramp_D_back_L" pos="-0.058000 0.006000 0" euler="126.869898 0 0">
-          <joint name="j_ramp_D_back_L" type="hinge" axis="1 0 0" range="-150 150" damping="0.002"/>
-          <geom name="geom_ramp_D_back_L" type="mesh" mesh="mesh_ramp_D_back_L" material="mat_ramp_drive" contype="0" conaffinity="0" mass="0.0005"/>
-        </body>
-        <body name="body_ramp_D_back_R" pos="0.058000 0.006000 0" euler="126.869898 0 0">
-          <joint name="j_ramp_D_back_R" type="hinge" axis="1 0 0" range="-150 150" damping="0.002"/>
-          <geom name="geom_ramp_D_back_R" type="mesh" mesh="mesh_ramp_D_back_R" material="mat_ramp_drive" contype="0" conaffinity="0" mass="0.0005"/>
+          <body name="body_U4_east_gate" pos="0.054000 0 0" euler="0 0 90">
+            <joint name="j_U4_east_gate" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_U4_east_gate" type="mesh" mesh="mesh_U4_east_gate" material="mat_U4_east_gate" contype="0" conaffinity="0" mass="0.0022"/>
+          </body>
+          <body name="body_U5_steps" pos="0.070000 0 0" euler="0 0 90">
+            <joint name="j_U5_steps" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_U5_steps" type="mesh" mesh="mesh_U5_steps" material="mat_U5_steps" contype="0" conaffinity="0" mass="0.0022"/>
+          </body>
         </body>
       </body>
     </body>
   </worldbody>
 
-  <!-- ZERO VIRTUAL GEARS: ONLY book-cover opening symmetry + physical tab-slot <connect> pins! -->
+  <!-- ZERO VIRTUAL GEARS: ONLY book-spine opening symmetry + 12 physical half-slot <connect> intersections! -->
   <equality>
-    <joint name="eq_book_symmetry" joint1="spine_back" joint2="spine_front" polycoef="0 1 0 0 0" solref="0.003 1"/>
-    <connect name="conn_roof_R12_L_L" body1="body_roof_R12_L" body2="body_tier2_porch" anchor="-0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R12_L_R" body1="body_roof_R12_L" body2="body_tier2_porch" anchor="0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R12_R_L" body1="body_roof_R12_R" body2="body_tier2_porch" anchor="-0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R12_R_R" body1="body_roof_R12_R" body2="body_tier2_porch" anchor="0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R23_L_L" body1="body_roof_R23_L" body2="body_tier3_altar" anchor="-0.004000 0.016000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R23_L_R" body1="body_roof_R23_L" body2="body_tier3_altar" anchor="0.004000 0.016000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R23_R_L" body1="body_roof_R23_R" body2="body_tier3_altar" anchor="-0.004000 0.016000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R23_R_R" body1="body_roof_R23_R" body2="body_tier3_altar" anchor="0.004000 0.016000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R45_L_L" body1="body_roof_R45_L" body2="body_tier5_steps" anchor="-0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R45_L_R" body1="body_roof_R45_L" body2="body_tier5_steps" anchor="0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R45_R_L" body1="body_roof_R45_R" body2="body_tier5_steps" anchor="-0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_roof_R45_R_R" body1="body_roof_R45_R" body2="body_tier5_steps" anchor="0.004000 0.020000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_back_L_L" body1="body_ramp_D_back_L" body2="body_tier3_altar" anchor="-0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_back_L_R" body1="body_ramp_D_back_L" body2="body_tier3_altar" anchor="0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_back_R_L" body1="body_ramp_D_back_R" body2="body_tier3_altar" anchor="-0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_back_R_R" body1="body_ramp_D_back_R" body2="body_tier3_altar" anchor="0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_front_L_L" body1="body_ramp_D_front_L" body2="body_tier4_east_gate" anchor="-0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_front_L_R" body1="body_ramp_D_front_L" body2="body_tier4_east_gate" anchor="0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_front_R_L" body1="body_ramp_D_front_R" body2="body_tier4_east_gate" anchor="-0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_ramp_D_front_R_R" body1="body_ramp_D_front_R" body2="body_tier4_east_gate" anchor="0.004000 0.030000 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <joint name="eq_book_symmetry" joint1="spine_neg_x" joint2="spine_pos_x" polycoef="0 1 0 0 0" solref="0.003 1"/>
+    <connect name="conn_hslot_U2_V4_bot" body1="body_U2_porch" body2="body_V4_outer_east" anchor="0.096000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U2_V4_mid" body1="body_U2_porch" body2="body_V4_outer_east" anchor="0.096000 0 0.022000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U2_V2_bot" body1="body_U2_porch" body2="body_V2_inner_west" anchor="0.038000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U2_V2_mid" body1="body_U2_porch" body2="body_V2_inner_west" anchor="0.038000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U2_V3_bot" body1="body_U2_porch" body2="body_V3_inner_east" anchor="0.066000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U2_V3_mid" body1="body_U2_porch" body2="body_V3_inner_east" anchor="0.066000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U3_V4_bot" body1="body_U3_altar" body2="body_V4_outer_east" anchor="0.096000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U3_V4_mid" body1="body_U3_altar" body2="body_V4_outer_east" anchor="0.096000 0 0.017000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U3_V2_bot" body1="body_U3_altar" body2="body_V2_inner_west" anchor="0.038000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U3_V2_mid" body1="body_U3_altar" body2="body_V2_inner_west" anchor="0.038000 0 0.011500" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U3_V3_bot" body1="body_U3_altar" body2="body_V3_inner_east" anchor="0.066000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U3_V3_mid" body1="body_U3_altar" body2="body_V3_inner_east" anchor="0.066000 0 0.011500" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U4_V4_bot" body1="body_U4_east_gate" body2="body_V4_outer_east" anchor="0.096000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U4_V4_mid" body1="body_U4_east_gate" body2="body_V4_outer_east" anchor="0.096000 0 0.016800" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U4_V2_bot" body1="body_U4_east_gate" body2="body_V2_inner_west" anchor="0.038000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U4_V2_mid" body1="body_U4_east_gate" body2="body_V2_inner_west" anchor="0.038000 0 0.022000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U4_V3_bot" body1="body_U4_east_gate" body2="body_V3_inner_east" anchor="0.066000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U4_V3_mid" body1="body_U4_east_gate" body2="body_V3_inner_east" anchor="0.066000 0 0.022000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U5_V4_bot" body1="body_U5_steps" body2="body_V4_outer_east" anchor="0.096000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U5_V4_mid" body1="body_U5_steps" body2="body_V4_outer_east" anchor="0.096000 0 0.012000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U5_V2_bot" body1="body_U5_steps" body2="body_V2_inner_west" anchor="0.038000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U5_V2_mid" body1="body_U5_steps" body2="body_V2_inner_west" anchor="0.038000 0 0.006100" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U5_V3_bot" body1="body_U5_steps" body2="body_V3_inner_east" anchor="0.066000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect name="conn_hslot_U5_V3_mid" body1="body_U5_steps" body2="body_V3_inner_east" anchor="0.066000 0 0.006100" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
   </equality>
 
   <actuator>
-    <position name="act_card_open" joint="spine_front" kp="8.0" kv="0.8" ctrlrange="-0.02 1.58"/>
+    <position name="act_card_open" joint="spine_pos_x" kp="8.0" kv="0.8" ctrlrange="-0.02 1.58"/>
   </actuator>
 </mujoco>

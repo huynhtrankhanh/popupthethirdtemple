@@ -1,116 +1,116 @@
 {
-  "mechanism": "Upright Orthogonal 5-Tier Parallelogram + 3-4-5 Carved Stone Drive (100% Glue-Free Tab-and-Slot)",
+  "mechanism": "180\u00b0 45-deg Diagonal-Spine 5x4 Orthogonal Sliceform (12 Half-Slots + 7 Vertical T-Tabs + 4 Base T-Tabs)",
   "virtual_gears_used": 0,
   "trajectory": [
     {
       "target_angle_deg": 180.0,
-      "simulated_angle_deg": 180.105,
-      "max_r_from_spine_mm": 102.056,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 89.954,
-      "max_constraint_err_mm": 0.0548
+      "simulated_angle_deg": 180.078,
+      "max_r_from_spine_mm": 90.135,
+      "min_y_mm": -48.124,
+      "max_y_mm": 75.177,
+      "min_lat_mm": -48.124,
+      "max_lat_mm": 75.177,
+      "max_z_mm": 73.984,
+      "max_constraint_err_mm": 0.03971
     },
     {
       "target_angle_deg": 150.0,
-      "simulated_angle_deg": 150.101,
-      "max_r_from_spine_mm": 109.976,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 102.197,
-      "max_constraint_err_mm": 0.05283
+      "simulated_angle_deg": 150.074,
+      "max_r_from_spine_mm": 98.405,
+      "min_y_mm": -60.657,
+      "max_y_mm": 75.152,
+      "min_lat_mm": -60.657,
+      "max_lat_mm": 75.152,
+      "max_z_mm": 84.947,
+      "max_constraint_err_mm": 0.03788
     },
     {
       "target_angle_deg": 120.0,
-      "simulated_angle_deg": 120.09,
-      "max_r_from_spine_mm": 118.322,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 113.573,
-      "max_constraint_err_mm": 0.04735
+      "simulated_angle_deg": 120.066,
+      "max_r_from_spine_mm": 103.583,
+      "min_y_mm": -70.514,
+      "max_y_mm": 75.133,
+      "min_lat_mm": -70.514,
+      "max_lat_mm": 75.133,
+      "max_z_mm": 91.917,
+      "max_constraint_err_mm": 0.03373
     },
     {
       "target_angle_deg": 90.0,
-      "simulated_angle_deg": 90.073,
-      "max_r_from_spine_mm": 126.121,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 123.518,
-      "max_constraint_err_mm": 0.03866
+      "simulated_angle_deg": 90.053,
+      "max_r_from_spine_mm": 109.29,
+      "min_y_mm": -77.027,
+      "max_y_mm": 75.108,
+      "min_lat_mm": -77.027,
+      "max_lat_mm": 75.108,
+      "max_z_mm": 106.686,
+      "max_constraint_err_mm": 0.02751
     },
     {
       "target_angle_deg": 60.0,
-      "simulated_angle_deg": 60.052,
-      "max_r_from_spine_mm": 132.458,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 131.313,
-      "max_constraint_err_mm": 0.02733
+      "simulated_angle_deg": 60.038,
+      "max_r_from_spine_mm": 124.887,
+      "min_y_mm": -80.886,
+      "max_y_mm": 75.083,
+      "min_lat_mm": -80.886,
+      "max_lat_mm": 75.083,
+      "max_z_mm": 124.716,
+      "max_constraint_err_mm": 0.01949
     },
     {
       "target_angle_deg": 30.0,
-      "simulated_angle_deg": 30.027,
-      "max_r_from_spine_mm": 136.581,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 136.292,
-      "max_constraint_err_mm": 0.01416
+      "simulated_angle_deg": 30.02,
+      "max_r_from_spine_mm": 136.168,
+      "min_y_mm": -82.877,
+      "max_y_mm": 75.06,
+      "min_lat_mm": -82.877,
+      "max_lat_mm": 75.06,
+      "max_z_mm": 136.123,
+      "max_constraint_err_mm": 0.01015
     },
     {
       "target_angle_deg": 10.0,
-      "simulated_angle_deg": 10.009,
-      "max_r_from_spine_mm": 137.845,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 137.81,
-      "max_constraint_err_mm": 0.00488
+      "simulated_angle_deg": 10.007,
+      "max_r_from_spine_mm": 139.584,
+      "min_y_mm": -83.415,
+      "max_y_mm": 75.044,
+      "min_lat_mm": -83.415,
+      "max_lat_mm": 75.044,
+      "max_z_mm": 139.578,
+      "max_constraint_err_mm": 0.0035
     },
     {
       "target_angle_deg": 0.2,
-      "simulated_angle_deg": 0.201,
-      "max_r_from_spine_mm": 138.0,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 138.0,
-      "max_constraint_err_mm": 0.00028
+      "simulated_angle_deg": 0.2,
+      "max_r_from_spine_mm": 140.007,
+      "min_y_mm": -83.475,
+      "max_y_mm": 75.037,
+      "min_lat_mm": -83.475,
+      "max_lat_mm": 75.037,
+      "max_z_mm": 140.007,
+      "max_constraint_err_mm": 0.00019
     }
   ],
   "folded_verification": {
     "envelope_check_passed": true,
     "envelope_limits_mm": {
       "max_r_from_spine_mm": 148.5,
-      "min_lat_mm": -105.0,
-      "max_lat_mm": 105.0
+      "min_y_mm": -105.0,
+      "max_y_mm": 105.0
     },
     "simulated_folded_extents_mm": {
       "target_angle_deg": 0.2,
-      "simulated_angle_deg": 0.201,
-      "max_r_from_spine_mm": 138.0,
-      "min_lat_mm": -84.0,
-      "max_lat_mm": 84.0,
-      "min_y_mm": -84.0,
-      "max_y_mm": 84.0,
-      "max_z_mm": 138.0,
-      "max_constraint_err_mm": 0.00028
+      "simulated_angle_deg": 0.2,
+      "max_r_from_spine_mm": 140.007,
+      "min_y_mm": -83.475,
+      "max_y_mm": 75.037,
+      "min_lat_mm": -83.475,
+      "max_lat_mm": 75.037,
+      "max_z_mm": 140.007,
+      "max_constraint_err_mm": 0.00019
     },
-    "r_margin_mm": 10.5,
-    "lat_margin_mm": 21.0,
-    "y_margin_mm": 21.0
+    "r_margin_mm": 8.493,
+    "y_margin_mm": 21.525,
+    "lat_margin_mm": 21.525
   }
 }
