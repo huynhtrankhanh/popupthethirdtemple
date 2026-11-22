@@ -291,7 +291,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(bcd, sx, sy + 72, "PSALM 122:1", load_serif_font(44, bold=True), cream_txt)
     draw_centered_text(bcd, sx, sy + 132, "NRSVue", load_serif_font(36, italic=True), (196, 178, 136))
     draw_centered_text(bcd, sx, ch - 340, "180\u00b0 Orthogonal Sliceform  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
-    draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  MuJoCo Verified", load_serif_font(32, italic=True), (196, 178, 136))
+    draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  1:1 Printable Edition", load_serif_font(32, italic=True), (196, 178, 136))
 
     save_spread_and_cover_outputs(spread, fc, bc, paths, env)
 

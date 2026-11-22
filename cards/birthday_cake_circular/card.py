@@ -152,9 +152,9 @@ def get_card_definition() -> CardDefinition:
     ]
 
     render_profile = RenderProfile(
-        banner_title="SMOOTH ROUND 2-LAYER BIRTHDAY CAKE & CANDLE  \u00b7  MuJoCo 4.0 Deformable Cylinders",
-        banner_subtitle="\u201cMake a Wish! Disjoint-Z Elastic-Shell Round 2-Layer Cake + Round Candle\u201d  \u2014  ISO A4 Edition",
-        cutout_subtitle="SMOOTH ROUND 2-LAYER CAKE & CANDLE  \u00b7  180\u00b0 Deformable Cylinders (Glue-Free)  \u2014  ISO A4",
+        banner_title="SMOOTH ROUND 2-LAYER BIRTHDAY CAKE & CANDLE  \u00b7  180\u00b0 Curved Cylinders",
+        banner_subtitle="\u201cMake a Wish! Smooth 360\u00b0 Round 2-Layer Cake + Round Pop-Up Candle\u201d  \u2014  ISO A4 Edition",
+        cutout_subtitle="SMOOTH ROUND 2-LAYER CAKE & CANDLE  \u00b7  180\u00b0 Curved Cylinders (Glue-Free)  \u2014  ISO A4",
         pdf_filename="Circular_Birthday_Cake_A4_Print_Kit.pdf",
         video_filename="birthday_cake_circular_animation.mp4",
         hero_lookat_m=(0.0, 0.0, 0.028),

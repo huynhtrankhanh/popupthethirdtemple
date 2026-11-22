@@ -391,7 +391,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(bcd, sx, sy + 2, "BIRTHDAY CAKE", load_serif_font(44, bold=True), cream_txt)
     bcd.line([(sx - 150, sy + 82), (sx + 150, sy + 82)], fill=gold_bright, width=3)
     draw_centered_text(bcd, sx, ch - 340, "360\u00b0 Elastic Cylinders  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
-    draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  MuJoCo 4.0 Verified", load_serif_font(32, italic=True), (206, 224, 218))
+    draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  1:1 Printable Edition", load_serif_font(32, italic=True), (206, 224, 218))
 
     save_spread_and_cover_outputs(spread, fc, bc, paths, env)
 

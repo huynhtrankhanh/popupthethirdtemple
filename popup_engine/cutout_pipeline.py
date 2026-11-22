@@ -365,6 +365,19 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
     manifest = load_interchange_manifest(paths.manifest_path)
     env = manifest["envelope"]
     rp = manifest["render_profile"]
+
+    # IP hygiene guard: ensure internal simulation tooling names never leak onto printable cutout artifacts
+    printable_texts = [
+        rp.get("banner_title", ""),
+        rp.get("banner_subtitle", ""),
+        rp.get("cutout_subtitle", ""),
+        *[sm.get("title", "") for sm in manifest.get("sheets", [])],
+        *[sm.get("short_overview_label", "") for sm in manifest.get("sheets", [])],
+        *[txt for pair in manifest.get("assembly_guide_steps", []) for txt in pair],
+    ]
+    for txt in printable_texts:
+        if "mujoco" in str(txt).lower():
+            raise ValueError(f"Cutout IP hygiene violation: forbidden internal tooling name found in printable text: {txt!r}")
     open_w, open_h = float(env["open_w_mm"]), float(env["open_h_mm"])
     half_w, half_h = 0.5 * open_w, 0.5 * open_h
     pw, ph = float(env["sheet_portrait_w_mm"]), float(env["sheet_portrait_h_mm"])
