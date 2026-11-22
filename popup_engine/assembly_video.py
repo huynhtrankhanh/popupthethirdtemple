@@ -239,7 +239,7 @@ def _run_sliceform_assembly_video(manifest: dict, paths: CardPaths) -> str:
       <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
 {s1_slots_xml}
     </body>
-    <body name="sheet2_cover_asm" pos="0 0 -0.0005">
+    <body name="sheet2_cover_asm" pos="0 0 -0.00105">
       <joint name="jz_sheet2" type="slide" axis="0 0 1"/>
       <body name="s2_L" pos="0 0 0">
         <joint name="j_s2_L" type="hinge" axis="0 1 0"/>
@@ -607,20 +607,23 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
         notch_xml = []
         for ni, nt in enumerate(f_info.get("core_notches_mm", [])):
             zn = float(nt["z_mm"])
+            y_in = float(nt.get("y_inner_mm", 2.4))
+            y_out = float(nt.get("y_outer_mm", 6.2))
             notch_xml.append(
-                f'      <geom name="g_f1_nt_{ni}" type="box" pos="0 {_mm(2.3):.6f} {_mm(zn):.6f}" '
-                f'size="{_mm(0.8*t_paper):.6f} {_mm(1.9):.6f} {_mm(0.6):.6f}" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>'
+                f'      <geom name="g_f1_nt_{ni}" type="box" pos="0 {_mm(0.5*(y_in+y_out)):.6f} {_mm(zn):.6f}" '
+                f'size="{_mm(0.8*t_paper):.6f} {_mm(0.5*(y_out-y_in)):.6f} {_mm(0.6):.6f}" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>'
             )
         f1_foot_j = f"j_fold_{fc}_bot"
         body_lines.append(f"""
     <body name="asm_{fc}" pos="0 {_mm(origin_y):.6f} 0">
       <joint name="jy_{fc}" type="slide" axis="0 1 0"/>
       <joint name="jz_{fc}" type="slide" axis="0 0 1"/>
-      <geom name="g_core_stem" type="box" pos="0 0 {_mm(0.5*stem_h):.6f}" size="{_mm(0.5*t_paper):.6f} {_mm(4.2):.6f} {_mm(0.5*stem_h):.6f}" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
+      <geom name="g_core_low" type="box" pos="0 {_mm(2.0):.6f} {_mm(20.0):.6f}" size="{_mm(0.5*t_paper):.6f} {_mm(4.2):.6f} {_mm(19.8):.6f}" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
+      <geom name="g_core_stem" type="box" pos="0 {_mm(0.1):.6f} {_mm(0.5*(39.8+stem_h)):.6f}" size="{_mm(0.5*t_paper):.6f} {_mm(2.3):.6f} {_mm(0.5*(stem_h-39.8)):.6f}" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
 {chr(10).join(notch_xml)}
       <geom name="g_{fc}" type="mesh" mesh="mesh_{fc}" pos="0 0 {_mm(z_fl):.6f}" material="mat_{fc}" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_{fc}" type="box" pos="0 0 {_mm(-0.5):.6f}" size="{_mm(0.5*t_paper):.6f} {_mm(2.0):.6f} {_mm(0.5):.6f}" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_{fc}" pos="0 0 {_mm(-1.0):.6f}">
+      <geom name="g_tabn_{fc}" type="box" pos="0 {_mm(-0.2):.6f} {_mm(-0.5):.6f}" size="{_mm(0.5*t_paper):.6f} {_mm(2.0):.6f} {_mm(0.5):.6f}" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <body name="b_foot_{fc}" pos="0 {_mm(-0.2):.6f} {_mm(-1.0):.6f}">
         <joint name="{f1_foot_j}" type="hinge" axis="0 1 0" range="-95 95"/>
         <geom name="g_foot_{fc}" type="box" pos="0 {_mm(2.0):.6f} {_mm(-2.25):.6f}" size="{_mm(0.5*t_paper):.6f} {_mm(4.0):.6f} {_mm(2.25):.6f}" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
@@ -646,7 +649,7 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
       <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
 {s1_slots_xml}
     </body>
-    <body name="sheet2_cover_asm" pos="0 0 -0.0005">
+    <body name="sheet2_cover_asm" pos="0 0 -0.00105">
       <joint name="jz_sheet2" type="slide" axis="0 0 1"/>
       <body name="s2_L" pos="0 0 0">
         <joint name="j_s2_L" type="hinge" axis="0 1 0"/>
@@ -724,10 +727,10 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
         else:
             ts = _ease((k - 16) / 11.0)
             sep_x = _mm(8.0 * (1.0 - ts))
-            dz_L = _mm(16.0 * (1.0 - ts))  # C1_L slides straight DOWN into C1_R's magenta vertical slit-locks!
-            set_curl_band("C1_L", "L", curl_jL, 1.0, -sep_x, _mm(-4.0), _mm(22.0) + dz_L)
-            set_curl_band("C1_R", "R", curl_jR, 1.0, +sep_x, _mm(-4.0), _mm(22.0))
-            cap = "Slide C1(L) straight DOWN into C1(R)'s magenta vertical end slits (↓L into ↑R) to lock a 360° ring!"
+            dz_R = _mm(24.0 * (1.0 - ts))  # C1_R (cut UP from bottom) slides straight DOWN into C1_L (cut DOWN from top)!
+            set_curl_band("C1_L", "L", curl_jL, 1.0, -sep_x, _mm(-4.0), _mm(22.0))
+            set_curl_band("C1_R", "R", curl_jR, 1.0, +sep_x, _mm(-4.0), _mm(22.0) + dz_R)
+            cap = "Slide C1(R) straight DOWN into C1(L)'s magenta vertical end slits (↓R into ↑L, zero solid penetration)!"
         push("STEP 1A — CURL FLAT BANDS & LOCK VERTICAL SLIT-LOCKS", cap,
              [0.0, 0.0, 0.032], 0.21, -66.0 + 0.5 * k, -26.0,
              sb_lbl="1. Curl Flat Strips & Slit-Lock" if k == 8 else "")
