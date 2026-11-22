@@ -695,6 +695,7 @@ def verify_full_card_assembly_witness(
     manifest: dict,
     sim_dir: str,
     renders_dir: Optional[str] = None,
+    quiet: bool = False,
 ) -> dict:
     """Replay `manifest['assembly_witness']` in a full-card solid-collision MuJoCo model and disallow ANY penetration."""
     cid = manifest["card_id"]
@@ -868,13 +869,35 @@ def verify_full_card_assembly_witness(
             "passed": bool(step_con == 0 and step_pen == 0.0),
         })
 
+    # Verify final seated poses (prevents gaming the checker by leaving parts parked in mid-air!)
+    final_pose_errors: List[str] = []
+    for p in manifest["parts"]:
+        pid = p["id"]
+        ps = cur_poses[pid]
+        if pid == "sheet1_base_spread":
+            if abs(ps["dx_mm"]) > 0.05 or abs(ps["dy_mm"]) > 0.05 or abs(ps["dz_mm"]) > 0.05:
+                final_pose_errors.append(f"{pid} not at origin: {ps}")
+        elif pid == "sheet2_outer_cover":
+            if abs(ps["dx_mm"]) > 0.05 or abs(ps["dy_mm"]) > 0.05 or not (-2.5 <= ps["dz_mm"] <= -1.1):
+                final_pose_errors.append(f"{pid} not seated beneath Sheet 1: {ps}")
+        else:
+            if abs(ps["dx_mm"]) > 0.05 or abs(ps["dy_mm"]) > 0.05 or not (-0.05 <= ps["dz_mm"] <= 0.15) or abs(ps["dtheta_deg"]) > 0.1:
+                final_pose_errors.append(f"{pid} not at final seated pose: {ps}")
+    for p in manifest["parts"]:
+        for fl in p.get("fold_lines", []):
+            fid = fl["id"]
+            if fid in cur_folds and abs(cur_folds[fid]) > 0.5:
+                final_pose_errors.append(f"Part fold '{fid}' not flat (0 deg) at end of open assembly: {cur_folds[fid]:.1f} deg")
+
     all_folds_ok = (len(unpermitted_folds) == 0)
     all_parts_ok = (len(placed_parts) == len(all_part_ids))
+    final_seated_ok = (len(final_pose_errors) == 0)
     passed = bool(
         (total_solid_contacts == 0)
         and (max_pen_mm == 0.0)
         and all_folds_ok
         and all_parts_ok
+        and final_seated_ok
         and (aw.get("allow_bending_to_fit", True) is False)
         and (aw.get("allow_solid_penetration", True) is False)
     )
@@ -906,15 +929,16 @@ def verify_full_card_assembly_witness(
             dr.text((x0 + 8, y0 + 6), lbl[:68], fill=(154, 228, 176), font=f_s)
         fig.save(os.path.join(renders_dir, "tab_slot_07_full_card_assembly_witness.png"))
 
-    print(
-        f"  [TEST I: Full-Card Assembly] substeps={total_substeps} (max_ds={max_observed_step_mm:.2f}mm), "
-        f"solid_contacts={total_solid_contacts}, max_pen={max_pen_mm:.4f}mm, "
-        f"parts={len(placed_parts)}/{len(all_part_ids)}, permitted_folds={all_folds_ok} -> {'PASS' if passed else 'FAIL'}"
-    )
-    if collisions:
-        for c in collisions[:5]:
-            print(f"    -> COLLISION {c['step_id']}.{c['phase']} [{c['substep']}/{c['n_sub']}]: "
-                  f"{c['part1']}.{c['geom1']} x {c['part2']}.{c['geom2']} pen={c['penetration_mm']}mm")
+    if not quiet:
+        print(
+            f"  [TEST I: Full-Card Assembly] substeps={total_substeps} (max_ds={max_observed_step_mm:.2f}mm), "
+            f"solid_contacts={total_solid_contacts}, max_pen={max_pen_mm:.4f}mm, "
+            f"parts={len(placed_parts)}/{len(all_part_ids)}, seated={final_seated_ok}, permitted_folds={all_folds_ok} -> {'PASS' if passed else 'FAIL'}"
+        )
+        if collisions:
+            for c in collisions[:5]:
+                print(f"    -> COLLISION {c['step_id']}.{c['phase']} [{c['substep']}/{c['n_sub']}]: "
+                      f"{c['part1']}.{c['geom1']} x {c['part2']}.{c['geom2']} pen={c['penetration_mm']}mm")
 
     return {
         "policy": aw.get("policy", ""),
@@ -924,6 +948,8 @@ def verify_full_card_assembly_witness(
         "max_solid_penetration_mm": round(max_pen_mm, 4),
         "all_folds_permitted": all_folds_ok,
         "unpermitted_folds": unpermitted_folds,
+        "final_seated_ok": final_seated_ok,
+        "final_pose_errors": final_pose_errors,
         "parts_verified": len(placed_parts),
         "total_parts": len(all_part_ids),
         "steps": step_summaries,

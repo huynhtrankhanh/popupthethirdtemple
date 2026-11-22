@@ -31,6 +31,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from typing import Dict, List, Optional, Tuple
 
@@ -38,6 +39,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
+from popup_engine.assembly_verifier import verify_full_card_assembly_witness
 from popup_engine.schema import CardPaths
 
 
@@ -834,33 +836,43 @@ def validate_manifest_dict(
         f11.append("6-DOF MuJoCo contact physics report not provided or missing.")
     record("CHECK_11_MUJOCO_TAB_SLOT_CONTACTS", "MuJoCo 6-DOF Real Contact-Physics Verification", len(f11) == 0, c11_detail, f11)
 
-    # CHECK 12: Full-Card Assembly Solid-Non-Penetration Witness (Disallows Moving Through Solids; Permitted Folds Only)
+    # CHECK 12: Full-Card Assembly Solid-Non-Penetration Witness — EXECUTED LIVE DIRECTLY IN THE CHECKER!
+    # Never trusts a cached JSON report alone: compiles & replays the exact `manifest` in real-collision MuJoCo
+    # so any moving-through-solids, unpermitted fold, or unseated part fails standalone `validator.py` immediately!
     f12 = []
-    c12_detail = "Missing TEST I full-card solid-non-penetration assembly witness report."
+    with tempfile.TemporaryDirectory(prefix="physreal_check12_") as tmp_sim_dir:
+        ti = verify_full_card_assembly_witness(manifest, tmp_sim_dir, renders_dir=None, quiet=True)
+    if not ti.get("passed", False):
+        f12.append(
+            f"LIVE CHECKER SOLID-COLLISION REPLAY FAILED: contacts={ti.get('total_solid_contacts')}, "
+            f"max_pen={ti.get('max_solid_penetration_mm')}mm, sample={ti.get('sample_collisions', [])[:2]}"
+        )
+    if int(ti.get("total_solid_contacts", 1)) != 0 or float(ti.get("max_solid_penetration_mm", 1.0)) > 0.0:
+        f12.append(
+            f"MOVING THROUGH SOLIDS DISALLOWED: {ti.get('total_solid_contacts')} inter-part solid contact(s), "
+            f"max_pen={ti.get('max_solid_penetration_mm')}mm!"
+        )
+    if not ti.get("all_folds_permitted", False):
+        f12.append(f"UNPERMITTED FOLDS USED (folding allowed ONLY at declared fold lines): {ti.get('unpermitted_folds')}")
+    if not ti.get("final_seated_ok", False):
+        f12.append(f"PARTS NOT AT FINAL SEATED POSE: {ti.get('final_pose_errors')}")
+    if float(ti.get("max_substep_mm", 99.0)) > 0.15:
+        f12.append(f"Anti-tunneling step too coarse: max_substep_mm={ti.get('max_substep_mm')}mm (> 0.15mm)")
+    if int(ti.get("parts_verified", 0)) != len(parts):
+        f12.append(f"Incomplete card assembly: verified {ti.get('parts_verified')}/{len(parts)} parts!")
+    # Cross-check cached contact report if provided
     if contact_report_path and os.path.exists(contact_report_path):
         crep = json.load(open(contact_report_path))
-        ti = crep.get("single_joint_tests", {}).get("test_i_full_card_assembly_witness")
-        if not ti:
-            f12.append("TEST I (Full-Card Solid-Non-Penetration Assembly Witness) missing from tab_slot_contact_report.json!")
-        else:
-            if not ti.get("passed", False):
-                f12.append(f"TEST I FAILED: contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm')}mm, sample={ti.get('sample_collisions', [])[:2]}")
-            if int(ti.get("total_solid_contacts", 1)) != 0 or float(ti.get("max_solid_penetration_mm", 1.0)) > 0.0:
-                f12.append(f"MOVING THROUGH SOLIDS DETECTED: {ti.get('total_solid_contacts')} contact(s), max_pen={ti.get('max_solid_penetration_mm')}mm!")
-            if not ti.get("all_folds_permitted", False):
-                f12.append(f"UNPERMITTED FOLDS USED: {ti.get('unpermitted_folds')}")
-            if float(ti.get("max_substep_mm", 99.0)) > 0.15:
-                f12.append(f"Anti-tunneling step too coarse: max_substep_mm={ti.get('max_substep_mm')}mm (> 0.15mm)")
-            if int(ti.get("parts_verified", 0)) != len(parts):
-                f12.append(f"Incomplete card assembly: verified {ti.get('parts_verified')}/{len(parts)} parts!")
-            c12_detail = (
-                f"Full-card MuJoCo solid-collision replay ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
-                f"solid_contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm', 0):.4f}mm, "
-                f"parts={ti.get('parts_verified')}/{ti.get('total_parts')}, permitted_folds_only={ti.get('all_folds_permitted')}."
-            )
-    else:
-        f12.append("Contact physics report missing for CHECK_12.")
-    record("CHECK_12_ASSEMBLY_SOLID_NONPENETRATION", "Full-Card Assembly Zero Solid-Through-Solid Witness", len(f12) == 0, c12_detail, f12)
+        ti_rep = crep.get("single_joint_tests", {}).get("test_i_full_card_assembly_witness")
+        if not ti_rep or not ti_rep.get("passed", False):
+            f12.append("Saved contact report TEST I missing or failed.")
+    c12_detail = (
+        f"Live checker MuJoCo solid-collision replay ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
+        f"solid_contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm', 0):.4f}mm, "
+        f"parts={ti.get('parts_verified')}/{ti.get('total_parts')}, seated={ti.get('final_seated_ok')}, "
+        f"permitted_folds_only={ti.get('all_folds_permitted')}."
+    )
+    record("CHECK_12_ASSEMBLY_SOLID_NONPENETRATION", "Full-Card Assembly Zero Solid-Through-Solid Witness (Live Checker)", len(f12) == 0, c12_detail, f12)
 
     all_passed = all(r["passed"] for r in results)
     return {
