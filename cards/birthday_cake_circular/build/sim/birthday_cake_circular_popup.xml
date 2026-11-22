@@ -1,10 +1,10 @@
-<mujoco model="birthday_cake_circular_sliceform_180_popup">
+<mujoco model="birthday_cake_circular_deformable_cylinders_180_popup">
   <compiler angle="degree" coordinate="local"/>
-  <option timestep="0.002" gravity="0 0 -1.0" integrator="implicitfast" solver="Newton" iterations="120" tolerance="1e-10"/>
+  <option timestep="0.001" gravity="0 0 -1.0" integrator="discrete" solver="Newton" iterations="80" tolerance="1e-8"/>
 
   <visual>
     <global offwidth="1440" offheight="1080" fovy="38"/>
-    <headlight ambient="0.36 0.34 0.32" diffuse="0.32 0.30 0.27" specular="0.08 0.08 0.08"/>
+    <headlight ambient="0.38 0.36 0.34" diffuse="0.34 0.32 0.29" specular="0.08 0.08 0.08"/>
     <rgba haze="0.06 0.08 0.14 1"/>
   </visual>
 
@@ -24,134 +24,229 @@
     <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_R.obj"/>
     <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_L.obj"/>
     <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_R.obj"/>
-    <texture name="tex_U1_rim_back" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_U1_rim_back.png"/>
-    <material name="mat_U1_rim_back" texture="tex_U1_rim_back" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U1_rim_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_U1_rim_back.obj"/>
-    <texture name="tex_U2_chord_back" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_U2_chord_back.png"/>
-    <material name="mat_U2_chord_back" texture="tex_U2_chord_back" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U2_chord_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_U2_chord_back.obj"/>
-    <texture name="tex_U3_diam_candle" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_U3_diam_candle.png"/>
-    <material name="mat_U3_diam_candle" texture="tex_U3_diam_candle" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U3_diam_candle" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_U3_diam_candle.obj"/>
-    <texture name="tex_U4_chord_front" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_U4_chord_front.png"/>
-    <material name="mat_U4_chord_front" texture="tex_U4_chord_front" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U4_chord_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_U4_chord_front.obj"/>
-    <texture name="tex_U5_rim_front" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_U5_rim_front.png"/>
-    <material name="mat_U5_rim_front" texture="tex_U5_rim_front" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U5_rim_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_U5_rim_front.obj"/>
-    <texture name="tex_V1_rim_left" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_V1_rim_left.png"/>
-    <material name="mat_V1_rim_left" texture="tex_V1_rim_left" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V1_rim_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_V1_rim_left.obj"/>
-    <texture name="tex_V2_chord_left" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_V2_chord_left.png"/>
-    <material name="mat_V2_chord_left" texture="tex_V2_chord_left" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V2_chord_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_V2_chord_left.obj"/>
-    <texture name="tex_V3_diam_candle" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_V3_diam_candle.png"/>
-    <material name="mat_V3_diam_candle" texture="tex_V3_diam_candle" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V3_diam_candle" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_V3_diam_candle.obj"/>
-    <texture name="tex_V4_chord_right" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_V4_chord_right.png"/>
-    <material name="mat_V4_chord_right" texture="tex_V4_chord_right" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V4_chord_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_V4_chord_right.obj"/>
-    <texture name="tex_V5_rim_right" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_V5_rim_right.png"/>
-    <material name="mat_V5_rim_right" texture="tex_V5_rim_right" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V5_rim_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/slice_V5_rim_right.obj"/>
+    <texture name="tex_C1_base_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_L.png"/>
+    <material name="mat_C1_base_drum_L" texture="tex_C1_base_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <texture name="tex_C1_base_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_R.png"/>
+    <material name="mat_C1_base_drum_R" texture="tex_C1_base_drum_R" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <texture name="tex_D1_base_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_D1_base_top.png"/>
+    <material name="mat_D1_base_top" texture="tex_D1_base_top" specular="0.10" shininess="0.10" reflectance="0.0"/>
+    <mesh name="mesh_D1_base_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D1_base_top_L.obj"/>
+    <mesh name="mesh_D1_base_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D1_base_top_R.obj"/>
+    <texture name="tex_C2_upper_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C2_upper_drum_L.png"/>
+    <material name="mat_C2_upper_drum_L" texture="tex_C2_upper_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <texture name="tex_C2_upper_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C2_upper_drum_R.png"/>
+    <material name="mat_C2_upper_drum_R" texture="tex_C2_upper_drum_R" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <texture name="tex_D2_upper_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_D2_upper_top.png"/>
+    <material name="mat_D2_upper_top" texture="tex_D2_upper_top" specular="0.10" shininess="0.10" reflectance="0.0"/>
+    <mesh name="mesh_D2_upper_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D2_upper_top_L.obj"/>
+    <mesh name="mesh_D2_upper_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D2_upper_top_R.obj"/>
+    <texture name="tex_C3_candle_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C3_candle_drum_L.png"/>
+    <material name="mat_C3_candle_drum_L" texture="tex_C3_candle_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <texture name="tex_C3_candle_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C3_candle_drum_R.png"/>
+    <material name="mat_C3_candle_drum_R" texture="tex_C3_candle_drum_R" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <texture name="tex_F1_candle_flame" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_F1_candle_flame.png"/>
+    <material name="mat_F1_candle_flame" texture="tex_F1_candle_flame" emission="0.35" specular="0.05" shininess="0.05"/>
+    <mesh name="mesh_F1_candle_flame" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flame_F1_candle_flame.obj"/>
   </asset>
 
   <worldbody>
-    <light name="key_warm" pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" specular="0.10 0.09 0.08" castshadow="true"/>
-    <light name="rim_cool" pos="-0.30 -0.25 0.34" dir="0.55 0.48 -0.62" directional="true" diffuse="0.30 0.34 0.44" specular="0.05 0.05 0.07" castshadow="false"/>
-    <light name="fill_soft" pos="0.0 -0.22 0.38" dir="0.0 0.40 -0.90" directional="true" diffuse="0.24 0.23 0.21" specular="0.0 0.0 0.0" castshadow="false"/>
+    <light name="key_warm" pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" specular="0.12 0.10 0.09" castshadow="true"/>
+    <light name="rim_cool" pos="-0.30 -0.25 0.34" dir="0.55 0.48 -0.62" directional="true" diffuse="0.32 0.36 0.46" specular="0.05 0.05 0.07" castshadow="false"/>
+    <light name="fill_soft" pos="0.0 -0.24 0.38" dir="0.0 0.42 -0.90" directional="true" diffuse="0.26 0.25 0.23" specular="0.0 0.0 0.0" castshadow="false"/>
 
-    <geom name="table_floor" type="plane" pos="0 0 -0.0018" size="1.5 1.5 0.01" material="mat_table" contype="0" conaffinity="0"/>
+    <geom name="table_floor" type="plane" pos="0 0 -0.0022" size="1.5 1.5 0.01" material="mat_table" contype="0" conaffinity="0"/>
+
+    <flexcomp name="fc_C1_base_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_L.obj" dim="2" mass="0.00200" radius="0.00038" material="mat_C1_base_drum_L">
+      <contact contype="1" conaffinity="1" selfcollide="none"/>
+      <elasticity young="2.00e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+    </flexcomp>
+    <flexcomp name="fc_C1_base_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_R.obj" dim="2" mass="0.00200" radius="0.00038" material="mat_C1_base_drum_R">
+      <contact contype="1" conaffinity="1" selfcollide="none"/>
+      <elasticity young="2.00e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+    </flexcomp>
+    <flexcomp name="fc_C2_upper_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C2_upper_drum_L.obj" dim="2" mass="0.00140" radius="0.00038" material="mat_C2_upper_drum_L">
+      <contact contype="1" conaffinity="1" selfcollide="none"/>
+      <elasticity young="2.00e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+    </flexcomp>
+    <flexcomp name="fc_C2_upper_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C2_upper_drum_R.obj" dim="2" mass="0.00140" radius="0.00038" material="mat_C2_upper_drum_R">
+      <contact contype="1" conaffinity="1" selfcollide="none"/>
+      <elasticity young="2.00e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+    </flexcomp>
+    <flexcomp name="fc_C3_candle_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_L.obj" dim="2" mass="0.00050" radius="0.00038" material="mat_C3_candle_drum_L">
+      <contact contype="1" conaffinity="1" selfcollide="none"/>
+      <elasticity young="1.50e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+    </flexcomp>
+    <flexcomp name="fc_C3_candle_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_R.obj" dim="2" mass="0.00050" radius="0.00038" material="mat_C3_candle_drum_R">
+      <contact contype="1" conaffinity="1" selfcollide="none"/>
+      <elasticity young="1.50e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+    </flexcomp>
+    <body name="flame_body" pos="0 0.000000 0.072000">
+      <joint name="flame_z" type="slide" axis="0 0 1" range="-0.02 0.12" damping="0.002"/>
+      <geom name="geom_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" material="mat_F1_candle_flame" mass="0.0002" contype="0" conaffinity="0"/>
+    </body>
 
     <body name="card_spine_root" pos="0 0 0">
       <body name="page_L" pos="0 0 0">
-        <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-2 91" damping="0.04"/>
+        <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-2 91" damping="0.05"/>
         <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0" mass="0.03"/>
         <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
-
-        <body name="body_U1_rim_back" pos="0 -0.036000 0" euler="0 0 135">
-          <joint name="j_U1_rim_back" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
-          <geom name="geom_U1_rim_back" type="mesh" mesh="mesh_U1_rim_back" material="mat_U1_rim_back" contype="0" conaffinity="0" mass="0.0016"/>
-          <body name="body_V2_chord_left" pos="0.026000 0 0" euler="0 0 -90">
-            <joint name="j_V2_chord_left" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_V2_chord_left" type="mesh" mesh="mesh_V2_chord_left" material="mat_V2_chord_left" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
-            <body name="body_U5_rim_front" pos="0.084000 0 0" euler="0 0 90">
-              <joint name="j_U5_rim_front" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-              <geom name="geom_U5_rim_front" type="mesh" mesh="mesh_U5_rim_front" material="mat_U5_rim_front" pos="-0.026000 0 0" contype="0" conaffinity="0" mass="0.0014"/>
+        <geom name="col_page_L" type="box" pos="-0.074250 0 -0.000350" size="0.074250 0.105000 0.0005" rgba="0 0 0 0" contype="1" conaffinity="1" friction="0.08 0.005 0.0005"/>
+        <body name="stab1_L" pos="-0.011500 0.000000 0">
+          <joint name="j_stab1_L" type="hinge" axis="0 1 0" range="-95 5" damping="0.002"/>
+          <geom name="g_stab1_L" type="box" pos="0 0 0.013000" size="0.00018 0.007200 0.013000" rgba="0.88 0.86 0.80 1" mass="0.0007" contype="0" conaffinity="0"/>
+        </body>
+        <body name="rib1_L" pos="-0.042000 0.000000 0">
+          <joint name="j_rib1_L" type="hinge" axis="0 1 0" range="-95 5" damping="0.002"/>
+          <inertial pos="0 0 0.013000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
+          <body name="D1_L" pos="0 0 0.026000">
+            <joint name="j_d1_L" type="hinge" axis="0 1 0" range="-5 95" damping="0.002"/>
+            <geom name="geom_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" material="mat_D1_base_top" mass="0.0018" contype="0" conaffinity="0"/>
+            <body name="stab2_L" pos="0.023500 0.000000 0">
+              <joint name="j_stab2_L" type="hinge" axis="0 1 0" range="-95 5" damping="0.002"/>
+              <geom name="g_stab2_L" type="box" pos="0 0 0.011000" size="0.00018 0.006300 0.011000" rgba="0.88 0.86 0.80 1" mass="0.0007" contype="0" conaffinity="0"/>
             </body>
-          </body>
-          <body name="body_V3_diam_candle" pos="0.042000 0 0" euler="0 0 -90">
-            <joint name="j_V3_diam_candle" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_V3_diam_candle" type="mesh" mesh="mesh_V3_diam_candle" material="mat_V3_diam_candle" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0025"/>
-          </body>
-          <body name="body_V4_chord_right" pos="0.058000 0 0" euler="0 0 -90">
-            <joint name="j_V4_chord_right" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_V4_chord_right" type="mesh" mesh="mesh_V4_chord_right" material="mat_V4_chord_right" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
+            <body name="rib2_L" pos="0.013000 0.000000 0">
+              <joint name="j_rib2_L" type="hinge" axis="0 1 0" range="-95 5" damping="0.002"/>
+              <inertial pos="0 0 0.011000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
+              <body name="D2_L" pos="0 0 0.022000">
+                <joint name="j_d2_L" type="hinge" axis="0 1 0" range="-5 95" damping="0.002"/>
+                <geom name="geom_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" material="mat_D2_upper_top" mass="0.0018" contype="0" conaffinity="0"/>
+                <body name="rib3_L" pos="0.022500 0.000000 0">
+                  <joint name="j_rib3_L" type="hinge" axis="0 1 0" range="-95 5" damping="0.002"/>
+                  <inertial pos="0 0 0.012000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
+                  <body name="D3_L" pos="0 0 0.024000">
+                    <joint name="j_d3_L" type="hinge" axis="0 1 0" range="-5 95" damping="0.002"/>
+                    <inertial pos="0.003250 0 0" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>
+                  </body>
+                </body>
+              </body>
+            </body>
           </body>
         </body>
       </body>
 
       <body name="page_R" pos="0 0 0">
-        <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-2 91" damping="0.04"/>
+        <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-2 91" damping="0.05"/>
         <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0" mass="0.03"/>
         <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
-
-        <body name="body_V1_rim_left" pos="0 -0.036000 0" euler="0 0 45">
-          <joint name="j_V1_rim_left" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
-          <geom name="geom_V1_rim_left" type="mesh" mesh="mesh_V1_rim_left" material="mat_V1_rim_left" contype="0" conaffinity="0" mass="0.0016"/>
-          <body name="body_U2_chord_back" pos="0.026000 0 0" euler="0 0 90">
-            <joint name="j_U2_chord_back" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U2_chord_back" type="mesh" mesh="mesh_U2_chord_back" material="mat_U2_chord_back" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
-            <body name="body_V5_rim_right" pos="0.084000 0 0" euler="0 0 -90">
-              <joint name="j_V5_rim_right" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-              <geom name="geom_V5_rim_right" type="mesh" mesh="mesh_V5_rim_right" material="mat_V5_rim_right" pos="-0.026000 0 0" contype="0" conaffinity="0" mass="0.0014"/>
+        <geom name="col_page_R" type="box" pos="0.074250 0 -0.000350" size="0.074250 0.105000 0.0005" rgba="0 0 0 0" contype="1" conaffinity="1" friction="0.08 0.005 0.0005"/>
+        <body name="stab1_R" pos="0.011500 0.000000 0">
+          <joint name="j_stab1_R" type="hinge" axis="0 -1 0" range="-95 5" damping="0.002"/>
+          <geom name="g_stab1_R" type="box" pos="0 0 0.013000" size="0.00018 0.007200 0.013000" rgba="0.88 0.86 0.80 1" mass="0.0007" contype="0" conaffinity="0"/>
+        </body>
+        <body name="rib1_R" pos="0.042000 0.000000 0">
+          <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-95 5" damping="0.002"/>
+          <inertial pos="0 0 0.013000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
+          <body name="D1_R" pos="0 0 0.026000">
+            <joint name="j_d1_R" type="hinge" axis="0 -1 0" range="-5 95" damping="0.002"/>
+            <geom name="geom_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" material="mat_D1_base_top" mass="0.0018" contype="0" conaffinity="0"/>
+            <body name="stab2_R" pos="-0.023500 0.000000 0">
+              <joint name="j_stab2_R" type="hinge" axis="0 -1 0" range="-95 5" damping="0.002"/>
+              <geom name="g_stab2_R" type="box" pos="0 0 0.011000" size="0.00018 0.006300 0.011000" rgba="0.88 0.86 0.80 1" mass="0.0007" contype="0" conaffinity="0"/>
             </body>
-          </body>
-          <body name="body_U3_diam_candle" pos="0.042000 0 0" euler="0 0 90">
-            <joint name="j_U3_diam_candle" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U3_diam_candle" type="mesh" mesh="mesh_U3_diam_candle" material="mat_U3_diam_candle" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0025"/>
-          </body>
-          <body name="body_U4_chord_front" pos="0.058000 0 0" euler="0 0 90">
-            <joint name="j_U4_chord_front" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U4_chord_front" type="mesh" mesh="mesh_U4_chord_front" material="mat_U4_chord_front" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
+            <body name="rib2_R" pos="-0.013000 0.000000 0">
+              <joint name="j_rib2_R" type="hinge" axis="0 -1 0" range="-95 5" damping="0.002"/>
+              <inertial pos="0 0 0.011000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
+              <body name="D2_R" pos="0 0 0.022000">
+                <joint name="j_d2_R" type="hinge" axis="0 -1 0" range="-5 95" damping="0.002"/>
+                <geom name="geom_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" material="mat_D2_upper_top" mass="0.0018" contype="0" conaffinity="0"/>
+                <body name="rib3_R" pos="-0.022500 0.000000 0">
+                  <joint name="j_rib3_R" type="hinge" axis="0 -1 0" range="-95 5" damping="0.002"/>
+                  <inertial pos="0 0 0.012000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
+                  <body name="D3_R" pos="0 0 0.024000">
+                    <joint name="j_d3_R" type="hinge" axis="0 -1 0" range="-5 95" damping="0.002"/>
+                    <inertial pos="-0.003250 0 0" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>
+                  </body>
+                </body>
+              </body>
+            </body>
           </body>
         </body>
       </body>
     </body>
   </worldbody>
 
-  <!-- ZERO VIRTUAL GEARS: ONLY book-spine symmetry + physical cycle-closing half-slot <connect> pins -->
+  <!-- ZERO VIRTUAL GEARS: ONLY book-spine symmetry + physical seam/hinge <connect> pins + real MuJoCo 4.0 <flexcomp> shells -->
   <equality>
     <joint name="eq_book_symmetry" joint1="spine_neg_x" joint2="spine_pos_x" polycoef="0 1 0 0 0" solref="0.003 1"/>
-    <connect name="conn_hslot_U2_V2_bot" body1="body_U2_chord_back" body2="body_V2_chord_left" anchor="0.026000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U2_V2_mid" body1="body_U2_chord_back" body2="body_V2_chord_left" anchor="0.026000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U2_V3_bot" body1="body_U2_chord_back" body2="body_V3_diam_candle" anchor="0.042000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U2_V3_mid" body1="body_U2_chord_back" body2="body_V3_diam_candle" anchor="0.042000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U2_V4_bot" body1="body_U2_chord_back" body2="body_V4_chord_right" anchor="0.058000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U2_V4_mid" body1="body_U2_chord_back" body2="body_V4_chord_right" anchor="0.058000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V2_bot" body1="body_U3_diam_candle" body2="body_V2_chord_left" anchor="0.026000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V2_mid" body1="body_U3_diam_candle" body2="body_V2_chord_left" anchor="0.026000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V3_bot" body1="body_U3_diam_candle" body2="body_V3_diam_candle" anchor="0.042000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V3_mid" body1="body_U3_diam_candle" body2="body_V3_diam_candle" anchor="0.042000 0 0.043000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V4_bot" body1="body_U3_diam_candle" body2="body_V4_chord_right" anchor="0.058000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V4_mid" body1="body_U3_diam_candle" body2="body_V4_chord_right" anchor="0.058000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V5_bot" body1="body_U3_diam_candle" body2="body_V5_rim_right" anchor="0.084000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U3_V5_mid" body1="body_U3_diam_candle" body2="body_V5_rim_right" anchor="0.084000 0 0.013000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V2_bot" body1="body_U4_chord_front" body2="body_V2_chord_left" anchor="0.026000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V2_mid" body1="body_U4_chord_front" body2="body_V2_chord_left" anchor="0.026000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V3_bot" body1="body_U4_chord_front" body2="body_V3_diam_candle" anchor="0.042000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V3_mid" body1="body_U4_chord_front" body2="body_V3_diam_candle" anchor="0.042000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V4_bot" body1="body_U4_chord_front" body2="body_V4_chord_right" anchor="0.058000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V4_mid" body1="body_U4_chord_front" body2="body_V4_chord_right" anchor="0.058000 0 0.024000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V5_bot" body1="body_U4_chord_front" body2="body_V5_rim_right" anchor="0.084000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U4_V5_mid" body1="body_U4_chord_front" body2="body_V5_rim_right" anchor="0.084000 0 0.013000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U5_V3_bot" body1="body_U5_rim_front" body2="body_V3_diam_candle" anchor="0.016000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U5_V3_mid" body1="body_U5_rim_front" body2="body_V3_diam_candle" anchor="0.016000 0 0.013000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U5_V4_bot" body1="body_U5_rim_front" body2="body_V4_chord_right" anchor="0.032000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
-    <connect name="conn_hslot_U5_V4_mid" body1="body_U5_rim_front" body2="body_V4_chord_right" anchor="0.032000 0 0.013000" solref="0.003 1" solimp="0.99 0.999 0.0001"/>
+    <connect body1="fc_C1_base_drum_L_10" body2="rib1_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_R_10" body2="rib1_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_0" body2="fc_C1_base_drum_R_0" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_20" body2="fc_C1_base_drum_R_20" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_31" body2="rib1_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_R_31" body2="rib1_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_21" body2="fc_C1_base_drum_R_21" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_41" body2="fc_C1_base_drum_R_41" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_52" body2="rib1_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_R_52" body2="rib1_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_42" body2="fc_C1_base_drum_R_42" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_62" body2="fc_C1_base_drum_R_62" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_73" body2="rib1_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_R_73" body2="rib1_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_63" body2="fc_C1_base_drum_R_63" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_83" body2="fc_C1_base_drum_R_83" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_94" body2="rib1_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_R_94" body2="rib1_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_84" body2="fc_C1_base_drum_R_84" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C1_base_drum_L_104" body2="fc_C1_base_drum_R_104" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_8" body2="rib2_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_R_8" body2="rib2_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_0" body2="fc_C2_upper_drum_R_0" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_16" body2="fc_C2_upper_drum_R_16" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_25" body2="rib2_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_R_25" body2="rib2_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_17" body2="fc_C2_upper_drum_R_17" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_33" body2="fc_C2_upper_drum_R_33" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_42" body2="rib2_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_R_42" body2="rib2_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_34" body2="fc_C2_upper_drum_R_34" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_50" body2="fc_C2_upper_drum_R_50" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_59" body2="rib2_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_R_59" body2="rib2_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_51" body2="fc_C2_upper_drum_R_51" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_67" body2="fc_C2_upper_drum_R_67" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_76" body2="rib2_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_R_76" body2="rib2_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_68" body2="fc_C2_upper_drum_R_68" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C2_upper_drum_L_84" body2="fc_C2_upper_drum_R_84" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_6" body2="rib3_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_R_6" body2="rib3_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_0" body2="fc_C3_candle_drum_R_0" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_12" body2="fc_C3_candle_drum_R_12" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_19" body2="rib3_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_R_19" body2="rib3_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_13" body2="fc_C3_candle_drum_R_13" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_25" body2="fc_C3_candle_drum_R_25" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_32" body2="rib3_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_R_32" body2="rib3_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_26" body2="fc_C3_candle_drum_R_26" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_38" body2="fc_C3_candle_drum_R_38" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_45" body2="rib3_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_R_45" body2="rib3_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_39" body2="fc_C3_candle_drum_R_39" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_51" body2="fc_C3_candle_drum_R_51" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_58" body2="rib3_L" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_R_58" body2="rib3_R" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_52" body2="fc_C3_candle_drum_R_52" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="fc_C3_candle_drum_L_64" body2="fc_C3_candle_drum_R_64" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>
+    <connect body1="stab1_L" body2="D1_L" anchor="0 -0.0050 0.02600" solref="0.002 1"/>
+    <connect body1="stab1_R" body2="D1_R" anchor="0 -0.0050 0.02600" solref="0.002 1"/>
+    <connect body1="stab1_L" body2="D1_L" anchor="0 0.0050 0.02600" solref="0.002 1"/>
+    <connect body1="stab1_R" body2="D1_R" anchor="0 0.0050 0.02600" solref="0.002 1"/>
+    <connect body1="D1_L" body2="D1_R" anchor="0.04200 -0.0250 0" solref="0.002 1"/>
+    <connect body1="D1_L" body2="D1_R" anchor="0.04200 0.0250 0" solref="0.002 1"/>
+    <connect body1="stab2_L" body2="D2_L" anchor="0 -0.0050 0.02200" solref="0.002 1"/>
+    <connect body1="stab2_R" body2="D2_R" anchor="0 -0.0050 0.02200" solref="0.002 1"/>
+    <connect body1="stab2_L" body2="D2_L" anchor="0 0.0050 0.02200" solref="0.002 1"/>
+    <connect body1="stab2_R" body2="D2_R" anchor="0 0.0050 0.02200" solref="0.002 1"/>
+    <connect body1="D2_L" body2="D2_R" anchor="0.02900 -0.0189 0" solref="0.002 1"/>
+    <connect body1="D2_L" body2="D2_R" anchor="0.02900 0.0189 0" solref="0.002 1"/>
+    <connect body1="D3_L" body2="D3_R" anchor="0.00650 -0.0042 0" solref="0.002 1"/>
+    <connect body1="D3_L" body2="D3_R" anchor="0.00650 0.0042 0" solref="0.002 1"/>
+    <connect body1="D3_L" body2="flame_body" anchor="0.00650 0 0" solref="0.002 1"/>
   </equality>
 
   <actuator>
-    <position name="act_card_open" joint="spine_pos_x" kp="8.0" kv="0.8" ctrlrange="-0.02 1.58"/>
+    <position name="act_card_open" joint="spine_pos_x" kp="42.0" kv="3.2" ctrlrange="-0.02 1.58"/>
   </actuator>
 </mujoco>

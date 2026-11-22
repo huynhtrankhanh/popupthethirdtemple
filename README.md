@@ -1,6 +1,6 @@
 # Pop-Up Card Engineering Platform (`popup_engine`)
 
-A schema-driven, multi-card **180° Zero-Bend Orthogonal Sliceform Pop-Up Card Engineering Platform** featuring a **common interchange format (`popup_card.v2`)**, **uniform 11-check physical realizability verification**, **uniform MuJoCo zero-gear 360° simulation & 6-DOF contact physics**, and **uniform 1:1 printable A4 cutout PDF generation**.
+A schema-driven, multi-card **180° Pop-Up Card Engineering Platform** supporting multiple physical pop-up mechanisms — **`diagonal_sliceform_45`** (zero-bend orthogonal sliceforms) and **`deformable_cylinders_180`** (smooth 360° curved elastic cardstock cylinders simulated with **MuJoCo 4.0 `<flexcomp>` deformable shells**) — unified under a single **common interchange format (`popup_card.v2`)**, **uniform 11-check physical realizability verification**, **uniform zero-gear MuJoCo 360° simulation & 6-DOF contact physics**, **AV1 MP4 rendering**, and **uniform 1:1 printable A4 cutout PDF generation**.
 
 ## Architecture
 
@@ -8,9 +8,9 @@ A schema-driven, multi-card **180° Zero-Bend Orthogonal Sliceform Pop-Up Card E
 .
 ├── popup_cli.py                 # Unified multi-card CLI (list / build / render / contacts / cutouts / validate)
 ├── popup_engine/                # 100% card-agnostic uniform engineering & rendering engine
-│   ├── schema.py                # Common Interchange Format (popup_card.v2) & sliceform kinematics
-│   ├── mesh_pipeline.py         # Color bleed, corbel buttresses, double-sided UV-mapped OBJ meshes
-│   ├── render_pipeline.py       # Zero-gear MuJoCo MJCF compiler, sweep verifier, 360° stills & AV1 MP4
+│   ├── schema.py                # Common Interchange Format (popup_card.v2) for sliceforms & deformable cylinders
+│   ├── mesh_pipeline.py         # Color bleed, corbel ears, double-sided slice OBJs, <flexcomp> cylinder/disc/flame OBJs
+│   ├── render_pipeline.py       # Zero-gear MuJoCo 4.0 MJCF compiler (rigid + <flexcomp> elastic shells), 360° stills & AV1 MP4
 │   ├── contact_physics.py       # Real 6-DOF MuJoCo contact tests (Bayonet L-Hook + Half-Slots, ZERO <connect>)
 │   ├── cutout_pipeline.py       # 1:1 A4 printable cutout sheets & PDF (zero text on visible structures)
 │   ├── video.py                 # Uniform AV1 MP4 encoder (libsvtav1, yuv420p, faststart)
@@ -21,13 +21,13 @@ A schema-driven, multi-card **180° Zero-Bend Orthogonal Sliceform Pop-Up Card E
     │   ├── artwork.py           # Jerusalem limestone, lapis-lazuli & gold elevation composer
     │   ├── assets/raw/          # Raw elevation artworks
     │   └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
-    └── birthday_cake/           # Card #2: 3×3 Square-Base Birthday Cake + 3D Pop-Up Candle
-        ├── card.py              # Declarative CardDefinition (6 slices, 8 half-slots, 3D crossed candle)
-        ├── artwork.py           # Procedural 305-DPI bakery, candy-striped candle & glowing flame artwork
-        └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
-    └── birthday_cake_circular/  # Card #3: 5×5 Circular-Base 2-Layer Birthday Cake + 3D Pop-Up Candle
-        ├── card.py              # Sparse circular-chord CardDefinition (10 slices, 21 half-slots, Ø 95 & 66 mm)
-        ├── artwork.py           # Procedural 305-DPI patisserie mint-ganache/vanilla-berry cake & candle
+    ├── birthday_cake/           # Card #2: 3×3 Square-Base Birthday Cake + 3D Pop-Up Candle
+    │   ├── card.py              # Declarative CardDefinition (6 slices, 8 half-slots, 3D crossed candle)
+    │   ├── artwork.py           # Procedural 305-DPI bakery, candy-striped candle & glowing flame artwork
+    │   └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
+    └── birthday_cake_circular/  # Card #3: Smooth 360° Round 2-Layer Birthday Cake + Round Pop-Up Candle
+        ├── card.py              # Deformable Cylinder CardDefinition (3 elastic shells, 2 circular overhanging tops, flame)
+        ├── artwork.py           # Procedural 305-DPI patisserie mint-ganache/vanilla-berry curved bands & circular tops
         └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
 ```
 
@@ -58,8 +58,8 @@ All downstream pipelines (`render_pipeline.py`, `contact_physics.py`, `cutout_pi
 
 ## Validated Cards (All 3 Cards 11/11 PASS)
 
-| Card Plugin | Footprint & Grid | Half-Slots | Base Hooks | Folded Margins (`r ≤ 148.5`, `Y ∈ ±105 mm`) | Print Kit | Realizability |
-|---|---|---|---|---|---|---|
-| **`third_temple`** | Rectangular `5 × 4` (9 slices) | 19 zero-bend | 4 Bayonet L-Hooks | `r_max = 140.01 mm` (`8.49 mm`), `Y = [-83.5, +75.0]` (`21.52 mm`) | 5 A4 sheets (`Third_Temple_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
-| **`birthday_cake`** | Square `3 × 3` (6 slices + 3D Candle) | 8 zero-bend | 4 Bayonet L-Hooks | `r_max = 122.66 mm` (`25.84 mm`), `Y = [-48.9, +73.8]` (`31.18 mm`) | 4 A4 sheets (`Birthday_Cake_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
-| **`birthday_cake_circular`** | **Circular `5 × 5`** (10 chord slices, 2 round layers + 3D Candle) | 21 zero-bend (sparse) | 4 Bayonet L-Hooks | `r_max = 125.48 mm` (`23.02 mm`), `Y = [-42.7, +68.8]` (`36.21 mm`) | 5 A4 sheets (`Circular_Birthday_Cake_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| Card Plugin | Mechanism & Geometry | Interlocking Joinery | Folded Margins (`r ≤ 148.5`, `Y ∈ ±105 mm`) | Print Kit | Realizability |
+|---|---|---|---|---|---|
+| **`third_temple`** | `diagonal_sliceform_45` (`5 × 4`, 9 slices) | 19 half-slots + 4 Bayonet L-Hooks | `r_max = 140.01 mm` (`8.49 mm`), `Y = [-83.5, +75.0]` (`21.52 mm`) | 5 A4 sheets (`Third_Temple_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`birthday_cake`** | `diagonal_sliceform_45` (`3 × 3`, 6 slices + 3D Candle) | 8 half-slots + 4 Bayonet L-Hooks | `r_max = 122.66 mm` (`25.84 mm`), `Y = [-48.9, +73.8]` (`31.18 mm`) | 4 A4 sheets (`Birthday_Cake_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`birthday_cake_circular`** | **`deformable_cylinders_180`** (MuJoCo 4.0 `<flexcomp>`, 2 smooth round cake layers Ø 93/67 mm + round Ø 13 mm candle & flame) | 6 vertical drum slit-locks + 18 Bayonet L-Hooks | `r_max = 94.76 mm` (`53.74 mm`), `Y = [-65.7, +65.6]` (`39.33 mm`) | 4 A4 sheets (`Circular_Birthday_Cake_A4_Print_Kit.pdf`) | **11/11 PASS** |

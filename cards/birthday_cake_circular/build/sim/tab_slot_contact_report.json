@@ -8,32 +8,32 @@
       "applied_force_N": 0.5,
       "vertical_displacement_mm": 0.1217,
       "active_contacts": 3,
-      "contact_reaction_N": 0.5723,
+      "contact_reaction_N": 0.5295,
       "passed": true
     },
     "test_b_shear": {
       "directions": {
         "shear_pos_X": {
-          "disp_mm": 0.396,
-          "z_lift_mm": 0.083,
-          "ncon": 5,
+          "disp_mm": 0.395,
+          "z_lift_mm": 0.084,
+          "ncon": 6,
           "passed": true
         },
         "shear_neg_X": {
-          "disp_mm": 0.396,
-          "z_lift_mm": 0.078,
-          "ncon": 5,
+          "disp_mm": 0.399,
+          "z_lift_mm": 0.08,
+          "ncon": 4,
           "passed": true
         },
         "shear_pos_Y": {
-          "disp_mm": 0.229,
-          "z_lift_mm": 0.085,
-          "ncon": 8,
+          "disp_mm": 0.228,
+          "z_lift_mm": 0.084,
+          "ncon": 6,
           "passed": true
         },
         "shear_neg_Y": {
-          "disp_mm": 0.261,
-          "z_lift_mm": 0.082,
+          "disp_mm": 0.245,
+          "z_lift_mm": 0.078,
           "ncon": 2,
           "passed": true
         }
