@@ -287,16 +287,16 @@
       "to form 3 smooth 360\u00b0 round tiers: \u00d8 54 mm Base (C1), \u00d8 36 mm Upper Tier (C2), and \u00d8 11 mm Round Candle (C3)!"
     ],
     [
-      "STEP 2 \u2014 VALLEY-SCORE TOPS D1 & D2 AND DROP-AND-SLIDE FLAT LOCKING TABS (ZERO BENDING!)",
+      "STEP 2 \u2014 VALLEY-SCORE TOPS D1 & D2 AND DROP-AND-TWIST LOCK (ZERO BENDING!)",
       "Score the BLUE dashed VALLEY crease on D1 & D2. Insert C1 into Sheet 1 (+4 mm slide) and fold C1's bottom feet flat under Sheet 1."
     ],
     [
       "",
-      "Pass D1's flat rim tabs straight through C1's rim slots (+4 mm slide, keep tabs flat!), then C2 into D1 & D2 into C2 & C3 into D2."
+      "Drop D1 straight into C1's top L-chutes and twist +11\u00b0 CCW to lock its flat rim ears; mount C2, drop-and-twist D2 (+16\u00b0), mount C3."
     ],
     [
       "",
-      "Drop Core F1 straight down through D2, D1 & Sheet 1, slide +4 mm to lock its notches onto D1 & D2, and engage C3's back slit!"
+      "Drop Core F1 straight down through C3, D2, D1 & Sheet 1, slide +4 mm to lock its notches onto D1 & D2 and key all tiers!"
     ],
     [
       "STEP 3 \u2014 SLIDE INTO OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
@@ -699,19 +699,25 @@
       "slots": [
         {
           "id": "slot_D1_base_top_L",
+          "kind": "open_top_bayonet_chute",
           "owner_slice_code": "D1_base_top",
           "owner_part_id": "D1_base_top",
           "label": "D1L",
           "p0_mm": [
-            43.01,
+            39.83,
             19.5
           ],
           "p1_mm": [
-            51.81,
+            49.81,
             19.5
           ],
-          "width_mm": 0.95,
-          "length_mm": 8.8,
+          "s_lock_mm": 47.41,
+          "s_chute_mm": 42.23,
+          "chute_width_mm": 4.8,
+          "chute_z_top_mm": 24.5,
+          "width_mm": 1.0,
+          "length_mm": 9.98,
+          "roof_bridge_mm": 4.5,
           "receives_tab_id": "hook_D1_base_top_L"
         }
       ],
@@ -840,19 +846,25 @@
       "slots": [
         {
           "id": "slot_D1_base_top_R",
+          "kind": "open_top_bayonet_chute",
           "owner_slice_code": "D1_base_top",
           "owner_part_id": "D1_base_top",
           "label": "D1R",
           "p0_mm": [
-            43.01,
+            39.83,
             19.5
           ],
           "p1_mm": [
-            51.81,
+            49.81,
             19.5
           ],
-          "width_mm": 0.95,
-          "length_mm": 8.8,
+          "s_lock_mm": 47.41,
+          "s_chute_mm": 42.23,
+          "chute_width_mm": 4.8,
+          "chute_z_top_mm": 24.5,
+          "width_mm": 1.0,
+          "length_mm": 9.98,
+          "roof_bridge_mm": 4.5,
           "receives_tab_id": "hook_D1_base_top_R"
         }
       ],
@@ -881,9 +893,9 @@
         86.0
       ],
       "sheet_bbox_mm": [
-        28.0,
+        30.0,
         59.5,
-        92.0,
+        90.0,
         112.5
       ],
       "outer_polygon_mm": [
@@ -1052,7 +1064,7 @@
         {
           "id": "hook_D1_base_top_L",
           "label": "D1L",
-          "kind": "flat_keyed_l_hook",
+          "kind": "bayonet_twist_ear",
           "edge": "left",
           "edge_p0_mm": [
             -26.5,
@@ -1063,44 +1075,47 @@
             2.0
           ],
           "neck_width_mm": 4.0,
-          "wing_width_mm": 8.0,
-          "foot_width_mm": 4.0,
-          "depth_mm": 5.5,
+          "wing_width_mm": 4.0,
+          "foot_width_mm": 0.0,
+          "depth_mm": 3.5,
           "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C1_base_drum_L",
           "target_slot_id": "slot_D1_base_top_L",
           "mounting_witness": {
-            "policy": "zero_bend_no_fold_drop_and_slide",
+            "policy": "zero_bend_no_fold_drop_and_twist",
             "requires_bending_to_fit": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": false,
+            "radial_clearance_mm": 0.5,
             "drop_clearance_mm": 0.8,
-            "thickness_clearance_mm": 0.6,
-            "notch_gap_mm": 1.0,
-            "lock_axis_slide_mm": 4.0,
+            "thickness_clearance_mm": 0.65,
+            "twist_lock_deg": 11.0,
             "cross_block_key": "F1_candle_flame",
             "waypoints_local_mm": [
               {
                 "phase": "approach",
-                "dx_mm": -4.0,
+                "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "dz_mm": 30.0,
+                "dtheta_deg": -11.0,
+                "note": "Align flat rigid circular disc + both radial ears over cylinder's open-top vertical chutes"
               },
               {
                 "phase": "drop_in",
-                "dx_mm": -4.0,
-                "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
-              },
-              {
-                "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "dz_mm": 0.0,
+                "dtheta_deg": -11.0,
+                "note": "Drop entire rigid circular disc straight down inside closed cylinder (0 contacts, 0 bending!)"
+              },
+              {
+                "phase": "twist_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.0,
+                "dtheta_deg": 0.0,
+                "note": "Twist rigid disc +11.0 deg CCW into both horizontal rim channels (0 contacts!)"
               }
             ]
           }
@@ -1108,7 +1123,7 @@
         {
           "id": "hook_D1_base_top_R",
           "label": "D1R",
-          "kind": "flat_keyed_l_hook",
+          "kind": "bayonet_twist_ear",
           "edge": "right",
           "edge_p0_mm": [
             26.5,
@@ -1119,44 +1134,47 @@
             2.0
           ],
           "neck_width_mm": 4.0,
-          "wing_width_mm": 8.0,
-          "foot_width_mm": 4.0,
-          "depth_mm": 5.5,
+          "wing_width_mm": 4.0,
+          "foot_width_mm": 0.0,
+          "depth_mm": 3.5,
           "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C1_base_drum_R",
           "target_slot_id": "slot_D1_base_top_R",
           "mounting_witness": {
-            "policy": "zero_bend_no_fold_drop_and_slide",
+            "policy": "zero_bend_no_fold_drop_and_twist",
             "requires_bending_to_fit": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": false,
+            "radial_clearance_mm": 0.5,
             "drop_clearance_mm": 0.8,
-            "thickness_clearance_mm": 0.6,
-            "notch_gap_mm": 1.0,
-            "lock_axis_slide_mm": 4.0,
+            "thickness_clearance_mm": 0.65,
+            "twist_lock_deg": 11.0,
             "cross_block_key": "F1_candle_flame",
             "waypoints_local_mm": [
               {
                 "phase": "approach",
-                "dx_mm": -4.0,
+                "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "dz_mm": 30.0,
+                "dtheta_deg": -11.0,
+                "note": "Align flat rigid circular disc + both radial ears over cylinder's open-top vertical chutes"
               },
               {
                 "phase": "drop_in",
-                "dx_mm": -4.0,
-                "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
-              },
-              {
-                "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "dz_mm": 0.0,
+                "dtheta_deg": -11.0,
+                "note": "Drop entire rigid circular disc straight down inside closed cylinder (0 contacts, 0 bending!)"
+              },
+              {
+                "phase": "twist_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.0,
+                "dtheta_deg": 0.0,
+                "note": "Twist rigid disc +11.0 deg CCW into both horizontal rim channels (0 contacts!)"
               }
             ]
           }
@@ -1342,19 +1360,25 @@
       "slots": [
         {
           "id": "slot_D2_upper_top_L",
+          "kind": "open_top_bayonet_chute",
           "owner_slice_code": "D2_upper_top",
           "owner_part_id": "D2_upper_top",
           "label": "D2L",
           "p0_mm": [
-            28.875,
+            25.655,
             16.0
           ],
           "p1_mm": [
-            37.675,
+            35.675,
             16.0
           ],
-          "width_mm": 0.95,
-          "length_mm": 8.8,
+          "s_lock_mm": 33.275,
+          "s_chute_mm": 28.055,
+          "chute_width_mm": 4.8,
+          "chute_z_top_mm": 21.0,
+          "width_mm": 1.0,
+          "length_mm": 10.02,
+          "roof_bridge_mm": 4.5,
           "receives_tab_id": "hook_D2_upper_top_L"
         }
       ],
@@ -1483,19 +1507,25 @@
       "slots": [
         {
           "id": "slot_D2_upper_top_R",
+          "kind": "open_top_bayonet_chute",
           "owner_slice_code": "D2_upper_top",
           "owner_part_id": "D2_upper_top",
           "label": "D2R",
           "p0_mm": [
-            28.875,
+            25.655,
             16.0
           ],
           "p1_mm": [
-            37.675,
+            35.675,
             16.0
           ],
-          "width_mm": 0.95,
-          "length_mm": 8.8,
+          "s_lock_mm": 33.275,
+          "s_chute_mm": 28.055,
+          "chute_width_mm": 4.8,
+          "chute_z_top_mm": 21.0,
+          "width_mm": 1.0,
+          "length_mm": 10.02,
+          "roof_bridge_mm": 4.5,
           "receives_tab_id": "hook_D2_upper_top_R"
         }
       ],
@@ -1524,9 +1554,9 @@
         86.0
       ],
       "sheet_bbox_mm": [
-        125.0,
+        127.0,
         68.5,
-        171.0,
+        169.0,
         103.5
       ],
       "outer_polygon_mm": [
@@ -1695,7 +1725,7 @@
         {
           "id": "hook_D2_upper_top_L",
           "label": "D2L",
-          "kind": "flat_keyed_l_hook",
+          "kind": "bayonet_twist_ear",
           "edge": "left",
           "edge_p0_mm": [
             -17.5,
@@ -1706,44 +1736,47 @@
             2.0
           ],
           "neck_width_mm": 4.0,
-          "wing_width_mm": 8.0,
-          "foot_width_mm": 4.0,
-          "depth_mm": 5.5,
+          "wing_width_mm": 4.0,
+          "foot_width_mm": 0.0,
+          "depth_mm": 3.5,
           "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C2_upper_drum_L",
           "target_slot_id": "slot_D2_upper_top_L",
           "mounting_witness": {
-            "policy": "zero_bend_no_fold_drop_and_slide",
+            "policy": "zero_bend_no_fold_drop_and_twist",
             "requires_bending_to_fit": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": false,
+            "radial_clearance_mm": 0.5,
             "drop_clearance_mm": 0.8,
-            "thickness_clearance_mm": 0.6,
-            "notch_gap_mm": 1.0,
-            "lock_axis_slide_mm": 4.0,
+            "thickness_clearance_mm": 0.65,
+            "twist_lock_deg": 16.6,
             "cross_block_key": "F1_candle_flame",
             "waypoints_local_mm": [
               {
                 "phase": "approach",
-                "dx_mm": -4.0,
+                "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "dz_mm": 30.0,
+                "dtheta_deg": -16.6,
+                "note": "Align flat rigid circular disc + both radial ears over cylinder's open-top vertical chutes"
               },
               {
                 "phase": "drop_in",
-                "dx_mm": -4.0,
-                "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
-              },
-              {
-                "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "dz_mm": 0.0,
+                "dtheta_deg": -16.6,
+                "note": "Drop entire rigid circular disc straight down inside closed cylinder (0 contacts, 0 bending!)"
+              },
+              {
+                "phase": "twist_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.0,
+                "dtheta_deg": 0.0,
+                "note": "Twist rigid disc +16.6 deg CCW into both horizontal rim channels (0 contacts!)"
               }
             ]
           }
@@ -1751,7 +1784,7 @@
         {
           "id": "hook_D2_upper_top_R",
           "label": "D2R",
-          "kind": "flat_keyed_l_hook",
+          "kind": "bayonet_twist_ear",
           "edge": "right",
           "edge_p0_mm": [
             17.5,
@@ -1762,44 +1795,47 @@
             2.0
           ],
           "neck_width_mm": 4.0,
-          "wing_width_mm": 8.0,
-          "foot_width_mm": 4.0,
-          "depth_mm": 5.5,
+          "wing_width_mm": 4.0,
+          "foot_width_mm": 0.0,
+          "depth_mm": 3.5,
           "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C2_upper_drum_R",
           "target_slot_id": "slot_D2_upper_top_R",
           "mounting_witness": {
-            "policy": "zero_bend_no_fold_drop_and_slide",
+            "policy": "zero_bend_no_fold_drop_and_twist",
             "requires_bending_to_fit": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": false,
+            "radial_clearance_mm": 0.5,
             "drop_clearance_mm": 0.8,
-            "thickness_clearance_mm": 0.6,
-            "notch_gap_mm": 1.0,
-            "lock_axis_slide_mm": 4.0,
+            "thickness_clearance_mm": 0.65,
+            "twist_lock_deg": 16.6,
             "cross_block_key": "F1_candle_flame",
             "waypoints_local_mm": [
               {
                 "phase": "approach",
-                "dx_mm": -4.0,
+                "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "dz_mm": 30.0,
+                "dtheta_deg": -16.6,
+                "note": "Align flat rigid circular disc + both radial ears over cylinder's open-top vertical chutes"
               },
               {
                 "phase": "drop_in",
-                "dx_mm": -4.0,
-                "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
-              },
-              {
-                "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 0.06,
-                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "dz_mm": 0.0,
+                "dtheta_deg": -16.6,
+                "note": "Drop entire rigid circular disc straight down inside closed cylinder (0 contacts, 0 bending!)"
+              },
+              {
+                "phase": "twist_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.0,
+                "dtheta_deg": 0.0,
+                "note": "Twist rigid disc +16.6 deg CCW into both horizontal rim channels (0 contacts!)"
               }
             ]
           }

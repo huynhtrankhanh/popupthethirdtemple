@@ -1,20 +1,24 @@
-<mujoco model="birthday_cake_circular_assembly_guide">
-  <compiler angle="degree" coordinate="local"/>
+<mujoco model="birthday_cake_circular_explicit_assembly">
+  <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
   <visual>
     <global offwidth="960" offheight="720" fovy="38"/>
-    <headlight ambient="0.38 0.36 0.34" diffuse="0.36 0.34 0.30" specular="0.08 0.08 0.08"/>
+    <headlight ambient="0.42 0.40 0.38" diffuse="0.36 0.34 0.30" specular="0.08 0.08 0.08"/>
     <rgba haze="0.06 0.08 0.14 1"/>
   </visual>
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>
-    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>
-    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>
     <texture name="tex_spread_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_spread_L.png"/>
     <texture name="tex_spread_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_spread_R.png"/>
+    <texture name="tex_front_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_front_cover.png"/>
+    <texture name="tex_back_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_back_cover.png"/>
     <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>
     <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
     <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_L.obj"/>
     <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_R.obj"/>
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_L.obj"/>
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_R.obj"/>
     <texture name="tex_C1_base_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_L.png"/>
     <material name="mat_C1_base_drum_L" texture="tex_C1_base_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
     <mesh name="mesh_C1_base_drum_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_L.obj"/>
@@ -47,43 +51,276 @@
   </asset>
   <worldbody>
     <light pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>
-    <light pos="-0.30 -0.25 0.34" dir="0.55 0.48 -0.62" directional="true" diffuse="0.32 0.36 0.46" castshadow="false"/>
-    <geom name="table_floor" type="plane" pos="0 0 -0.0020" size="1.5 1.5 0.01" material="mat_table" contype="0" conaffinity="0"/>
-    <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0"/>
-    <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
-    <body name="asm_C1_base_drum_L" mocap="true" pos="0 0 0">
+    <light pos="-0.25 -0.25 -0.35" dir="0.45 0.45 0.72" directional="true" diffuse="0.55 0.56 0.62" castshadow="false"/>
+    <body name="sheet1_root" pos="0 0 0">
+      <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0"/>
+      <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
+      <geom name="s1slot_0" type="box" pos="0.000000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="s1slot_1" type="box" pos="-0.027000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="s1slot_2" type="box" pos="0.027000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+    </body>
+    <body name="sheet2_cover_asm" pos="0 0 -0.0005">
+      <joint name="jz_sheet2" type="slide" axis="0 0 1"/>
+      <body name="s2_L" pos="0 0 0">
+        <joint name="j_s2_L" type="hinge" axis="0 1 0"/>
+        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0"/>
+      </body>
+      <body name="s2_R" pos="0 0 0">
+        <joint name="j_s2_R" type="hinge" axis="0 -1 0"/>
+        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+
+    <body name="curl_C1_L" pos="-0.027000 0 0">
+      <joint name="jx_curl_C1_L" type="slide" axis="1 0 0"/>
+      <joint name="jy_curl_C1_L" type="slide" axis="0 1 0"/>
+      <joint name="jz_curl_C1_L" type="slide" axis="0 0 1"/>
+      <geom name="g_C1_L_c0" type="box" pos="0 0 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+      <geom name="g_C1_L_ct" type="box" pos="0 0 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+      <geom name="g_C1_L_tabn" type="box" pos="0 0 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_C1_L_tabf" type="box" pos="0 0.002000 -0.003250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        <body name="b_j_C1_L_p_1" pos="0 0.003534 0">
+          <joint name="j_C1_L_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_j_C1_L_p_1_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+          <geom name="g_j_C1_L_p_1_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+          <body name="b_j_C1_L_p_2" pos="0 0.007069 0">
+            <joint name="j_C1_L_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_j_C1_L_p_2_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+            <geom name="g_j_C1_L_p_2_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+            <body name="b_j_C1_L_p_3" pos="0 0.007069 0">
+              <joint name="j_C1_L_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_j_C1_L_p_3_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+              <geom name="g_j_C1_L_p_3_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+              <body name="b_j_C1_L_p_4" pos="0 0.007069 0">
+                <joint name="j_C1_L_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_j_C1_L_p_4_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                <geom name="g_j_C1_L_p_4_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                <body name="b_j_C1_L_p_5" pos="0 0.007069 0">
+                  <joint name="j_C1_L_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_j_C1_L_p_5_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                  <geom name="g_j_C1_L_p_5_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                  <body name="b_j_C1_L_p_6" pos="0 0.007069 0">
+                    <joint name="j_C1_L_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_j_C1_L_p_6_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_L_p_6_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_L_p_6_slit" type="box" pos="0 0.005869 0.018375" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="b_j_C1_L_m_1" pos="0 -0.003534 0">
+          <joint name="j_C1_L_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_j_C1_L_m_1_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+          <geom name="g_j_C1_L_m_1_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+          <body name="b_j_C1_L_m_2" pos="0 -0.007069 0">
+            <joint name="j_C1_L_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_j_C1_L_m_2_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+            <geom name="g_j_C1_L_m_2_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+            <body name="b_j_C1_L_m_3" pos="0 -0.007069 0">
+              <joint name="j_C1_L_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_j_C1_L_m_3_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+              <geom name="g_j_C1_L_m_3_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+              <body name="b_j_C1_L_m_4" pos="0 -0.007069 0">
+                <joint name="j_C1_L_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_j_C1_L_m_4_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                <geom name="g_j_C1_L_m_4_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                <body name="b_j_C1_L_m_5" pos="0 -0.007069 0">
+                  <joint name="j_C1_L_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_j_C1_L_m_5_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                  <geom name="g_j_C1_L_m_5_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                  <body name="b_j_C1_L_m_6" pos="0 -0.007069 0">
+                    <joint name="j_C1_L_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_j_C1_L_m_6_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_L_m_6_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_L_m_6_slit" type="box" pos="0 -0.005869 0.018375" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+    </body>
+    <body name="curl_C1_R" pos="0.027000 0 0">
+      <joint name="jx_curl_C1_R" type="slide" axis="1 0 0"/>
+      <joint name="jy_curl_C1_R" type="slide" axis="0 1 0"/>
+      <joint name="jz_curl_C1_R" type="slide" axis="0 0 1"/>
+      <geom name="g_C1_R_c0" type="box" pos="0 0 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+      <geom name="g_C1_R_ct" type="box" pos="0 0 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+      <geom name="g_C1_R_tabn" type="box" pos="0 0 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_C1_R_tabf" type="box" pos="0 0.002000 -0.003250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        <body name="b_j_C1_R_p_1" pos="0 0.003534 0">
+          <joint name="j_C1_R_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_j_C1_R_p_1_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+          <geom name="g_j_C1_R_p_1_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+          <body name="b_j_C1_R_p_2" pos="0 0.007069 0">
+            <joint name="j_C1_R_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_j_C1_R_p_2_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+            <geom name="g_j_C1_R_p_2_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+            <body name="b_j_C1_R_p_3" pos="0 0.007069 0">
+              <joint name="j_C1_R_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_j_C1_R_p_3_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+              <geom name="g_j_C1_R_p_3_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+              <body name="b_j_C1_R_p_4" pos="0 0.007069 0">
+                <joint name="j_C1_R_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_j_C1_R_p_4_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                <geom name="g_j_C1_R_p_4_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                <body name="b_j_C1_R_p_5" pos="0 0.007069 0">
+                  <joint name="j_C1_R_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_j_C1_R_p_5_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                  <geom name="g_j_C1_R_p_5_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                  <body name="b_j_C1_R_p_6" pos="0 0.007069 0">
+                    <joint name="j_C1_R_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_j_C1_R_p_6_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_R_p_6_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_R_p_6_slit" type="box" pos="0 0.005869 0.006125" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+        <body name="b_j_C1_R_m_1" pos="0 -0.003534 0">
+          <joint name="j_C1_R_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_j_C1_R_m_1_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+          <geom name="g_j_C1_R_m_1_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+          <body name="b_j_C1_R_m_2" pos="0 -0.007069 0">
+            <joint name="j_C1_R_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_j_C1_R_m_2_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+            <geom name="g_j_C1_R_m_2_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+            <body name="b_j_C1_R_m_3" pos="0 -0.007069 0">
+              <joint name="j_C1_R_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_j_C1_R_m_3_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+              <geom name="g_j_C1_R_m_3_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+              <body name="b_j_C1_R_m_4" pos="0 -0.007069 0">
+                <joint name="j_C1_R_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_j_C1_R_m_4_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                <geom name="g_j_C1_R_m_4_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                <body name="b_j_C1_R_m_5" pos="0 -0.007069 0">
+                  <joint name="j_C1_R_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_j_C1_R_m_5_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                  <geom name="g_j_C1_R_m_5_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                  <body name="b_j_C1_R_m_6" pos="0 -0.007069 0">
+                    <joint name="j_C1_R_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_j_C1_R_m_6_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_R_m_6_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
+                    <geom name="g_j_C1_R_m_6_slit" type="box" pos="0 -0.005869 0.006125" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+    </body>
+    <body name="asm_C1_base_drum_L" pos="0 0 0">
+      <joint name="jx_C1_base_drum_L" type="slide" axis="1 0 0"/>
+      <joint name="jy_C1_base_drum_L" type="slide" axis="0 1 0"/>
+      <joint name="jz_C1_base_drum_L" type="slide" axis="0 0 1"/>
       <geom name="g_C1_base_drum_L" type="mesh" mesh="mesh_C1_base_drum_L" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+      <geom name="g_rslot_C1_base_drum_L" type="box" pos="-0.027000 0.000000 0.019900" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C1_base_drum_L" type="box" pos="-0.027000 0.000000 -0.000100" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <body name="b_foot_C1_base_drum_L" pos="-0.027000 0.000000 -0.000600">
+        <joint name="j_fold_C1_base_drum_L_bot" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="g_foot_C1_base_drum_L" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      </body>
     </body>
-    <body name="asm_C1_base_drum_R" mocap="true" pos="0 0 0">
+    <body name="asm_C1_base_drum_R" pos="0 0 0">
+      <joint name="jx_C1_base_drum_R" type="slide" axis="1 0 0"/>
+      <joint name="jy_C1_base_drum_R" type="slide" axis="0 1 0"/>
+      <joint name="jz_C1_base_drum_R" type="slide" axis="0 0 1"/>
       <geom name="g_C1_base_drum_R" type="mesh" mesh="mesh_C1_base_drum_R" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+      <geom name="g_rslot_C1_base_drum_R" type="box" pos="0.027000 0.000000 0.019900" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C1_base_drum_R" type="box" pos="0.027000 0.000000 -0.000100" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <body name="b_foot_C1_base_drum_R" pos="0.027000 0.000000 -0.000600">
+        <joint name="j_fold_C1_base_drum_R_bot" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="g_foot_C1_base_drum_R" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      </body>
     </body>
-    <body name="asm_D1_base_top_L" mocap="true" pos="-0.027000 0.000000 0.019900">
-      <geom name="g_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" material="mat_D1_base_top" contype="0" conaffinity="0"/>
+    <body name="asm_D1_base_top" pos="0 0.000000 0.019900">
+      <joint name="jy_D1_base_top" type="slide" axis="0 1 0"/>
+      <joint name="jz_D1_base_top" type="slide" axis="0 0 1"/>
+      <joint name="j_twist_D1_base_top" type="hinge" axis="0 0 1"/>
+      <geom name="g_crease_D1_base_top" type="box" pos="0 0 0.000250" size="0.000350 0.026500 0.000120" rgba="0.12 0.36 0.82 1" contype="0" conaffinity="0"/>
+      <body name="b_D1_base_top_L" pos="0 0 0">
+        <joint name="j_vfold_D1_base_top_L" type="hinge" axis="0 1 0"/>
+        <geom name="g_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" pos="-0.027000 0 0" material="mat_D1_base_top" contype="0" conaffinity="0"/>
+        <geom name="g_rtab_D1_base_top_Lf" type="box" pos="-0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="dsL_D1_base_top_0" type="box" pos="-0.018000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      </body>
+      <body name="b_D1_base_top_R" pos="0 0 0">
+        <joint name="j_vfold_D1_base_top_R" type="hinge" axis="0 -1 0"/>
+        <geom name="g_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" pos="0.027000 0 0" material="mat_D1_base_top" contype="0" conaffinity="0"/>
+        <geom name="g_rtab_D1_base_top_Rf" type="box" pos="0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D1_base_top_0" type="box" pos="0.018000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D1_base_top_1" type="box" pos="0.000000 0.000000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      </body>
     </body>
-    <body name="asm_D1_base_top_R" mocap="true" pos="0.027000 0.000000 0.019900">
-      <geom name="g_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" material="mat_D1_base_top" contype="0" conaffinity="0"/>
-    </body>
-    <body name="asm_C2_upper_drum_L" mocap="true" pos="0 0 0">
+    <body name="asm_C2_upper_drum_L" pos="0 0 0">
+      <joint name="jx_C2_upper_drum_L" type="slide" axis="1 0 0"/>
+      <joint name="jy_C2_upper_drum_L" type="slide" axis="0 1 0"/>
+      <joint name="jz_C2_upper_drum_L" type="slide" axis="0 0 1"/>
       <geom name="g_C2_upper_drum_L" type="mesh" mesh="mesh_C2_upper_drum_L" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+      <geom name="g_rslot_C2_upper_drum_L" type="box" pos="-0.018000 0.000000 0.036250" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C2_upper_drum_L" type="box" pos="-0.018000 0.000000 0.019750" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_C2_upper_drum_L" type="box" pos="-0.018000 0.002000 0.017000" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_C2_upper_drum_R" mocap="true" pos="0 0 0">
+    <body name="asm_C2_upper_drum_R" pos="0 0 0">
+      <joint name="jx_C2_upper_drum_R" type="slide" axis="1 0 0"/>
+      <joint name="jy_C2_upper_drum_R" type="slide" axis="0 1 0"/>
+      <joint name="jz_C2_upper_drum_R" type="slide" axis="0 0 1"/>
       <geom name="g_C2_upper_drum_R" type="mesh" mesh="mesh_C2_upper_drum_R" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+      <geom name="g_rslot_C2_upper_drum_R" type="box" pos="0.018000 0.000000 0.036250" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C2_upper_drum_R" type="box" pos="0.018000 0.000000 0.019750" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_C2_upper_drum_R" type="box" pos="0.018000 0.002000 0.017000" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_D2_upper_top_L" mocap="true" pos="-0.018000 0.000000 0.036250">
-      <geom name="g_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
+    <body name="asm_D2_upper_top" pos="0 0.000000 0.036250">
+      <joint name="jy_D2_upper_top" type="slide" axis="0 1 0"/>
+      <joint name="jz_D2_upper_top" type="slide" axis="0 0 1"/>
+      <joint name="j_twist_D2_upper_top" type="hinge" axis="0 0 1"/>
+      <geom name="g_crease_D2_upper_top" type="box" pos="0 0 0.000250" size="0.000350 0.017500 0.000120" rgba="0.12 0.36 0.82 1" contype="0" conaffinity="0"/>
+      <body name="b_D2_upper_top_L" pos="0 0 0">
+        <joint name="j_vfold_D2_upper_top_L" type="hinge" axis="0 1 0"/>
+        <geom name="g_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" pos="-0.018000 0 0" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
+        <geom name="g_rtab_D2_upper_top_Lf" type="box" pos="-0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="dsL_D2_upper_top_0" type="box" pos="-0.005500 0.000000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      </body>
+      <body name="b_D2_upper_top_R" pos="0 0 0">
+        <joint name="j_vfold_D2_upper_top_R" type="hinge" axis="0 -1 0"/>
+        <geom name="g_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" pos="0.018000 0 0" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
+        <geom name="g_rtab_D2_upper_top_Rf" type="box" pos="0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D2_upper_top_0" type="box" pos="0.005500 0.000000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D2_upper_top_1" type="box" pos="0.000000 0.000000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      </body>
     </body>
-    <body name="asm_D2_upper_top_R" mocap="true" pos="0.018000 0.000000 0.036250">
-      <geom name="g_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
-    </body>
-    <body name="asm_C3_candle_drum_L" mocap="true" pos="0 0 0">
+    <body name="asm_C3_candle_drum_L" pos="0 0 0">
+      <joint name="jx_C3_candle_drum_L" type="slide" axis="1 0 0"/>
+      <joint name="jy_C3_candle_drum_L" type="slide" axis="0 1 0"/>
+      <joint name="jz_C3_candle_drum_L" type="slide" axis="0 0 1"/>
       <geom name="g_C3_candle_drum_L" type="mesh" mesh="mesh_C3_candle_drum_L" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C3_candle_drum_L" type="box" pos="-0.005500 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_C3_candle_drum_L" type="box" pos="-0.005500 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_C3_candle_drum_R" mocap="true" pos="0 0 0">
+    <body name="asm_C3_candle_drum_R" pos="0 0 0">
+      <joint name="jx_C3_candle_drum_R" type="slide" axis="1 0 0"/>
+      <joint name="jy_C3_candle_drum_R" type="slide" axis="0 1 0"/>
+      <joint name="jz_C3_candle_drum_R" type="slide" axis="0 0 1"/>
       <geom name="g_C3_candle_drum_R" type="mesh" mesh="mesh_C3_candle_drum_R" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C3_candle_drum_R" type="box" pos="0.005500 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_C3_candle_drum_R" type="box" pos="0.005500 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_F1_candle_flame" mocap="true" pos="0 0.000000 0">
-      <geom name="g_core_stem" type="box" pos="0 0 0.028300" size="0.000175 0.003800 0.028300" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
+    <body name="asm_F1_candle_flame" pos="0 0.000000 0">
+      <joint name="jy_F1_candle_flame" type="slide" axis="0 1 0"/>
+      <joint name="jz_F1_candle_flame" type="slide" axis="0 0 1"/>
+      <geom name="g_core_stem" type="box" pos="0 0 0.028300" size="0.000175 0.004200 0.028300" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
+      <geom name="g_f1_nt_0" type="box" pos="0 0.002300 0.019900" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+      <geom name="g_f1_nt_1" type="box" pos="0 0.002300 0.036250" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
       <geom name="g_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.056600" material="mat_F1_candle_flame" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_F1_candle_flame" type="box" pos="0 0 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <body name="b_foot_F1_candle_flame" pos="0 0 -0.001000">
+        <joint name="j_fold_F1_candle_flame_bot" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="g_foot_F1_candle_flame" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      </body>
     </body>
   </worldbody>
 </mujoco>

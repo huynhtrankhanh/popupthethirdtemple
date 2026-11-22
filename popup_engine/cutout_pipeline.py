@@ -266,15 +266,33 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
 
 
 def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, tab: dict, leftward: bool = False):
-    """Draw a horizontal-extending L-shaped locking tab on the left or right rim of a circular disc."""
+    """Draw a horizontal-extending locking tab or radial twist-lock ear on the left/right rim of a circular disc."""
     neck = float(tab["neck_width_mm"])
     foot = float(tab["foot_width_mm"])
-    is_flat = (tab.get("kind") == "flat_keyed_l_hook")
-    d_n = float(tab.get("notch_gap_mm", 1.0 if is_flat else 2.0))
+    tkind = tab.get("kind", "flat_keyed_l_hook")
     d_tot = float(tab["depth_mm"])
     sgn = -1.0 if leftward else +1.0
     y0 = y_center_mm - 0.5 * neck
     y1 = y_center_mm + 0.5 * neck
+    if tkind == "bayonet_twist_ear":
+        pts = [
+            (x_hinge_mm, y0),
+            (x_hinge_mm + sgn * d_tot, y0),
+            (x_hinge_mm + sgn * d_tot, y1),
+            (x_hinge_mm, y1),
+        ]
+        pts_px = [(_px(x), _px(y)) for x, y in pts]
+        draw.polygon(pts_px, fill=COL_TAB_FILL)
+        for i in range(len(pts_px) - 1):
+            draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
+        label = tab.get("label", tab["id"])
+        f = _load_font(4.0, bold=True)
+        bb = draw.textbbox((0, 0), label, font=f)
+        cx = x_hinge_mm + sgn * (0.50 * d_tot)
+        draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(y_center_mm) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
+        return
+    is_flat = (tkind == "flat_keyed_l_hook")
+    d_n = float(tab.get("notch_gap_mm", 1.0 if is_flat else 2.0))
     yf = y1 + foot
     pts = [
         (x_hinge_mm, y0),
@@ -361,11 +379,23 @@ def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
     for i in range(len(outer_px)):
         draw.line([outer_px[i], outer_px[(i + 1) % len(outer_px)]], fill=COL_CUT, width=3)
 
-    # Horizontal rim slots receiving circular disc outward tabs (ZERO text inside artwork!)
+    # Open-top L-shaped twist-lock chutes & horizontal rim channels receiving circular disc ears (ZERO text inside artwork!)
     for slt in band.get("slots", []):
         p0 = (sx0 + float(slt["p0_mm"][0]), sy0 + H - float(slt["p0_mm"][1]))
         p1 = (sx0 + float(slt["p1_mm"][0]), sy0 + H - float(slt["p1_mm"][1]))
         _draw_oriented_slot_mm(draw, p0, p1, float(slt["width_mm"]), COL_SLOT)
+        if slt.get("kind") == "open_top_bayonet_chute":
+            sc = float(slt["s_chute_mm"])
+            cw = float(slt["chute_width_mm"])
+            z_ch = float(slt["p0_mm"][1])
+            # Draw white cutout notch from top rim down to horizontal channel with crisp red cut outline!
+            x_c0, x_c1 = _px(sx0 + sc - 0.5 * cw), _px(sx0 + sc + 0.5 * cw)
+            y_c0, y_c1 = _px(sy0), _px(sy0 + H - z_ch + 0.5 * float(slt["width_mm"]))
+            draw.rectangle([x_c0, y_c0 - 2, x_c1, y_c1], fill=(255, 255, 255))
+            draw.line([(x_c0, y_c0), (x_c0, y_c1)], fill=COL_CUT, width=3)
+            draw.line([(x_c1, y_c0), (x_c1, y_c1)], fill=COL_CUT, width=3)
+            draw.line([(x_c0, y_c1), (x_c1, y_c1)], fill=COL_CUT, width=3)
+            _draw_outside_slot_label_mm(draw, (sx0 + sc, sy0), (sx0 + sc, sy0 - 3.2), f"\u2193{slt.get('label', 'D')}", COL_SLOT)
 
     has_top_tab = False
     for tab in band.get("tabs", []):

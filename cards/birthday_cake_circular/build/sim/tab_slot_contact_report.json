@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "card_id": "birthday_cake_circular",
-  "method": "MuJoCo 6-DOF rigid-body contact verification (7 tests, ZERO <connect> pins, ZERO bending-to-fit)",
+  "method": "MuJoCo 6-DOF rigid-body contact verification (8 tests, ZERO <connect> pins, ZERO bending-to-fit)",
   "all_passed": true,
   "single_joint_tests": {
     "test_a_pullout": {
@@ -67,7 +67,7 @@
           "passed": true
         },
         {
-          "sample_tab_id": "hook_D1_base_top_L",
+          "sample_tab_id": "hook_C2_upper_drum_L_bot",
           "kind": "flat_keyed_l_hook",
           "neck_mm": 4.0,
           "foot_mm": 4.0,
@@ -129,6 +129,34 @@
       "dz_down_mm": -0.325,
       "reaction_up_N": 3.48,
       "reaction_down_N": 3.52,
+      "passed": true
+    },
+    "test_h_whole_disc_twist_witness": {
+      "discs_verified": 2,
+      "results": [
+        {
+          "disc_code": "D1_base_top",
+          "twist_deg": 11.0,
+          "drop_contacts": 0,
+          "twist_contacts": 0,
+          "dz_up_mm": 0.325,
+          "dz_down_mm": -0.325,
+          "F_up_N": 0.484,
+          "F_down_N": 0.516,
+          "passed": true
+        },
+        {
+          "disc_code": "D2_upper_top",
+          "twist_deg": 16.6,
+          "drop_contacts": 0,
+          "twist_contacts": 0,
+          "dz_up_mm": 0.325,
+          "dz_down_mm": -0.325,
+          "F_up_N": 0.484,
+          "F_down_N": 0.516,
+          "passed": true
+        }
+      ],
       "passed": true
     }
   },

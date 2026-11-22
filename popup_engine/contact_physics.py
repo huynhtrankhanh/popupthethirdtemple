@@ -437,6 +437,125 @@ def _build_nobend_witness_replay_mjcf(xml_path: str, t: float, neck: float, foot
     return xml
 
 
+def _build_whole_disc_bayonet_twist_mjcf(
+    xml_path: str,
+    t: float,
+    R_cyl: float,
+    R_disc: float,
+    H_cyl: float,
+    seat_h: float,
+    ear_w: float,
+    ear_len: float,
+    twist_deg: float,
+    chan_h: float = 1.00,
+) -> str:
+    """TEST H: Whole-Assembly 6-DOF MuJoCo Verification of ENTIRE Rigid Circular Disc Dropping Inside CLOSED 360° Cylinder!
+
+    Builds the actual closed circular cylinder wall (36 tangent panels with the two open-top L-shaped bayonet
+    chutes cut into opposite walls at +-X) + the ENTIRE rigid circular disc with BOTH protruding radial ears!
+    ZERO bending, ZERO folding, ZERO <connect> pins!
+    """
+    chute_w = ear_w + 0.8
+    # Exact angular half-widths on cylinder of radius R_cyl (zero 5-deg quantization error!)
+    half_chute_deg = math.degrees(0.5 * chute_w / R_cyl)
+    half_ear_deg = math.degrees((0.5 * ear_w + 0.4) / R_cyl)
+    # Two opposite lock positions: 0 deg (+X) and 180 deg (-X).
+    # CCW twist from -twist_deg -> 0 deg: chutes sit at (-twist_deg) and (180 - twist_deg)!
+    wall_geoms = []
+    # Center cylinder wall at R_wall = R_cyl + 0.5*t so inner wall radius is EXACTLY R_cyl (0.50mm radial air gap to R_disc!)
+    R_wall = R_cyl + 0.5 * t
+    z_bot_h = seat_h - 0.5 * chan_h
+    z_top_0 = seat_h + 0.5 * chan_h
+    z_top_h = H_cyl - z_top_0
+
+    # Partition full 360 deg into exact cutout intervals so MuJoCo geometry matches true mm cutout boundaries!
+    c0_a = -twist_deg - half_chute_deg
+    c0_b = -twist_deg + half_chute_deg
+    r0_b = +half_ear_deg
+    c1_a = 180.0 - twist_deg - half_chute_deg
+    c1_b = 180.0 - twist_deg + half_chute_deg
+    r1_b = 180.0 + half_ear_deg
+    intervals = [
+        (c0_a, c0_b, "chute"),
+        (c0_b, r0_b, "channel"),
+        (r0_b, c1_a, "solid"),
+        (c1_a, c1_b, "chute"),
+        (c1_b, r1_b, "channel"),
+        (r1_b, 360.0 + c0_a, "solid"),
+    ]
+
+    seg_idx = 0
+    for a0, a1, kind in intervals:
+        span = a1 - a0
+        if span <= 1e-4:
+            continue
+        n_sub = max(2, int(math.ceil(span / 2.5)))
+        da = span / n_sub
+        seg_chord = 2.0 * R_cyl * math.sin(math.radians(0.5 * da))
+        for j in range(n_sub):
+            ang = a0 + (j + 0.5) * da
+            rad = math.radians(ang)
+            cx, cy = R_wall * math.cos(rad), R_wall * math.sin(rad)
+            k = seg_idx
+            seg_idx += 1
+            if kind == "chute":
+                # Open-top vertical entry chute: ONLY lower wall below z_bot_h exists!
+                wall_geoms.append(
+                    f'      <geom name="cw_{k}_lo" type="box" pos="{_mm(cx):.6f} {_mm(cy):.6f} {_mm(0.5*z_bot_h):.6f}" '
+                    f'euler="0 0 {ang:.3f}" size="{_mm(0.5*t):.6f} {_mm(0.5*seg_chord):.6f} {_mm(0.5*z_bot_h):.6f}" '
+                    f'rgba="0.72 0.88 0.84 1" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>'
+                )
+            elif kind == "channel":
+                # Horizontal bayonet channel: lower wall below z_bot_h AND overhanging solid roof above z_top_0!
+                wall_geoms.append(
+                    f'      <geom name="cw_{k}_lo" type="box" pos="{_mm(cx):.6f} {_mm(cy):.6f} {_mm(0.5*z_bot_h):.6f}" '
+                    f'euler="0 0 {ang:.3f}" size="{_mm(0.5*t):.6f} {_mm(0.5*seg_chord):.6f} {_mm(0.5*z_bot_h):.6f}" '
+                    f'rgba="0.72 0.88 0.84 1" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>'
+                )
+                wall_geoms.append(
+                    f'      <geom name="cw_{k}_hi" type="box" pos="{_mm(cx):.6f} {_mm(cy):.6f} {_mm(z_top_0 + 0.5*z_top_h):.6f}" '
+                    f'euler="0 0 {ang:.3f}" size="{_mm(0.5*t):.6f} {_mm(0.5*seg_chord):.6f} {_mm(0.5*z_top_h):.6f}" '
+                    f'rgba="0.34 0.18 0.14 1" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>'
+                )
+            else:
+                wall_geoms.append(
+                    f'      <geom name="cw_{k}" type="box" pos="{_mm(cx):.6f} {_mm(cy):.6f} {_mm(0.5*H_cyl):.6f}" '
+                    f'euler="0 0 {ang:.3f}" size="{_mm(0.5*t):.6f} {_mm(0.5*seg_chord):.6f} {_mm(0.5*H_cyl):.6f}" '
+                    f'rgba="0.76 0.90 0.86 1" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>'
+                )
+
+    xml = f"""<mujoco model="whole_disc_bayonet_twist_witness">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
+  <default><geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/></default>
+  <visual>
+    <global offwidth="1280" offheight="960" fovy="36"/>
+    <headlight ambient="0.40 0.38 0.36" diffuse="0.45 0.43 0.40" specular="0.12 0.12 0.12"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.08 0.08 0.12" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
+    <light pos="-0.08 -0.06 0.08" dir="0.5 0.4 -0.5" directional="true" diffuse="0.40 0.44 0.54" castshadow="false"/>
+    <body name="closed_cylinder" pos="0 0 0">
+{chr(10).join(wall_geoms)}
+    </body>
+    <body name="whole_disc_free" pos="0 0 {_mm(seat_h):.6f}">
+      <freejoint name="disc_twist_free"/>
+      <geom name="disc_body" type="cylinder" size="{_mm(R_disc):.6f} {_mm(0.5*t):.6f}" rgba="0.46 0.24 0.18 1"
+            mass="0.0014" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>
+      <geom name="ear_L" type="box" pos="{_mm(-(R_disc + 0.5*ear_len)):.6f} 0 0" size="{_mm(0.5*ear_len):.6f} {_mm(0.5*ear_w):.6f} {_mm(0.5*t):.6f}"
+            rgba="0.88 0.32 0.22 1" mass="0.0001" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="ear_R" type="box" pos="{_mm(+(R_disc + 0.5*ear_len)):.6f} 0 0" size="{_mm(0.5*ear_len):.6f} {_mm(0.5*ear_w):.6f} {_mm(0.5*t):.6f}"
+            rgba="0.88 0.32 0.22 1" mass="0.0001" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+    </body>
+  </worldbody>
+</mujoco>
+"""
+    with open(xml_path, "w") as f:
+        f.write(xml)
+    return xml
+
+
 def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) -> dict:
     """Execute the uniform 4-test 6-DOF MuJoCo contact-physics verification for any card."""
     paths.ensure_dirs()
@@ -736,7 +855,7 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
     for p in manifest["parts"]:
         for tab in p.get("tabs", []):
             mw = tab.get("mounting_witness")
-            if not mw or not mw.get("waypoints_local_mm"):
+            if not mw or not mw.get("waypoints_local_mm") or tab.get("kind") == "bayonet_twist_ear":
                 continue
             sl = slot_lookup.get((tab["target_part_id"], tab["target_slot_id"]), {})
             sw_mm = float(sl.get("width_mm", jp["slot_w"]))
@@ -874,6 +993,140 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
         print(f"  [TEST G: No-Bend Witness ({tkind} {neck_mm:.1f}/{foot_mm:.1f})] "
               f"drop_con={drop_max_con}, slide_pen={slide_max_pen:.3f}mm, lock_dz={dz_g:+.3f}mm @ 0.50N (F={max_fn_g:.2f}N) -> {'PASS' if ok_w else 'FAIL'}")
 
+    # --- TEST H (for deformable_cylinders_180): WHOLE-ASSEMBLY 6-DOF Rigid Disc-in-Closed-Cylinder Twist-Lock Witness ---
+    test_h_rep = None
+    test_h_pass = True
+    if manifest.get("kinematics", {}).get("mechanism_type") == "deformable_cylinders_180":
+        cyl_layers = sorted(manifest["kinematics"].get("cylinder_layers", []), key=lambda l: l["index"])
+        parts_by_id = {p["id"]: p for p in manifest["parts"]}
+        disc_results = []
+        disc_frames = []
+        for lay in cyl_layers:
+            dc = lay.get("disc_code")
+            if not dc or dc not in parts_by_id:
+                continue
+            dp = parts_by_id[dc]
+            tab_r = next((tb for tb in dp.get("tabs", []) if tb.get("kind") == "bayonet_twist_ear"), None)
+            if not tab_r or not tab_r.get("mounting_witness"):
+                test_h_pass = False
+                continue
+            mw_d = tab_r["mounting_witness"]
+            R_cyl = float(lay["radius_mm"])
+            R_disc = float(lay["disc_radius_mm"])
+            H_cyl = float(lay["height_mm"])
+            seat_h = float(lay.get("disc_seat_h_mm", H_cyl - 5.0))
+            ear_w = float(tab_r["neck_width_mm"])
+            ear_len = float(tab_r["depth_mm"])
+            twist_deg = float(mw_d["twist_lock_deg"])
+            h_xml = os.path.join(paths.sim_dir, f"whole_disc_twist_witness_{dc}.xml")
+            _build_whole_disc_bayonet_twist_mjcf(h_xml, t_pap, R_cyl, R_disc, H_cyl, seat_h, ear_w, ear_len, twist_deg)
+            mh = mujoco.MjModel.from_xml_path(h_xml)
+            dh = mujoco.MjData(mh)
+            hbid = mujoco.mj_name2id(mh, mujoco.mjtObj.mjOBJ_BODY, "whole_disc_free")
+            rh = mujoco.Renderer(mh, height=960, width=1280) if len(disc_results) == 0 else None
+            rh_vid = mujoco.Renderer(mh, height=540, width=720) if (render_video and len(disc_results) == 0) else None
+            dhdr = f"Whole-Disc Closed-Cylinder Witness ({dc}: Ø{2*R_disc:.0f}mm inside Ø{2*R_cyl:.0f}mm)"
+
+            def quat_z(deg: float):
+                r = math.radians(0.5 * deg)
+                return np.array([math.cos(r), 0.0, 0.0, math.sin(r)])
+
+            # Phase 1: Straight vertical drop of ENTIRE rigid disc + both ears inside closed cylinder at -twist_deg (0 contacts!)
+            drop_con_h, drop_pen_h = 0, 0.0
+            for s_i in range(25):
+                a = s_i / 24.0
+                z_cur = _mm(seat_h + 24.0 * (1.0 - a))
+                mujoco.mj_resetData(mh, dh)
+                dh.qpos[0:3] = np.array([0.0, 0.0, z_cur])
+                dh.qpos[3:7] = quat_z(-twist_deg)
+                mujoco.mj_forward(mh, dh)
+                drop_con_h = max(drop_con_h, int(dh.ncon))
+                for ci in range(dh.ncon):
+                    drop_pen_h = max(drop_pen_h, max(0.0, -float(dh.contact[ci].dist) * 1000.0))
+                if rh is not None and s_i == 12:
+                    disc_frames.append((f"1. Rigid Whole-Disc Drop (-{twist_deg:.1f}°) | ncon={dh.ncon}",
+                                        _render_cam(rh, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -35.0, -28.0)))
+                if rh_vid is not None:
+                    iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -35.0 + 0.3 * s_i, -28.0)
+                    witness_vid_frames.append(_hud_mount(iv, dhdr, f"WHOLE DISC DROP (-{twist_deg:.1f} deg, ZERO BENDING) | Contacts = {dh.ncon}"))
+
+            # Phase 2: Pure Z-axis twist from -twist_deg -> 0 deg into BOTH horizontal bayonet channels (0 contacts!)
+            twist_con_h, twist_pen_h = 0, 0.0
+            for s_i in range(25):
+                a = s_i / 24.0
+                ang_cur = -twist_deg * (1.0 - a)
+                mujoco.mj_resetData(mh, dh)
+                dh.qpos[0:3] = np.array([0.0, 0.0, _mm(seat_h)])
+                dh.qpos[3:7] = quat_z(ang_cur)
+                mujoco.mj_forward(mh, dh)
+                twist_con_h = max(twist_con_h, int(dh.ncon))
+                for ci in range(dh.ncon):
+                    twist_pen_h = max(twist_pen_h, max(0.0, -float(dh.contact[ci].dist) * 1000.0))
+                if rh is not None and s_i == 24:
+                    disc_frames.append((f"2. Rigid +{twist_deg:.1f}° Twist Lock | ncon={dh.ncon}",
+                                        _render_cam(rh, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -28.0, -24.0)))
+                if rh_vid is not None:
+                    iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -27.5, -28.0 + 0.2 * s_i)
+                    witness_vid_frames.append(_hud_mount(iv, dhdr, f"WHOLE DISC TWIST (+{a*twist_deg:.1f} deg CCW) | Contacts = {dh.ncon}"))
+
+            # Phase 3: Immediate +0.50 N pull-UP AND -0.50 N push-DOWN 6-DOF contact lock test from exact twisted state!
+            res_hd = {}
+            for tag, fz in [("up", +0.50), ("down", -0.50)]:
+                mujoco.mj_resetData(mh, dh)
+                dh.qpos[0:3] = np.array([0.0, 0.0, _mm(seat_h)])
+                dh.qpos[3:7] = quat_z(0.0)
+                mujoco.mj_forward(mh, dh)
+                z0_h = float(dh.xpos[hbid][2] * 1000.0)
+                fn_h = 0.0
+                for step in range(450):
+                    dh.xfrc_applied[hbid, :] = 0.0
+                    dh.xfrc_applied[hbid, 2] = min(1.0, step / 120.0) * fz
+                    mujoco.mj_step(mh, dh)
+                    if step >= 200:
+                        fn_h = max(fn_h, _total_contact_normal_force(mh, dh))
+                    if tag == "up" and rh_vid is not None and step % 22 == 0:
+                        iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -27.5 - 0.04 * step, -20.0)
+                        witness_vid_frames.append(_hud_mount(iv, dhdr, f"+0.50N PULL-UP LOCK TEST | dz={dh.xpos[hbid][2]*1000-z0_h:+.2f}mm, F={_total_contact_normal_force(mh, dh):.2f}N -> LOCKED!"))
+                dz_h = float(dh.xpos[hbid][2] * 1000.0) - z0_h
+                res_hd[tag] = (dz_h, fn_h, int(dh.ncon))
+                if tag == "up" and rh is not None:
+                    disc_frames.append((f"3. +0.50N Pull-Up Lock | dz={dz_h:+.2f}mm, F={fn_h:.2f}N",
+                                        _render_cam(rh, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -18.0, -18.0)))
+
+            dz_hu, fn_hu, nc_hu = res_hd["up"]
+            dz_hd, fn_hd, nc_hd = res_hd["down"]
+            ok_h = bool(
+                (drop_con_h == 0) and (drop_pen_h <= 0.01)
+                and (twist_con_h == 0) and (twist_pen_h <= 0.01)
+                and (abs(dz_hu) < 1.0) and (abs(dz_hd) < 1.0)
+                and (fn_hu >= 0.42) and (fn_hd >= 0.42) and (nc_hu >= 2) and (nc_hd >= 2)
+            )
+            test_h_pass = bool(test_h_pass and ok_h)
+            disc_results.append({
+                "disc_code": dc, "twist_deg": twist_deg,
+                "drop_contacts": drop_con_h, "twist_contacts": twist_con_h,
+                "dz_up_mm": round(dz_hu, 4), "dz_down_mm": round(dz_hd, 4),
+                "F_up_N": round(fn_hu, 3), "F_down_N": round(fn_hd, 3), "passed": ok_h,
+            })
+            print(f"  [TEST H: Whole-Disc Twist ({dc} inside C{lay['index']})] "
+                  f"drop_con={drop_con_h}, twist_con={twist_con_h}, dz=({dz_hu:+.3f},{dz_hd:+.3f})mm @ +-0.50N -> {'PASS' if ok_h else 'FAIL'}")
+
+        test_h_rep = {"discs_verified": len(disc_results), "results": disc_results, "passed": test_h_pass}
+        if len(disc_frames) == 3:
+            fw, fh = 840, 630
+            fig6 = Image.new("RGB", (fw * 3 + 32, fh + 112), (14, 18, 30))
+            d6 = ImageDraw.Draw(fig6)
+            d6.text((24, 18), f"[{cid}] TEST H: Whole-Disc Closed-Cylinder Rigid Drop & Twist Witness (ZERO Bending!)",
+                    fill=(242, 218, 152), font=f_h)
+            d6.text((24, 58), f"{'PASS' if test_h_pass else 'FAIL'} ({len(disc_results)} rigid circular discs dropped + twisted inside closed drums, locked @ +-0.50 N)",
+                    fill=((146, 232, 174) if test_h_pass else (246, 130, 124)), font=f_s)
+            for idx, (lbl, im) in enumerate(disc_frames):
+                x0 = 8 + idx * (fw + 8)
+                fig6.paste(Image.fromarray(im).resize((fw, fh), Image.Resampling.LANCZOS), (x0, 96))
+                d6.rectangle([x0, 96, x0 + fw, 130], fill=(16, 22, 38))
+                d6.text((x0 + 10, 102), lbl, fill=(154, 228, 176), font=f_s)
+            fig6.save(os.path.join(paths.renders_dir, "tab_slot_06_whole_disc_bayonet_twist_witness.png"))
+
     if render_video and witness_vid_frames:
         mw_vid_path = os.path.join(paths.renders_dir, "mounting_witness_animation.mp4")
         encode_av1_video(witness_vid_frames, mw_vid_path, fps=14, crf=28, preset=8)
@@ -886,8 +1139,8 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
         d5 = ImageDraw.Draw(fig5)
         d5.text((24, 18), f"[{cid}] TEST G: MuJoCo Rigid No-Bend No-Fold Mounting Witness Replay (ZERO Bending!)",
                 fill=(242, 218, 152), font=f_h)
-        d5.text((24, 58), f"PASS ({len(witness_results)} tab archetype(s) replayed directly from design_manifest.json mounting_witness -> 0 drop contacts, locked @ +0.50 N)",
-                fill=(146, 232, 174), font=f_s)
+        d5.text((24, 58), f"{'PASS' if test_g_pass else 'FAIL'} ({len(witness_results)} tab archetype(s) replayed directly from design_manifest.json mounting_witness -> locked @ +0.50 N)",
+                fill=((146, 232, 174) if test_g_pass else (246, 130, 124)), font=f_s)
         for idx, (lbl, im) in enumerate(witness_frames):
             x0 = 8 + idx * (fw + 8)
             fig5.paste(Image.fromarray(im).resize((fw, fh), Image.Resampling.LANCZOS), (x0, 96))
@@ -895,7 +1148,7 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
             d5.text((x0 + 10, 102), lbl, fill=(154, 228, 176), font=f_s)
         fig5.save(os.path.join(paths.renders_dir, "tab_slot_05_nobend_mounting_witness.png"))
 
-    all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass and test_e_pass and test_f_pass and test_g_pass)
+    all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass and test_e_pass and test_f_pass and test_g_pass and test_h_pass)
     single_tests = {
         "test_a_pullout": {"applied_force_N": 0.50, "vertical_displacement_mm": round(dz_mm, 4),
                            "active_contacts": max_ncon_a, "contact_reaction_N": round(max_fn_a, 4), "passed": test_a_pass},
@@ -916,7 +1169,9 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
         single_tests["test_e_unbacked_flat_keyed_lhook"] = test_e_rep
     if test_f_rep is not None:
         single_tests["test_f_notched_spine_core_vertical"] = test_f_rep
-    n_tests = 5 + int(test_e_rep is not None) + int(test_f_rep is not None)
+    if test_h_rep is not None:
+        single_tests["test_h_whole_disc_twist_witness"] = test_h_rep
+    n_tests = 5 + int(test_e_rep is not None) + int(test_f_rep is not None) + int(test_h_rep is not None)
     report = {
         "schema_version": "2.0",
         "card_id": cid,

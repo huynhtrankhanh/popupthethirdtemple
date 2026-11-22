@@ -233,13 +233,24 @@ def validate_manifest_dict(
                             f"{p['id']}.{tab['id']}: unbacked flat_keyed_l_hook notch_gap={ngap:.2f}mm "
                             f"outside snug range [{t_paper+0.25:.2f}, 1.25]mm!"
                         )
+                if depth < 5.0:
+                    f2.append(f"{p['id']}.{tab['id']}: tab depth {depth:.1f}mm < 5.0mm")
+            elif tkind == "bayonet_twist_ear":
+                if sl.get("kind") != "open_top_bayonet_chute":
+                    f2.append(f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: twist ear requires open_top_bayonet_chute on closed cylinder!")
+                chute_w = float(sl.get("chute_width_mm", 0.0))
+                roof_b = float(sl.get("roof_bridge_mm", 0.0))
+                if chute_w < neck + 0.5:
+                    f2.append(f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: chute width {chute_w:.2f}mm < ear+0.5mm ({neck+0.5:.2f}mm)!")
+                if roof_b < 4.0:
+                    f2.append(f"{p['id']}.{tab['id']}: bayonet channel roof bridge {roof_b:.2f}mm < 4.0mm!")
+                if depth < 3.0:
+                    f2.append(f"{p['id']}.{tab['id']}: radial twist ear length {depth:.2f}mm < 3.0mm!")
             else:
                 f2.append(
                     f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: tab kind '{tkind}' requires bending to fit "
-                    f"(strictly forbidden by engine Zero-Bend Assembly Policy; use drop-and-slide L-hook)!"
+                    f"(strictly forbidden by engine Zero-Bend Assembly Policy; use drop-and-slide L-hook or drop-and-twist bayonet ear)!"
                 )
-            if depth < 5.0:
-                f2.append(f"{p['id']}.{tab['id']}: tab depth {depth:.1f}mm < 5.0mm")
             # Explicit Zero-Bend Mounting Witness audit in interchange format (required for EVERY tab on ALL cards!)
             mw = tab.get("mounting_witness")
             if not mw:
@@ -254,8 +265,11 @@ def validate_manifest_dict(
                 if float(mw.get("thickness_clearance_mm", 0.0)) < 0.25:
                     f2.append(f"{p['id']}.{tab['id']}: mounting_witness thickness_clearance_mm < 0.25mm!")
                 wps = mw.get("waypoints_local_mm", [])
-                if [w.get("phase") for w in wps] != ["approach", "drop_in", "slide_lock"]:
-                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness missing [approach, drop_in, slide_lock] waypoints!")
+                expected_phases = ["approach", "drop_in", "twist_lock"] if tkind == "bayonet_twist_ear" else ["approach", "drop_in", "slide_lock"]
+                if [w.get("phase") for w in wps] != expected_phases:
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness phases {[w.get('phase') for w in wps]} != {expected_phases}!")
+                if tkind == "bayonet_twist_ear" and float(mw.get("radial_clearance_mm", 0.0)) < 0.35:
+                    f2.append(f"{p['id']}.{tab['id']}: whole-disc twist witness radial_clearance_mm < 0.35mm!")
                 if not mw.get("cross_block_key"):
                     f2.append(f"{p['id']}.{tab['id']}: mounting_witness missing physical cross_block_key!")
             matched_tabs += 1
@@ -337,8 +351,8 @@ def validate_manifest_dict(
                     sgn = -1.0 if tab.get("edge") == "left" else +1.0
                     xt = 0.5 * (float(tab["edge_p0_mm"][0]) + float(tab["edge_p1_mm"][0]))
                     yt = 0.5 * (float(tab["edge_p0_mm"][1]) + float(tab["edge_p1_mm"][1]))
-                    # Target horizontal slot on cylinder band in (s, z)
-                    s_mid = 0.5 * (float(sl["p0_mm"][0]) + float(sl["p1_mm"][0]))
+                    # Target horizontal slot / bayonet channel lock position on cylinder band in (s, z)
+                    s_mid = float(sl.get("s_lock_mm", 0.5 * (float(sl["p0_mm"][0]) + float(sl["p1_mm"][0]))))
                     z_mid = 0.5 * (float(sl["p0_mm"][1]) + float(sl["p1_mm"][1]))
                     dz_sl = abs(float(sl["p1_mm"][1]) - float(sl["p0_mm"][1]))
                     theta = (s_mid - ov) / R_c
@@ -707,6 +721,7 @@ def validate_manifest_dict(
         te = sj.get("test_e_unbacked_flat_keyed_lhook")
         tf = sj.get("test_f_notched_spine_core_vertical")
         tg = sj.get("test_g_nobend_mounting_witness")
+        th = sj.get("test_h_whole_disc_twist_witness")
         if not ta.get("passed", False):
             f11.append(f"TEST A (Pull-Out 0.50N) FAILED: dz={ta.get('vertical_displacement_mm')}mm")
         if not tb.get("passed", False):
@@ -723,10 +738,13 @@ def validate_manifest_dict(
                 f11.append(f"TEST E (Unbacked Flat Keyed L-Hook 0.50N) FAILED or missing: {te}")
             if not tf or not tf.get("passed", False):
                 f11.append(f"TEST F (Notched Spine Core +-3.50N) FAILED or missing: {tf}")
-            if te and tf:
+            if not th or not th.get("passed", False):
+                f11.append(f"TEST H (Whole-Disc Closed-Cylinder Twist-Lock Witness) FAILED or missing: {th}")
+            if te and tf and th:
                 extra_txt += (
                     f" Unbacked Flat Hook dz={te.get('pullout_disp_mm', 0):+.3f}mm @ 0.50N; "
-                    f"Notched Core dz=({tf.get('dz_up_mm', 0):+.3f},{tf.get('dz_down_mm', 0):+.3f})mm @ +-3.50N."
+                    f"Notched Core dz=({tf.get('dz_up_mm', 0):+.3f},{tf.get('dz_down_mm', 0):+.3f})mm @ +-3.50N; "
+                    f"Whole-Disc Twist Witness={th.get('discs_verified', 0)} disc(s) 0-contact drop+twist PASS."
                 )
         c11_detail = (
             f"6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz={ta.get('vertical_displacement_mm', 0):+.3f}mm @ 0.50N; "

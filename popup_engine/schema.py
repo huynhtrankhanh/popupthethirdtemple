@@ -580,6 +580,38 @@ def build_tab_mounting_witness(
     }
 
 
+def build_twist_lock_mounting_witness(
+    ear_width_mm: float,
+    chute_width_mm: float,
+    disc_radius_mm: float,
+    cyl_radius_mm: float,
+    twist_deg: float,
+    channel_h_mm: float,
+    paper_thick_mm: float,
+    cross_block_key: str,
+) -> dict:
+    """Emit a formal, whole-disc SE(3) MuJoCo-replayable zero-bend drop-and-twist witness into the interchange manifest."""
+    return {
+        "policy": "zero_bend_no_fold_drop_and_twist",
+        "requires_bending_to_fit": False,
+        "requires_tab_fold_during_insert": False,
+        "requires_post_insert_fold": False,
+        "radial_clearance_mm": round(cyl_radius_mm - disc_radius_mm, 3),
+        "drop_clearance_mm": round(chute_width_mm - ear_width_mm, 3),
+        "thickness_clearance_mm": round(channel_h_mm - paper_thick_mm, 3),
+        "twist_lock_deg": round(twist_deg, 2),
+        "cross_block_key": cross_block_key,
+        "waypoints_local_mm": [
+            {"phase": "approach", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 30.0, "dtheta_deg": round(-twist_deg, 2),
+             "note": "Align flat rigid circular disc + both radial ears over cylinder's open-top vertical chutes"},
+            {"phase": "drop_in", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0, "dtheta_deg": round(-twist_deg, 2),
+             "note": "Drop entire rigid circular disc straight down inside closed cylinder (0 contacts, 0 bending!)"},
+            {"phase": "twist_lock", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0, "dtheta_deg": 0.0,
+             "note": f"Twist rigid disc +{twist_deg:.1f} deg CCW into both horizontal rim channels (0 contacts!)"},
+        ],
+    }
+
+
 def build_slit_mounting_witness(slot_width_mm: float, paper_thick_mm: float, slide_depth_mm: float) -> dict:
     """Emit a formal zero-bend, zero-fold vertical slide witness for a half-slot or vertical slit-lock."""
     return {
@@ -700,31 +732,57 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             ),
         }
 
-    def make_disc_rim_tab(tab_id: str, label: str, x_edge_mm: float, y_mid_mm: float, edge: str,
-                          neck_mm: float, foot_mm: float, depth_mm: float,
-                          target_part_id: str, target_slot_id: str,
-                          notch_gap_mm: float = 1.0,
+    def make_open_top_chute_slot(slot_id: str, owner_part: str, label: str, s_lock_mm: float, z_mm: float,
+                                 side: str, ear_w_mm: float, twist_arc_mm: float, band_h_mm: float, tab_id: str) -> dict:
+        """Open-top L-shaped bayonet twist-lock channel on C_k(L/R): vertical entry chute + horizontal lock channel."""
+        chute_w = round(ear_w_mm + 0.8, 3)
+        # Viewed from OUTSIDE a cylinder, +s (left-to-right on printed front) is ALWAYS CCW on BOTH L and R bands!
+        # So a CCW twist (-twist_deg -> 0 deg) moves BOTH L and R disc ears in the +s direction (chute -> lock)!
+        s_chute = round(s_lock_mm - twist_arc_mm, 3)
+        s_min = min(s_lock_mm - 0.5 * ear_w_mm - 0.4, s_chute - 0.5 * chute_w)
+        s_max = max(s_lock_mm + 0.5 * ear_w_mm + 0.4, s_chute + 0.5 * chute_w)
+        return {
+            "id": slot_id,
+            "kind": "open_top_bayonet_chute",
+            "owner_slice_code": owner_part,
+            "owner_part_id": owner_part,
+            "label": label,
+            "p0_mm": [round(s_min, 3), round(z_mm, 3)],
+            "p1_mm": [round(s_max, 3), round(z_mm, 3)],
+            "s_lock_mm": round(s_lock_mm, 3),
+            "s_chute_mm": s_chute,
+            "chute_width_mm": chute_w,
+            "chute_z_top_mm": round(band_h_mm, 3),
+            "width_mm": 1.00,
+            "length_mm": round(s_max - s_min, 3),
+            "roof_bridge_mm": round(band_h_mm - z_mm - 0.50, 3),
+            "receives_tab_id": tab_id,
+        }
+
+    def make_disc_rim_ear(tab_id: str, label: str, x_edge_mm: float, y_mid_mm: float, edge: str,
+                          ear_w_mm: float, ear_len_mm: float, disc_r_mm: float, cyl_r_mm: float,
+                          twist_deg: float, target_part_id: str, target_slot_id: str,
                           cross_block_key: str = "F1_candle_flame") -> dict:
-        y0 = round(y_mid_mm - 0.5 * neck_mm, 3)
-        y1 = round(y_mid_mm + 0.5 * neck_mm, 3)
+        y0 = round(y_mid_mm - 0.5 * ear_w_mm, 3)
+        y1 = round(y_mid_mm + 0.5 * ear_w_mm, 3)
+        chute_w = round(ear_w_mm + 0.8, 3)
         return {
             "id": tab_id,
             "label": label,
-            "kind": "flat_keyed_l_hook",  # ZERO bending & ZERO tab fold: flat foot hooks snugly behind cylinder wall!
+            "kind": "bayonet_twist_ear",  # Whole-disc rigid drop-and-twist: 0 contacts, 0 bending, 0 folding!
             "edge": edge,  # "left" or "right"
             "edge_p0_mm": [round(x_edge_mm, 3), y0],
             "edge_p1_mm": [round(x_edge_mm, 3), y1],
-            "neck_width_mm": neck_mm,
-            "wing_width_mm": round(neck_mm + foot_mm, 3),
-            "foot_width_mm": foot_mm,
-            "depth_mm": depth_mm,
-            "notch_gap_mm": notch_gap_mm,
-            "slot_clearance_mm": jn.base_slot_clearance_mm,
+            "neck_width_mm": ear_w_mm,
+            "wing_width_mm": ear_w_mm,
+            "foot_width_mm": 0.0,
+            "depth_mm": ear_len_mm,
+            "notch_gap_mm": 1.0,
+            "slot_clearance_mm": 0.8,
             "target_part_id": target_part_id,
             "target_slot_id": target_slot_id,
-            "mounting_witness": build_tab_mounting_witness(
-                neck_mm, foot_mm, jn.base_slot_clearance_mm, jn.base_slot_w_mm,
-                env.paper_thickness_mm, "flat_keyed_l_hook", cross_block_key, notch_gap_mm,
+            "mounting_witness": build_twist_lock_mounting_witness(
+                ear_w_mm, chute_w, disc_r_mm, cyl_r_mm, twist_deg, 1.00, env.paper_thickness_mm, cross_block_key,
             ),
         }
 
@@ -769,13 +827,15 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                 bot_slot_id, band_id, f"C{lay.index}{side}", sgn * lay.radius_mm, parent_y,
                 lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
             ))
-            # Recessed circular disc D_k locks outward into horizontal rim slot on C_k(L/R) at exact midpoint s = 0.5*L, z = seat_h!
+            # Recessed circular disc D_k drops straight down inside closed C_k via open-top bayonet twist-lock chutes!
             if lay.disc_code:
                 rim_tab_id = f"hook_{lay.disc_code}_{side}"
                 rim_slot_id = f"slot_{lay.disc_code}_{side}"
-                band_slots[band_id].append(make_hslot(
+                twist_deg = round(math.degrees(5.2 / lay.radius_mm), 1)
+                twist_arc = round(lay.radius_mm * math.radians(twist_deg), 2)
+                band_slots[band_id].append(make_open_top_chute_slot(
                     rim_slot_id, lay.disc_code, f"D{lay.index}{side}", 0.5 * L_band, seat_h,
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, rim_tab_id,
+                    side, lay.band_hook_neck_mm, twist_arc, lay.height_mm, rim_tab_id,
                 ))
             if lay.stabilizer_x_mm > 0.0 and lay.disc_code:
                 stab_id = f"S{lay.index}_{side}"
@@ -948,16 +1008,17 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         if lay.disc_code:
             R_d = lay.disc_radius_mm
             cx, cy = lay.disc_center_mm
-            hd = lay.band_hook_depth_mm
+            ear_len = 3.5
+            twist_deg = round(math.degrees(5.2 / lay.radius_mm), 1)
             disc_tabs = [
-                make_disc_rim_tab(
+                make_disc_rim_ear(
                     f"hook_{lay.disc_code}_L", f"D{lay.index}L", -R_d, 0.0, "left",
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, hd,
+                    lay.band_hook_neck_mm, ear_len, R_d, lay.radius_mm, twist_deg,
                     f"{lay.code}_L", f"slot_{lay.disc_code}_L",
                 ),
-                make_disc_rim_tab(
+                make_disc_rim_ear(
                     f"hook_{lay.disc_code}_R", f"D{lay.index}R", +R_d, 0.0, "right",
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, hd,
+                    lay.band_hook_neck_mm, ear_len, R_d, lay.radius_mm, twist_deg,
                     f"{lay.code}_R", f"slot_{lay.disc_code}_R",
                 ),
             ]
@@ -972,7 +1033,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                 "sheet_num": lay.disc_sheet_num,
                 "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
                 "sheet_center_mm": [round(cx, 2), round(cy, 2)],
-                "sheet_bbox_mm": [round(cx - R_d - hd, 2), round(cy - R_d, 2), round(cx + R_d + hd, 2), round(cy + R_d, 2)],
+                "sheet_bbox_mm": [round(cx - R_d - ear_len, 2), round(cy - R_d, 2), round(cx + R_d + ear_len, 2), round(cy + R_d, 2)],
                 "outer_polygon_mm": _circle_polygon_mm(R_d, n_pts=36),
                 "interior_holes_mm": [],
                 "fold_lines": [{
