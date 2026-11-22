@@ -1,0 +1,87 @@
+{
+  "schema_version": "2.0",
+  "card_id": "birthday_cake_circular",
+  "design_name": "Circular-Base 2-Layer Birthday Cake & Pop-Up Candle \u2014 Zero-Bend 180\u00b0 5x5 Circular Sliceform",
+  "all_passed": true,
+  "passed_count": 11,
+  "total_checks": 11,
+  "checks": [
+    {
+      "check_id": "CHECK_01_ZERO_GLUE",
+      "title": "100% Glue-Free Tab-and-Slot Assembly",
+      "passed": true,
+      "details": "assembly_mode='tab_and_slot_only', total_tabs=4, total_slots=8, glue_joints=0",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_02_TAB_SLOT_COMPATIBILITY",
+      "title": "Locking Tab/Hook & Slot Mechanical Interlock",
+      "passed": true,
+      "details": "Verified 4/4 locking tabs/bayonet hooks against 8 precision slots (zero crease-straddling).",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_03_CUT_MANUFACTURABILITY",
+      "title": "Cut Manufacturability (No Impossible Cuts / Thin Struts)",
+      "passed": true,
+      "details": "All 12 parts are single connected polygons; min corner=82.7\u00b0 (>=30\u00b0), min web=N/A (no holes) (>=4.5mm).",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_04_FOLD_REALIZABILITY",
+      "title": "Fold Realizability (No Blind Creases / Air-Only Folds)",
+      "passed": true,
+      "details": "Verified 2 fold lines: all terminate cleanly on boundaries with solid bridge >= min_span.",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_05_RIGID_ISOMETRY",
+      "title": "Zero-Stretch Rigid Origami Isometry (0\u00b0\u2013180\u00b0)",
+      "passed": true,
+      "details": "45\u00b0 Diagonal-Spine Sliceform: |uL.v|=|uR.v|=1.7e-16, exact 90.00\u00b0 square open -> 0.00\u00b0 coplanar collapsed, min_page_dot=0.0000 (>=0).",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_06_ZERO_VIRTUAL_GEARS",
+      "title": "Zero Non-Physical Virtual Gears in MuJoCo Model",
+      "passed": true,
+      "details": "Audited MuJoCo <equality> block: ZERO artificial gear constraints on pop-up walls.",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_07_MONOTONIC_FOLDING",
+      "title": "Continuous Monotonic 0\u00b0\u2013180\u00b0 Folding (Zero Toggle)",
+      "passed": true,
+      "details": "Wall angle sweeps strictly monotonically 90.0\u00b0 -> 179.86\u00b0; MuJoCo max eq_err=0.0394mm.",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_08_COLLISION_FREE",
+      "title": "Collision-Free Slice Spacing, Connectivity & Half-Slot Bridges",
+      "passed": true,
+      "details": "5x5 Sliceform (21 half-slots, connected): min bay gap=16.0mm >> 0.35mm, min bridge=7.00mm, min end margin=5.00mm (>=4.5mm).",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_09_FOLDED_A4_ENVELOPE",
+      "title": "Folded Envelope Containment (0\u00b0 Closed)",
+      "passed": true,
+      "details": "Envelope: r <= 148.5mm, Y in [-105.0, 105.0]mm | MuJoCo: r_max=125.48mm (margin 23.02mm), Y=[-42.7, 68.8]mm (margin 36.21mm)",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_10_CUTOUT_SHEET_FIT",
+      "title": "Printable A4 Sheet Margin & Non-Overlap Check",
+      "passed": true,
+      "details": "Verified 10 cutout parts across 3 part sheets (>=5mm margin, >=2mm spacing).",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
+      "title": "MuJoCo 6-DOF Real Contact-Physics Verification",
+      "passed": true,
+      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.122mm @ 0.50N; Half-slot shear 87.1\u00b0->38.6\u00b0->84.1\u00b0; 2x2 contact fold 90.0\u00b0->38.1\u00b0->87.1\u00b0 (max_ncon=12).",
+      "failures": []
+    }
+  ]
+}

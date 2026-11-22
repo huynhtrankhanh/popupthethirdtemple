@@ -1,0 +1,117 @@
+{
+  "card_id": "birthday_cake_circular",
+  "mechanism": "180\u00b0 45-deg Diagonal-Spine 5x5 Zero-Bend Sliceform (21 Half-Slots + 4 Bayonet L-Hooks)",
+  "virtual_gears_used": 0,
+  "trajectory": [
+    {
+      "target_angle_deg": 180.0,
+      "simulated_angle_deg": 180.078,
+      "max_r_from_spine_mm": 84.719,
+      "min_y_mm": -22.116,
+      "max_y_mm": 68.928,
+      "min_lat_mm": -22.116,
+      "max_lat_mm": 68.928,
+      "max_z_mm": 84.713,
+      "max_constraint_err_mm": 0.0394
+    },
+    {
+      "target_angle_deg": 150.0,
+      "simulated_angle_deg": 150.074,
+      "max_r_from_spine_mm": 97.659,
+      "min_y_mm": -28.607,
+      "max_y_mm": 68.902,
+      "min_lat_mm": -28.607,
+      "max_lat_mm": 68.902,
+      "max_z_mm": 97.656,
+      "max_constraint_err_mm": 0.03758
+    },
+    {
+      "target_angle_deg": 120.0,
+      "simulated_angle_deg": 120.066,
+      "max_r_from_spine_mm": 105.981,
+      "min_y_mm": -33.706,
+      "max_y_mm": 68.882,
+      "min_lat_mm": -33.706,
+      "max_lat_mm": 68.882,
+      "max_z_mm": 105.979,
+      "max_constraint_err_mm": 0.03345
+    },
+    {
+      "target_angle_deg": 90.0,
+      "simulated_angle_deg": 90.054,
+      "max_r_from_spine_mm": 111.869,
+      "min_y_mm": -37.07,
+      "max_y_mm": 68.858,
+      "min_lat_mm": -37.07,
+      "max_lat_mm": 68.858,
+      "max_z_mm": 111.868,
+      "max_constraint_err_mm": 0.02727
+    },
+    {
+      "target_angle_deg": 60.0,
+      "simulated_angle_deg": 60.038,
+      "max_r_from_spine_mm": 116.309,
+      "min_y_mm": -40.21,
+      "max_y_mm": 68.833,
+      "min_lat_mm": -40.21,
+      "max_lat_mm": 68.833,
+      "max_z_mm": 116.308,
+      "max_constraint_err_mm": 0.01932
+    },
+    {
+      "target_angle_deg": 30.0,
+      "simulated_angle_deg": 30.02,
+      "max_r_from_spine_mm": 122.982,
+      "min_y_mm": -42.113,
+      "max_y_mm": 68.809,
+      "min_lat_mm": -42.113,
+      "max_lat_mm": 68.809,
+      "max_z_mm": 122.961,
+      "max_constraint_err_mm": 0.01006
+    },
+    {
+      "target_angle_deg": 10.0,
+      "simulated_angle_deg": 10.007,
+      "max_r_from_spine_mm": 125.203,
+      "min_y_mm": -42.627,
+      "max_y_mm": 68.794,
+      "min_lat_mm": -42.627,
+      "max_lat_mm": 68.794,
+      "max_z_mm": 125.202,
+      "max_constraint_err_mm": 0.00347
+    },
+    {
+      "target_angle_deg": 0.2,
+      "simulated_angle_deg": 0.2,
+      "max_r_from_spine_mm": 125.478,
+      "min_y_mm": -42.684,
+      "max_y_mm": 68.786,
+      "min_lat_mm": -42.684,
+      "max_lat_mm": 68.786,
+      "max_z_mm": 125.478,
+      "max_constraint_err_mm": 0.00019
+    }
+  ],
+  "folded_verification": {
+    "envelope_check_passed": true,
+    "envelope_limits_mm": {
+      "max_r_from_spine_mm": 148.5,
+      "min_y_mm": -105.0,
+      "max_y_mm": 105.0
+    },
+    "simulated_folded_extents_mm": {
+      "target_angle_deg": 0.2,
+      "simulated_angle_deg": 0.2,
+      "max_r_from_spine_mm": 125.478,
+      "min_y_mm": -42.684,
+      "max_y_mm": 68.786,
+      "min_lat_mm": -42.684,
+      "max_lat_mm": 68.786,
+      "max_z_mm": 125.478,
+      "max_constraint_err_mm": 0.00019
+    },
+    "r_margin_mm": 23.022,
+    "y_margin_mm": 36.214,
+    "lat_margin_mm": 36.214
+  }
+}

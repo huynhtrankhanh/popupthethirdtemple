@@ -21,9 +21,13 @@ A schema-driven, multi-card **180° Zero-Bend Orthogonal Sliceform Pop-Up Card E
     │   ├── artwork.py           # Jerusalem limestone, lapis-lazuli & gold elevation composer
     │   ├── assets/raw/          # Raw elevation artworks
     │   └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
-    └── birthday_cake/           # Abstraction Verification Card: 3×3 3-Tier Birthday Cake + 3D Pop-Up Candle
+    └── birthday_cake/           # Card #2: 3×3 Square-Base Birthday Cake + 3D Pop-Up Candle
         ├── card.py              # Declarative CardDefinition (6 slices, 8 half-slots, 3D crossed candle)
         ├── artwork.py           # Procedural 305-DPI bakery, candy-striped candle & glowing flame artwork
+        └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
+    └── birthday_cake_circular/  # Card #3: 5×5 Circular-Base 2-Layer Birthday Cake + 3D Pop-Up Candle
+        ├── card.py              # Sparse circular-chord CardDefinition (10 slices, 21 half-slots, Ø 95 & 66 mm)
+        ├── artwork.py           # Procedural 305-DPI patisserie mint-ganache/vanilla-berry cake & candle
         └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
 ```
 
@@ -52,9 +56,10 @@ Every card compiles via `export_interchange_manifest()` into `cards/<card_id>/bu
 
 All downstream pipelines (`render_pipeline.py`, `contact_physics.py`, `cutout_pipeline.py`, `validator.py`) consume **only** this interchange manifest + build assets — zero card-specific hardcoding exists inside `popup_engine/`.
 
-## Validated Cards (Both 11/11 PASS)
+## Validated Cards (All 3 Cards 11/11 PASS)
 
-| Card Plugin | Grid | Half-Slots | Base Hooks | Folded Margins (`r ≤ 148.5`, `Y ∈ ±105 mm`) | Print Kit | Realizability |
+| Card Plugin | Footprint & Grid | Half-Slots | Base Hooks | Folded Margins (`r ≤ 148.5`, `Y ∈ ±105 mm`) | Print Kit | Realizability |
 |---|---|---|---|---|---|---|
-| **`third_temple`** | `5 × 4` (9 slices) | 19 zero-bend | 4 Bayonet L-Hooks | `r_max = 140.01 mm` (`8.49 mm`), `Y = [-83.5, +75.0]` (`21.52 mm`) | 5 A4 sheets (`Third_Temple_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
-| **`birthday_cake`** | `3 × 3` (6 slices + 3D Candle) | 8 zero-bend | 4 Bayonet L-Hooks | `r_max = 122.66 mm` (`25.84 mm`), `Y = [-48.9, +73.8]` (`31.18 mm`) | 4 A4 sheets (`Birthday_Cake_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`third_temple`** | Rectangular `5 × 4` (9 slices) | 19 zero-bend | 4 Bayonet L-Hooks | `r_max = 140.01 mm` (`8.49 mm`), `Y = [-83.5, +75.0]` (`21.52 mm`) | 5 A4 sheets (`Third_Temple_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`birthday_cake`** | Square `3 × 3` (6 slices + 3D Candle) | 8 zero-bend | 4 Bayonet L-Hooks | `r_max = 122.66 mm` (`25.84 mm`), `Y = [-48.9, +73.8]` (`31.18 mm`) | 4 A4 sheets (`Birthday_Cake_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`birthday_cake_circular`** | **Circular `5 × 5`** (10 chord slices, 2 round layers + 3D Candle) | 21 zero-bend (sparse) | 4 Bayonet L-Hooks | `r_max = 125.48 mm` (`23.02 mm`), `Y = [-42.7, +68.8]` (`36.21 mm`) | 5 A4 sheets (`Circular_Birthday_Cake_A4_Print_Kit.pdf`) | **11/11 PASS** |

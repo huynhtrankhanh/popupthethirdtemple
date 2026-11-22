@@ -57,9 +57,9 @@
     },
     {
       "check_id": "CHECK_08_COLLISION_FREE",
-      "title": "Collision-Free Slice Spacing & Half-Slot Bridges",
+      "title": "Collision-Free Slice Spacing, Connectivity & Half-Slot Bridges",
       "passed": true,
-      "details": "3x3 Sliceform (8 half-slots): min bay gap=30.0mm >> 0.35mm, min solid bridge=6.00mm (>=4.5mm).",
+      "details": "3x3 Sliceform (8 half-slots, connected): min bay gap=30.0mm >> 0.35mm, min bridge=6.00mm, min end margin=5.50mm (>=4.5mm).",
       "failures": []
     },
     {
