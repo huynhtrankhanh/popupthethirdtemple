@@ -195,7 +195,7 @@ def get_card_definition() -> CardDefinition:
         banner_subtitle="\u201cI was glad when they said to me, \u2018Let us go to the house of the LORD!\u2019\u201d  \u2014  Psalm 122:1 (NRSVue)",
         cutout_subtitle="THE THIRD TEMPLE  \u00b7  Psalm 122:1 (NRSVue)  \u00b7  Zero-Bend 180\u00b0 5\u00d74 Sliceform",
         pdf_filename="Third_Temple_Popup_Card_A4_Print_Kit.pdf",
-        gif_filename="third_temple_popup_animation.gif",
+        video_filename="third_temple_popup_animation.mp4",
         hero_lookat_m=(-0.010, 0.014, 0.028),
         hero_distance_m=0.31,
         corner_distance_m=0.34,

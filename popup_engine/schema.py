@@ -235,7 +235,7 @@ class RenderProfile:
     banner_subtitle: str
     cutout_subtitle: str
     pdf_filename: str
-    gif_filename: str
+    video_filename: str
     hero_lookat_m: Tuple[float, float, float] = (-0.010, 0.014, 0.028)
     hero_distance_m: float = 0.31
     corner_distance_m: float = 0.34
@@ -634,7 +634,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
             "banner_subtitle": rp.banner_subtitle,
             "cutout_subtitle": rp.cutout_subtitle,
             "pdf_filename": rp.pdf_filename,
-            "gif_filename": rp.gif_filename,
+            "video_filename": rp.video_filename,
             "hero_lookat_m": list(rp.hero_lookat_m),
             "hero_distance_m": rp.hero_distance_m,
             "corner_distance_m": rp.corner_distance_m,

@@ -11,12 +11,12 @@ and verifies all 4 genuine rigid-body contact benchmarks in MuJoCo:
 import json
 import math
 import os
-import imageio
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from popup_engine.schema import CardPaths, load_interchange_manifest
+from popup_engine.video import encode_av1_video
 
 
 def _mm(v: float) -> float:
@@ -251,7 +251,7 @@ def _build_2x2_contact_sliceform_mjcf(xml_path: str, jp: dict) -> str:
     return xml
 
 
-def run_contact_physics_pipeline(paths: CardPaths, render_gif: bool = True) -> dict:
+def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) -> dict:
     """Execute the uniform 4-test 6-DOF MuJoCo contact-physics verification for any card."""
     paths.ensure_dirs()
     manifest = load_interchange_manifest(paths.manifest_path)
@@ -390,7 +390,7 @@ def run_contact_physics_pipeline(paths: CardPaths, render_gif: bool = True) -> d
 
     rd = mujoco.Renderer(model_d, height=540, width=720)
     rd_hi = mujoco.Renderer(model_d, height=960, width=1280)
-    gif_frames, panel_frames, samples = [], {}, []
+    vid_frames, panel_frames, samples = [], {}, []
     max_ncon, nan_flag = 0, False
 
     for step in range(total_steps):
@@ -413,8 +413,8 @@ def run_contact_physics_pipeline(paths: CardPaths, render_gif: bool = True) -> d
         Rv = data_d.xmat[v2_bid].reshape(3, 3)
         shear_deg = math.degrees(math.acos(max(-1.0, min(1.0, abs(float(np.dot(Ru[:, 0], Rv[:, 0])))))))
 
-        if render_gif and step % 90 == 0:
-            gif_frames.append(_render_cam(rd, data_d, [0.0, 0.008, 0.014], 0.120, -118.0, -28.0))
+        if render_video and step % 90 == 0:
+            vid_frames.append(_render_cam(rd, data_d, [0.0, 0.008, 0.014], 0.120, -118.0, -28.0))
         if step in (100, 900, 1800, n_close + 150, n_close + n_hold + 1400, total_steps - 20):
             panel_frames[step] = (card_deg, shear_deg, int(data_d.ncon),
                                   _render_cam(rd_hi, data_d, [0.0, 0.008, 0.014], 0.120, -118.0, -28.0))
@@ -447,9 +447,11 @@ def run_contact_physics_pipeline(paths: CardPaths, render_gif: bool = True) -> d
         d3.text((x0 + 10, y0 + 6), f"{names[idx]}  |  Card={cd:.0f}°  Grid={sd:.0f}°  ncon={ncon}", fill=(154, 228, 176), font=f_s)
     fig3.save(os.path.join(paths.renders_dir, "tab_slot_03_contact_driven_sliceform_lift.png"))
 
-    if render_gif and gif_frames:
-        gif_path = os.path.join(paths.renders_dir, "tab_slot_contact_physics.gif")
-        imageio.mimsave(gif_path, gif_frames, duration=0.07, loop=0)
+    if render_video and vid_frames:
+        vid_path = os.path.join(paths.renders_dir, "tab_slot_contact_physics.mp4")
+        encode_av1_video(vid_frames, vid_path, fps=14, crf=28, preset=8)
+        sz_kb = os.path.getsize(vid_path) / 1024.0
+        print(f"  [{cid}] Rendered contact physics AV1 MP4 ({len(vid_frames)} frames, {sz_kb:.1f} KB).")
 
     all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass)
     report = {

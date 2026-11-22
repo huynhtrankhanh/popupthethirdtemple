@@ -7,18 +7,18 @@ Produces identically structured physics verification & visual renders for ANY ca
   - `build/renders/3d_01..09.png`
   - `build/renders/3d_multi_perspective_gallery.png`
   - `build/renders/3d_folding_sequence_storyboard.png`
-  - `build/renders/<gif_filename>`
+  - `build/renders/<video_filename>` (AV1 MP4)
 """
 
 import json
 import math
 import os
-import imageio
 import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from popup_engine.schema import CardPaths, load_interchange_manifest, solve_sliceform_kinematics
+from popup_engine.video import encode_av1_video
 
 
 def _mm(v: float) -> float:
@@ -294,7 +294,7 @@ def _render_xray_folded_proof(model, data, manifest: dict, all_slices: list, out
     img.save(out_path)
 
 
-def run_render_pipeline(paths: CardPaths, render_gif: bool = True) -> dict:
+def run_render_pipeline(paths: CardPaths, render_video: bool = True) -> dict:
     """Execute the uniform zero-gear MuJoCo simulation + 360° studio render pipeline for any card."""
     manifest = load_interchange_manifest(paths.manifest_path)
     build_mjcf_from_manifest(manifest, paths)
@@ -424,8 +424,8 @@ def run_render_pipeline(paths: CardPaths, render_gif: bool = True) -> dict:
         sd.text((x0 + 12, y0 + 6), f"Card Opening Angle: {ang:.1f}\u00b0", fill=(154, 228, 176), font=fg_c)
     sb.save(os.path.join(paths.renders_dir, "3d_folding_sequence_storyboard.png"))
 
-    if render_gif:
-        gif_r = mujoco.Renderer(model, height=540, width=720)
+    if render_video:
+        vid_r = mujoco.Renderer(model, height=540, width=720)
         frames = []
         _set_exact_sliceform_state(model, data, u_parts, v_parts, 180.0)
         for _ in range(30):
@@ -433,13 +433,14 @@ def run_render_pipeline(paths: CardPaths, render_gif: bool = True) -> dict:
         for k in range(44):
             az = -135.0 + 360.0 * k / 44.0
             el = -22.0 - 6.0 * math.sin(2.0 * math.pi * k / 44.0)
-            frames.append(_render_view(gif_r, data, ctr, rp["corner_distance_m"] + 0.01, az, el))
+            frames.append(_render_view(vid_r, data, ctr, rp["corner_distance_m"] + 0.01, az, el))
         for ang in list(np.linspace(180.0, 0.5, 21)) + list(np.linspace(0.5, 180.0, 21)):
             _set_exact_sliceform_state(model, data, u_parts, v_parts, float(ang))
             for _ in range(15):
                 mujoco.mj_step(model, data)
-            frames.append(_render_view(gif_r, data, rp["fold_lookat_m"], rp["fold_distance_m"], -112.0, -24.0))
-        gif_path = os.path.join(paths.renders_dir, rp["gif_filename"])
-        imageio.mimsave(gif_path, frames, duration=0.09, loop=0)
-        print(f"  [{manifest['card_id']}] Rendered 9 stills + gallery + storyboard + GIF ({len(frames)} frames).")
+            frames.append(_render_view(vid_r, data, rp["fold_lookat_m"], rp["fold_distance_m"], -112.0, -24.0))
+        vid_path = os.path.join(paths.renders_dir, rp["video_filename"])
+        encode_av1_video(frames, vid_path, fps=12, crf=28, preset=8)
+        sz_kb = os.path.getsize(vid_path) / 1024.0
+        print(f"  [{manifest['card_id']}] Rendered 9 stills + gallery + storyboard + AV1 MP4 ({len(frames)} frames, {sz_kb:.1f} KB).")
     return report

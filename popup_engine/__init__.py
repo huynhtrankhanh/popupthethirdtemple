@@ -3,9 +3,10 @@
 Architecture:
   - `schema.py`          : Common Interchange Format (`popup_card.v2`) & sliceform math
   - `mesh_pipeline.py`   : Uniform color-bleed, corbel ear, & double-sided 3D OBJ mesh builder
-  - `render_pipeline.py` : Uniform zero-gear MuJoCo MJCF compiler, kinematics verifier & 360° studio renderer
-  - `contact_physics.py` : Uniform 6-DOF real contact-physics verifier (ZERO <connect> pins)
+  - `render_pipeline.py` : Uniform zero-gear MuJoCo MJCF compiler, kinematics verifier & 360° studio renderer (AV1)
+  - `contact_physics.py` : Uniform 6-DOF real contact-physics verifier (ZERO <connect> pins, AV1)
   - `cutout_pipeline.py` : Uniform 1:1 A4 printable cutout sheets & PDF generator (outside-margin labels)
+  - `video.py`           : Uniform AV1 MP4 encoder (`libsvtav1`)
   - `validator.py`       : Uniform 11-check physical realizability validator consuming the interchange manifest
 """
 

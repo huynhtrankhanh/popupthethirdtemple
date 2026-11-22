@@ -141,7 +141,7 @@ def get_card_definition() -> CardDefinition:
         banner_subtitle="\u201cMake a Wish! Wishing you joy, light, and sweet celebrations!\u201d  \u2014  ISO A4 Pop-Up Edition",
         cutout_subtitle="BIRTHDAY CAKE & POP-UP CANDLE  \u00b7  Zero-Bend 180\u00b0 3\u00d73 Sliceform  \u00b7  ISO A4",
         pdf_filename="Birthday_Cake_Popup_Card_A4_Print_Kit.pdf",
-        gif_filename="birthday_cake_popup_animation.gif",
+        video_filename="birthday_cake_popup_animation.mp4",
         hero_lookat_m=(0.0, 0.022, 0.036),
         hero_distance_m=0.30,
         corner_distance_m=0.33,

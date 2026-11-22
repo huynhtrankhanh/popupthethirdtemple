@@ -65,7 +65,7 @@ def main():
     ap.add_argument("command", choices=["list", "build", "manifest", "assets", "render", "contacts", "cutouts", "validate"])
     ap.add_argument("card_id", nargs="?", default=None, help="Card identifier under cards/ (or omit with --all)")
     ap.add_argument("--all", action="store_true", help="Run command across every card in cards/")
-    ap.add_argument("--no-gif", action="store_true", help="Skip animated GIF rendering for faster iteration")
+    ap.add_argument("--no-video", action="store_true", help="Skip AV1 video rendering for faster iteration")
     args = ap.parse_args()
 
     if args.command == "list":
@@ -93,10 +93,10 @@ def main():
             art_mod.build_card_assets(cdef, paths)
 
         if args.command in ("render", "build"):
-            run_render_pipeline(paths, render_gif=not args.no_gif)
+            run_render_pipeline(paths, render_video=not args.no_video)
 
         if args.command in ("contacts", "build"):
-            crep = run_contact_physics_pipeline(paths, render_gif=not args.no_gif)
+            crep = run_contact_physics_pipeline(paths, render_video=not args.no_video)
             if not crep["all_passed"]:
                 any_failed = True
 

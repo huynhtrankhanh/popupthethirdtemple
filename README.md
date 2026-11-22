@@ -10,9 +10,10 @@ A schema-driven, multi-card **180° Zero-Bend Orthogonal Sliceform Pop-Up Card E
 ├── popup_engine/                # 100% card-agnostic uniform engineering & rendering engine
 │   ├── schema.py                # Common Interchange Format (popup_card.v2) & sliceform kinematics
 │   ├── mesh_pipeline.py         # Color bleed, corbel buttresses, double-sided UV-mapped OBJ meshes
-│   ├── render_pipeline.py       # Zero-gear MuJoCo MJCF compiler, sweep verifier, 360° stills & GIF
+│   ├── render_pipeline.py       # Zero-gear MuJoCo MJCF compiler, sweep verifier, 360° stills & AV1 MP4
 │   ├── contact_physics.py       # Real 6-DOF MuJoCo contact tests (Bayonet L-Hook + Half-Slots, ZERO <connect>)
 │   ├── cutout_pipeline.py       # 1:1 A4 printable cutout sheets & PDF (zero text on visible structures)
+│   ├── video.py                 # Uniform AV1 MP4 encoder (libsvtav1, yuv420p, faststart)
 │   └── validator.py             # Uniform 11-check physical realizability validator
 └── cards/                       # Declarative card plugins sharing the identical engine
     ├── third_temple/            # Flagship 5×4 Sliceform: The Third Temple (Psalm 122:1 NRSVue)
