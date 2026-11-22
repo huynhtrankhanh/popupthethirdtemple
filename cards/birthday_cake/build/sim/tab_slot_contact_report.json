@@ -1,0 +1,100 @@
+{
+  "schema_version": "2.0",
+  "card_id": "birthday_cake",
+  "method": "MuJoCo 6-DOF rigid-body contact verification (Bayonet L-Hook + 1.00mm half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
+  "all_passed": true,
+  "single_joint_tests": {
+    "test_a_pullout": {
+      "applied_force_N": 0.5,
+      "vertical_displacement_mm": 0.122,
+      "active_contacts": 3,
+      "contact_reaction_N": 0.5754,
+      "passed": true
+    },
+    "test_b_shear": {
+      "directions": {
+        "shear_pos_X": {
+          "disp_mm": 0.396,
+          "z_lift_mm": 0.084,
+          "ncon": 4,
+          "passed": true
+        },
+        "shear_neg_X": {
+          "disp_mm": 0.397,
+          "z_lift_mm": 0.078,
+          "ncon": 5,
+          "passed": true
+        },
+        "shear_pos_Y": {
+          "disp_mm": 0.226,
+          "z_lift_mm": 0.084,
+          "ncon": 5,
+          "passed": true
+        },
+        "shear_neg_Y": {
+          "disp_mm": 0.251,
+          "z_lift_mm": 0.076,
+          "ncon": 1,
+          "passed": true
+        }
+      },
+      "passed": true
+    },
+    "test_c_halfslot_shear": {
+      "pull_apart_x_mm": 0.993,
+      "pull_apart_contacts": 2,
+      "open_angle_deg": 87.07,
+      "min_shear_deg": 38.57,
+      "reopen_angle_deg": 84.07,
+      "max_center_drift_mm": 0.06,
+      "passed": true
+    }
+  },
+  "contact_driven_sliceform_test": {
+    "start_shear_deg": 90.0,
+    "folded_shear_deg": 38.1,
+    "reopened_shear_deg": 87.1,
+    "slot_retention_err_mm": 0.405,
+    "max_active_contacts": 12,
+    "numerically_stable": true,
+    "samples": [
+      {
+        "step": 100,
+        "card_deg": 180.0,
+        "slice_shear_deg": 90.0,
+        "ncon": 0
+      },
+      {
+        "step": 900,
+        "card_deg": 160.4,
+        "slice_shear_deg": 85.2,
+        "ncon": 2
+      },
+      {
+        "step": 1800,
+        "card_deg": 93.9,
+        "slice_shear_deg": 61.3,
+        "ncon": 3
+      },
+      {
+        "step": 2550,
+        "card_deg": 52.6,
+        "slice_shear_deg": 38.1,
+        "ncon": 5
+      },
+      {
+        "step": 4100,
+        "card_deg": 92.0,
+        "slice_shear_deg": 62.0,
+        "ncon": 1
+      },
+      {
+        "step": 5580,
+        "card_deg": 173.1,
+        "slice_shear_deg": 87.1,
+        "ncon": 3
+      }
+    ],
+    "passed": true
+  }
+}

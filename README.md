@@ -1,33 +1,59 @@
-# The Third Temple — 180° Orthogonal Sliceform Pop-Up Card (ISO A4)
+# Pop-Up Card Engineering Platform (`popup_engine`)
 
-> *“I was glad when they said to me, ‘Let us go to the house of the LORD!’”* — **Psalm 122:1 (NRSVue)**
+A schema-driven, multi-card **180° Zero-Bend Orthogonal Sliceform Pop-Up Card Engineering Platform** featuring a **common interchange format (`popup_card.v2`)**, **uniform 11-check physical realizability verification**, **uniform MuJoCo zero-gear 360° simulation & 6-DOF contact physics**, and **uniform 1:1 printable A4 cutout PDF generation**.
 
-A **100% physically realizable, 100% glue-free (zero-bend slide-together corbel half-slots + drop-in bayonet L-hooks), true 360° volumetric 180° upright orthogonal Sliceform** architectural pop-up card of **The Third Temple**, verified by MuJoCo zero-gear full-card kinematics, real 6-DOF MuJoCo contact physics (`ZERO <connect>` pins), and an **11-check physical realizability validator**.
+## Architecture
 
-## Why the Zero-Bend Diagonal-Spine Sliceform Method?
-
-* **Zero-Bend Gravity-Drop Hand Assembly:** Only **9 flat, uncreased architectural slices** (`5` front-to-back `U`-slices + `4` perpendicular side colonnade `V`-slices). **ALL 19/19 `U × V` intersections** are pure slide-together `1.00 mm` half-slots using raised limestone corbel buttresses (`z ≥ 10.5–12.0 mm > 2×ext`) so **zero vertical tabs need bending or folding** (7 of the 9 slices have zero tabs and zero folds!). Anchor base cradle `U1` & `V1` first into Sheet 1 via just **4 zero-curl drop-in Bayonet L-Hooks** (all 7 cradle slots face upward `↓` with 100% unbroken bottom rails!), slide the 7 free zero-tab slices together in your hands (`12` interior half-slots), and **drop the 7-slice Temple grid straight down** onto `U1 + V1` (`7` downward `↑` corbel slots) to positively lock the entire structure!
-* **True 90.000° Square 3D Temple at 180°:** Mounted at `β = 45°` to the vertical book spine (`X = 0`), every `U`-slice and `V`-slice stays strictly rectangular (`u_L · v ≡ 0`, `u_R · v ≡ 0`), opens to **exact `90.000°` square architectural corners** standing **dead vertical (`90.000°`)** at `180°`, and shears smoothly to **100% coplanar flat** inside the `148.5 × 210.0 mm` ISO A5 folded envelope at `0°` (`r_max = 140.0 mm ≤ 148.5 mm`, `Y ∈ [-83.4, +75.0] mm`).
-* **Outer Cover Options:** Sheet 2 includes 4 glue-free corner pocket slits — or you may optionally glue/tape/staple the outer perimeter border of Sheet 1 to Sheet 2 while keeping the entire 3D pop-up Temple 100% glue-free.
-
-## Reproduce & Validate
-
-```bash
-.venv/bin/python card_spec.py
-.venv/bin/python prepare_assets.py
-MUJOCO_GL=osmesa .venv/bin/python simulate_mujoco.py
-MUJOCO_GL=osmesa .venv/bin/python simulate_tab_slot_contacts.py
-.venv/bin/python generate_cutouts.py
-.venv/bin/python validate_realizability.py design_manifest.json \
-    --mjcf third_temple_popup.xml \
-    --sim-report mujoco_verification_report.json \
-    --contact-report tab_slot_contact_report.json \
-    --out realizability_report.json
+```text
+.
+├── popup_cli.py                 # Unified multi-card CLI (list / build / render / contacts / cutouts / validate)
+├── popup_engine/                # 100% card-agnostic uniform engineering & rendering engine
+│   ├── schema.py                # Common Interchange Format (popup_card.v2) & sliceform kinematics
+│   ├── mesh_pipeline.py         # Color bleed, corbel buttresses, double-sided UV-mapped OBJ meshes
+│   ├── render_pipeline.py       # Zero-gear MuJoCo MJCF compiler, sweep verifier, 360° stills & GIF
+│   ├── contact_physics.py       # Real 6-DOF MuJoCo contact tests (Bayonet L-Hook + Half-Slots, ZERO <connect>)
+│   ├── cutout_pipeline.py       # 1:1 A4 printable cutout sheets & PDF (zero text on visible structures)
+│   └── validator.py             # Uniform 11-check physical realizability validator
+└── cards/                       # Declarative card plugins sharing the identical engine
+    ├── third_temple/            # Flagship 5×4 Sliceform: The Third Temple (Psalm 122:1 NRSVue)
+    │   ├── card.py              # Declarative CardDefinition (9 slices, 19 half-slots, 4 bayonet hooks)
+    │   ├── artwork.py           # Jerusalem limestone, lapis-lazuli & gold elevation composer
+    │   ├── assets/raw/          # Raw elevation artworks
+    │   └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
+    └── birthday_cake/           # Abstraction Verification Card: 3×3 3-Tier Birthday Cake + 3D Pop-Up Candle
+        ├── card.py              # Declarative CardDefinition (6 slices, 8 half-slots, 3D crossed candle)
+        ├── artwork.py           # Procedural 305-DPI bakery, candy-striped candle & glowing flame artwork
+        └── build/               # design_manifest.json, meshes/, sim/, renders/, cutouts/, realizability_report.json
 ```
 
-## Key Deliverables
+## Quick Start (Unified CLI)
 
-* **Physical Realizability Validator (11/11 PASS):** `validate_realizability.py`, `design_manifest.json`, `realizability_report.json`
-* **MuJoCo 6-DOF Real Contact-Physics Verification (ZERO `<connect>` Pins):** `simulate_tab_slot_contacts.py`, `tab_slot_joint_test.xml`, `sliceform_halfslot_contact_test.xml`, `sliceform_2x2_contact_lift.xml`, `tab_slot_contact_report.json`, `renders/tab_slot_01..03.png`, `renders/tab_slot_contact_physics.gif`
-* **MuJoCo 360° 9-Slice Full-Card Simulation & Renders:** `third_temple_popup.xml`, `mujoco_verification_report.json`, `renders/3d_01..09.png`, `renders/3d_multi_perspective_gallery.png`, `renders/3d_folding_sequence_storyboard.png`, `renders/third_temple_popup_animation.gif`
-* **1:1 Printable A4 Sliceform Cutout Kit:** `cutouts/Third_Temple_Popup_Card_A4_Print_Kit.pdf` (+ 5 PNG sheets & `cutouts/cutout_kit_overview.png`)
+```bash
+# Discover all card plugins
+.venv/bin/python popup_cli.py list
+
+# Build, simulate, contact-verify, generate 1:1 A4 print kits, and validate EVERY card (11/11 checks)
+MUJOCO_GL=osmesa .venv/bin/python popup_cli.py build --all
+
+# Or target a single card / stage
+MUJOCO_GL=osmesa .venv/bin/python popup_cli.py build third_temple
+MUJOCO_GL=osmesa .venv/bin/python popup_cli.py build birthday_cake
+.venv/bin/python popup_cli.py validate --all
+```
+
+## Common Interchange Format (`popup_card.v2`)
+
+Every card compiles via `export_interchange_manifest()` into `cards/<card_id>/build/design_manifest.json` containing:
+* **`envelope` & `joinery`**: ISO A4/A5 open & folded dimensions, cardstock thickness (`0.35 mm`), `1.00 mm` half-slot widths, and `5.0 mm` zero-curl Bayonet L-Hook lock tolerances.
+* **`kinematics`**: Diagonal-spine angle (`β = 45°`), slice coordinates, gravity-drop half-slot graph (`u_cut_dir`, `v_cut_dir`, solid bridge heights), and raised corbel ear page-clearance coordinates (`z_corbel > 2 × ext`).
+* **`parts`**: Exact 2D cut polygons, interior archway holes, fold lines, bayonet hooks, base slots, printable sheet layouts, and relative paths to processed textures and double-sided 3D OBJ meshes.
+* **`render_profile` & `sheets`**: Uniform camera presets, banners, sheet grouping, and assembly guide steps.
+
+All downstream pipelines (`render_pipeline.py`, `contact_physics.py`, `cutout_pipeline.py`, `validator.py`) consume **only** this interchange manifest + build assets — zero card-specific hardcoding exists inside `popup_engine/`.
+
+## Validated Cards (Both 11/11 PASS)
+
+| Card Plugin | Grid | Half-Slots | Base Hooks | Folded Margins (`r ≤ 148.5`, `Y ∈ ±105 mm`) | Print Kit | Realizability |
+|---|---|---|---|---|---|---|
+| **`third_temple`** | `5 × 4` (9 slices) | 19 zero-bend | 4 Bayonet L-Hooks | `r_max = 140.01 mm` (`8.49 mm`), `Y = [-83.5, +75.0]` (`21.52 mm`) | 5 A4 sheets (`Third_Temple_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`birthday_cake`** | `3 × 3` (6 slices + 3D Candle) | 8 zero-bend | 4 Bayonet L-Hooks | `r_max = 122.66 mm` (`25.84 mm`), `Y = [-48.9, +73.8]` (`31.18 mm`) | 4 A4 sheets (`Birthday_Cake_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
