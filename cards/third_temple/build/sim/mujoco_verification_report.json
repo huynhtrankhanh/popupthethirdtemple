@@ -6,10 +6,10 @@
     {
       "target_angle_deg": 180.0,
       "simulated_angle_deg": 180.077,
-      "max_r_from_spine_mm": 90.135,
-      "min_y_mm": -48.124,
+      "max_r_from_spine_mm": 90.196,
+      "min_y_mm": -47.77,
       "max_y_mm": 75.177,
-      "min_lat_mm": -48.124,
+      "min_lat_mm": -47.77,
       "max_lat_mm": 75.177,
       "max_z_mm": 73.984,
       "max_constraint_err_mm": 0.03944
@@ -17,32 +17,32 @@
     {
       "target_angle_deg": 150.0,
       "simulated_angle_deg": 150.073,
-      "max_r_from_spine_mm": 98.405,
-      "min_y_mm": -60.657,
+      "max_r_from_spine_mm": 98.48,
+      "min_y_mm": -60.304,
       "max_y_mm": 75.152,
-      "min_lat_mm": -60.657,
+      "min_lat_mm": -60.304,
       "max_lat_mm": 75.152,
-      "max_z_mm": 84.947,
+      "max_z_mm": 84.975,
       "max_constraint_err_mm": 0.03761
     },
     {
       "target_angle_deg": 120.0,
       "simulated_angle_deg": 120.065,
       "max_r_from_spine_mm": 103.583,
-      "min_y_mm": -70.514,
+      "min_y_mm": -70.161,
       "max_y_mm": 75.132,
-      "min_lat_mm": -70.514,
+      "min_lat_mm": -70.161,
       "max_lat_mm": 75.132,
-      "max_z_mm": 91.917,
+      "max_z_mm": 91.97,
       "max_constraint_err_mm": 0.03349
     },
     {
       "target_angle_deg": 90.0,
       "simulated_angle_deg": 90.053,
       "max_r_from_spine_mm": 109.291,
-      "min_y_mm": -77.027,
+      "min_y_mm": -76.674,
       "max_y_mm": 75.108,
-      "min_lat_mm": -77.027,
+      "min_lat_mm": -76.674,
       "max_lat_mm": 75.108,
       "max_z_mm": 106.763,
       "max_constraint_err_mm": 0.02731
@@ -51,9 +51,9 @@
       "target_angle_deg": 60.0,
       "simulated_angle_deg": 60.038,
       "max_r_from_spine_mm": 125.28,
-      "min_y_mm": -80.886,
+      "min_y_mm": -80.533,
       "max_y_mm": 75.083,
-      "min_lat_mm": -80.886,
+      "min_lat_mm": -80.533,
       "max_lat_mm": 75.083,
       "max_z_mm": 124.716,
       "max_constraint_err_mm": 0.01935
@@ -62,9 +62,9 @@
       "target_angle_deg": 30.0,
       "simulated_angle_deg": 30.02,
       "max_r_from_spine_mm": 136.258,
-      "min_y_mm": -82.877,
+      "min_y_mm": -82.523,
       "max_y_mm": 75.06,
-      "min_lat_mm": -82.877,
+      "min_lat_mm": -82.523,
       "max_lat_mm": 75.06,
       "max_z_mm": 136.123,
       "max_constraint_err_mm": 0.01008
@@ -73,9 +73,9 @@
       "target_angle_deg": 10.0,
       "simulated_angle_deg": 10.007,
       "max_r_from_spine_mm": 139.592,
-      "min_y_mm": -83.415,
+      "min_y_mm": -83.061,
       "max_y_mm": 75.044,
-      "min_lat_mm": -83.415,
+      "min_lat_mm": -83.061,
       "max_lat_mm": 75.044,
       "max_z_mm": 139.578,
       "max_constraint_err_mm": 0.00347
@@ -84,9 +84,9 @@
       "target_angle_deg": 0.2,
       "simulated_angle_deg": 0.2,
       "max_r_from_spine_mm": 140.007,
-      "min_y_mm": -83.475,
+      "min_y_mm": -83.121,
       "max_y_mm": 75.037,
-      "min_lat_mm": -83.475,
+      "min_lat_mm": -83.121,
       "max_lat_mm": 75.037,
       "max_z_mm": 140.007,
       "max_constraint_err_mm": 0.00019
@@ -103,15 +103,15 @@
       "target_angle_deg": 0.2,
       "simulated_angle_deg": 0.2,
       "max_r_from_spine_mm": 140.007,
-      "min_y_mm": -83.475,
+      "min_y_mm": -83.121,
       "max_y_mm": 75.037,
-      "min_lat_mm": -83.475,
+      "min_lat_mm": -83.121,
       "max_lat_mm": 75.037,
       "max_z_mm": 140.007,
       "max_constraint_err_mm": 0.00019
     },
     "r_margin_mm": 8.493,
-    "y_margin_mm": 21.525,
-    "lat_margin_mm": 21.525
+    "y_margin_mm": 21.879,
+    "lat_margin_mm": 21.879
   }
 }

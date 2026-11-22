@@ -62,11 +62,11 @@
           <geom name="geom_U1_cake_back" type="mesh" mesh="mesh_U1_cake_back" material="mat_U1_cake_back" contype="0" conaffinity="0" mass="0.00314" />
           <body name="body_V2_cake_candle_cross" pos="0.038000 0 0" euler="0 0 -90">
             <joint name="j_V2_cake_candle_cross" type="hinge" axis="0 0 1" range="-100 100" damping="0.005" />
-            <geom name="geom_V2_cake_candle_cross" type="mesh" mesh="mesh_V2_cake_candle_cross" material="mat_V2_cake_candle_cross" contype="0" conaffinity="0" mass="0.00377" />
+            <geom name="geom_V2_cake_candle_cross" type="mesh" mesh="mesh_V2_cake_candle_cross" material="mat_V2_cake_candle_cross" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.00377" />
           </body>
           <body name="body_V3_cake_right" pos="0.068000 0 0" euler="0 0 -90">
             <joint name="j_V3_cake_right" type="hinge" axis="0 0 1" range="-100 100" damping="0.005" />
-            <geom name="geom_V3_cake_right" type="mesh" mesh="mesh_V3_cake_right" material="mat_V3_cake_right" contype="0" conaffinity="0" mass="0.00283" />
+            <geom name="geom_V3_cake_right" type="mesh" mesh="mesh_V3_cake_right" material="mat_V3_cake_right" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.00283" />
           </body>
         </body>
       </body>
@@ -81,11 +81,11 @@
           <geom name="geom_V1_cake_left" type="mesh" mesh="mesh_V1_cake_left" material="mat_V1_cake_left" contype="0" conaffinity="0" mass="0.00314" />
           <body name="body_U2_cake_candle_main" pos="0.038000 0 0" euler="0 0 90">
             <joint name="j_U2_cake_candle_main" type="hinge" axis="0 0 1" range="-100 100" damping="0.005" />
-            <geom name="geom_U2_cake_candle_main" type="mesh" mesh="mesh_U2_cake_candle_main" material="mat_U2_cake_candle_main" contype="0" conaffinity="0" mass="0.00377" />
+            <geom name="geom_U2_cake_candle_main" type="mesh" mesh="mesh_U2_cake_candle_main" material="mat_U2_cake_candle_main" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.00377" />
           </body>
           <body name="body_U3_cake_front" pos="0.068000 0 0" euler="0 0 90">
             <joint name="j_U3_cake_front" type="hinge" axis="0 0 1" range="-100 100" damping="0.005" />
-            <geom name="geom_U3_cake_front" type="mesh" mesh="mesh_U3_cake_front" material="mat_U3_cake_front" contype="0" conaffinity="0" mass="0.00283" />
+            <geom name="geom_U3_cake_front" type="mesh" mesh="mesh_U3_cake_front" material="mat_U3_cake_front" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.00283" />
           </body>
         </body>
       </body>

@@ -1,0 +1,312 @@
+<mujoco model="third_temple_full_card_assembly_witness">
+  <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
+  <visual>
+    <global offwidth="960" offheight="720" fovy="38"/>
+    <headlight ambient="0.42 0.40 0.38" diffuse="0.40 0.38 0.34" specular="0.10 0.10 0.10"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.25 0.25 0.40" dir="-0.5 -0.5 -0.75" directional="true" diffuse="0.72 0.68 0.60" castshadow="true"/>
+    <body name="part_sheet1_base_spread" pos="0 -0.048000 0" euler="0 0 135">
+      <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
+      <geom name="s1_box_0" type="box" pos="-0.022738 -0.099950 0" size="0.022262 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_1" type="box" pos="-0.022738 -0.058000 0" size="0.022262 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_2" type="box" pos="-0.022738 -0.040250 0" size="0.022262 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_3" type="box" pos="-0.022738 -0.022500 0" size="0.022262 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_4" type="box" pos="-0.022738 -0.008038 0" size="0.022262 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_5" type="box" pos="-0.022738 -0.000000 0" size="0.022262 0.000475 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_6" type="box" pos="-0.022738 0.022738 0" size="0.022262 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_7" type="box" pos="-0.000000 -0.099950 0" size="0.000475 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_8" type="box" pos="-0.000000 -0.040250 0" size="0.000475 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_9" type="box" pos="-0.000000 -0.008038 0" size="0.000475 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_10" type="box" pos="-0.000000 -0.000000 0" size="0.000475 0.000475 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_11" type="box" pos="-0.000000 0.022738 0" size="0.000475 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_12" type="box" pos="0.004537 -0.099950 0" size="0.004062 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_13" type="box" pos="0.004537 -0.058000 0" size="0.004062 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_14" type="box" pos="0.004537 -0.040250 0" size="0.004062 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_15" type="box" pos="0.004537 -0.022500 0" size="0.004062 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_16" type="box" pos="0.004537 -0.008038 0" size="0.004062 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_17" type="box" pos="0.004537 -0.000000 0" size="0.004062 0.000475 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_18" type="box" pos="0.004537 0.022738 0" size="0.004062 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_19" type="box" pos="0.016500 -0.099950 0" size="0.007900 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_20" type="box" pos="0.016500 -0.058000 0" size="0.007900 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_21" type="box" pos="0.016500 -0.040250 0" size="0.007900 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_22" type="box" pos="0.016500 -0.022500 0" size="0.007900 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_23" type="box" pos="0.016500 -0.008038 0" size="0.007900 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_24" type="box" pos="0.016500 0.022738 0" size="0.007900 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_25" type="box" pos="0.046500 -0.099950 0" size="0.022101 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_26" type="box" pos="0.046500 -0.058000 0" size="0.022101 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_27" type="box" pos="0.046500 -0.040250 0" size="0.022101 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_28" type="box" pos="0.046500 -0.022500 0" size="0.022101 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_29" type="box" pos="0.046500 -0.008038 0" size="0.022101 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_30" type="box" pos="0.046500 -0.000000 0" size="0.022101 0.000475 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_31" type="box" pos="0.046500 0.022738 0" size="0.022101 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_32" type="box" pos="0.076500 -0.099950 0" size="0.007900 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_33" type="box" pos="0.076500 -0.058000 0" size="0.007900 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_34" type="box" pos="0.076500 -0.040250 0" size="0.007900 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_35" type="box" pos="0.076500 -0.022500 0" size="0.007900 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_36" type="box" pos="0.076500 -0.008038 0" size="0.007900 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_37" type="box" pos="0.076500 0.022738 0" size="0.007900 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_38" type="box" pos="0.109700 -0.099950 0" size="0.025300 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_39" type="box" pos="0.109700 -0.058000 0" size="0.025300 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_40" type="box" pos="0.109700 -0.040250 0" size="0.025300 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_41" type="box" pos="0.109700 -0.022500 0" size="0.025300 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_42" type="box" pos="0.109700 -0.008038 0" size="0.025300 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_43" type="box" pos="0.109700 -0.000000 0" size="0.025300 0.000475 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      <geom name="s1_box_44" type="box" pos="0.109700 0.022738 0" size="0.025300 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_sheet2_outer_cover" pos="0 0 0">
+      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
+      <body name="s2_L" pos="0 0 0">
+        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="s2_cover_L" type="box" pos="-0.074275 0 0" size="0.074225 0.105000 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+      </body>
+      <body name="s2_R" pos="0 0 0">
+        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
+        <geom name="s2_cover_R" type="box" pos="0.074275 0 0" size="0.074225 0.105000 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
+    <body name="part_U1_sanctuary" pos="0.000000 -0.048000 0.000175" euler="0 0 135">
+      <joint name="jx_U1_sanctuary" type="slide" axis="1 0 0"/>
+      <joint name="jy_U1_sanctuary" type="slide" axis="0 1 0"/>
+      <joint name="jz_U1_sanctuary" type="slide" axis="0 0 1"/>
+      <geom name="U1_sanctuary_w_0" type="box" pos="0.005000 0 0.025000" size="0.004500 0.000175 0.025000" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_1" type="box" pos="0.020500 0 0.022500" size="0.011000 0.000175 0.022500" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_2" type="box" pos="0.034463 0 0.022500" size="0.002962 0.000175 0.022500" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_3" type="box" pos="0.038000 0 0.019975" size="0.000575 0.000175 0.019975" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_4" type="box" pos="0.045288 0 0.037000" size="0.006712 0.000175 0.037000" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_5" type="box" pos="0.058713 0 0.037000" size="0.006712 0.000175 0.037000" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_6" type="box" pos="0.066000 0 0.019975" size="0.000575 0.000175 0.019975" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_7" type="box" pos="0.069537 0 0.037000" size="0.002962 0.000175 0.037000" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_8" type="box" pos="0.083500 0 0.022500" size="0.011000 0.000175 0.022500" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_9" type="box" pos="0.094963 0 0.022500" size="0.000462 0.000175 0.022500" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_10" type="box" pos="0.096000 0 0.014975" size="0.000575 0.000175 0.014975" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="U1_sanctuary_w_11" type="box" pos="0.100287 0 0.025000" size="0.003712 0.000175 0.025000" rgba="0.86 0.70 0.36 1" contype="1" conaffinity="1"/>
+      <geom name="neck_hook_U1_1" type="box" pos="0.019000 0 -0.000425" size="0.005000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <geom name="neck_hook_U1_2" type="box" pos="0.079000 0 -0.000425" size="0.005000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="bf_hook_U1_1" pos="0.019000 0 -0.001000">
+        <joint name="jfold_fold_hook_U1_1" type="hinge" axis="1 0 0" range="-100 100"/>
+        <geom name="foot_hook_U1_1" type="box" pos="0.002500 0 -0.002825" size="0.007500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+      <body name="bf_hook_U1_2" pos="0.079000 0 -0.001000">
+        <joint name="jfold_fold_hook_U1_2" type="hinge" axis="1 0 0" range="-100 100"/>
+        <geom name="foot_hook_U1_2" type="box" pos="0.002500 0 -0.002825" size="0.007500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
+    <body name="part_U2_porch" pos="0.012728 -0.035272 0.000175" euler="0 0 135">
+      <joint name="jx_U2_porch" type="slide" axis="1 0 0"/>
+      <joint name="jy_U2_porch" type="slide" axis="0 1 0"/>
+      <joint name="jz_U2_porch" type="slide" axis="0 0 1"/>
+      <geom name="U2_porch_w_0" type="box" pos="-0.003038 0 0.028600" size="0.002462 0.000175 0.016600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_1" type="box" pos="-0.000287 0 0.036625" size="0.000287 0.000175 0.008575" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_2" type="box" pos="0.000287 0 0.036625" size="0.000287 0.000175 0.008575" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_3" type="box" pos="0.016538 0 0.022600" size="0.015963 0.000175 0.022600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_4" type="box" pos="0.034963 0 0.022600" size="0.002462 0.000175 0.022600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_5" type="box" pos="0.038000 0 0.011975" size="0.000575 0.000175 0.011975" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_6" type="box" pos="0.045288 0 0.026040" size="0.006712 0.000175 0.026040" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_7" type="box" pos="0.058713 0 0.026040" size="0.006712 0.000175 0.026040" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_8" type="box" pos="0.066000 0 0.011975" size="0.000575 0.000175 0.011975" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_9" type="box" pos="0.069037 0 0.024700" size="0.002462 0.000175 0.024700" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_10" type="box" pos="0.083463 0 0.022600" size="0.011962 0.000175 0.022600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_11" type="box" pos="0.096000 0 0.010975" size="0.000575 0.000175 0.010975" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U2_porch_w_12" type="box" pos="0.100287 0 0.022600" size="0.003712 0.000175 0.022600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_U3_altar" pos="0.025456 -0.022544 0.000175" euler="0 0 135">
+      <joint name="jx_U3_altar" type="slide" axis="1 0 0"/>
+      <joint name="jy_U3_altar" type="slide" axis="0 1 0"/>
+      <joint name="jz_U3_altar" type="slide" axis="0 0 1"/>
+      <geom name="U3_altar_w_0" type="box" pos="-0.003038 0 0.021000" size="0.002462 0.000175 0.009000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_1" type="box" pos="-0.000287 0 0.025525" size="0.000287 0.000175 0.004475" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_2" type="box" pos="0.000287 0 0.025525" size="0.000287 0.000175 0.004475" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_3" type="box" pos="0.001687 0 0.015000" size="0.001112 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_4" type="box" pos="0.003650 0 0.015000" size="0.000850 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_5" type="box" pos="0.006150 0 0.017250" size="0.001650 0.000175 0.017250" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_6" type="box" pos="0.009500 0 0.019000" size="0.001700 0.000175 0.019000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_7" type="box" pos="0.013000 0 0.019000" size="0.001800 0.000175 0.019000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_8" type="box" pos="0.016400 0 0.017250" size="0.001600 0.000175 0.017250" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_9" type="box" pos="0.018900 0 0.015000" size="0.000900 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_10" type="box" pos="0.020800 0 0.015000" size="0.001000 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_11" type="box" pos="0.029612 0 0.011500" size="0.007812 0.000175 0.011500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_12" type="box" pos="0.038000 0 0.005725" size="0.000575 0.000175 0.005725" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_13" type="box" pos="0.038788 0 0.011500" size="0.000212 0.000175 0.011500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_14" type="box" pos="0.041250 0 0.011500" size="0.002250 0.000175 0.011500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_15" type="box" pos="0.044850 0 0.017500" size="0.001350 0.000175 0.017500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_16" type="box" pos="0.047300 0 0.017500" size="0.001100 0.000175 0.017500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_17" type="box" pos="0.050200 0 0.021600" size="0.001800 0.000175 0.021600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_18" type="box" pos="0.053800 0 0.021600" size="0.001800 0.000175 0.021600" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_19" type="box" pos="0.056700 0 0.017500" size="0.001100 0.000175 0.017500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_20" type="box" pos="0.059150 0 0.017500" size="0.001350 0.000175 0.017500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_21" type="box" pos="0.062750 0 0.018100" size="0.002250 0.000175 0.018100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_22" type="box" pos="0.065213 0 0.011500" size="0.000212 0.000175 0.011500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_23" type="box" pos="0.066000 0 0.005725" size="0.000575 0.000175 0.005725" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_24" type="box" pos="0.074388 0 0.011500" size="0.007812 0.000175 0.011500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_25" type="box" pos="0.083200 0 0.011500" size="0.001000 0.000175 0.011500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_26" type="box" pos="0.085100 0 0.015000" size="0.000900 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_27" type="box" pos="0.087600 0 0.017250" size="0.001600 0.000175 0.017250" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_28" type="box" pos="0.091000 0 0.019000" size="0.001800 0.000175 0.019000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_29" type="box" pos="0.094113 0 0.019205" size="0.001313 0.000175 0.019205" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_30" type="box" pos="0.095812 0 0.008475" size="0.000388 0.000175 0.008475" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_31" type="box" pos="0.096388 0 0.008475" size="0.000188 0.000175 0.008475" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_32" type="box" pos="0.098037 0 0.017250" size="0.001462 0.000175 0.017250" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_33" type="box" pos="0.100350 0 0.015000" size="0.000850 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U3_altar_w_34" type="box" pos="0.102600 0 0.015000" size="0.001400 0.000175 0.015000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_U4_east_gate" pos="0.038184 -0.009816 0.000175" euler="0 0 135">
+      <joint name="jx_U4_east_gate" type="slide" axis="1 0 0"/>
+      <joint name="jy_U4_east_gate" type="slide" axis="0 1 0"/>
+      <joint name="jz_U4_east_gate" type="slide" axis="0 0 1"/>
+      <geom name="U4_east_gate_w_0" type="box" pos="-0.003038 0 0.022800" size="0.002462 0.000175 0.010800" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_1" type="box" pos="-0.000287 0 0.028225" size="0.000287 0.000175 0.005375" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_2" type="box" pos="0.000287 0 0.028225" size="0.000287 0.000175 0.005375" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_3" type="box" pos="0.006387 0 0.016800" size="0.005812 0.000175 0.016800" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_4" type="box" pos="0.020000 0 0.013100" size="0.007800 0.000175 0.013100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_5" type="box" pos="0.032612 0 0.013100" size="0.004812 0.000175 0.013100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_6" type="box" pos="0.038000 0 0.010975" size="0.000575 0.000175 0.010975" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_7" type="box" pos="0.039888 0 0.023000" size="0.001313 0.000175 0.023000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_8" type="box" pos="0.046600 0 0.019500" size="0.005400 0.000175 0.019500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_9" type="box" pos="0.057400 0 0.019500" size="0.005400 0.000175 0.019500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_10" type="box" pos="0.064113 0 0.019500" size="0.001313 0.000175 0.019500" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_11" type="box" pos="0.066000 0 0.010975" size="0.000575 0.000175 0.010975" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_12" type="box" pos="0.071388 0 0.023000" size="0.004812 0.000175 0.023000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_13" type="box" pos="0.084000 0 0.013100" size="0.007800 0.000175 0.013100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_14" type="box" pos="0.093613 0 0.013100" size="0.001813 0.000175 0.013100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_15" type="box" pos="0.096000 0 0.008375" size="0.000575 0.000175 0.008375" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U4_east_gate_w_16" type="box" pos="0.100287 0 0.016800" size="0.003712 0.000175 0.016800" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_U5_steps" pos="0.049497 0.001497 0.000175" euler="0 0 135">
+      <joint name="jx_U5_steps" type="slide" axis="1 0 0"/>
+      <joint name="jy_U5_steps" type="slide" axis="0 1 0"/>
+      <joint name="jz_U5_steps" type="slide" axis="0 0 1"/>
+      <geom name="U5_steps_w_0" type="box" pos="-0.002788 0 0.017250" size="0.002213 0.000175 0.006750" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_1" type="box" pos="-0.000287 0 0.020650" size="0.000287 0.000175 0.003350" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_2" type="box" pos="0.000287 0 0.020650" size="0.000287 0.000175 0.003350" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_3" type="box" pos="0.005787 0 0.012000" size="0.005213 0.000175 0.012000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_4" type="box" pos="0.011900 0 0.008750" size="0.000900 0.000175 0.008750" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_5" type="box" pos="0.022150 0 0.008750" size="0.009350 0.000175 0.008750" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_6" type="box" pos="0.034050 0 0.008750" size="0.002550 0.000175 0.008750" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_7" type="box" pos="0.037013 0 0.006100" size="0.000412 0.000175 0.006100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_8" type="box" pos="0.038000 0 0.003025" size="0.000575 0.000175 0.003025" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_9" type="box" pos="0.045288 0 0.006100" size="0.006712 0.000175 0.006100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_10" type="box" pos="0.058713 0 0.006100" size="0.006712 0.000175 0.006100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_11" type="box" pos="0.066000 0 0.003025" size="0.000575 0.000175 0.003025" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_12" type="box" pos="0.066988 0 0.006100" size="0.000413 0.000175 0.006100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_13" type="box" pos="0.069950 0 0.006100" size="0.002550 0.000175 0.006100" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_14" type="box" pos="0.081850 0 0.008750" size="0.009350 0.000175 0.008750" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_15" type="box" pos="0.092100 0 0.008750" size="0.000900 0.000175 0.008750" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_16" type="box" pos="0.094213 0 0.012000" size="0.001212 0.000175 0.012000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_17" type="box" pos="0.096000 0 0.005975" size="0.000575 0.000175 0.005975" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+      <geom name="U5_steps_w_18" type="box" pos="0.100287 0 0.012000" size="0.003712 0.000175 0.012000" rgba="0.90 0.78 0.48 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_V1_outer_west" pos="-0.000000 -0.048000 0.000175" euler="0 0 45">
+      <joint name="jx_V1_outer_west" type="slide" axis="1 0 0"/>
+      <joint name="jy_V1_outer_west" type="slide" axis="0 1 0"/>
+      <joint name="jz_V1_outer_west" type="slide" axis="0 0 1"/>
+      <geom name="V1_outer_west_w_0" type="box" pos="0.007250 0 0.024000" size="0.006750 0.000175 0.024000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_1" type="box" pos="0.015000 0 0.022000" size="0.001000 0.000175 0.022000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_2" type="box" pos="0.016712 0 0.022000" size="0.000713 0.000175 0.022000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_3" type="box" pos="0.018000 0 0.013975" size="0.000575 0.000175 0.013975" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_4" type="box" pos="0.024288 0 0.022000" size="0.005713 0.000175 0.022000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_5" type="box" pos="0.031500 0 0.017000" size="0.001500 0.000175 0.017000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_6" type="box" pos="0.034212 0 0.017000" size="0.001212 0.000175 0.017000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_7" type="box" pos="0.036000 0 0.010475" size="0.000575 0.000175 0.010475" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_8" type="box" pos="0.041288 0 0.017000" size="0.004712 0.000175 0.017000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_9" type="box" pos="0.047500 0 0.016800" size="0.001500 0.000175 0.016800" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_10" type="box" pos="0.051213 0 0.016800" size="0.002212 0.000175 0.016800" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_11" type="box" pos="0.054000 0 0.011375" size="0.000575 0.000175 0.011375" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_12" type="box" pos="0.058287 0 0.016800" size="0.003712 0.000175 0.016800" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_13" type="box" pos="0.063500 0 0.012000" size="0.001500 0.000175 0.012000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_14" type="box" pos="0.067213 0 0.012000" size="0.002212 0.000175 0.012000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_15" type="box" pos="0.070000 0 0.008600" size="0.000575 0.000175 0.008600" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="V1_outer_west_w_16" type="box" pos="0.074287 0 0.012000" size="0.003712 0.000175 0.012000" rgba="0.26 0.44 0.78 1" contype="1" conaffinity="1"/>
+      <geom name="neck_hook_V1_1" type="box" pos="0.025000 0 -0.000425" size="0.004000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <geom name="neck_hook_V1_2" type="box" pos="0.060500 0 -0.000425" size="0.004000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="bf_hook_V1_1" pos="0.025000 0 -0.001000">
+        <joint name="jfold_fold_hook_V1_1" type="hinge" axis="-1 0 0" range="-100 100"/>
+        <geom name="foot_hook_V1_1" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+      <body name="bf_hook_V1_2" pos="0.060500 0 -0.001000">
+        <joint name="jfold_fold_hook_V1_2" type="hinge" axis="-1 0 0" range="-100 100"/>
+        <geom name="foot_hook_V1_2" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
+    <body name="part_V4_outer_east" pos="-0.067882 0.019882 0.000175" euler="0 0 45">
+      <joint name="jx_V4_outer_east" type="slide" axis="1 0 0"/>
+      <joint name="jy_V4_outer_east" type="slide" axis="0 1 0"/>
+      <joint name="jz_V4_outer_east" type="slide" axis="0 0 1"/>
+      <geom name="V4_outer_east_w_0" type="box" pos="-0.003038 0 0.030000" size="0.002462 0.000175 0.018000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_1" type="box" pos="-0.000287 0 0.039025" size="0.000287 0.000175 0.008975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_2" type="box" pos="0.000287 0 0.039025" size="0.000287 0.000175 0.008975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_3" type="box" pos="0.007287 0 0.024000" size="0.006713 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_4" type="box" pos="0.015000 0 0.022000" size="0.001000 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_5" type="box" pos="0.016712 0 0.022000" size="0.000713 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_6" type="box" pos="0.018000 0 0.033025" size="0.000575 0.000175 0.010975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_7" type="box" pos="0.024288 0 0.022000" size="0.005713 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_8" type="box" pos="0.031500 0 0.017000" size="0.001500 0.000175 0.017000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_9" type="box" pos="0.034212 0 0.017000" size="0.001212 0.000175 0.017000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_10" type="box" pos="0.036000 0 0.025525" size="0.000575 0.000175 0.008475" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_11" type="box" pos="0.041288 0 0.017000" size="0.004712 0.000175 0.017000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_12" type="box" pos="0.047500 0 0.016800" size="0.001500 0.000175 0.016800" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_13" type="box" pos="0.051213 0 0.016800" size="0.002212 0.000175 0.016800" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_14" type="box" pos="0.054000 0 0.025225" size="0.000575 0.000175 0.008375" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_15" type="box" pos="0.058287 0 0.016800" size="0.003712 0.000175 0.016800" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_16" type="box" pos="0.063500 0 0.012000" size="0.001500 0.000175 0.012000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_17" type="box" pos="0.067213 0 0.012000" size="0.002212 0.000175 0.012000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_18" type="box" pos="0.070000 0 0.018025" size="0.000575 0.000175 0.005975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V4_outer_east_w_19" type="box" pos="0.074287 0 0.012000" size="0.003712 0.000175 0.012000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_V2_inner_west" pos="-0.026870 -0.021130 0.000175" euler="0 0 45">
+      <joint name="jx_V2_inner_west" type="slide" axis="1 0 0"/>
+      <joint name="jy_V2_inner_west" type="slide" axis="0 1 0"/>
+      <joint name="jz_V2_inner_west" type="slide" axis="0 0 1"/>
+      <geom name="V2_inner_west_w_0" type="box" pos="-0.003038 0 0.040000" size="0.002462 0.000175 0.028000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_1" type="box" pos="-0.000287 0 0.054025" size="0.000287 0.000175 0.013975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_2" type="box" pos="0.000287 0 0.054025" size="0.000287 0.000175 0.013975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_3" type="box" pos="0.006787 0 0.034000" size="0.006213 0.000175 0.034000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_4" type="box" pos="0.014000 0 0.024000" size="0.001000 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_5" type="box" pos="0.016212 0 0.024000" size="0.001213 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_6" type="box" pos="0.018000 0 0.036025" size="0.000575 0.000175 0.011975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_7" type="box" pos="0.022288 0 0.024000" size="0.003713 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_8" type="box" pos="0.027500 0 0.014000" size="0.001500 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_9" type="box" pos="0.032212 0 0.014000" size="0.003212 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_10" type="box" pos="0.036000 0 0.019775" size="0.000575 0.000175 0.008225" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_11" type="box" pos="0.040788 0 0.014000" size="0.004212 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_12" type="box" pos="0.046500 0 0.014000" size="0.001500 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_13" type="box" pos="0.050713 0 0.022000" size="0.002712 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_14" type="box" pos="0.054000 0 0.033025" size="0.000575 0.000175 0.010975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_15" type="box" pos="0.057287 0 0.022000" size="0.002712 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_16" type="box" pos="0.061500 0 0.009500" size="0.001500 0.000175 0.009500" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_17" type="box" pos="0.066213 0 0.009500" size="0.003212 0.000175 0.009500" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_18" type="box" pos="0.070000 0 0.012575" size="0.000575 0.000175 0.006425" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V2_inner_west_w_19" type="box" pos="0.074287 0 0.009500" size="0.003712 0.000175 0.009500" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+    </body>
+    <body name="part_V3_inner_east" pos="-0.046669 -0.001331 0.000175" euler="0 0 45">
+      <joint name="jx_V3_inner_east" type="slide" axis="1 0 0"/>
+      <joint name="jy_V3_inner_east" type="slide" axis="0 1 0"/>
+      <joint name="jz_V3_inner_east" type="slide" axis="0 0 1"/>
+      <geom name="V3_inner_east_w_0" type="box" pos="-0.003038 0 0.040000" size="0.002462 0.000175 0.028000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_1" type="box" pos="-0.000287 0 0.054025" size="0.000287 0.000175 0.013975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_2" type="box" pos="0.000287 0 0.054025" size="0.000287 0.000175 0.013975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_3" type="box" pos="0.006787 0 0.034000" size="0.006213 0.000175 0.034000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_4" type="box" pos="0.014000 0 0.024000" size="0.001000 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_5" type="box" pos="0.016212 0 0.024000" size="0.001213 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_6" type="box" pos="0.018000 0 0.036025" size="0.000575 0.000175 0.011975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_7" type="box" pos="0.022288 0 0.024000" size="0.003713 0.000175 0.024000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_8" type="box" pos="0.027500 0 0.014000" size="0.001500 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_9" type="box" pos="0.032212 0 0.014000" size="0.003212 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_10" type="box" pos="0.036000 0 0.019775" size="0.000575 0.000175 0.008225" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_11" type="box" pos="0.040788 0 0.014000" size="0.004212 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_12" type="box" pos="0.046500 0 0.014000" size="0.001500 0.000175 0.014000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_13" type="box" pos="0.050713 0 0.022000" size="0.002712 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_14" type="box" pos="0.054000 0 0.033025" size="0.000575 0.000175 0.010975" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_15" type="box" pos="0.057287 0 0.022000" size="0.002712 0.000175 0.022000" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_16" type="box" pos="0.061500 0 0.009500" size="0.001500 0.000175 0.009500" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_17" type="box" pos="0.066213 0 0.009500" size="0.003212 0.000175 0.009500" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_18" type="box" pos="0.070000 0 0.012575" size="0.000575 0.000175 0.006425" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+      <geom name="V3_inner_east_w_19" type="box" pos="0.074287 0 0.009500" size="0.003712 0.000175 0.009500" rgba="0.34 0.54 0.84 1" contype="1" conaffinity="1"/>
+    </body>
+  </worldbody>
+</mujoco>

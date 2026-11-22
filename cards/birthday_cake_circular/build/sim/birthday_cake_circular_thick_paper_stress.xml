@@ -73,11 +73,11 @@
       <contact contype="2" conaffinity="5" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005" />
       <elasticity young="5.08e+05" poisson="0.25" elastic2d="both" thickness="0.00055" damping="0.00270" />
     </flexcomp>
-    <flexcomp name="fc_C3_candle_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_L.obj" dim="2" mass="0.00044" radius="0.00043" material="mat_C3_candle_drum_L">
+    <flexcomp name="fc_C3_candle_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_L.obj" dim="2" mass="0.00050" radius="0.00043" material="mat_C3_candle_drum_L">
       <contact contype="2" conaffinity="9" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005" />
       <elasticity young="7.98e+05" poisson="0.25" elastic2d="both" thickness="0.00055" damping="0.00270" />
     </flexcomp>
-    <flexcomp name="fc_C3_candle_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_R.obj" dim="2" mass="0.00044" radius="0.00043" material="mat_C3_candle_drum_R">
+    <flexcomp name="fc_C3_candle_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_R.obj" dim="2" mass="0.00050" radius="0.00043" material="mat_C3_candle_drum_R">
       <contact contype="2" conaffinity="9" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005" />
       <elasticity young="7.98e+05" poisson="0.25" elastic2d="both" thickness="0.00055" damping="0.00270" />
     </flexcomp>
@@ -85,7 +85,7 @@
       <joint name="j_flame_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0005" />
       <joint name="j_flame_y" type="slide" axis="0 1 0" range="-0.025 0.025" damping="0.0005" />
       <inertial pos="0 0 0.01000" mass="0.0002" diaginertia="1e-6 1e-6 1e-6" />
-      <geom name="g_flame_stem" type="box" pos="0 -0.00430 0.01000" size="0.00018 0.0012 0.01000" rgba="0.96 0.94 0.88 1" mass="0.00016" contype="0" conaffinity="0" />
+      <geom name="g_flame_stem" type="box" pos="0 -0.00580 0.01000" size="0.00018 0.0012 0.01000" rgba="0.96 0.94 0.88 1" mass="0.00016" contype="0" conaffinity="0" />
       <geom name="geom_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.02000" material="mat_F1_candle_flame" mass="0.00019" contype="0" conaffinity="0" />
     </body>
 
@@ -108,7 +108,7 @@
               <body name="D2_L" pos="0 0 0.016000">
                 <joint name="j_d2_L" type="hinge" axis="0 1 0" range="-1.0 91.0" stiffness="0.00288" springref="0.0" damping="0.0006" />
                 <geom name="geom_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" material="mat_D2_upper_top" mass="0.00094" contype="8" conaffinity="1" friction="0.18 0.005 0.0005" />
-                <body name="rib3_L" pos="0.012500 0 0.000350">
+                <body name="rib3_L" pos="0.011000 0 0.000350">
                   <joint name="j_rib3_L" type="hinge" axis="0 1 0" range="-91.0 2.0" stiffness="0.00005" springref="0.0" damping="0.00003" />
                   <inertial pos="0 0 0.010000" mass="0.0002" diaginertia="1e-6 1e-6 1e-6" />
                 </body>
@@ -135,7 +135,7 @@
               <body name="D2_R" pos="0 0 0.016000">
                 <joint name="j_d2_R" type="hinge" axis="0 -1 0" range="-1.0 91.0" stiffness="0.00288" springref="0.0" damping="0.0006" />
                 <geom name="geom_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" material="mat_D2_upper_top" mass="0.00094" contype="8" conaffinity="1" friction="0.18 0.005 0.0005" />
-                <body name="rib3_R" pos="-0.012500 0 0.000350">
+                <body name="rib3_R" pos="-0.011000 0 0.000350">
                   <joint name="j_rib3_R" type="hinge" axis="0 -1 0" range="-91.0 2.0" stiffness="0.00005" springref="0.0" damping="0.00003" />
                   <inertial pos="0 0 0.010000" mass="0.0002" diaginertia="1e-6 1e-6 1e-6" />
                 </body>

@@ -54,7 +54,7 @@
     {
       "joint_group": "Half-Slot U5_V4",
       "peak_force_N": 0.1025,
-      "at_cycle": 5,
+      "at_cycle": 1,
       "at_card_deg": 10.5
     },
     {

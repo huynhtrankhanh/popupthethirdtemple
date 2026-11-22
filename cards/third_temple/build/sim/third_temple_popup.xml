@@ -69,17 +69,17 @@
         <body name="body_U1_sanctuary" pos="0 -0.048000 0" euler="0 0 135">
           <joint name="j_U1_sanctuary" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
           <geom name="geom_U1_sanctuary" type="mesh" mesh="mesh_U1_sanctuary" material="mat_U1_sanctuary" contype="0" conaffinity="0" mass="0.0028"/>
+          <body name="body_V4_outer_east" pos="0.096000 0 0" euler="0 0 -90">
+            <joint name="j_V4_outer_east" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+            <geom name="geom_V4_outer_east" type="mesh" mesh="mesh_V4_outer_east" material="mat_V4_outer_east" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0018"/>
+          </body>
           <body name="body_V2_inner_west" pos="0.038000 0 0" euler="0 0 -90">
             <joint name="j_V2_inner_west" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_V2_inner_west" type="mesh" mesh="mesh_V2_inner_west" material="mat_V2_inner_west" contype="0" conaffinity="0" mass="0.0018"/>
+            <geom name="geom_V2_inner_west" type="mesh" mesh="mesh_V2_inner_west" material="mat_V2_inner_west" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0018"/>
           </body>
           <body name="body_V3_inner_east" pos="0.066000 0 0" euler="0 0 -90">
             <joint name="j_V3_inner_east" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_V3_inner_east" type="mesh" mesh="mesh_V3_inner_east" material="mat_V3_inner_east" contype="0" conaffinity="0" mass="0.0018"/>
-          </body>
-          <body name="body_V4_outer_east" pos="0.096000 0 0" euler="0 0 -90">
-            <joint name="j_V4_outer_east" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_V4_outer_east" type="mesh" mesh="mesh_V4_outer_east" material="mat_V4_outer_east" contype="0" conaffinity="0" mass="0.0018"/>
+            <geom name="geom_V3_inner_east" type="mesh" mesh="mesh_V3_inner_east" material="mat_V3_inner_east" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0018"/>
           </body>
         </body>
       </body>
@@ -94,26 +94,26 @@
           <geom name="geom_V1_outer_west" type="mesh" mesh="mesh_V1_outer_west" material="mat_V1_outer_west" contype="0" conaffinity="0" mass="0.0022"/>
           <body name="body_U2_porch" pos="0.018000 0 0" euler="0 0 90">
             <joint name="j_U2_porch" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U2_porch" type="mesh" mesh="mesh_U2_porch" material="mat_U2_porch" contype="0" conaffinity="0" mass="0.0022"/>
+            <geom name="geom_U2_porch" type="mesh" mesh="mesh_U2_porch" material="mat_U2_porch" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
           </body>
           <body name="body_U3_altar" pos="0.036000 0 0" euler="0 0 90">
             <joint name="j_U3_altar" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U3_altar" type="mesh" mesh="mesh_U3_altar" material="mat_U3_altar" contype="0" conaffinity="0" mass="0.0022"/>
+            <geom name="geom_U3_altar" type="mesh" mesh="mesh_U3_altar" material="mat_U3_altar" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
           </body>
           <body name="body_U4_east_gate" pos="0.054000 0 0" euler="0 0 90">
             <joint name="j_U4_east_gate" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U4_east_gate" type="mesh" mesh="mesh_U4_east_gate" material="mat_U4_east_gate" contype="0" conaffinity="0" mass="0.0022"/>
+            <geom name="geom_U4_east_gate" type="mesh" mesh="mesh_U4_east_gate" material="mat_U4_east_gate" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0022"/>
           </body>
           <body name="body_U5_steps" pos="0.070000 0 0" euler="0 0 90">
             <joint name="j_U5_steps" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_U5_steps" type="mesh" mesh="mesh_U5_steps" material="mat_U5_steps" contype="0" conaffinity="0" mass="0.0018"/>
+            <geom name="geom_U5_steps" type="mesh" mesh="mesh_U5_steps" material="mat_U5_steps" pos="-0.000000 0 0" contype="0" conaffinity="0" mass="0.0018"/>
           </body>
         </body>
       </body>
     </body>
   </worldbody>
 
-  <!-- ZERO VIRTUAL GEARS: ONLY book-spine symmetry + physical interior half-slot <connect> pins -->
+  <!-- ZERO VIRTUAL GEARS: ONLY book-spine symmetry + physical cycle-closing half-slot <connect> pins -->
   <equality>
     <joint name="eq_book_symmetry" joint1="spine_neg_x" joint2="spine_pos_x" polycoef="0 1 0 0 0" solref="0.003 1"/>
     <connect name="conn_hslot_U2_V4_bot" body1="body_U2_porch" body2="body_V4_outer_east" anchor="0.096000 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>

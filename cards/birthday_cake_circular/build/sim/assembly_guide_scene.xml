@@ -55,11 +55,11 @@
     <body name="sheet1_root" pos="0 0 0">
       <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0"/>
       <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
-      <geom name="s1slot_0" type="box" pos="0.000000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_1" type="box" pos="-0.027000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_2" type="box" pos="0.027000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="s1slot_0" type="box" pos="0.000000 -0.002200 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="s1slot_1" type="box" pos="-0.027000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="s1slot_2" type="box" pos="0.027000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
     </body>
-    <body name="sheet2_cover_asm" pos="0 0 -0.0005">
+    <body name="sheet2_cover_asm" pos="0 0 -0.00105">
       <joint name="jz_sheet2" type="slide" axis="0 0 1"/>
       <body name="s2_L" pos="0 0 0">
         <joint name="j_s2_L" type="hinge" axis="0 1 0"/>
@@ -246,14 +246,14 @@
         <joint name="j_vfold_D1_base_top_L" type="hinge" axis="0 1 0"/>
         <geom name="g_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" pos="-0.027000 0 0" material="mat_D1_base_top" contype="0" conaffinity="0"/>
         <geom name="g_rtab_D1_base_top_Lf" type="box" pos="-0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsL_D1_base_top_0" type="box" pos="-0.018000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsL_D1_base_top_0" type="box" pos="-0.018000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
       </body>
       <body name="b_D1_base_top_R" pos="0 0 0">
         <joint name="j_vfold_D1_base_top_R" type="hinge" axis="0 -1 0"/>
         <geom name="g_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" pos="0.027000 0 0" material="mat_D1_base_top" contype="0" conaffinity="0"/>
         <geom name="g_rtab_D1_base_top_Rf" type="box" pos="0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D1_base_top_0" type="box" pos="0.018000 0.000000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D1_base_top_1" type="box" pos="0.000000 0.000000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D1_base_top_0" type="box" pos="0.018000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D1_base_top_1" type="box" pos="0.000000 -0.002000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
       </body>
     </body>
     <body name="asm_C2_upper_drum_L" pos="0 0 0">
@@ -283,14 +283,14 @@
         <joint name="j_vfold_D2_upper_top_L" type="hinge" axis="0 1 0"/>
         <geom name="g_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" pos="-0.018000 0 0" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
         <geom name="g_rtab_D2_upper_top_Lf" type="box" pos="-0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsL_D2_upper_top_0" type="box" pos="-0.005500 0.000000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsL_D2_upper_top_0" type="box" pos="-0.007000 -0.002000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
       </body>
       <body name="b_D2_upper_top_R" pos="0 0 0">
         <joint name="j_vfold_D2_upper_top_R" type="hinge" axis="0 -1 0"/>
         <geom name="g_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" pos="0.018000 0 0" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
         <geom name="g_rtab_D2_upper_top_Rf" type="box" pos="0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D2_upper_top_0" type="box" pos="0.005500 0.000000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D2_upper_top_1" type="box" pos="0.000000 0.000000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D2_upper_top_0" type="box" pos="0.007000 -0.002000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <geom name="dsR_D2_upper_top_1" type="box" pos="0.000000 -0.002000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
       </body>
     </body>
     <body name="asm_C3_candle_drum_L" pos="0 0 0">
@@ -298,26 +298,27 @@
       <joint name="jy_C3_candle_drum_L" type="slide" axis="0 1 0"/>
       <joint name="jz_C3_candle_drum_L" type="slide" axis="0 0 1"/>
       <geom name="g_C3_candle_drum_L" type="mesh" mesh="mesh_C3_candle_drum_L" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C3_candle_drum_L" type="box" pos="-0.005500 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_foot_C3_candle_drum_L" type="box" pos="-0.005500 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C3_candle_drum_L" type="box" pos="-0.007000 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_C3_candle_drum_L" type="box" pos="-0.007000 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
     </body>
     <body name="asm_C3_candle_drum_R" pos="0 0 0">
       <joint name="jx_C3_candle_drum_R" type="slide" axis="1 0 0"/>
       <joint name="jy_C3_candle_drum_R" type="slide" axis="0 1 0"/>
       <joint name="jz_C3_candle_drum_R" type="slide" axis="0 0 1"/>
       <geom name="g_C3_candle_drum_R" type="mesh" mesh="mesh_C3_candle_drum_R" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C3_candle_drum_R" type="box" pos="0.005500 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_foot_C3_candle_drum_R" type="box" pos="0.005500 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_tabn_C3_candle_drum_R" type="box" pos="0.007000 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_C3_candle_drum_R" type="box" pos="0.007000 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
     </body>
     <body name="asm_F1_candle_flame" pos="0 0.000000 0">
       <joint name="jy_F1_candle_flame" type="slide" axis="0 1 0"/>
       <joint name="jz_F1_candle_flame" type="slide" axis="0 0 1"/>
-      <geom name="g_core_stem" type="box" pos="0 0 0.028300" size="0.000175 0.004200 0.028300" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
-      <geom name="g_f1_nt_0" type="box" pos="0 0.002300 0.019900" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-      <geom name="g_f1_nt_1" type="box" pos="0 0.002300 0.036250" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+      <geom name="g_core_low" type="box" pos="0 0.002000 0.020000" size="0.000175 0.004200 0.019800" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
+      <geom name="g_core_stem" type="box" pos="0 0.000100 0.048200" size="0.000175 0.002300 0.008400" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
+      <geom name="g_f1_nt_0" type="box" pos="0 0.004300 0.019900" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
+      <geom name="g_f1_nt_1" type="box" pos="0 0.004300 0.036250" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
       <geom name="g_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.056600" material="mat_F1_candle_flame" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_F1_candle_flame" type="box" pos="0 0 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_F1_candle_flame" pos="0 0 -0.001000">
+      <geom name="g_tabn_F1_candle_flame" type="box" pos="0 -0.000200 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
+      <body name="b_foot_F1_candle_flame" pos="0 -0.000200 -0.001000">
         <joint name="j_fold_F1_candle_flame_bot" type="hinge" axis="0 1 0" range="-95 95"/>
         <geom name="g_foot_F1_candle_flame" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>

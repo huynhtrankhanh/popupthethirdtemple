@@ -3,8 +3,8 @@
   "card_id": "third_temple",
   "design_name": "The Third Temple \u2014 Zero-Bend 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
   "all_passed": true,
-  "passed_count": 11,
-  "total_checks": 11,
+  "passed_count": 12,
+  "total_checks": 12,
   "checks": [
     {
       "check_id": "CHECK_01_ZERO_GLUE",
@@ -66,7 +66,7 @@
       "check_id": "CHECK_09_FOLDED_A4_ENVELOPE",
       "title": "Folded Envelope Containment (0\u00b0 Closed)",
       "passed": true,
-      "details": "Envelope: r <= 148.5mm, Y in [-105.0, 105.0]mm | MuJoCo: r_max=140.01mm (margin 8.49mm), Y=[-83.5, 75.0]mm (margin 21.52mm)",
+      "details": "Envelope: r <= 148.5mm, Y in [-105.0, 105.0]mm | MuJoCo: r_max=140.01mm (margin 8.49mm), Y=[-83.1, 75.0]mm (margin 21.88mm)",
       "failures": []
     },
     {
@@ -80,7 +80,14 @@
       "check_id": "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
       "title": "MuJoCo 6-DOF Real Contact-Physics Verification",
       "passed": true,
-      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.123mm @ 0.50N; Half-slot shear 87.1\u00b0->37.9\u00b0->82.6\u00b0; 2x2 contact fold 90.0\u00b0->35.2\u00b0->86.2\u00b0 (max_ncon=13). No-Bend Witness=2 archetype(s) 0-contact drop PASS.",
+      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.123mm @ 0.50N; Half-slot shear 87.1\u00b0->37.9\u00b0->82.6\u00b0; 2x2 contact fold 90.0\u00b0->35.2\u00b0->86.2\u00b0 (max_ncon=13). No-Bend Witness=2 archetype(s) 0-contact drop+slide+fold PASS.",
+      "failures": []
+    },
+    {
+      "check_id": "CHECK_12_ASSEMBLY_SOLID_NONPENETRATION",
+      "title": "Full-Card Assembly Zero Solid-Through-Solid Witness (Live Checker)",
+      "passed": true,
+      "details": "Live checker MuJoCo solid-collision replay (4072 substeps <= 0.12mm): solid_contacts=0, max_pen=0.0000mm, parts=11/11, seated=True, permitted_folds_only=True.",
       "failures": []
     }
   ]

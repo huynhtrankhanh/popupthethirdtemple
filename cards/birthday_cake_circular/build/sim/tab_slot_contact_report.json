@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "card_id": "birthday_cake_circular",
-  "method": "MuJoCo 6-DOF rigid-body contact verification (8 tests, ZERO <connect> pins, ZERO bending-to-fit)",
+  "method": "MuJoCo 6-DOF rigid-body contact & full-card non-penetration verification (9 tests, ZERO <connect> pins, ZERO bending-to-fit, ZERO solid penetration)",
   "all_passed": true,
   "single_joint_tests": {
     "test_a_pullout": {
@@ -62,8 +62,10 @@
           "drop_max_pen_mm": 0.0,
           "slide_contacts": 0,
           "slide_max_pen_mm": 0.0,
-          "post_mount_pullout_dz_mm": 0.8849,
-          "post_mount_reaction_N": 0.8287,
+          "fold_contacts": 0,
+          "fold_max_pen_mm": 0.0,
+          "post_mount_pullout_dz_mm": 0.4526,
+          "post_mount_reaction_N": 0.7091,
           "passed": true
         },
         {
@@ -76,8 +78,10 @@
           "drop_max_pen_mm": 0.0,
           "slide_contacts": 0,
           "slide_max_pen_mm": 0.0,
-          "post_mount_pullout_dz_mm": 0.8849,
-          "post_mount_reaction_N": 0.8287,
+          "fold_contacts": 0,
+          "fold_max_pen_mm": 0.0,
+          "post_mount_pullout_dz_mm": 1.0973,
+          "post_mount_reaction_N": 0.7467,
           "passed": true
         },
         {
@@ -90,11 +94,86 @@
           "drop_max_pen_mm": 0.0,
           "slide_contacts": 0,
           "slide_max_pen_mm": 0.0,
-          "post_mount_pullout_dz_mm": 0.8533,
-          "post_mount_reaction_N": 0.7481,
+          "fold_contacts": 0,
+          "fold_max_pen_mm": 0.0,
+          "post_mount_pullout_dz_mm": 1.0588,
+          "post_mount_reaction_N": 0.6648,
           "passed": true
         }
       ],
+      "passed": true
+    },
+    "test_i_full_card_assembly_witness": {
+      "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
+      "total_substeps": 3727,
+      "max_substep_mm": 0.1199,
+      "total_solid_contacts": 0,
+      "max_solid_penetration_mm": 0.0,
+      "all_folds_permitted": true,
+      "unpermitted_folds": [],
+      "final_seated_ok": true,
+      "final_pose_errors": [],
+      "parts_verified": 11,
+      "total_parts": 11,
+      "steps": [
+        {
+          "step_id": "step_01_base_sheet1",
+          "substeps": 3,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_02_mount_C1_base_drum",
+          "substeps": 760,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_03_mount_D1_base_top",
+          "substeps": 440,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_04_mount_C2_upper_drum",
+          "substeps": 521,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_05_mount_D2_upper_top",
+          "substeps": 452,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_06_mount_C3_candle_drum",
+          "substeps": 505,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_07_mount_F1_candle_flame",
+          "substeps": 751,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        },
+        {
+          "step_id": "step_08_mount_sheet2",
+          "substeps": 295,
+          "solid_contacts": 0,
+          "max_penetration_mm": 0.0,
+          "passed": true
+        }
+      ],
+      "sample_collisions": [],
       "passed": true
     },
     "test_e_unbacked_flat_keyed_lhook": {

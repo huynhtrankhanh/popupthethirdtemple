@@ -21,13 +21,14 @@
       <geom name="key_stop_geom" type="box" size="0.000250 0.006000 0.006000"
             rgba="0.22 0.58 0.62 0.60" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
     </body>
+
     <body name="rigid_tab_panel" pos="0 0 0.000175">
       <freejoint name="witness_free"/>
       <geom name="panel_wall" type="box" pos="0 0 0.010000" size="0.007250 0.000175 0.010000"
             rgba="0.26 0.58 0.78 1.0" mass="0.0020" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="flat_neck" type="box" pos="0 0 -0.000500" size="0.001750 0.000175 0.000500"
+      <geom name="flat_neck" type="box" pos="0 0 -0.000425" size="0.001750 0.000175 0.000425"
             rgba="0.90 0.62 0.24 1.0" mass="0.0003" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="flat_foot" type="box" pos="0.002000 0 -0.003250" size="0.003750 0.000175 0.002250"
+      <geom name="flat_foot" type="box" pos="0.002000 0 -0.003325" size="0.003750 0.000175 0.002175"
             rgba="0.88 0.30 0.22 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
     </body>
   </worldbody>
