@@ -1,0 +1,173 @@
+{
+  "schema_version": "2.0",
+  "card_id": "birthday_cake_circular",
+  "paper_thickness_mm": 0.55,
+  "paper_grade": "400 gsm heavy cover cardstock (3.88x bending stiffness)",
+  "cycles_tested": 5,
+  "numerically_stable": true,
+  "global_metrics": {
+    "min_cover_clearance_mm": 1.0522,
+    "max_layer_overlap_mm": 0.0,
+    "max_eq_err_mm": 0.2217,
+    "peak_spine_torque_Nm": 0.6352,
+    "peak_joint_force_N": 1.1629,
+    "peak_flex_strain_pct": 0.657,
+    "cycle5_height_drift_mm": 10.79
+  },
+  "top_weakpoints_by_force": [
+    {
+      "joint_group": "D1 Mountain Crease Seam",
+      "peak_force_N": 1.1629,
+      "at_cycle": 1,
+      "at_card_deg": 23.6
+    },
+    {
+      "joint_group": "D2 Mountain Crease Seam",
+      "peak_force_N": 1.1293,
+      "at_cycle": 1,
+      "at_card_deg": 23.6
+    },
+    {
+      "joint_group": "D1->C2 Peak Anchor",
+      "peak_force_N": 1.0125,
+      "at_cycle": 1,
+      "at_card_deg": 23.6
+    },
+    {
+      "joint_group": "D2->C3 Peak Anchor",
+      "peak_force_N": 0.0957,
+      "at_cycle": 1,
+      "at_card_deg": 23.6
+    },
+    {
+      "joint_group": "C2_upper_drum(R) Bayonet Side Rib",
+      "peak_force_N": 0.0553,
+      "at_cycle": 3,
+      "at_card_deg": 23.5
+    },
+    {
+      "joint_group": "C2_upper_drum(L) Bayonet Side Rib",
+      "peak_force_N": 0.0535,
+      "at_cycle": 4,
+      "at_card_deg": 23.5
+    },
+    {
+      "joint_group": "C1_base_drum(L) Bayonet Side Rib",
+      "peak_force_N": 0.0266,
+      "at_cycle": 5,
+      "at_card_deg": 172.8
+    },
+    {
+      "joint_group": "C1_base_drum(R) Bayonet Side Rib",
+      "peak_force_N": 0.0266,
+      "at_cycle": 1,
+      "at_card_deg": 172.8
+    }
+  ],
+  "flex_shell_strains": [
+    {
+      "shell": "fc_C2_upper_drum_L",
+      "peak_strain_pct": 0.657,
+      "at_cycle": 2,
+      "at_card_deg": 14.9
+    },
+    {
+      "shell": "fc_C2_upper_drum_R",
+      "peak_strain_pct": 0.618,
+      "at_cycle": 2,
+      "at_card_deg": 14.9
+    },
+    {
+      "shell": "fc_C1_base_drum_L",
+      "peak_strain_pct": 0.322,
+      "at_cycle": 1,
+      "at_card_deg": 85.1
+    },
+    {
+      "shell": "fc_C1_base_drum_R",
+      "peak_strain_pct": 0.321,
+      "at_cycle": 5,
+      "at_card_deg": 85.1
+    },
+    {
+      "shell": "fc_C3_candle_drum_L",
+      "peak_strain_pct": 0.142,
+      "at_cycle": 2,
+      "at_card_deg": 85.1
+    },
+    {
+      "shell": "fc_C3_candle_drum_R",
+      "peak_strain_pct": 0.138,
+      "at_cycle": 2,
+      "at_card_deg": 85.1
+    }
+  ],
+  "cycle_summaries": [
+    {
+      "cycle": 1,
+      "closed_angle_deg": 12.81,
+      "closed_r_max_mm": 133.89,
+      "reopen_angle_deg": 179.23,
+      "reopen_height_z_mm": 76.66,
+      "height_drift_mm": 10.79,
+      "width_drift_mm": -0.05,
+      "min_cover_clearance_mm": 1.056,
+      "max_layer_overlap_mm": 0.0,
+      "max_eq_err_mm": 0.222,
+      "peak_spine_torque_Nm": 0.6352
+    },
+    {
+      "cycle": 2,
+      "closed_angle_deg": 12.79,
+      "closed_r_max_mm": 133.9,
+      "reopen_angle_deg": 179.23,
+      "reopen_height_z_mm": 76.66,
+      "height_drift_mm": 10.79,
+      "width_drift_mm": -0.05,
+      "min_cover_clearance_mm": 1.052,
+      "max_layer_overlap_mm": 0.0,
+      "max_eq_err_mm": 0.205,
+      "peak_spine_torque_Nm": 0.6273
+    },
+    {
+      "cycle": 3,
+      "closed_angle_deg": 12.79,
+      "closed_r_max_mm": 133.9,
+      "reopen_angle_deg": 179.23,
+      "reopen_height_z_mm": 76.66,
+      "height_drift_mm": 10.79,
+      "width_drift_mm": -0.05,
+      "min_cover_clearance_mm": 1.052,
+      "max_layer_overlap_mm": 0.0,
+      "max_eq_err_mm": 0.205,
+      "peak_spine_torque_Nm": 0.6273
+    },
+    {
+      "cycle": 4,
+      "closed_angle_deg": 12.79,
+      "closed_r_max_mm": 133.9,
+      "reopen_angle_deg": 179.23,
+      "reopen_height_z_mm": 76.66,
+      "height_drift_mm": 10.79,
+      "width_drift_mm": -0.05,
+      "min_cover_clearance_mm": 1.052,
+      "max_layer_overlap_mm": 0.0,
+      "max_eq_err_mm": 0.205,
+      "peak_spine_torque_Nm": 0.6273
+    },
+    {
+      "cycle": 5,
+      "closed_angle_deg": 12.79,
+      "closed_r_max_mm": 133.9,
+      "reopen_angle_deg": 179.23,
+      "reopen_height_z_mm": 76.66,
+      "height_drift_mm": 10.79,
+      "width_drift_mm": -0.05,
+      "min_cover_clearance_mm": 1.052,
+      "max_layer_overlap_mm": 0.0,
+      "max_eq_err_mm": 0.205,
+      "peak_spine_torque_Nm": 0.6273
+    }
+  ],
+  "diagnostic_chart": "renders/thick_paper_5cycle_weakpoints.png"
+}

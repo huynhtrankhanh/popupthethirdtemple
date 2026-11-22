@@ -12,6 +12,7 @@ A schema-driven, multi-card **180° Pop-Up Card Engineering Platform** supportin
 │   ├── mesh_pipeline.py         # Color bleed, corbel ears, double-sided slice OBJs, <flexcomp> cylinder/disc/flame OBJs
 │   ├── render_pipeline.py       # Zero-gear MuJoCo 4.0 MJCF compiler (rigid + <flexcomp> elastic shells), 360° stills & AV1 MP4
 │   ├── contact_physics.py       # Real 6-DOF MuJoCo contact tests (Bayonet L-Hook + Half-Slots, ZERO <connect>)
+│   ├── stress_test.py           # 5-cycle thick-paper (0.55 mm / 400 gsm) fold/expand weakpoint analyzer
 │   ├── cutout_pipeline.py       # 1:1 A4 printable cutout sheets & PDF (zero text on visible structures)
 │   ├── video.py                 # Uniform AV1 MP4 encoder (libsvtav1, yuv420p, faststart)
 │   └── validator.py             # Uniform 11-check physical realizability validator
@@ -62,4 +63,4 @@ All downstream pipelines (`render_pipeline.py`, `contact_physics.py`, `cutout_pi
 |---|---|---|---|---|---|
 | **`third_temple`** | `diagonal_sliceform_45` (`5 × 4`, 9 slices) | 19 half-slots + 4 Bayonet L-Hooks | `r_max = 140.01 mm` (`8.49 mm`), `Y = [-83.5, +75.0]` (`21.52 mm`) | 5 A4 sheets (`Third_Temple_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
 | **`birthday_cake`** | `diagonal_sliceform_45` (`3 × 3`, 6 slices + 3D Candle) | 8 half-slots + 4 Bayonet L-Hooks | `r_max = 122.66 mm` (`25.84 mm`), `Y = [-48.9, +73.8]` (`31.18 mm`) | 4 A4 sheets (`Birthday_Cake_Popup_Card_A4_Print_Kit.pdf`) | **11/11 PASS** |
-| **`birthday_cake_circular`** | **`deformable_cylinders_180`** (MuJoCo 4.0 `<flexcomp>`, 2 smooth round cake layers Ø 93/67 mm + round Ø 13 mm candle & flame) | 6 vertical drum slit-locks + 18 Bayonet L-Hooks | `r_max = 94.76 mm` (`53.74 mm`), `Y = [-65.7, +65.6]` (`39.33 mm`) | 4 A4 sheets (`Circular_Birthday_Cake_A4_Print_Kit.pdf`) | **11/11 PASS** |
+| **`birthday_cake_circular`** | **`deformable_cylinders_180`** (MuJoCo 4.0 `<flexcomp>`, disjoint-Z mountain discs, 2 smooth round cake layers Ø 54/36 mm + round Ø 11 mm candle & slit-locked flame) | 6 vertical drum slit-locks + 10 Bayonet L-Hooks | `r_max = 135.24 mm` (`13.26 mm`), `Y = [-42.2, +42.3]` (`62.75 mm`), `min_cover_clr = +0.64 mm`, `ovl = 0.06 mm` | 4 A4 sheets (`Circular_Birthday_Cake_A4_Print_Kit.pdf`) | **11/11 PASS** |

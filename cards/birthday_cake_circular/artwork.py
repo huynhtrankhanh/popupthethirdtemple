@@ -277,15 +277,15 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
 
     dcx = half_W
     dcy = int(round((env.half_h_mm + card.origin_y_mm) * PX_PER_MM))
-    r_doily = int(round(56.0 * PX_PER_MM))
-    for k in range(44):
-        ang = 2.0 * math.pi * k / 44.0
+    r_doily = int(round(38.0 * PX_PER_MM))
+    for k in range(40):
+        ang = 2.0 * math.pi * k / 40.0
         sx = dcx + int(round(r_doily * math.cos(ang)))
         sy = dcy + int(round(r_doily * math.sin(ang)))
-        draw.ellipse([sx - 44, sy - 44, sx + 44, sy + 44], fill=(254, 250, 240), outline=gold_bright, width=3)
-    draw.ellipse([dcx - r_doily + 18, dcy - r_doily + 18, dcx + r_doily - 18, dcy + r_doily - 18],
+        draw.ellipse([sx - 34, sy - 34, sx + 34, sy + 34], fill=(254, 250, 240), outline=gold_bright, width=3)
+    draw.ellipse([dcx - r_doily + 14, dcy - r_doily + 14, dcx + r_doily - 14, dcy + r_doily - 14],
                  fill=(254, 251, 242), outline=gold_dark, width=5)
-    for r_ring_mm, col_r in [(46.5, gold_bright), (42.0, (206, 224, 218)), (29.0, (224, 232, 228))]:
+    for r_ring_mm, col_r in [(27.0, gold_bright), (18.0, (216, 228, 222))]:
         rr = int(round(r_ring_mm * PX_PER_MM))
         draw.ellipse([dcx - rr, dcy - rr, dcx + rr, dcy + rr], outline=col_r, width=3)
 
@@ -332,9 +332,9 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(draw, rcx, ry0 + 174, "PATISSERIE CAKE", load_serif_font(42, bold=True), berry)
     draw.line([(rcx - 200, ry0 + 258), (rcx + 200, ry0 + 258)], fill=gold_bright, width=4)
     tiers = [
-        ("I. PISTACHIO BASE", "\u00d8 84 mm Drum / \u00d8 93 mm Top"),
-        ("II. VANILLA VELVET", "\u00d8 58 mm Drum / \u00d8 67 mm Top"),
-        ("III. ROUND CANDLE", "\u00d8 13 mm Striped Wax & Flame"),
+        ("I. PISTACHIO BASE", "\u00d8 54 mm Smooth Ganache Tier"),
+        ("II. VANILLA VELVET", "\u00d8 36 mm Smooth Berry Tier"),
+        ("III. ROUND CANDLE", "\u00d8 11 mm Striped Wax & Flame"),
     ]
     for idx, (ht, st) in enumerate(tiers):
         yy = ry0 + 420 + idx * 400
