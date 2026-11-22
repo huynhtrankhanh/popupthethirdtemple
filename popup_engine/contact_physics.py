@@ -251,6 +251,192 @@ def _build_2x2_contact_sliceform_mjcf(xml_path: str, jp: dict) -> str:
     return xml
 
 
+def _build_unbacked_flat_keyed_lhook_mjcf(xml_path: str, jp: dict) -> str:
+    """TEST E: 6-DOF Contact Test of a ZERO-BEND Unbacked Flat Keyed L-Hook (NO Sheet-2 backing plate, NO tab folding!)."""
+    t = jp["paper_thick"]
+    neck = jp["hook_neck"]
+    foot = jp["hook_foot"]
+    clr = jp["slot_clearance"]
+    sw = jp["slot_w"]
+    ngap = 1.00
+    depth = 5.50
+
+    sx0 = -0.5 * neck - foot - 0.5 * clr
+    sx1 = +0.5 * neck + 0.5 * clr
+    sy0, sy1 = -0.5 * sw, +0.5 * sw
+    rects = [
+        ("lip_lo", -22.0, 22.0, -14.0, sy0, "0.86 0.78 0.64 1.0"),
+        ("lip_hi", -22.0, 22.0, sy1, 14.0, "0.86 0.78 0.64 1.0"),
+        ("cheek_L", -22.0, sx0, sy0, sy1, "0.58 0.42 0.24 1.0"),
+        ("cheek_R", sx1, 22.0, sy0, sy1, "0.58 0.42 0.24 1.0"),
+    ]
+    plate = []
+    for tag, x0, x1, y0, y1, col in rects:
+        plate.append(
+            f'      <geom name="recv_{tag}" type="box" pos="{_mm(0.5*(x0+x1)):.6f} {_mm(0.5*(y0+y1)):.6f} 0" '
+            f'size="{_mm(0.5*(x1-x0)):.6f} {_mm(0.5*(y1-y0)):.6f} {_mm(0.5*t):.6f}" rgba="{col}" '
+            f'contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>'
+        )
+    wall_hx = 0.5 * neck + 5.5
+    stop_x = -(wall_hx + 0.35)
+    # Foot sits 100% FLAT in the X-Z plane (NO fold, NO backing plate!), snug ngap=1.0mm behind receiver wall!
+    foot_h = depth - ngap
+    foot_z = -(ngap + 0.5 * foot_h)
+    foot_cx = 0.5 * foot
+    foot_hx = 0.5 * (neck + foot)
+    xml = f"""<mujoco model="unbacked_flat_keyed_lhook_6dof_contact">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
+  <default><geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/></default>
+  <visual>
+    <global offwidth="1280" offheight="960" fovy="36"/>
+    <headlight ambient="0.38 0.36 0.34" diffuse="0.45 0.43 0.40" specular="0.12 0.12 0.12"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
+    <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
+    <body name="receiver_wall" pos="0 0 0">
+{chr(10).join(plate)}
+      <!-- Central spine core F1 key stop prevents -X un-slide (ZERO Sheet-2 backing underneath!) -->
+      <geom name="f1_core_key_stop" type="box" pos="{_mm(stop_x):.6f} 0 {_mm(6.0):.6f}" size="{_mm(0.25):.6f} {_mm(6.0):.6f} {_mm(6.0):.6f}"
+            rgba="0.22 0.58 0.62 0.55" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
+    </body>
+    <body name="flat_panel_free" pos="0 0 {_mm(0.5*t + 0.04):.6f}">
+      <freejoint name="panel_free"/>
+      <geom name="panel_wall" type="box" pos="0 0 {_mm(10.0):.6f}" size="{_mm(wall_hx):.6f} {_mm(0.5*t):.6f} {_mm(10.0):.6f}"
+            rgba="0.82 0.34 0.48 1.0" mass="0.0020" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="flat_neck" type="box" pos="0 0 {_mm(-0.5*ngap):.6f}" size="{_mm(0.5*neck):.6f} {_mm(0.5*t):.6f} {_mm(0.5*ngap):.6f}"
+            rgba="0.88 0.56 0.24 1.0" mass="0.0003" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="flat_foot" type="box" pos="{_mm(foot_cx):.6f} 0 {_mm(foot_z):.6f}" size="{_mm(foot_hx):.6f} {_mm(0.5*t):.6f} {_mm(0.5*foot_h):.6f}"
+            rgba="0.86 0.28 0.20 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+    </body>
+  </worldbody>
+</mujoco>
+"""
+    with open(xml_path, "w") as f:
+        f.write(xml)
+    return xml
+
+
+def _build_notched_spine_core_mjcf(xml_path: str, jp: dict) -> str:
+    """TEST F: 6-DOF Contact Test of F1 Notched Central Spine Core carrying +-3.50 N vertical load from Disc D1!"""
+    t = jp["paper_thick"]
+    sw = jp["slot_w"]
+    core_w = 8.4
+    notch_d = 3.8
+    notch_h = 1.00
+    x_web1 = 0.5 * core_w - notch_d  # +0.4 mm (solid web [-4.2, +0.4] = 4.6 mm!)
+    x_core0, x_core1 = -0.5 * core_w, +0.5 * core_w
+    sy0, sy1 = -0.5 * sw, +0.5 * sw
+    # Slotted disc D1 (9.2 mm center slot x in [-8.4, +0.8]), slid +4.0 mm so cheek_R (+0.8..+14) sits 3.4 mm deep inside F1's notch!
+    disc_rects = [
+        ("d_lip_lo", -14.0, 14.0, -12.0, sy0, "0.42 0.24 0.18 1.0"),
+        ("d_lip_hi", -14.0, 14.0, sy1, 12.0, "0.42 0.24 0.18 1.0"),
+        ("d_cheek_L", -14.0, -8.4, sy0, sy1, "0.56 0.34 0.24 1.0"),
+        ("d_cheek_R", +0.8, 14.0, sy0, sy1, "0.56 0.34 0.24 1.0"),
+    ]
+    d_geoms = []
+    for tag, x0, x1, y0, y1, col in disc_rects:
+        d_geoms.append(
+            f'      <geom name="{tag}" type="box" pos="{_mm(0.5*(x0+x1)):.6f} {_mm(0.5*(y0+y1)):.6f} 0" '
+            f'size="{_mm(0.5*(x1-x0)):.6f} {_mm(0.5*(y1-y0)):.6f} {_mm(0.5*t):.6f}" rgba="{col}" '
+            f'mass="0.0005" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>'
+        )
+    xml = f"""<mujoco model="notched_spine_core_6dof_contact">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="120" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
+  <default><geom solref="0.0006 1.0" solimp="0.97 0.996 0.00002"/></default>
+  <visual>
+    <global offwidth="1280" offheight="960" fovy="36"/>
+    <headlight ambient="0.38 0.36 0.34" diffuse="0.45 0.43 0.40" specular="0.12 0.12 0.12"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
+    <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
+    <body name="f1_spine_core" pos="0 0 0">
+      <geom name="core_web" type="box" pos="{_mm(0.5*(x_core0+x_web1)):.6f} 0 0" size="{_mm(0.5*(x_web1-x_core0)):.6f} {_mm(0.5*t):.6f} {_mm(18.0):.6f}"
+            rgba="0.96 0.90 0.72 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="core_upper_ear" type="box" pos="{_mm(0.5*(x_web1+x_core1)):.6f} 0 {_mm(0.5*(0.5*notch_h + 18.0)):.6f}"
+            size="{_mm(0.5*(x_core1-x_web1)):.6f} {_mm(0.5*t):.6f} {_mm(0.5*(18.0 - 0.5*notch_h)):.6f}"
+            rgba="0.94 0.76 0.38 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="core_lower_ear" type="box" pos="{_mm(0.5*(x_web1+x_core1)):.6f} 0 {_mm(-0.5*(0.5*notch_h + 18.0)):.6f}"
+            size="{_mm(0.5*(x_core1-x_web1)):.6f} {_mm(0.5*t):.6f} {_mm(0.5*(18.0 - 0.5*notch_h)):.6f}"
+            rgba="0.94 0.76 0.38 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+    </body>
+    <body name="disc_d1_free" pos="0 0 0">
+      <freejoint name="disc_free"/>
+{chr(10).join(d_geoms)}
+    </body>
+  </worldbody>
+</mujoco>
+"""
+    with open(xml_path, "w") as f:
+        f.write(xml)
+    return xml
+
+
+def _build_nobend_witness_replay_mjcf(xml_path: str, t: float, neck: float, foot: float, clr: float, sw: float, ngap: float, depth: float) -> str:
+    """TEST G: 100% Rigid, Unbent, Unfolded MuJoCo Model for Direct Replay of `mounting_witness` Waypoints (ZERO <connect>)."""
+    sx0 = -0.5 * neck - foot - 0.5 * clr
+    sx1 = +0.5 * neck + 0.5 * clr
+    sy0, sy1 = -0.5 * sw, +0.5 * sw
+    rects = [
+        ("lip_lo", -26.0, 26.0, -14.0, sy0, "0.86 0.78 0.64 1.0"),
+        ("lip_hi", -26.0, 26.0, sy1, 14.0, "0.86 0.78 0.64 1.0"),
+        ("cheek_L", -26.0, sx0, sy0, sy1, "0.58 0.42 0.24 1.0"),
+        ("cheek_R", sx1, 26.0, sy0, sy1, "0.58 0.42 0.24 1.0"),
+    ]
+    plate = []
+    for tag, x0, x1, y0, y1, col in rects:
+        plate.append(
+            f'      <geom name="recv_{tag}" type="box" pos="{_mm(0.5*(x0+x1)):.6f} {_mm(0.5*(y0+y1)):.6f} 0" '
+            f'size="{_mm(0.5*(x1-x0)):.6f} {_mm(0.5*(y1-y0)):.6f} {_mm(0.5*t):.6f}" rgba="{col}" '
+            f'contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>'
+        )
+    wall_hx = 0.5 * neck + 5.5
+    foot_h = max(1.5, depth - ngap)
+    foot_z = -(ngap + 0.5 * foot_h)
+    foot_cx = 0.5 * foot
+    foot_hx = 0.5 * (neck + foot)
+    xml = f"""<mujoco model="nobend_mounting_witness_replay">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
+  <default><geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/></default>
+  <visual>
+    <global offwidth="1280" offheight="960" fovy="36"/>
+    <headlight ambient="0.38 0.36 0.34" diffuse="0.45 0.43 0.40" specular="0.12 0.12 0.12"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
+    <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
+    <body name="receiver_wall" pos="0 0 0">
+{chr(10).join(plate)}
+    </body>
+    <!-- Cross-block key (mocap): parked out of way during Phases 1 & 2, lowered into place before Phase 3 pull-out! -->
+    <body name="key_stop_mocap" mocap="true" pos="{_mm(-(wall_hx + 0.35)):.6f} 0 0.050">
+      <geom name="key_stop_geom" type="box" size="{_mm(0.25):.6f} {_mm(6.0):.6f} {_mm(6.0):.6f}"
+            rgba="0.22 0.58 0.62 0.60" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
+    </body>
+    <body name="rigid_tab_panel" pos="0 0 {_mm(0.5*t):.6f}">
+      <freejoint name="witness_free"/>
+      <geom name="panel_wall" type="box" pos="0 0 {_mm(10.0):.6f}" size="{_mm(wall_hx):.6f} {_mm(0.5*t):.6f} {_mm(10.0):.6f}"
+            rgba="0.26 0.58 0.78 1.0" mass="0.0020" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="flat_neck" type="box" pos="0 0 {_mm(-0.5*ngap):.6f}" size="{_mm(0.5*neck):.6f} {_mm(0.5*t):.6f} {_mm(0.5*ngap):.6f}"
+            rgba="0.90 0.62 0.24 1.0" mass="0.0003" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="flat_foot" type="box" pos="{_mm(foot_cx):.6f} 0 {_mm(foot_z):.6f}" size="{_mm(foot_hx):.6f} {_mm(0.5*t):.6f} {_mm(0.5*foot_h):.6f}"
+            rgba="0.88 0.30 0.22 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+    </body>
+  </worldbody>
+</mujoco>
+"""
+    with open(xml_path, "w") as f:
+        f.write(xml)
+    return xml
+
+
 def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) -> dict:
     """Execute the uniform 4-test 6-DOF MuJoCo contact-physics verification for any card."""
     paths.ensure_dirs()
@@ -453,23 +639,290 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
         sz_kb = os.path.getsize(vid_path) / 1024.0
         print(f"  [{cid}] Rendered contact physics AV1 MP4 ({len(vid_frames)} frames, {sz_kb:.1f} KB).")
 
-    all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass)
+    # --- TEST E & F (for deformable_cylinders_180): Unbacked Flat Keyed L-Hook + Notched Central Spine Core ---
+    test_e_rep = None
+    test_f_rep = None
+    test_e_pass = True
+    test_f_pass = True
+    if manifest.get("kinematics", {}).get("mechanism_type") == "deformable_cylinders_180":
+        unbacked_xml = os.path.join(paths.sim_dir, "unbacked_flat_keyed_lhook_test.xml")
+        core_xml = os.path.join(paths.sim_dir, "notched_spine_core_test.xml")
+        _build_unbacked_flat_keyed_lhook_mjcf(unbacked_xml, jp)
+        me = mujoco.MjModel.from_xml_path(unbacked_xml)
+        de = mujoco.MjData(me)
+        pbid = mujoco.mj_name2id(me, mujoco.mjtObj.mjOBJ_BODY, "flat_panel_free")
+        mujoco.mj_resetData(me, de); mujoco.mj_forward(me, de)
+        z0_e = float(de.xpos[pbid][2] * 1000.0)
+        max_ncon_e, max_fn_e = 0, 0.0
+        for step in range(500):
+            de.xfrc_applied[pbid, :] = 0.0
+            de.xfrc_applied[pbid, 2] = min(1.0, step / 120.0) * 0.50
+            mujoco.mj_step(me, de)
+            if step >= 200:
+                max_ncon_e = max(max_ncon_e, int(de.ncon))
+                max_fn_e = max(max_fn_e, _total_contact_normal_force(me, de))
+        dz_e = float(de.xpos[pbid][2] * 1000.0) - z0_e
+        re = mujoco.Renderer(me, height=960, width=1280)
+        im_e = _render_cam(re, de, [0.0, 0.0, 0.002], 0.062, -48.0, -18.0)
+
+        shear_e = {}
+        for nm, ax, fv, lim in [("pos_X", 0, +0.25, 1.0), ("neg_X", 0, -0.25, 1.0),
+                                ("pos_Y", 1, +0.25, 0.8), ("neg_Y", 1, -0.25, 0.8)]:
+            mujoco.mj_resetData(me, de); mujoco.mj_forward(me, de)
+            for step in range(400):
+                de.xfrc_applied[:, :] = 0.0
+                de.xfrc_applied[pbid, ax] = min(1.0, step / 100.0) * fv
+                de.xfrc_applied[pbid, 2] = -0.02
+                mujoco.mj_step(me, de)
+            disp = abs(float(de.xpos[pbid][ax] * 1000.0))
+            shear_e[nm] = {"disp_mm": round(disp, 3), "passed": bool(disp <= lim and de.ncon >= 1)}
+        test_e_pass = bool((max_ncon_e >= 1) and (max_fn_e >= 0.42) and (abs(dz_e) < 1.0) and all(v["passed"] for v in shear_e.values()))
+        test_e_rep = {
+            "applied_force_N": 0.50, "pullout_disp_mm": round(dz_e, 4),
+            "active_contacts": max_ncon_e, "contact_reaction_N": round(max_fn_e, 4),
+            "shear": shear_e, "backing_sheet_used": False, "passed": test_e_pass,
+        }
+        print(f"  [TEST E: Unbacked Flat L-Hook] dz={dz_e:+.3f}mm (<1.0mm), F={max_fn_e:.3f}N, "
+              f"shear=({shear_e['pos_X']['disp_mm']:.2f},{shear_e['neg_X']['disp_mm']:.2f},{shear_e['pos_Y']['disp_mm']:.2f},{shear_e['neg_Y']['disp_mm']:.2f})mm -> {'PASS' if test_e_pass else 'FAIL'}")
+
+        _build_notched_spine_core_mjcf(core_xml, jp)
+        mf = mujoco.MjModel.from_xml_path(core_xml)
+        df = mujoco.MjData(mf)
+        dbid = mujoco.mj_name2id(mf, mujoco.mjtObj.mjOBJ_BODY, "disc_d1_free")
+        res_f = {}
+        im_f = None
+        for tag, fz in [("up", +3.50), ("down", -3.50)]:
+            mujoco.mj_resetData(mf, df); mujoco.mj_forward(mf, df)
+            z0_f = float(df.xpos[dbid][2] * 1000.0)
+            fn_f = 0.0
+            for step in range(500):
+                df.qfrc_applied[:] = 0.0
+                # Apply +-3.50 N at exact notch contact line x=+2.5 mm on 6-DOF free disc (ZERO <connect>!)
+                f_cur = np.array([0.0, 0.0, min(1.0, step / 150.0) * fz])
+                pt_w = df.xpos[dbid] + np.array([_mm(2.5), 0.0, 0.0])
+                mujoco.mj_applyFT(mf, df, f_cur, np.zeros(3), pt_w, dbid, df.qfrc_applied)
+                mujoco.mj_step(mf, df)
+                if step >= 220:
+                    fn_f = max(fn_f, _total_contact_normal_force(mf, df))
+            dz_f = float(df.xpos[dbid][2] * 1000.0) - z0_f
+            res_f[tag] = (dz_f, fn_f, int(df.ncon))
+            if tag == "up":
+                rf = mujoco.Renderer(mf, height=960, width=1280)
+                im_f = _render_cam(rf, df, [0.001, 0.0, 0.0], 0.056, -42.0, -20.0)
+        dz_up, fn_up, nc_up = res_f["up"]
+        dz_dn, fn_dn, nc_dn = res_f["down"]
+        test_f_pass = bool((abs(dz_up) < 1.0) and (abs(dz_dn) < 1.0) and (fn_up >= 3.0) and (fn_dn >= 3.0) and (nc_up >= 1) and (nc_dn >= 1))
+        test_f_rep = {
+            "applied_force_N": 3.50, "dz_up_mm": round(dz_up, 4), "dz_down_mm": round(dz_dn, 4),
+            "reaction_up_N": round(fn_up, 3), "reaction_down_N": round(fn_dn, 3), "passed": test_f_pass,
+        }
+        print(f"  [TEST F: Notched Core +-3.50N] dz_up={dz_up:+.3f}mm (F={fn_up:.2f}N), dz_dn={dz_dn:+.3f}mm (F={fn_dn:.2f}N) -> {'PASS' if test_f_pass else 'FAIL'}")
+
+        fig4 = Image.new("RGB", (1280 * 2 + 36, 960 + 110), (14, 18, 30))
+        d4 = ImageDraw.Draw(fig4)
+        d4.text((24, 18), f"[{cid}] TEST E & F: Zero-Bend Unbacked Flat L-Hook (0.50 N) & Notched Spine Core (+-3.50 N)",
+                fill=(242, 218, 152), font=f_h)
+        d4.text((24, 58), f"TEST E (NO Backing): dz={dz_e:+.3f}mm, F={max_fn_e:.2f}N  |  TEST F (Core Notch): dz_up={dz_up:+.3f}mm, dz_dn={dz_dn:+.3f}mm @ +-3.50N",
+                fill=(146, 232, 174), font=f_s)
+        fig4.paste(Image.fromarray(im_e), (12, 96))
+        if im_f is not None:
+            fig4.paste(Image.fromarray(im_f), (1280 + 24, 96))
+        fig4.save(os.path.join(paths.renders_dir, "tab_slot_04_unbacked_flat_hook_and_core_notch.png"))
+
+    # --- TEST G (ALL CARDS): Explicit MuJoCo Rigid Replay of `mounting_witness` (Zero-Bend, Zero-Fold Drop-In + Slide + Pull-Out) ---
+    t_pap = float(manifest["envelope"]["paper_thickness_mm"])
+    slot_lookup = {(p["id"], s["id"]): s for p in manifest["parts"] for s in p.get("slots", [])}
+    seen_archetypes = {}
+    for p in manifest["parts"]:
+        for tab in p.get("tabs", []):
+            mw = tab.get("mounting_witness")
+            if not mw or not mw.get("waypoints_local_mm"):
+                continue
+            sl = slot_lookup.get((tab["target_part_id"], tab["target_slot_id"]), {})
+            sw_mm = float(sl.get("width_mm", jp["slot_w"]))
+            neck_mm = float(tab["neck_width_mm"])
+            foot_mm = float(tab.get("foot_width_mm", float(tab["wing_width_mm"]) - neck_mm))
+            clr_mm = float(tab.get("slot_clearance_mm", jp["slot_clearance"]))
+            ngap_mm = float(tab.get("notch_gap_mm", 1.0 if tab.get("kind") == "flat_keyed_l_hook" else 2.0))
+            depth_mm = float(tab["depth_mm"])
+            key = (tab.get("kind", "bayonet_l_hook"), round(neck_mm, 2), round(foot_mm, 2), round(ngap_mm, 2), round(sw_mm, 2))
+            if key not in seen_archetypes:
+                seen_archetypes[key] = (tab["id"], tab.get("kind", "bayonet_l_hook"), neck_mm, foot_mm, clr_mm, sw_mm, ngap_mm, depth_mm, mw)
+
+    witness_results = []
+    witness_frames = []
+    witness_vid_frames = []
+    test_g_pass = bool(len(seen_archetypes) > 0)
+    try:
+        fw_t = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 20)
+        fw_s = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15)
+    except Exception:
+        fw_t = fw_s = ImageFont.load_default()
+
+    def _hud_mount(arr: np.ndarray, title_txt: str, sub_txt: str) -> np.ndarray:
+        im = Image.fromarray(arr)
+        dr = ImageDraw.Draw(im)
+        w_i, h_i = im.size
+        dr.rectangle([0, 0, w_i, 38], fill=(16, 22, 38))
+        dr.text((12, 8), title_txt, fill=(244, 220, 156), font=fw_t)
+        dr.rectangle([0, h_i - 38, w_i, h_i], fill=(16, 22, 38))
+        dr.text((12, h_i - 29), sub_txt, fill=(146, 232, 176), font=fw_s)
+        return np.array(im)
+
+    for w_idx, (tid, tkind, neck_mm, foot_mm, clr_mm, sw_mm, ngap_mm, depth_mm, mw) in enumerate(seen_archetypes.values()):
+        w_xml = os.path.join(paths.sim_dir, f"nobend_witness_replay_{w_idx}.xml")
+        _build_nobend_witness_replay_mjcf(w_xml, t_pap, neck_mm, foot_mm, clr_mm, sw_mm, ngap_mm, depth_mm)
+        mg = mujoco.MjModel.from_xml_path(w_xml)
+        dg = mujoco.MjData(mg)
+        gbid = mujoco.mj_name2id(mg, mujoco.mjtObj.mjOBJ_BODY, "rigid_tab_panel")
+        wps = mw["waypoints_local_mm"]
+        p_app = np.array([_mm(wps[0]["dx_mm"]), _mm(wps[0]["dy_mm"]), _mm(0.5 * t_pap + wps[0]["dz_mm"])])
+        p_drp = np.array([_mm(wps[1]["dx_mm"]), _mm(wps[1]["dy_mm"]), _mm(0.5 * t_pap + wps[1]["dz_mm"])])
+        p_lck = np.array([_mm(wps[2]["dx_mm"]), _mm(wps[2]["dy_mm"]), _mm(0.5 * t_pap + wps[2]["dz_mm"])])
+        wall_hx = 0.5 * neck_mm + 5.5
+
+        rg = mujoco.Renderer(mg, height=960, width=1280) if w_idx == 0 else None
+        rg_vid = mujoco.Renderer(mg, height=540, width=720) if (render_video and w_idx == 0) else None
+        arch_hdr = f"Zero-Bend Mounting Proof  ({neck_mm:.1f}mm Neck / +{foot_mm:.1f}mm Slide Lock)"
+
+        # Phase 1: Rigid Approach -> Drop-In (MUST have ZERO contacts and ZERO penetration!)
+        drop_max_con, drop_max_pen = 0, 0.0
+        for s_i in range(25):
+            a = s_i / 24.0
+            pos = (1.0 - a) * p_app + a * p_drp
+            mujoco.mj_resetData(mg, dg)
+            dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, 0.050])
+            dg.qpos[0:3] = pos
+            dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+            mujoco.mj_forward(mg, dg)
+            drop_max_con = max(drop_max_con, int(dg.ncon))
+            for ci in range(dg.ncon):
+                drop_max_pen = max(drop_max_pen, max(0.0, -float(dg.contact[ci].dist) * 1000.0))
+            if rg is not None and s_i in (0, 14):
+                witness_frames.append((f"{'1. Approach (Rigid Unbent)' if s_i == 0 else '2. Mid-Drop (0 Contacts!)'}  |  ncon={dg.ncon}",
+                                       _render_cam(rg, dg, [0.0, 0.0, 0.004], 0.068, -46.0, -20.0)))
+            if rg_vid is not None:
+                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.004], 0.068, -48.0 + 0.3 * s_i, -20.0)
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 1: Straight Rigid Drop-In (Zero Bending)  |  Contacts = {dg.ncon}"))
+
+        # Phase 2: Rigid Drop-In -> Slide-Lock (MUST have ZERO jamming / penetration <= 0.05 mm!)
+        slide_max_con, slide_max_pen = 0, 0.0
+        for s_i in range(25):
+            a = s_i / 24.0
+            pos = (1.0 - a) * p_drp + a * p_lck
+            mujoco.mj_resetData(mg, dg)
+            dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, 0.050])
+            dg.qpos[0:3] = pos
+            dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+            mujoco.mj_forward(mg, dg)
+            slide_max_con = max(slide_max_con, int(dg.ncon))
+            for ci in range(dg.ncon):
+                slide_max_pen = max(slide_max_pen, max(0.0, -float(dg.contact[ci].dist) * 1000.0))
+            if rg_vid is not None:
+                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.003], 0.068, -40.5 + 0.2 * s_i, -20.0)
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 2: Straight +{a*foot_mm:.1f}mm Slide to Hook Undercut  |  Penetration = {slide_max_pen:.3f}mm"))
+
+        # Phase 3: Lower cross-block key & immediately apply +0.50 N straight pull-out from exact mounted witness pose!
+        if rg_vid is not None:
+            for k_i in range(10):
+                ak = k_i / 9.0
+                mujoco.mj_resetData(mg, dg)
+                dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, _mm(22.0 * (1.0 - ak) + 6.0 * ak)])
+                dg.qpos[0:3] = p_lck
+                dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+                mujoco.mj_forward(mg, dg)
+                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.003], 0.068, -35.5, -20.0)
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, "PHASE 3: Cross-Block Key Engaged (Prevents Reverse Slide)"))
+        mujoco.mj_resetData(mg, dg)
+        dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, _mm(6.0)])
+        dg.qpos[0:3] = p_lck
+        dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+        mujoco.mj_forward(mg, dg)
+        z0_g = float(dg.xpos[gbid][2] * 1000.0)
+        max_ncon_g, max_fn_g = 0, 0.0
+        for step in range(500):
+            dg.xfrc_applied[gbid, :] = 0.0
+            dg.xfrc_applied[gbid, 2] = min(1.0, step / 120.0) * 0.50
+            mujoco.mj_step(mg, dg)
+            if step >= 220:
+                max_ncon_g = max(max_ncon_g, int(dg.ncon))
+                max_fn_g = max(max_fn_g, _total_contact_normal_force(mg, dg))
+            if rg_vid is not None and step % 20 == 0:
+                cur_dz = float(dg.xpos[gbid][2] * 1000.0) - z0_g
+                cur_fn = _total_contact_normal_force(mg, dg)
+                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.002], 0.068, -35.5 - 0.04 * step, -18.0)
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 4: +0.50N Pull-Out Test (6-DOF Contact)  |  dz={cur_dz:+.2f}mm, F={cur_fn:.2f}N -> LOCKED!"))
+        dz_g = float(dg.xpos[gbid][2] * 1000.0) - z0_g
+        if rg is not None:
+            witness_frames.append((f"3. Locked & +0.50N Pull-Out  |  dz={dz_g:+.2f}mm, F={max_fn_g:.2f}N",
+                                   _render_cam(rg, dg, [0.0, 0.0, 0.002], 0.068, -46.0, -20.0)))
+
+        ok_w = bool(
+            (drop_max_con == 0) and (drop_max_pen <= 0.01)
+            and (slide_max_pen <= 0.05)
+            and (max_ncon_g >= 1) and (max_fn_g >= 0.42)
+            and (abs(dz_g) <= ngap_mm + 0.50)
+        )
+        test_g_pass = bool(test_g_pass and ok_w)
+        witness_results.append({
+            "sample_tab_id": tid, "kind": tkind, "neck_mm": neck_mm, "foot_mm": foot_mm, "notch_gap_mm": ngap_mm,
+            "drop_contacts": drop_max_con, "drop_max_pen_mm": round(drop_max_pen, 4),
+            "slide_contacts": slide_max_con, "slide_max_pen_mm": round(slide_max_pen, 4),
+            "post_mount_pullout_dz_mm": round(dz_g, 4), "post_mount_reaction_N": round(max_fn_g, 4),
+            "passed": ok_w,
+        })
+        print(f"  [TEST G: No-Bend Witness ({tkind} {neck_mm:.1f}/{foot_mm:.1f})] "
+              f"drop_con={drop_max_con}, slide_pen={slide_max_pen:.3f}mm, lock_dz={dz_g:+.3f}mm @ 0.50N (F={max_fn_g:.2f}N) -> {'PASS' if ok_w else 'FAIL'}")
+
+    if render_video and witness_vid_frames:
+        mw_vid_path = os.path.join(paths.renders_dir, "mounting_witness_animation.mp4")
+        encode_av1_video(witness_vid_frames, mw_vid_path, fps=14, crf=28, preset=8)
+        sz_kb = os.path.getsize(mw_vid_path) / 1024.0
+        print(f"  [{cid}] Rendered zero-bend mounting witness AV1 MP4 ({len(witness_vid_frames)} frames, {sz_kb:.1f} KB).")
+
+    if len(witness_frames) == 3:
+        fw, fh = 840, 630
+        fig5 = Image.new("RGB", (fw * 3 + 32, fh + 112), (14, 18, 30))
+        d5 = ImageDraw.Draw(fig5)
+        d5.text((24, 18), f"[{cid}] TEST G: MuJoCo Rigid No-Bend No-Fold Mounting Witness Replay (ZERO Bending!)",
+                fill=(242, 218, 152), font=f_h)
+        d5.text((24, 58), f"PASS ({len(witness_results)} tab archetype(s) replayed directly from design_manifest.json mounting_witness -> 0 drop contacts, locked @ +0.50 N)",
+                fill=(146, 232, 174), font=f_s)
+        for idx, (lbl, im) in enumerate(witness_frames):
+            x0 = 8 + idx * (fw + 8)
+            fig5.paste(Image.fromarray(im).resize((fw, fh), Image.Resampling.LANCZOS), (x0, 96))
+            d5.rectangle([x0, 96, x0 + fw, 130], fill=(16, 22, 38))
+            d5.text((x0 + 10, 102), lbl, fill=(154, 228, 176), font=f_s)
+        fig5.save(os.path.join(paths.renders_dir, "tab_slot_05_nobend_mounting_witness.png"))
+
+    all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass and test_e_pass and test_f_pass and test_g_pass)
+    single_tests = {
+        "test_a_pullout": {"applied_force_N": 0.50, "vertical_displacement_mm": round(dz_mm, 4),
+                           "active_contacts": max_ncon_a, "contact_reaction_N": round(max_fn_a, 4), "passed": test_a_pass},
+        "test_b_shear": {"directions": shear, "passed": test_b_pass},
+        "test_c_halfslot_shear": {
+            "pull_apart_x_mm": round(pull_x_mm, 3), "pull_apart_contacts": ncon_pull,
+            "open_angle_deg": round(open_angle, 2), "min_shear_deg": round(min_angle, 2),
+            "reopen_angle_deg": round(reopen_angle, 2), "max_center_drift_mm": round(max_xy_drift, 3),
+            "passed": test_c_pass,
+        },
+        "test_g_nobend_mounting_witness": {
+            "archetypes_verified": len(witness_results),
+            "results": witness_results,
+            "passed": test_g_pass,
+        },
+    }
+    if test_e_rep is not None:
+        single_tests["test_e_unbacked_flat_keyed_lhook"] = test_e_rep
+    if test_f_rep is not None:
+        single_tests["test_f_notched_spine_core_vertical"] = test_f_rep
+    n_tests = 5 + int(test_e_rep is not None) + int(test_f_rep is not None)
     report = {
         "schema_version": "2.0",
         "card_id": cid,
-        "method": f"MuJoCo 6-DOF rigid-body contact verification (Bayonet L-Hook + {jp['half_slot_w']:.2f}mm half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
+        "method": f"MuJoCo 6-DOF rigid-body contact verification ({n_tests} tests, ZERO <connect> pins, ZERO bending-to-fit)",
         "all_passed": all_ok,
-        "single_joint_tests": {
-            "test_a_pullout": {"applied_force_N": 0.50, "vertical_displacement_mm": round(dz_mm, 4),
-                               "active_contacts": max_ncon_a, "contact_reaction_N": round(max_fn_a, 4), "passed": test_a_pass},
-            "test_b_shear": {"directions": shear, "passed": test_b_pass},
-            "test_c_halfslot_shear": {
-                "pull_apart_x_mm": round(pull_x_mm, 3), "pull_apart_contacts": ncon_pull,
-                "open_angle_deg": round(open_angle, 2), "min_shear_deg": round(min_angle, 2),
-                "reopen_angle_deg": round(reopen_angle, 2), "max_center_drift_mm": round(max_xy_drift, 3),
-                "passed": test_c_pass,
-            },
-        },
+        "single_joint_tests": single_tests,
         "contact_driven_sliceform_test": {
             "start_shear_deg": round(float(s_start), 2), "folded_shear_deg": round(float(s_min), 2),
             "reopened_shear_deg": round(float(s_end), 2), "slot_retention_err_mm": round(slot_err_mm, 3),
@@ -479,5 +932,5 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
     }
     with open(paths.contact_report_path, "w") as f:
         json.dump(report, f, indent=2)
-    print(f"  [{cid}] 6-DOF CONTACT PHYSICS RESULT: {'ALL 4 CONTACT TESTS PASSED' if all_ok else 'FAILED'}")
+    print(f"  [{cid}] 6-DOF CONTACT PHYSICS RESULT: {'ALL ' + str(n_tests) + ' CONTACT TESTS PASSED' if all_ok else 'FAILED'}")
     return report

@@ -12,6 +12,7 @@
     "text": "Make a wish and blow out the candle! Wishing you a joyful year ahead!"
   },
   "assembly_mode": "tab_and_slot_only",
+  "zero_bend_assembly_only": true,
   "glue_joints": [],
   "envelope": {
     "open_w_mm": 297.0,
@@ -71,7 +72,15 @@
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 5.5,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": true
+        "is_corbel_joint": true,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 6.0
+        }
       },
       {
         "id": "hslot_U1_V3",
@@ -93,7 +102,15 @@
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 5.5,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": true
+        "is_corbel_joint": true,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 6.0
+        }
       },
       {
         "id": "hslot_U2_V1",
@@ -115,7 +132,15 @@
         "u_end_margin_mm": 5.5,
         "v_end_margin_mm": 38.0,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": true
+        "is_corbel_joint": true,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 6.0
+        }
       },
       {
         "id": "hslot_U2_V2",
@@ -137,7 +162,15 @@
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 38.0,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": false
+        "is_corbel_joint": false,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 45.0
+        }
       },
       {
         "id": "hslot_U2_V3",
@@ -159,7 +192,15 @@
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 38.0,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": false
+        "is_corbel_joint": false,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 12.0
+        }
       },
       {
         "id": "hslot_U3_V1",
@@ -181,7 +222,15 @@
         "u_end_margin_mm": 5.5,
         "v_end_margin_mm": 8.0,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": true
+        "is_corbel_joint": true,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 6.0
+        }
       },
       {
         "id": "hslot_U3_V2",
@@ -203,7 +252,15 @@
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 8.0,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": false
+        "is_corbel_joint": false,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 12.0
+        }
       },
       {
         "id": "hslot_U3_V3",
@@ -225,7 +282,15 @@
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 8.0,
         "slot_width_mm": 1.15,
-        "is_corbel_joint": false
+        "is_corbel_joint": false,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 12.0
+        }
       }
     ],
     "corbel_ears": [
@@ -727,9 +792,44 @@
           "wing_width_mm": 13.0,
           "foot_width_mm": 5.0,
           "depth_mm": 6.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_hook_U1_1"
+          "target_slot_id": "slot_base_hook_U1_1",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 5.0,
+            "cross_block_key": "V1_cake_left",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         },
         {
           "id": "hook_U1_2",
@@ -747,9 +847,44 @@
           "wing_width_mm": 13.0,
           "foot_width_mm": 5.0,
           "depth_mm": 6.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_hook_U1_2"
+          "target_slot_id": "slot_base_hook_U1_2",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 5.0,
+            "cross_block_key": "V1_cake_left",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [],
@@ -1228,9 +1363,44 @@
           "wing_width_mm": 13.0,
           "foot_width_mm": 5.0,
           "depth_mm": 6.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_hook_V1_1"
+          "target_slot_id": "slot_base_hook_V1_1",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 5.0,
+            "cross_block_key": "U1_cake_back",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         },
         {
           "id": "hook_V1_2",
@@ -1248,9 +1418,44 @@
           "wing_width_mm": 13.0,
           "foot_width_mm": 5.0,
           "depth_mm": 6.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_hook_V1_2"
+          "target_slot_id": "slot_base_hook_V1_2",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 5.0,
+            "cross_block_key": "U1_cake_back",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [],

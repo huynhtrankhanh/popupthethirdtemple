@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "card_id": "birthday_cake",
-  "method": "MuJoCo 6-DOF rigid-body contact verification (Bayonet L-Hook + 1.15mm half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
+  "method": "MuJoCo 6-DOF rigid-body contact verification (5 tests, ZERO <connect> pins, ZERO bending-to-fit)",
   "all_passed": true,
   "single_joint_tests": {
     "test_a_pullout": {
@@ -47,6 +47,26 @@
       "min_shear_deg": 37.91,
       "reopen_angle_deg": 82.63,
       "max_center_drift_mm": 0.0,
+      "passed": true
+    },
+    "test_g_nobend_mounting_witness": {
+      "archetypes_verified": 1,
+      "results": [
+        {
+          "sample_tab_id": "hook_U1_1",
+          "kind": "bayonet_l_hook",
+          "neck_mm": 8.0,
+          "foot_mm": 5.0,
+          "notch_gap_mm": 1.0,
+          "drop_contacts": 0,
+          "drop_max_pen_mm": 0.0,
+          "slide_contacts": 0,
+          "slide_max_pen_mm": 0.0,
+          "post_mount_pullout_dz_mm": 1.1375,
+          "post_mount_reaction_N": 1.4603,
+          "passed": true
+        }
+      ],
       "passed": true
     }
   },

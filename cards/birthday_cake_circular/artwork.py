@@ -225,16 +225,25 @@ def _paint_flame(fl: FlameTopperSpec, card: CardDefinition, paths: CardPaths):
     draw.ellipse([int(W * 0.30), int(H_fl * 0.44), int(W * 0.70), int(H_fl * 0.90)], fill=(255, 252, 228))
     draw.rectangle([cx - 3, H_fl - 22, cx + 3, H_fl + 8], fill=(64, 40, 28))
 
-    # Clip cutout alpha to flame+stem polygon
+    # Clip cutout alpha to stepped spine-core + candle-stem + flame polygon
     mask_im = Image.new("L", (W, H_tot), 0)
     md = ImageDraw.Draw(mask_im)
     sh, fh = fl.stem_height_mm, fl.height_mm
-    sw = 2.8
-    half_r = [
-        (sw, 0.0), (sw, sh), (0.32 * fl.width_mm, sh + 0.16 * fh),
-        (0.48 * fl.width_mm, sh + 0.40 * fh), (0.42 * fl.width_mm, sh + 0.66 * fh),
-        (0.22 * fl.width_mm, sh + 0.86 * fh), (0.0, sh + fh),
-    ]
+    sw_top = 2.8
+    if sh > 45.0:
+        sw_core = min(4.2, 0.5 * fl.width_mm - 0.3)
+        half_r = [
+            (sw_core, 0.0), (sw_core, 39.0), (sw_top, 41.5), (sw_top, sh),
+            (0.32 * fl.width_mm, sh + 0.16 * fh), (0.48 * fl.width_mm, sh + 0.40 * fh),
+            (0.42 * fl.width_mm, sh + 0.66 * fh), (0.22 * fl.width_mm, sh + 0.86 * fh),
+            (0.0, sh + fh),
+        ]
+    else:
+        half_r = [
+            (sw_top, 0.0), (sw_top, sh), (0.32 * fl.width_mm, sh + 0.16 * fh),
+            (0.48 * fl.width_mm, sh + 0.40 * fh), (0.42 * fl.width_mm, sh + 0.66 * fh),
+            (0.22 * fl.width_mm, sh + 0.86 * fh), (0.0, sh + fh),
+        ]
     poly_sz = [(0.5 * fl.width_mm + x, z) for (x, z) in half_r] + [(0.5 * fl.width_mm - x, z) for (x, z) in reversed(half_r[:-1])]
     poly_px = [(s / fl.width_mm * (W - 1), (1.0 - z / (sh + fh)) * (H_tot - 1)) for (s, z) in poly_sz]
     md.polygon(poly_px, fill=255)

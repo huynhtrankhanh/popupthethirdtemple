@@ -1,0 +1,62 @@
+<mujoco model="birthday_cake_assembly_guide">
+  <compiler angle="degree" coordinate="local"/>
+  <visual>
+    <global offwidth="960" offheight="720" fovy="38"/>
+    <headlight ambient="0.38 0.36 0.34" diffuse="0.36 0.34 0.30" specular="0.08 0.08 0.08"/>
+    <rgba haze="0.06 0.08 0.14 1"/>
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>
+    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>
+    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>
+    <texture name="tex_spread_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_spread_L.png"/>
+    <texture name="tex_spread_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_spread_R.png"/>
+    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/base_page_L.obj"/>
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/base_page_R.obj"/>
+    <texture name="tex_U1_cake_back" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U1_cake_back.png"/>
+    <material name="mat_U1_cake_back" texture="tex_U1_cake_back" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U1_cake_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_U1_cake_back.obj"/>
+    <texture name="tex_U2_cake_candle_main" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U2_cake_candle_main.png"/>
+    <material name="mat_U2_cake_candle_main" texture="tex_U2_cake_candle_main" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U2_cake_candle_main" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_U2_cake_candle_main.obj"/>
+    <texture name="tex_U3_cake_front" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U3_cake_front.png"/>
+    <material name="mat_U3_cake_front" texture="tex_U3_cake_front" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_U3_cake_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_U3_cake_front.obj"/>
+    <texture name="tex_V1_cake_left" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V1_cake_left.png"/>
+    <material name="mat_V1_cake_left" texture="tex_V1_cake_left" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V1_cake_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_V1_cake_left.obj"/>
+    <texture name="tex_V2_cake_candle_cross" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V2_cake_candle_cross.png"/>
+    <material name="mat_V2_cake_candle_cross" texture="tex_V2_cake_candle_cross" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V2_cake_candle_cross" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_V2_cake_candle_cross.obj"/>
+    <texture name="tex_V3_cake_right" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V3_cake_right.png"/>
+    <material name="mat_V3_cake_right" texture="tex_V3_cake_right" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <mesh name="mesh_V3_cake_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_V3_cake_right.obj"/>
+  </asset>
+  <worldbody>
+    <light pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>
+    <light pos="-0.30 -0.25 0.34" dir="0.55 0.48 -0.62" directional="true" diffuse="0.32 0.36 0.46" castshadow="false"/>
+    <geom name="table_floor" type="plane" pos="0 0 -0.0020" size="1.5 1.5 0.01" material="mat_table" contype="0" conaffinity="0"/>
+    <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0"/>
+    <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
+    <body name="asm_U1_cake_back" mocap="true" pos="0.000000 -0.028000 0.000000" euler="0 0 135">
+      <geom name="g_U1_cake_back" type="mesh" mesh="mesh_U1_cake_back" material="mat_U1_cake_back" contype="0" conaffinity="0"/>
+    </body>
+    <body name="asm_U2_cake_candle_main" mocap="true" pos="0.026870 -0.001130 0.000000" euler="0 0 135">
+      <geom name="g_U2_cake_candle_main" type="mesh" mesh="mesh_U2_cake_candle_main" material="mat_U2_cake_candle_main" contype="0" conaffinity="0"/>
+    </body>
+    <body name="asm_U3_cake_front" mocap="true" pos="0.048083 0.020083 0.000000" euler="0 0 135">
+      <geom name="g_U3_cake_front" type="mesh" mesh="mesh_U3_cake_front" material="mat_U3_cake_front" contype="0" conaffinity="0"/>
+    </body>
+    <body name="asm_V1_cake_left" mocap="true" pos="-0.000000 -0.028000 0.000000" euler="0 0 45">
+      <geom name="g_V1_cake_left" type="mesh" mesh="mesh_V1_cake_left" material="mat_V1_cake_left" contype="0" conaffinity="0"/>
+    </body>
+    <body name="asm_V2_cake_candle_cross" mocap="true" pos="-0.026870 -0.001130 0.000000" euler="0 0 45">
+      <geom name="g_V2_cake_candle_cross" type="mesh" mesh="mesh_V2_cake_candle_cross" material="mat_V2_cake_candle_cross" contype="0" conaffinity="0"/>
+    </body>
+    <body name="asm_V3_cake_right" mocap="true" pos="-0.048083 0.020083 0.000000" euler="0 0 45">
+      <geom name="g_V3_cake_right" type="mesh" mesh="mesh_V3_cake_right" material="mat_V3_cake_right" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

@@ -1,0 +1,31 @@
+<mujoco model="notched_spine_core_6dof_contact">
+  <compiler angle="degree" coordinate="local"/>
+  <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="120" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
+  <default><geom solref="0.0006 1.0" solimp="0.97 0.996 0.00002"/></default>
+  <visual>
+    <global offwidth="1280" offheight="960" fovy="36"/>
+    <headlight ambient="0.38 0.36 0.34" diffuse="0.45 0.43 0.40" specular="0.12 0.12 0.12"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.13 0.22" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
+    <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
+    <body name="f1_spine_core" pos="0 0 0">
+      <geom name="core_web" type="box" pos="-0.001900 0 0" size="0.002300 0.000175 0.018000"
+            rgba="0.96 0.90 0.72 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="core_upper_ear" type="box" pos="0.002300 0 0.009250"
+            size="0.001900 0.000175 0.008750"
+            rgba="0.94 0.76 0.38 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="core_lower_ear" type="box" pos="0.002300 0 -0.009250"
+            size="0.001900 0.000175 0.008750"
+            rgba="0.94 0.76 0.38 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+    </body>
+    <body name="disc_d1_free" pos="0 0 0">
+      <freejoint name="disc_free"/>
+      <geom name="d_lip_lo" type="box" pos="0.000000 -0.006237 0" size="0.014000 0.005763 0.000175" rgba="0.42 0.24 0.18 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="d_lip_hi" type="box" pos="0.000000 0.006237 0" size="0.014000 0.005763 0.000175" rgba="0.42 0.24 0.18 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="d_cheek_L" type="box" pos="-0.011200 0.000000 0" size="0.002800 0.000475 0.000175" rgba="0.56 0.34 0.24 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="d_cheek_R" type="box" pos="0.007400 0.000000 0" size="0.006600 0.000475 0.000175" rgba="0.56 0.34 0.24 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+    </body>
+  </worldbody>
+</mujoco>

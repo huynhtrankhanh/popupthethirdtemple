@@ -112,7 +112,8 @@ def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dic
     x0 = x_neck0_mm
     x1 = x0 + float(tab["neck_width_mm"])
     xf = x1 + float(tab["foot_width_mm"])
-    d_n = 2.0
+    is_flat = (tab.get("kind") == "flat_keyed_l_hook")
+    d_n = float(tab.get("notch_gap_mm", 1.0 if is_flat else 2.0))
     d_tot = float(tab["depth_mm"])
     sgn = -1.0 if upward else +1.0
     pts = [
@@ -127,12 +128,13 @@ def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dic
     draw.polygon(pts_px, fill=COL_TAB_FILL)
     for i in range(len(pts_px) - 1):
         draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
-    _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
+    if not is_flat:
+        _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
     label = tab.get("label", tab["id"])
     f = _load_font(4.8, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
     cx = x0 + 0.5 * (float(tab["neck_width_mm"]) + 0.5 * float(tab["foot_width_mm"]))
-    draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(y_hinge_mm + sgn * 4.0) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
+    draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(y_hinge_mm + sgn * (0.55 * d_tot)) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
 
 
 def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: int, title: str, subtitle: str, half_slot_w_mm: float = 1.20):
@@ -267,7 +269,8 @@ def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, ta
     """Draw a horizontal-extending L-shaped locking tab on the left or right rim of a circular disc."""
     neck = float(tab["neck_width_mm"])
     foot = float(tab["foot_width_mm"])
-    d_n = 2.0
+    is_flat = (tab.get("kind") == "flat_keyed_l_hook")
+    d_n = float(tab.get("notch_gap_mm", 1.0 if is_flat else 2.0))
     d_tot = float(tab["depth_mm"])
     sgn = -1.0 if leftward else +1.0
     y0 = y_center_mm - 0.5 * neck
@@ -285,7 +288,8 @@ def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, ta
     draw.polygon(pts_px, fill=COL_TAB_FILL)
     for i in range(len(pts_px) - 1):
         draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
-    _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
+    if not is_flat:
+        _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
     label = tab.get("label", tab["id"])
     f = _load_font(4.4, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
@@ -391,7 +395,7 @@ def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
             _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
             _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + H + 3.4), f"\u2191C{slk['layer_index']}L", COL_HSLOT)
 
-    # Flame stem vertical locking slit (interlocks directly into C3's back vertical slit-lock near candle top!)
+    # Flame stem vertical locking slit + zero-bend horizontal capture notches at D1 & D2!
     if band.get("part_kind") == "flame_topper":
         s_mid = 0.5 * L
         # Upper slit sits cleanly below the flame base (inside C3's candle cavity)
@@ -400,6 +404,12 @@ def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
         p1 = (sx0 + s_mid, sy0 + H - (z_slit_bot + 8.5))
         _draw_oriented_slot_mm(draw, p0, p1, 1.00, COL_HSLOT)
         _draw_outside_slot_label_mm(draw, p0, (sx0 + L + 4.0, sy0 + H - (z_slit_bot + 4.2)), "\u2191C3", COL_HSLOT)
+        for nt in band.get("core_notches_mm", []):
+            zn = float(nt["z_mm"])
+            pn0 = (sx0 + float(nt["s_outer_mm"]), sy0 + H - zn)
+            pn1 = (sx0 + float(nt["s_inner_mm"]), sy0 + H - zn)
+            _draw_oriented_slot_mm(draw, pn0, pn1, float(nt["notch_h_mm"]), COL_HSLOT)
+            _draw_outside_slot_label_mm(draw, pn0, (sx0 + L + 4.2, sy0 + H - zn), nt.get("label", "LOCK"), COL_HSLOT)
 
     title_str = f"{band['short_label']} ({L:.0f}\u00d7{H:.0f}mm)"
     f_title = _load_font(6.2 if L < 35.0 else 7.0, bold=True)

@@ -12,6 +12,7 @@
     "text": "Make a wish and blow out the candle! Celebrate every bright circle around the sun!"
   },
   "assembly_mode": "tab_and_slot_only",
+  "zero_bend_assembly_only": true,
   "glue_joints": [],
   "envelope": {
     "open_w_mm": 297.0,
@@ -114,7 +115,15 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 12.25,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.15
+        "slot_width_mm": 1.15,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 12.25
+        }
       },
       {
         "id": "slit_C1_front",
@@ -129,7 +138,15 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 12.25,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.15
+        "slot_width_mm": 1.15,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 12.25
+        }
       },
       {
         "id": "slit_C2_back",
@@ -144,7 +161,15 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 10.5,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.15
+        "slot_width_mm": 1.15,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 10.5
+        }
       },
       {
         "id": "slit_C2_front",
@@ -159,7 +184,15 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 10.5,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.15
+        "slot_width_mm": 1.15,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 10.5
+        }
       },
       {
         "id": "slit_C3_back",
@@ -174,7 +207,15 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 10.0,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.15
+        "slot_width_mm": 1.15,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 10.0
+        }
       },
       {
         "id": "slit_C3_front",
@@ -189,7 +230,15 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 10.0,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.15
+        "slot_width_mm": 1.15,
+        "mounting_witness": {
+          "policy": "zero_bend_no_fold_vertical_slide",
+          "requires_bending_to_fit": false,
+          "requires_tab_fold_during_insert": false,
+          "requires_post_insert_fold": false,
+          "thickness_clearance_mm": 0.8,
+          "slide_depth_mm": 10.0
+        }
       }
     ],
     "half_slot_intersections": [],
@@ -238,16 +287,16 @@
       "to form 3 smooth 360\u00b0 round tiers: \u00d8 54 mm Base (C1), \u00d8 36 mm Upper Tier (C2), and \u00d8 11 mm Round Candle (C3)!"
     ],
     [
-      "STEP 2 \u2014 VALLEY-SCORE TOPS D1 & D2 AND LOCK INTO CENTRAL CORE F1",
-      "Score the BLUE dashed VALLEY crease across D1 & D2. Lock Core F1 upright into Sheet 1's center spine slot."
+      "STEP 2 \u2014 VALLEY-SCORE TOPS D1 & D2 AND DROP-AND-SLIDE FLAT LOCKING TABS (ZERO BENDING!)",
+      "Score the BLUE dashed VALLEY crease on D1 & D2. Insert C1 into Sheet 1 (+4 mm slide) and fold C1's bottom feet flat under Sheet 1."
     ],
     [
       "",
-      "Lock C1 into Sheet 1, thread D1 over Core F1 and snap D1's rim tabs through C1's horizontal rim slots."
+      "Pass D1's flat rim tabs straight through C1's rim slots (+4 mm slide, keep tabs flat!), then C2 into D1 & D2 into C2 & C3 into D2."
     ],
     [
       "",
-      "Lock C2 into D1, thread D2 over Core F1 into C2's rim slots, lock C3 into D2, and slide F1's top slit into C3!"
+      "Drop Core F1 straight down through D2, D1 & Sheet 1, slide +4 mm to lock its notches onto D1 & D2, and engage C3's back slit!"
     ],
     [
       "STEP 3 \u2014 SLIDE INTO OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
@@ -356,14 +405,14 @@
           "label": "F1",
           "p0_mm": [
             0.0,
-            -4.15
+            -4.4
           ],
           "p1_mm": [
             0.0,
-            4.15
+            4.4
           ],
           "width_mm": 0.95,
-          "length_mm": 8.3,
+          "length_mm": 8.8,
           "receives_tab_id": "hook_F1_candle_flame_bot",
           "kind": "collinear_spine_slot"
         },
@@ -607,9 +656,44 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_C1_base_drum_L_bot"
+          "target_slot_id": "slot_C1_base_drum_L_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [
@@ -713,9 +797,44 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_C1_base_drum_R_bot"
+          "target_slot_id": "slot_C1_base_drum_R_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [
@@ -933,7 +1052,7 @@
         {
           "id": "hook_D1_base_top_L",
           "label": "D1L",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "left",
           "edge_p0_mm": [
             -26.5,
@@ -947,14 +1066,49 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C1_base_drum_L",
-          "target_slot_id": "slot_D1_base_top_L"
+          "target_slot_id": "slot_D1_base_top_L",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         },
         {
           "id": "hook_D1_base_top_R",
           "label": "D1R",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "right",
           "edge_p0_mm": [
             26.5,
@@ -968,9 +1122,44 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C1_base_drum_R",
-          "target_slot_id": "slot_D1_base_top_R"
+          "target_slot_id": "slot_D1_base_top_R",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [
@@ -981,14 +1170,14 @@
           "label": "F1",
           "p0_mm": [
             0.0,
-            -4.15
+            -4.6
           ],
           "p1_mm": [
             0.0,
-            4.15
+            4.6
           ],
           "width_mm": 0.95,
-          "length_mm": 8.3,
+          "length_mm": 9.2,
           "receives_tab_id": "pass_F1_candle_flame_D1_base_top",
           "kind": "collinear_spine_slot"
         },
@@ -1096,7 +1285,7 @@
         {
           "id": "hook_C2_upper_drum_L_bot",
           "label": "C2L\u2192",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "bottom",
           "edge_p0_mm": [
             31.275,
@@ -1110,9 +1299,44 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "D1_base_top",
-          "target_slot_id": "slot_C2_upper_drum_L_bot"
+          "target_slot_id": "slot_C2_upper_drum_L_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [
@@ -1202,7 +1426,7 @@
         {
           "id": "hook_C2_upper_drum_R_bot",
           "label": "C2R\u2192",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "bottom",
           "edge_p0_mm": [
             31.275,
@@ -1216,9 +1440,44 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "D1_base_top",
-          "target_slot_id": "slot_C2_upper_drum_R_bot"
+          "target_slot_id": "slot_C2_upper_drum_R_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [
@@ -1436,7 +1695,7 @@
         {
           "id": "hook_D2_upper_top_L",
           "label": "D2L",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "left",
           "edge_p0_mm": [
             -17.5,
@@ -1450,14 +1709,49 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C2_upper_drum_L",
-          "target_slot_id": "slot_D2_upper_top_L"
+          "target_slot_id": "slot_D2_upper_top_L",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         },
         {
           "id": "hook_D2_upper_top_R",
           "label": "D2R",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "right",
           "edge_p0_mm": [
             17.5,
@@ -1471,9 +1765,44 @@
           "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "C2_upper_drum_R",
-          "target_slot_id": "slot_D2_upper_top_R"
+          "target_slot_id": "slot_D2_upper_top_R",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [
@@ -1484,14 +1813,14 @@
           "label": "F1",
           "p0_mm": [
             0.0,
-            -4.15
+            -4.6
           ],
           "p1_mm": [
             0.0,
-            4.15
+            4.6
           ],
           "width_mm": 0.95,
-          "length_mm": 8.3,
+          "length_mm": 9.2,
           "receives_tab_id": "pass_F1_candle_flame_D2_upper_top",
           "kind": "collinear_spine_slot"
         },
@@ -1599,7 +1928,7 @@
         {
           "id": "hook_C3_candle_drum_L_bot",
           "label": "C3L\u2192",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "bottom",
           "edge_p0_mm": [
             11.89,
@@ -1613,9 +1942,44 @@
           "wing_width_mm": 7.5,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "D2_upper_top",
-          "target_slot_id": "slot_C3_candle_drum_L_bot"
+          "target_slot_id": "slot_C3_candle_drum_L_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [],
@@ -1687,7 +2051,7 @@
         {
           "id": "hook_C3_candle_drum_R_bot",
           "label": "C3R\u2192",
-          "kind": "bayonet_l_hook",
+          "kind": "flat_keyed_l_hook",
           "edge": "bottom",
           "edge_p0_mm": [
             11.89,
@@ -1701,9 +2065,44 @@
           "wing_width_mm": 7.5,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "D2_upper_top",
-          "target_slot_id": "slot_C3_candle_drum_R_bot"
+          "target_slot_id": "slot_C3_candle_drum_R_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_no_fold_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": false,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [],
@@ -1741,8 +2140,16 @@
       ],
       "outer_polygon_mm": [
         [
-          7.3,
+          8.7,
           0.0
+        ],
+        [
+          8.7,
+          39.0
+        ],
+        [
+          7.3,
+          41.5
         ],
         [
           7.3,
@@ -1790,6 +2197,14 @@
         ],
         [
           1.7,
+          41.5
+        ],
+        [
+          0.3,
+          39.0
+        ],
+        [
+          0.3,
           0.0
         ]
       ],
@@ -1802,23 +2217,82 @@
           "kind": "bayonet_l_hook",
           "edge": "bottom",
           "edge_p0_mm": [
-            2.75,
+            2.5,
             0.0
           ],
           "edge_p1_mm": [
-            6.25,
+            6.5,
             0.0
           ],
-          "neck_width_mm": 3.5,
-          "wing_width_mm": 7.5,
+          "neck_width_mm": 4.0,
+          "wing_width_mm": 8.0,
           "foot_width_mm": 4.0,
           "depth_mm": 5.5,
+          "notch_gap_mm": 1.0,
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_F1_spine_bot"
+          "target_slot_id": "slot_F1_spine_bot",
+          "mounting_witness": {
+            "policy": "zero_bend_drop_and_slide",
+            "requires_bending_to_fit": false,
+            "requires_tab_fold_during_insert": false,
+            "requires_post_insert_fold": true,
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 1.0,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "F1_candle_flame",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock"
+              }
+            ]
+          }
         }
       ],
       "slots": [],
+      "core_notches_mm": [
+        {
+          "id": "notch_F1_candle_flame_D1_base_top",
+          "disc_code": "D1_base_top",
+          "label": "\u2190D1",
+          "z_mm": 19.9,
+          "s_outer_mm": 8.7,
+          "s_inner_mm": 4.9,
+          "depth_mm": 3.8,
+          "notch_h_mm": 1.0,
+          "remaining_web_mm": 4.6
+        },
+        {
+          "id": "notch_F1_candle_flame_D2_upper_top",
+          "disc_code": "D2_upper_top",
+          "label": "\u2190D2",
+          "z_mm": 36.25,
+          "s_outer_mm": 8.7,
+          "s_inner_mm": 4.9,
+          "depth_mm": 3.8,
+          "notch_h_mm": 1.0,
+          "remaining_web_mm": 4.6
+        }
+      ],
       "is_base_sheet": false,
       "assets": {
         "cutout_png": "processed/cutout_F1_candle_flame.png",

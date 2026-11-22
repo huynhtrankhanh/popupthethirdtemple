@@ -505,6 +505,9 @@ def compute_half_slot_intersections(card: CardDefinition) -> List[dict]:
                 "v_end_margin_mm": round(min(v - vs.s_min_mm, vs.s_end_mm - v), 2),
                 "slot_width_mm": card.joinery.half_slot_w_mm,
                 "is_corbel_joint": bool(is_u_corbel or is_v_corbel),
+                "mounting_witness": build_slit_mounting_witness(
+                    card.joinery.half_slot_w_mm, card.envelope.paper_thickness_mm, round(h_min - z_mid, 2)
+                ),
             })
     return joints
 
@@ -544,21 +547,86 @@ def _circle_polygon_mm(radius_mm: float, n_pts: int = 36) -> List[List[float]]:
     ]
 
 
+def build_tab_mounting_witness(
+    neck_mm: float,
+    foot_mm: float,
+    slot_clearance_mm: float,
+    slot_width_mm: float,
+    paper_thick_mm: float,
+    kind: str,
+    cross_block_key: str,
+    notch_gap_mm: float = 1.0,
+) -> dict:
+    """Emit a formal, MuJoCo-replayable SE(3) zero-bend mounting witness into the interchange manifest."""
+    is_flat = (kind == "flat_keyed_l_hook")
+    return {
+        "policy": "zero_bend_no_fold_drop_and_slide" if is_flat else "zero_bend_drop_and_slide",
+        "requires_bending_to_fit": False,
+        "requires_tab_fold_during_insert": False,
+        "requires_post_insert_fold": not is_flat,
+        "drop_clearance_mm": round(slot_clearance_mm, 3),
+        "thickness_clearance_mm": round(slot_width_mm - paper_thick_mm, 3),
+        "notch_gap_mm": round(notch_gap_mm, 3),
+        "lock_axis_slide_mm": round(foot_mm, 3),
+        "cross_block_key": cross_block_key,
+        "waypoints_local_mm": [
+            {"phase": "approach", "dx_mm": round(-foot_mm, 3), "dy_mm": 0.0, "dz_mm": 8.0,
+             "note": "Align rigid, unbent, unfolded tab directly over slot center"},
+            {"phase": "drop_in", "dx_mm": round(-foot_mm, 3), "dy_mm": 0.0, "dz_mm": 0.06,
+             "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"},
+            {"phase": "slide_lock", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.06,
+             "note": f"Straight +{foot_mm:.1f} mm rigid slide to hook L-foot behind solid cardstock"},
+        ],
+    }
+
+
+def build_slit_mounting_witness(slot_width_mm: float, paper_thick_mm: float, slide_depth_mm: float) -> dict:
+    """Emit a formal zero-bend, zero-fold vertical slide witness for a half-slot or vertical slit-lock."""
+    return {
+        "policy": "zero_bend_no_fold_vertical_slide",
+        "requires_bending_to_fit": False,
+        "requires_tab_fold_during_insert": False,
+        "requires_post_insert_fold": False,
+        "thickness_clearance_mm": round(slot_width_mm - paper_thick_mm, 3),
+        "slide_depth_mm": round(slide_depth_mm, 3),
+    }
+
+
 def _flame_outer_polygon_mm(fl: FlameTopperSpec) -> List[List[float]]:
-    """Closed CCW polygon in (s, z) mm for the candle stem + sculpted teardrop flame (width_mm x (stem+flame))."""
+    """Closed CCW polygon in (s, z) mm for the stepped central spine core + candle stem + sculpted teardrop flame.
+
+    Lower/middle spine core (z in [0, 39] mm) is 8.4 mm wide (drops cleanly through 9.2 mm center slots on D1/D2
+    with ZERO bending-to-fit, leaving 4.6 mm solid cardstock web behind each 3.8 mm horizontal capture notch),
+    chamfering cleanly to 5.6 mm inside the upper candle cavity (z in [41.5, sh]).
+    """
     cx = 0.5 * fl.width_mm
     sh = fl.stem_height_mm
     fh = fl.height_mm
-    sw = 2.8  # 5.6 mm wide stem fits inside R=6.5 mm candle cylinder with zero pinch
-    half_right = [
-        (sw, 0.0),
-        (sw, sh),
-        (0.32 * fl.width_mm, sh + 0.16 * fh),
-        (0.48 * fl.width_mm, sh + 0.40 * fh),
-        (0.42 * fl.width_mm, sh + 0.66 * fh),
-        (0.22 * fl.width_mm, sh + 0.86 * fh),
-        (0.0, sh + fh),
-    ]
+    sw_top = 2.8  # 5.6 mm wide candle stem fits inside Ø 11 mm candle
+    if sh > 45.0:
+        sw_core = min(4.2, 0.5 * fl.width_mm - 0.3)  # 8.4 mm wide spine core inside C1 & C2
+        z_taper0, z_taper1 = 39.0, 41.5
+        half_right = [
+            (sw_core, 0.0),
+            (sw_core, z_taper0),
+            (sw_top, z_taper1),
+            (sw_top, sh),
+            (0.32 * fl.width_mm, sh + 0.16 * fh),
+            (0.48 * fl.width_mm, sh + 0.40 * fh),
+            (0.42 * fl.width_mm, sh + 0.66 * fh),
+            (0.22 * fl.width_mm, sh + 0.86 * fh),
+            (0.0, sh + fh),
+        ]
+    else:
+        half_right = [
+            (sw_top, 0.0),
+            (sw_top, sh),
+            (0.32 * fl.width_mm, sh + 0.16 * fh),
+            (0.48 * fl.width_mm, sh + 0.40 * fh),
+            (0.42 * fl.width_mm, sh + 0.66 * fh),
+            (0.22 * fl.width_mm, sh + 0.86 * fh),
+            (0.0, sh + fh),
+        ]
     pts = [(round(cx + x, 3), round(z, 3)) for (x, z) in half_right]
     for (x, z) in reversed(half_right[:-1]):
         pts.append((round(cx - x, 3), round(z, 3)))
@@ -606,13 +674,15 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
 
     def make_hook_tab(tab_id: str, label: str, s_mid: float, z_edge: float, edge: str,
                       neck_mm: float, foot_mm: float, depth_mm: float,
-                      target_part_id: str, target_slot_id: str) -> dict:
+                      target_part_id: str, target_slot_id: str,
+                      kind: str = "bayonet_l_hook", notch_gap_mm: float = 1.0,
+                      cross_block_key: str = "F1_candle_flame") -> dict:
         s0 = round(s_mid - 0.5 * neck_mm, 3)
         s1 = round(s_mid + 0.5 * neck_mm, 3)
         return {
             "id": tab_id,
             "label": label,
-            "kind": "bayonet_l_hook",
+            "kind": kind,  # "bayonet_l_hook" (Sheet-1 backed) or "flat_keyed_l_hook" (unbacked, stays 100% flat!)
             "edge": edge,  # "bottom", "top", "left", or "right"
             "edge_p0_mm": [s0, round(z_edge, 3)],
             "edge_p1_mm": [s1, round(z_edge, 3)],
@@ -620,20 +690,27 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "wing_width_mm": round(neck_mm + foot_mm, 3),
             "foot_width_mm": foot_mm,
             "depth_mm": depth_mm,
+            "notch_gap_mm": notch_gap_mm,
             "slot_clearance_mm": jn.base_slot_clearance_mm,
             "target_part_id": target_part_id,
             "target_slot_id": target_slot_id,
+            "mounting_witness": build_tab_mounting_witness(
+                neck_mm, foot_mm, jn.base_slot_clearance_mm, jn.base_slot_w_mm,
+                env.paper_thickness_mm, kind, cross_block_key, notch_gap_mm,
+            ),
         }
 
     def make_disc_rim_tab(tab_id: str, label: str, x_edge_mm: float, y_mid_mm: float, edge: str,
                           neck_mm: float, foot_mm: float, depth_mm: float,
-                          target_part_id: str, target_slot_id: str) -> dict:
+                          target_part_id: str, target_slot_id: str,
+                          notch_gap_mm: float = 1.0,
+                          cross_block_key: str = "F1_candle_flame") -> dict:
         y0 = round(y_mid_mm - 0.5 * neck_mm, 3)
         y1 = round(y_mid_mm + 0.5 * neck_mm, 3)
         return {
             "id": tab_id,
             "label": label,
-            "kind": "bayonet_l_hook",
+            "kind": "flat_keyed_l_hook",  # ZERO bending & ZERO tab fold: flat foot hooks snugly behind cylinder wall!
             "edge": edge,  # "left" or "right"
             "edge_p0_mm": [round(x_edge_mm, 3), y0],
             "edge_p1_mm": [round(x_edge_mm, 3), y1],
@@ -641,9 +718,14 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "wing_width_mm": round(neck_mm + foot_mm, 3),
             "foot_width_mm": foot_mm,
             "depth_mm": depth_mm,
+            "notch_gap_mm": notch_gap_mm,
             "slot_clearance_mm": jn.base_slot_clearance_mm,
             "target_part_id": target_part_id,
             "target_slot_id": target_slot_id,
+            "mounting_witness": build_tab_mounting_witness(
+                neck_mm, foot_mm, jn.base_slot_clearance_mm, jn.base_slot_w_mm,
+                env.paper_thickness_mm, "flat_keyed_l_hook", cross_block_key, notch_gap_mm,
+            ),
         }
 
     # Pre-build slot tables per receiver surface ("sheet1_base_spread", "D1_...", "D2_...", and band rim slots)
@@ -656,9 +738,9 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             band_slots[f"{lay.code}_{side}"] = []
 
     cy_base = card.origin_y_mm
-    # Hidden Central Spine Core P0 (integrated with Flame F1) locks into collinear spine slots on Sheet 1, D1, and D2!
+    # Hidden Central Spine Core P0 (integrated with Flame F1) drops straight through collinear slots on Sheet 1, D1, D2 (ZERO bending-to-fit!)
     if fl is not None:
-        core_neck, core_foot = 3.5, 4.0
+        core_neck, core_foot = 4.0, 4.0
         s1_core_slot = make_vslot(
             "slot_F1_spine_bot", fl.code, "F1", 0.0, cy_base, core_neck, core_foot, f"hook_{fl.code}_bot"
         )
@@ -666,8 +748,9 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         surface_slots["sheet1_base_spread"].append(s1_core_slot)
         for lay in layers:
             if lay.disc_code:
+                # 9.2 mm drop-in slot (>= 8.4 mm core width + 0.8 mm clearance -> ZERO bending during insertion!)
                 d_core_slot = make_vslot(
-                    f"slot_{lay.disc_code}_core", fl.code, "F1", 0.0, 0.0, core_neck, core_foot, f"pass_{fl.code}_{lay.disc_code}"
+                    f"slot_{lay.disc_code}_core", fl.code, "F1", 0.0, 0.0, 4.4, 4.0, f"pass_{fl.code}_{lay.disc_code}"
                 )
                 d_core_slot["kind"] = "collinear_spine_slot"
                 surface_slots[lay.disc_code].append(d_core_slot)
@@ -809,16 +892,21 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                 "solid_bridge_mm": z_mid,
                 "end_margin_mm": lay.slit_overlap_mm,
                 "slot_width_mm": jn.half_slot_w_mm,
+                "mounting_witness": build_slit_mounting_witness(jn.half_slot_w_mm, env.paper_thickness_mm, z_mid),
             })
 
         for side, origin_mm in [("L", lay.band_L_origin_mm), ("R", lay.band_R_origin_mm)]:
             band_id = f"{lay.code}_{side}"
             # EVERY cylinder band's bottom locking tab sits at exact band midpoint s = 0.5*L (x = +-R, y = parent_y)!
+            # Layer 1 anchors into Sheet 1 (backed by Sheet 2 -> bayonet_l_hook); upper layers (C2/C3) anchor into floating
+            # discs D1/D2 with ZERO backing -> flat_keyed_l_hook (stays 100% flat, snug 1.0 mm notch gap, ZERO bending!)
             s_bot_hook = 0.5 * L_band
+            tab_kind = "bayonet_l_hook" if idx == 0 else "flat_keyed_l_hook"
+            tab_ngap = 1.0
             tabs = [make_hook_tab(
                 f"hook_{band_id}_bot", f"C{lay.index}{side}\u2192", s_bot_hook, 0.0, "bottom",
                 lay.band_hook_neck_mm, lay.band_hook_foot_mm, lay.band_hook_depth_mm,
-                parent_id, f"slot_{band_id}_bot",
+                parent_id, f"slot_{band_id}_bot", kind=tab_kind, notch_gap_mm=tab_ngap,
             )]
             sx0, sy0 = origin_mm
             bbox = [
@@ -978,8 +1066,32 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         f_depth = jn.hook_depth_mm
         f_tabs = [make_hook_tab(
             f"hook_{fl.code}_bot", "F1\u2192", 0.5 * fl.width_mm, 0.0, "bottom",
-            3.5, 4.0, f_depth, "sheet1_base_spread", "slot_F1_spine_bot",
+            4.0, 4.0, f_depth, "sheet1_base_spread", "slot_F1_spine_bot",
+            kind="bayonet_l_hook", notch_gap_mm=1.0,
         )]
+        # Physical zero-bend horizontal capture notches at each circular disc elevation (D1, D2):
+        # F1 (8.4 mm core) drops straight through 9.2 mm center slots on D1/D2 with ZERO bending;
+        # sliding F1 +4.0 mm simultaneously locks Sheet 1 AND seats D1 & D2 3.4 mm deep inside these 1.0 mm notches!
+        core_notches = []
+        z_acc = float(layers[0].z_bottom_mm) if layers else 0.4
+        sw_core = min(4.2, 0.5 * fl.width_mm - 0.3)
+        s_right = round(0.5 * fl.width_mm + sw_core, 3)
+        notch_depth = 3.8
+        for lay in layers:
+            if lay.disc_code:
+                z_acc += lay.effective_disc_seat_h_mm
+                core_notches.append({
+                    "id": f"notch_{fl.code}_{lay.disc_code}",
+                    "disc_code": lay.disc_code,
+                    "label": f"\u2190D{lay.index}",
+                    "z_mm": round(z_acc, 3),
+                    "s_outer_mm": s_right,
+                    "s_inner_mm": round(s_right - notch_depth, 3),
+                    "depth_mm": notch_depth,
+                    "notch_h_mm": 1.00,
+                    "remaining_web_mm": round(2.0 * sw_core - notch_depth, 3),
+                })
+                z_acc += env.paper_thickness_mm
         parts.append({
             "id": fl.code,
             "name": fl.name,
@@ -999,6 +1111,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "fold_lines": [],
             "tabs": f_tabs,
             "slots": [],
+            "core_notches_mm": core_notches,
             "is_base_sheet": False,
             "assets": {
                 "cutout_png": f"processed/cutout_{fl.code}.png",
@@ -1044,6 +1157,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "text": card.citation_full,
         },
         "assembly_mode": "tab_and_slot_only",
+        "zero_bend_assembly_only": True,
         "glue_joints": [],
         "envelope": {
             "open_w_mm": env.open_w_mm,
@@ -1237,6 +1351,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
         outer = [[round(s, 3), round(z, 3)] for (s, z) in sl.outer_polygon_sz()]
         holes = [[[round(s, 3), round(z, 3)] for (s, z) in h.polygon()] for h in sl.holes]
         tabs = []
+        other_root = v1.code if sl.family == "U" else u1.code
         for idx, hk in enumerate(sl.base_hooks, start=1):
             tabs.append({
                 "id": hk.id,
@@ -1248,9 +1363,14 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
                 "wing_width_mm": hk.total_span,
                 "foot_width_mm": hk.foot_width,
                 "depth_mm": hk.depth,
+                "notch_gap_mm": 1.0,
                 "slot_clearance_mm": hk.slot_clearance,
                 "target_part_id": "sheet1_base_spread",
                 "target_slot_id": f"slot_base_{hk.id}",
+                "mounting_witness": build_tab_mounting_witness(
+                    hk.neck_width, hk.foot_width, hk.slot_clearance, jn.base_slot_w_mm,
+                    env.paper_thickness_mm, "bayonet_l_hook", other_root, notch_gap_mm=1.0,
+                ),
             })
 
         if sl.s_min_mm < -1e-6:
@@ -1314,6 +1434,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
             "text": card.citation_full,
         },
         "assembly_mode": "tab_and_slot_only",
+        "zero_bend_assembly_only": True,
         "glue_joints": [],
         "envelope": {
             "open_w_mm": env.open_w_mm,

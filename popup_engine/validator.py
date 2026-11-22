@@ -1,17 +1,22 @@
 """Uniform 11-Check Physical Realizability Validator for the `popup_card.v2` Common Interchange Format.
 
+NON-NEGOTIABLE ZERO-BEND ASSEMBLY POLICY:
+  Bending-to-fit is NEVER allowed. Every locking tab MUST drop straight through its
+  receiving slot (`slot_length >= tab_wing_span + 0.3 mm`) with zero transient wing
+  bending/curling during assembly. T-tabs (`wing > slot_length`) are strictly forbidden.
+
 Consumes ANY card's `build/design_manifest.json` + MuJoCo MJCF + simulation report + 6-DOF contact report,
 and outputs a deterministic 11-check `realizability_report.json` with exact diagnostics.
 
 Checks:
   01. CHECK_01_ZERO_GLUE               - 100% glue-free tab/hook-and-slot construction
-  02. CHECK_02_TAB_SLOT_COMPATIBILITY  - Bayonet L-hook / T-tab mechanical interlock & zero crease-straddling
+  02. CHECK_02_TAB_SLOT_COMPATIBILITY  - Zero-bend drop-in L-hook interlock, exact 3D registration & core notches
   03. CHECK_03_CUT_MANUFACTURABILITY   - Single connected polygons, min corner >= 30°, min web >= 4.5 mm
   04. CHECK_04_FOLD_REALIZABILITY      - Zero blind creases, sufficient solid cardstock bridge
-  05. CHECK_05_RIGID_ISOMETRY          - Zero-stretch rigid isometry & raised corbel page clearance (0°–180°)
+  05. CHECK_05_RIGID_ISOMETRY          - Zero-stretch rigid isometry & page clearance (0°–180°)
   06. CHECK_06_ZERO_VIRTUAL_GEARS      - MuJoCo <equality> audit: zero artificial gears on pop-up walls
   07. CHECK_07_MONOTONIC_FOLDING       - Strict monotonic 90° -> 180° sweep & MuJoCo constraint accuracy
-  08. CHECK_08_COLLISION_FREE          - Bay clearance & solid half-slot bridge >= 4.5 mm
+  08. CHECK_08_COLLISION_FREE          - Bay clearance, inter-layer clearance & solid bridges >= 4.5 mm
   09. CHECK_09_FOLDED_A4_ENVELOPE      - Analytical + MuJoCo folded containment inside envelope
   10. CHECK_10_CUTOUT_SHEET_FIT        - Printable A4 sheet margin (>= 5 mm) & part spacing (>= 2 mm)
   11. CHECK_11_MUJOCO_TAB_SLOT_CONTACTS - Real 6-DOF MuJoCo contact-physics tests (ZERO <connect> pins)
@@ -212,20 +217,67 @@ def validate_manifest_dict(
             sl_len = float(sl["length_mm"])
             depth = float(tab["depth_mm"])
             tkind = tab.get("kind", "t_tab")
-            if tkind == "bayonet_l_hook":
+            if tkind in ("bayonet_l_hook", "flat_keyed_l_hook"):
                 foot = float(tab.get("foot_width_mm", wing - neck))
                 if not (wing + 0.3 <= sl_len <= wing + 2.0):
-                    f2.append(f"{p['id']}.{tab['id']}: bayonet hook span {wing:.1f}mm incompatible with drop-in slot {sl_len:.1f}mm")
+                    f2.append(
+                        f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: hook span {wing:.1f}mm "
+                        f"incompatible with zero-bend drop-in slot {sl_len:.1f}mm (require slot >= wing + 0.3mm)!"
+                    )
                 if foot < 4.0:
-                    f2.append(f"{p['id']}.{tab['id']}: bayonet L-foot {foot:.1f}mm < 4.0mm -> insufficient slide-lock overlap!")
+                    f2.append(f"{p['id']}.{tab['id']}: locking L-foot {foot:.1f}mm < 4.0mm -> insufficient slide-lock overlap!")
+                if tkind == "flat_keyed_l_hook":
+                    ngap = float(tab.get("notch_gap_mm", 2.0))
+                    if not (t_paper + 0.25 <= ngap <= 1.25):
+                        f2.append(
+                            f"{p['id']}.{tab['id']}: unbacked flat_keyed_l_hook notch_gap={ngap:.2f}mm "
+                            f"outside snug range [{t_paper+0.25:.2f}, 1.25]mm!"
+                        )
             else:
-                if not (neck + 0.2 <= sl_len <= neck + 2.0):
-                    f2.append(f"{p['id']}.{tab['id']}: neck {neck:.1f}mm incompatible with slot {sl_len:.1f}mm")
-                if wing < sl_len + 3.0:
-                    f2.append(f"{p['id']}.{tab['id']}: T-wing {wing:.1f}mm < slot+3mm ({sl_len+3.0:.1f}mm)")
+                f2.append(
+                    f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: tab kind '{tkind}' requires bending to fit "
+                    f"(strictly forbidden by engine Zero-Bend Assembly Policy; use drop-and-slide L-hook)!"
+                )
             if depth < 5.0:
                 f2.append(f"{p['id']}.{tab['id']}: tab depth {depth:.1f}mm < 5.0mm")
+            # Explicit Zero-Bend Mounting Witness audit in interchange format (required for EVERY tab on ALL cards!)
+            mw = tab.get("mounting_witness")
+            if not mw:
+                f2.append(f"{p['id']}.{tab['id']}: missing 'mounting_witness' in design_manifest.json!")
+            else:
+                if mw.get("requires_bending_to_fit", True) is not False:
+                    f2.append(f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: mounting_witness requires_bending_to_fit != False!")
+                if mw.get("requires_tab_fold_during_insert", True) is not False:
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness requires tab fold during insertion!")
+                if float(mw.get("drop_clearance_mm", 0.0)) < 0.30:
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness drop_clearance_mm < 0.30mm!")
+                if float(mw.get("thickness_clearance_mm", 0.0)) < 0.25:
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness thickness_clearance_mm < 0.25mm!")
+                wps = mw.get("waypoints_local_mm", [])
+                if [w.get("phase") for w in wps] != ["approach", "drop_in", "slide_lock"]:
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness missing [approach, drop_in, slide_lock] waypoints!")
+                if not mw.get("cross_block_key"):
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness missing physical cross_block_key!")
             matched_tabs += 1
+
+        # Verify physical horizontal capture notches on Central Spine Core (F1) at every supporting circular disc!
+        if p.get("part_kind") == "flame_topper" and manifest.get("kinematics", {}).get("mechanism_type") == "deformable_cylinders_180":
+            disc_codes = [l["disc_code"] for l in manifest["kinematics"].get("cylinder_layers", []) if l.get("disc_code")]
+            notches = {nt["disc_code"]: nt for nt in p.get("core_notches_mm", [])}
+            for dc in disc_codes:
+                if dc not in notches:
+                    f2.append(f"{p['id']}: missing zero-bend vertical capture notch for disc '{dc}'!")
+                else:
+                    nt = notches[dc]
+                    nh = float(nt.get("notch_h_mm", 0.0))
+                    nd = float(nt.get("depth_mm", 0.0))
+                    rw = float(nt.get("remaining_web_mm", 0.0))
+                    if not (t_paper + 0.35 <= nh <= 1.25):
+                        f2.append(f"{p['id']}.{nt['id']}: capture notch height {nh:.2f}mm outside [{t_paper+0.35:.2f}, 1.25]mm!")
+                    if nd < 2.0:
+                        f2.append(f"{p['id']}.{nt['id']}: capture notch depth {nd:.2f}mm < 2.0mm!")
+                    if rw < 4.5:
+                        f2.append(f"{p['id']}.{nt['id']}: remaining core web {rw:.2f}mm < 4.5mm!")
 
     # Strict 3D Curved-Band & Circular-Disc Tab-to-Slot Registration Check (prevents misaligned cutout joinery!)
     kin_c2 = manifest.get("kinematics", {})
@@ -652,6 +704,9 @@ def validate_manifest_dict(
         tb = sj.get("test_b_shear", {})
         tc = sj.get("test_c_halfslot_shear", {})
         td = crep.get("contact_driven_sliceform_test", {})
+        te = sj.get("test_e_unbacked_flat_keyed_lhook")
+        tf = sj.get("test_f_notched_spine_core_vertical")
+        tg = sj.get("test_g_nobend_mounting_witness")
         if not ta.get("passed", False):
             f11.append(f"TEST A (Pull-Out 0.50N) FAILED: dz={ta.get('vertical_displacement_mm')}mm")
         if not tb.get("passed", False):
@@ -660,11 +715,24 @@ def validate_manifest_dict(
             f11.append(f"TEST C (Half-Slot Shear) FAILED: {tc}")
         if not td.get("passed", False):
             f11.append(f"TEST D (2x2 Contact Lift) FAILED: {td}")
+        if not tg or not tg.get("passed", False):
+            f11.append(f"TEST G (No-Bend No-Fold Mounting Witness Replay) FAILED or missing: {tg}")
+        extra_txt = f" No-Bend Witness={tg.get('archetypes_verified', 0)} archetype(s) 0-contact drop PASS." if tg else ""
+        if mech_type == "deformable_cylinders_180":
+            if not te or not te.get("passed", False):
+                f11.append(f"TEST E (Unbacked Flat Keyed L-Hook 0.50N) FAILED or missing: {te}")
+            if not tf or not tf.get("passed", False):
+                f11.append(f"TEST F (Notched Spine Core +-3.50N) FAILED or missing: {tf}")
+            if te and tf:
+                extra_txt += (
+                    f" Unbacked Flat Hook dz={te.get('pullout_disp_mm', 0):+.3f}mm @ 0.50N; "
+                    f"Notched Core dz=({tf.get('dz_up_mm', 0):+.3f},{tf.get('dz_down_mm', 0):+.3f})mm @ +-3.50N."
+                )
         c11_detail = (
             f"6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz={ta.get('vertical_displacement_mm', 0):+.3f}mm @ 0.50N; "
             f"Half-slot shear {tc.get('open_angle_deg', 90):.1f}°->{tc.get('min_shear_deg', 0):.1f}°->{tc.get('reopen_angle_deg', 90):.1f}°; "
             f"2x2 contact fold {td.get('start_shear_deg', 90):.1f}°->{td.get('folded_shear_deg', 0):.1f}°->{td.get('reopened_shear_deg', 90):.1f}° "
-            f"(max_ncon={td.get('max_active_contacts', 0)})."
+            f"(max_ncon={td.get('max_active_contacts', 0)}).{extra_txt}"
         )
     else:
         f11.append("6-DOF MuJoCo contact physics report not provided or missing.")
