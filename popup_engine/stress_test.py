@@ -111,10 +111,16 @@ def _classify_joint_group(eq_name: str) -> str:
         # e.g. conn_hslot_U2_V3_bot -> Half-Slot U2×V3
         m = re.match(r"conn_hslot_(U\d+_V\d+)", eq_name)
         return f"Half-Slot {m.group(1)}" if m else eq_name
+    if "conn_P0_D1" in eq_name:
+        return "Central Spine Core P0 -> D1"
+    if "conn_P0_D2" in eq_name:
+        return "Central Spine Core P0 -> D2"
     if "D1_L" in eq_name and "D1_R" in eq_name:
-        return "D1 Mountain Crease Seam"
+        return "D1 Valley Crease Seam"
     if "D2_L" in eq_name and "D2_R" in eq_name:
-        return "D2 Mountain Crease Seam"
+        return "D2 Valley Crease Seam"
+    if "flame_stage" in eq_name:
+        return "F1 Flame Slit-Lock (on C3)"
     if "c2_stage" in eq_name and "D1_L" in eq_name:
         return "D1->C2 Peak Anchor"
     if "c3_stage" in eq_name and "D2_L" in eq_name:
@@ -192,19 +198,24 @@ def _measure_state_metrics(model, data, manifest: dict, flex_edges, rest_lengths
     max_z = float(all_z.max())
     width_x = float(all_x.max() - all_x.min())
 
-    # Inter-layer Z overlap for deformable cylinder cards
+    # True 3D inter-layer slicing check for deformable cylinder cards (upper cylinder vs supporting valley disc plane)
     max_layer_ovl = 0.0
     if manifest["kinematics"].get("mechanism_type") == "deformable_cylinders_180":
         layers = sorted(manifest["kinematics"]["cylinder_layers"], key=lambda l: l["index"])
-        lz = []
-        for lay in layers:
-            fid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_FLEX, f"fc_{lay['code']}_L")
-            if fid >= 0:
-                v0, vn = model.flex_vertadr[fid], model.flex_vertnum[fid]
-                w = data.flexvert_xpos[v0:v0 + vn] * 1000.0
-                lz.append((float(w[:, 2].min()), float(w[:, 2].max())))
-        for i in range(len(lz) - 1):
-            max_layer_ovl = max(max_layer_ovl, lz[i][1] - lz[i + 1][0])
+        for i in range(len(layers) - 1):
+            dc = layers[i].get("disc_code")
+            if not dc:
+                continue
+            for side in ("L", "R"):
+                bid_d = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f"D{layers[i]['index']}_{side}")
+                fid_c = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_FLEX, f"fc_{layers[i+1]['code']}_{side}")
+                if bid_d >= 0 and fid_c >= 0:
+                    n_up = data.xmat[bid_d].reshape(3, 3)[:, 2]
+                    p_d = data.xpos[bid_d] * 1000.0
+                    v0, vn = model.flex_vertadr[fid_c], model.flex_vertnum[fid_c]
+                    vc = data.flexvert_xpos[v0:v0 + vn] * 1000.0
+                    min_h = float(((vc - p_d) @ n_up).min())
+                    max_layer_ovl = max(max_layer_ovl, max(0.0, -min_h - THICK_PAPER_MM))
 
     # Per-equality-constraint 3D force magnitude (N) & error (mm)
     eq_forces_raw: Dict[int, List[float]] = {}

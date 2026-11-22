@@ -286,6 +286,7 @@ class CylinderLayerSpec:
     disc_name: str = ""
     disc_short_label: str = ""
     disc_radius_mm: float = 0.0
+    disc_seat_h_mm: float = 0.0
     disc_sheet_num: int = 4
     disc_center_mm: Tuple[float, float] = (62.0, 86.0)
     stabilizer_x_mm: float = 0.0
@@ -303,6 +304,12 @@ class CylinderLayerSpec:
     @property
     def band_length_mm(self) -> float:
         return round(math.pi * self.radius_mm + 2.0 * self.slit_overlap_mm, 2)
+
+    @property
+    def effective_disc_seat_h_mm(self) -> float:
+        if self.disc_seat_h_mm > 0.0:
+            return self.disc_seat_h_mm
+        return round(max(10.0, self.height_mm - 5.0), 2)
 
 
 @dataclass
@@ -582,6 +589,21 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "receives_tab_id": tab_id,
         }
 
+    def make_hslot(slot_id: str, owner_part: str, label: str, s_center_mm: float, z_mm: float,
+                   neck_mm: float, foot_mm: float, tab_id: str) -> dict:
+        sl_len = round(neck_mm + foot_mm + jn.base_slot_clearance_mm, 3)
+        return {
+            "id": slot_id,
+            "owner_slice_code": owner_part,
+            "owner_part_id": owner_part,
+            "label": label,
+            "p0_mm": [round(s_center_mm - 0.5 * sl_len, 3), round(z_mm, 3)],
+            "p1_mm": [round(s_center_mm + 0.5 * sl_len, 3), round(z_mm, 3)],
+            "width_mm": jn.base_slot_w_mm,
+            "length_mm": sl_len,
+            "receives_tab_id": tab_id,
+        }
+
     def make_hook_tab(tab_id: str, label: str, s_mid: float, z_edge: float, edge: str,
                       neck_mm: float, foot_mm: float, depth_mm: float,
                       target_part_id: str, target_slot_id: str) -> dict:
@@ -591,7 +613,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "id": tab_id,
             "label": label,
             "kind": "bayonet_l_hook",
-            "edge": edge,  # "bottom" or "top"
+            "edge": edge,  # "bottom", "top", "left", or "right"
             "edge_p0_mm": [s0, round(z_edge, 3)],
             "edge_p1_mm": [s1, round(z_edge, 3)],
             "neck_width_mm": neck_mm,
@@ -603,41 +625,74 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "target_slot_id": target_slot_id,
         }
 
-    # Pre-build slot tables per receiver surface ("sheet1_base_spread", "D1_...", "D2_...")
+    def make_disc_rim_tab(tab_id: str, label: str, x_edge_mm: float, y_mid_mm: float, edge: str,
+                          neck_mm: float, foot_mm: float, depth_mm: float,
+                          target_part_id: str, target_slot_id: str) -> dict:
+        y0 = round(y_mid_mm - 0.5 * neck_mm, 3)
+        y1 = round(y_mid_mm + 0.5 * neck_mm, 3)
+        return {
+            "id": tab_id,
+            "label": label,
+            "kind": "bayonet_l_hook",
+            "edge": edge,  # "left" or "right"
+            "edge_p0_mm": [round(x_edge_mm, 3), y0],
+            "edge_p1_mm": [round(x_edge_mm, 3), y1],
+            "neck_width_mm": neck_mm,
+            "wing_width_mm": round(neck_mm + foot_mm, 3),
+            "foot_width_mm": foot_mm,
+            "depth_mm": depth_mm,
+            "slot_clearance_mm": jn.base_slot_clearance_mm,
+            "target_part_id": target_part_id,
+            "target_slot_id": target_slot_id,
+        }
+
+    # Pre-build slot tables per receiver surface ("sheet1_base_spread", "D1_...", "D2_...", and band rim slots)
     surface_slots: Dict[str, List[dict]] = {"sheet1_base_spread": []}
+    band_slots: Dict[str, List[dict]] = {}
     for lay in layers:
         if lay.disc_code:
             surface_slots[lay.disc_code] = []
+        for side in ("L", "R"):
+            band_slots[f"{lay.code}_{side}"] = []
 
     cy_base = card.origin_y_mm
+    # Hidden Central Spine Core P0 (integrated with Flame F1) locks into collinear spine slots on Sheet 1, D1, and D2!
+    if fl is not None:
+        core_neck, core_foot = 3.5, 4.0
+        s1_core_slot = make_vslot(
+            "slot_F1_spine_bot", fl.code, "F1", 0.0, cy_base, core_neck, core_foot, f"hook_{fl.code}_bot"
+        )
+        s1_core_slot["kind"] = "collinear_spine_slot"
+        surface_slots["sheet1_base_spread"].append(s1_core_slot)
+        for lay in layers:
+            if lay.disc_code:
+                d_core_slot = make_vslot(
+                    f"slot_{lay.disc_code}_core", fl.code, "F1", 0.0, 0.0, core_neck, core_foot, f"pass_{fl.code}_{lay.disc_code}"
+                )
+                d_core_slot["kind"] = "collinear_spine_slot"
+                surface_slots[lay.disc_code].append(d_core_slot)
+
     for idx, lay in enumerate(layers):
         parent_id = "sheet1_base_spread" if idx == 0 else layers[idx - 1].disc_code
         parent_y = cy_base if idx == 0 else 0.0
+        L_band = lay.band_length_mm
+        seat_h = lay.effective_disc_seat_h_mm
         for side, sgn in [("L", -1.0), ("R", +1.0)]:
             band_id = f"{lay.code}_{side}"
             bot_tab_id = f"hook_{band_id}_bot"
             bot_slot_id = f"slot_{band_id}_bot"
-            if idx == 0:
-                # Layer 1 anchors directly to Sheet 1 at x = +-R1, y = origin_y
-                surface_slots[parent_id].append(make_vslot(
-                    bot_slot_id, band_id, f"C{lay.index}{side}", sgn * lay.radius_mm, parent_y,
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
-                ))
-            else:
-                # Upper layers (C2 on D1, C3 on D2) anchor beside the parent disc's mountain peak M_{idx-1}
-                # at their back vertical seam (x = +-3.5 mm >= 2.5 mm from mountain crease, y = -R_lay)!
-                surface_slots[parent_id].append(make_vslot(
-                    bot_slot_id, band_id, f"C{lay.index}{side}", sgn * 3.5, -lay.radius_mm,
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
-                ))
-            # Top slot on lay.disc_code for cylinder band (inward-folded hook set 5.0 mm inside flush rim so edge web >= 4.2 mm!)
+            # EVERY cylinder layer anchors to its parent surface (Sheet 1, D1, or D2) at EXACT x = +-R, y = parent_y (vertical Y slot)!
+            surface_slots[parent_id].append(make_vslot(
+                bot_slot_id, band_id, f"C{lay.index}{side}", sgn * lay.radius_mm, parent_y,
+                lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
+            ))
+            # Recessed circular disc D_k locks outward into horizontal rim slot on C_k(L/R) at exact midpoint s = 0.5*L, z = seat_h!
             if lay.disc_code:
-                top_tab_id = f"hook_{band_id}_top"
-                top_slot_id = f"slot_{band_id}_top"
-                slot_x = max(4.5, lay.disc_radius_mm - 5.0)
-                surface_slots[lay.disc_code].append(make_vslot(
-                    top_slot_id, band_id, f"C{lay.index}{side}T", sgn * slot_x, 0.0,
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, top_tab_id,
+                rim_tab_id = f"hook_{lay.disc_code}_{side}"
+                rim_slot_id = f"slot_{lay.disc_code}_{side}"
+                band_slots[band_id].append(make_hslot(
+                    rim_slot_id, lay.disc_code, f"D{lay.index}{side}", 0.5 * L_band, seat_h,
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, rim_tab_id,
                 ))
             if lay.stabilizer_x_mm > 0.0 and lay.disc_code:
                 stab_id = f"S{lay.index}_{side}"
@@ -758,25 +813,17 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
 
         for side, origin_mm in [("L", lay.band_L_origin_mm), ("R", lay.band_R_origin_mm)]:
             band_id = f"{lay.code}_{side}"
-            # Layer 1 bottom hook is at band center (x = +-R1); upper layers' bottom hook is near back seam (s = slit_overlap + 4.5 mm)!
-            s_bot_hook = 0.5 * L_band if idx == 0 else min(0.5 * L_band, lay.slit_overlap_mm + 4.5 + 0.5 * lay.band_hook_neck_mm)
+            # EVERY cylinder band's bottom locking tab sits at exact band midpoint s = 0.5*L (x = +-R, y = parent_y)!
+            s_bot_hook = 0.5 * L_band
             tabs = [make_hook_tab(
                 f"hook_{band_id}_bot", f"C{lay.index}{side}\u2192", s_bot_hook, 0.0, "bottom",
                 lay.band_hook_neck_mm, lay.band_hook_foot_mm, lay.band_hook_depth_mm,
                 parent_id, f"slot_{band_id}_bot",
             )]
-            pad_top = 0.0
-            if lay.disc_code:
-                tabs.append(make_hook_tab(
-                    f"hook_{band_id}_top", f"C{lay.index}{side}T", 0.5 * L_band, H_band, "top",
-                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, lay.band_hook_depth_mm,
-                    lay.disc_code, f"slot_{band_id}_top",
-                ))
-                pad_top = lay.band_hook_depth_mm
             sx0, sy0 = origin_mm
             bbox = [
                 round(sx0, 2),
-                round(sy0 - pad_top, 2),
+                round(sy0, 2),
                 round(sx0 + L_band, 2),
                 round(sy0 + H_band + lay.band_hook_depth_mm, 2),
             ]
@@ -801,7 +848,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                 "interior_holes_mm": [],
                 "fold_lines": [],
                 "tabs": tabs,
-                "slots": [],
+                "slots": band_slots[band_id],
                 "is_base_sheet": False,
                 "assets": {
                     "cutout_png": f"processed/cutout_{band_id}.png",
@@ -813,6 +860,19 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         if lay.disc_code:
             R_d = lay.disc_radius_mm
             cx, cy = lay.disc_center_mm
+            hd = lay.band_hook_depth_mm
+            disc_tabs = [
+                make_disc_rim_tab(
+                    f"hook_{lay.disc_code}_L", f"D{lay.index}L", -R_d, 0.0, "left",
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, hd,
+                    f"{lay.code}_L", f"slot_{lay.disc_code}_L",
+                ),
+                make_disc_rim_tab(
+                    f"hook_{lay.disc_code}_R", f"D{lay.index}R", +R_d, 0.0, "right",
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, hd,
+                    f"{lay.code}_R", f"slot_{lay.disc_code}_R",
+                ),
+            ]
             parts.append({
                 "id": lay.disc_code,
                 "name": lay.disc_name,
@@ -824,17 +884,17 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                 "sheet_num": lay.disc_sheet_num,
                 "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
                 "sheet_center_mm": [round(cx, 2), round(cy, 2)],
-                "sheet_bbox_mm": [round(cx - R_d, 2), round(cy - R_d, 2), round(cx + R_d, 2), round(cy + R_d, 2)],
+                "sheet_bbox_mm": [round(cx - R_d - hd, 2), round(cy - R_d, 2), round(cx + R_d + hd, 2), round(cy + R_d, 2)],
                 "outer_polygon_mm": _circle_polygon_mm(R_d, n_pts=36),
                 "interior_holes_mm": [],
                 "fold_lines": [{
-                    "id": f"fold_{lay.disc_code}_mountain",
+                    "id": f"fold_{lay.disc_code}_valley",
                     "p0_mm": [0.0, -R_d],
                     "p1_mm": [0.0, +R_d],
-                    "kind": "mountain",
+                    "kind": "valley",
                     "min_solid_span_mm": round(2.0 * R_d - 6.0, 2),
                 }],
-                "tabs": [],
+                "tabs": disc_tabs,
                 "slots": surface_slots[lay.disc_code],
                 "is_base_sheet": False,
                 "assets": {
@@ -901,6 +961,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "slit_overlap_mm": lay.slit_overlap_mm,
             "disc_code": lay.disc_code,
             "disc_radius_mm": lay.disc_radius_mm,
+            "disc_seat_h_mm": lay.effective_disc_seat_h_mm if lay.disc_code else 0.0,
             "stabilizer_x_mm": lay.stabilizer_x_mm,
             "stabilizer_width_mm": lay.stabilizer_width_mm,
             "flex_nu": lay.flex_nu,
@@ -909,11 +970,16 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "mass_kg": lay.mass_kg,
         })
 
-    # 4. Sculpted Flame Topper (mounted along X=0 inside top candle)
+    # 4. Hidden Central Spine Core & Sculpted Flame Topper (mounted along X=0 from Sheet 1 -> D1 -> D2 -> C3 -> Flame)
     flame_kin = None
     if fl is not None:
         tot_h = fl.stem_height_mm + fl.height_mm
         fx0, fy0 = fl.sheet_origin_mm
+        f_depth = jn.hook_depth_mm
+        f_tabs = [make_hook_tab(
+            f"hook_{fl.code}_bot", "F1\u2192", 0.5 * fl.width_mm, 0.0, "bottom",
+            3.5, 4.0, f_depth, "sheet1_base_spread", "slot_F1_spine_bot",
+        )]
         parts.append({
             "id": fl.code,
             "name": fl.name,
@@ -927,11 +993,11 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "sheet_num": fl.sheet_num,
             "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
             "sheet_origin_mm": [round(fx0, 2), round(fy0, 2)],
-            "sheet_bbox_mm": [round(fx0, 2), round(fy0, 2), round(fx0 + fl.width_mm, 2), round(fy0 + tot_h, 2)],
+            "sheet_bbox_mm": [round(fx0, 2), round(fy0, 2), round(fx0 + fl.width_mm, 2), round(fy0 + tot_h + f_depth, 2)],
             "outer_polygon_mm": _flame_outer_polygon_mm(fl),
             "interior_holes_mm": [],
             "fold_lines": [],
-            "tabs": [],
+            "tabs": f_tabs,
             "slots": [],
             "is_base_sheet": False,
             "assets": {
@@ -948,30 +1014,22 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "stem_height_mm": fl.stem_height_mm,
         }
 
-    # Exact analytical folded extents at q = 90° (closed flat — disjoint-Z mountain-disc stack!)
-    # Layer 1 drum: [R1, R1 + H1]; D1 mountain: [R1 + H1, 2*R1 + H1];
-    # Each upper layer k drum: [z_cur, z_cur + H_k]; D_k mountain: [z_cur + H_k, z_cur + H_k + R_k];
-    # Flame on top of last candle: [z_cur, z_cur + H_flame]
-    z_cur = 0.0
+    # Exact analytical folded extents at q = 90° (closed flat — Nested Parallelogram Valley-Disc stack!)
+    # Each layer k drum spans [z_base + R_k, z_base + R_k + H_k]; valley disc D_k sits at [z_base + seat_h, z_base + seat_h + R_k]
+    z_base = 0.0
+    max_r = 0.0
     min_y, max_y = 1e9, -1e9
     for idx, lay in enumerate(layers):
-        if idx == 0:
-            z_cur = lay.radius_mm + lay.height_mm
-            if lay.disc_radius_mm > 0.0:
-                z_cur += lay.disc_radius_mm
-            half_flat_y = 0.5 * math.pi * lay.radius_mm
-            min_y = min(min_y, cy_base - half_flat_y)
-            max_y = max(max_y, cy_base + half_flat_y)
-        else:
-            z_cur += lay.height_mm
-            if lay.disc_radius_mm > 0.0:
-                z_cur += lay.disc_radius_mm
-            # Anchored at back seam y = -R_lay -> expands forward to y = -R_lay + pi * R_lay
-            min_y = min(min_y, cy_base - lay.radius_mm)
-            max_y = max(max_y, cy_base + (math.pi - 1.0) * lay.radius_mm)
+        z_top_lay = z_base + lay.radius_mm + lay.height_mm
+        max_r = max(max_r, z_top_lay)
+        half_flat_y = 0.5 * math.pi * lay.radius_mm
+        min_y = min(min_y, cy_base - half_flat_y)
+        max_y = max(max_y, cy_base + half_flat_y)
+        if lay.disc_code:
+            z_base += lay.effective_disc_seat_h_mm
     if fl is not None:
-        z_cur += fl.height_mm
-    max_r = z_cur
+        top_lay = layers[-1]
+        max_r = max(max_r, z_base + top_lay.radius_mm + top_lay.height_mm + fl.height_mm)
     y_margin = min(env.half_h_mm + min_y, env.half_h_mm - max_y)
 
     rp = card.render_profile

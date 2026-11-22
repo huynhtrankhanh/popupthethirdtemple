@@ -263,8 +263,39 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
     draw.text((max(_px(10.0), tx), _px(title_y_mm)), title_str, fill=COL_INK, font=f_title)
 
 
+def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, tab: dict, leftward: bool = False):
+    """Draw a horizontal-extending L-shaped locking tab on the left or right rim of a circular disc."""
+    neck = float(tab["neck_width_mm"])
+    foot = float(tab["foot_width_mm"])
+    d_n = 2.0
+    d_tot = float(tab["depth_mm"])
+    sgn = -1.0 if leftward else +1.0
+    y0 = y_center_mm - 0.5 * neck
+    y1 = y_center_mm + 0.5 * neck
+    yf = y1 + foot
+    pts = [
+        (x_hinge_mm, y0),
+        (x_hinge_mm + sgn * d_tot, y0),
+        (x_hinge_mm + sgn * d_tot, yf - 1.0),
+        (x_hinge_mm + sgn * (d_n + 0.8), yf),
+        (x_hinge_mm + sgn * d_n, y1),
+        (x_hinge_mm, y1),
+    ]
+    pts_px = [(_px(x), _px(y)) for x, y in pts]
+    draw.polygon(pts_px, fill=COL_TAB_FILL)
+    for i in range(len(pts_px) - 1):
+        draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
+    _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
+    label = tab.get("label", tab["id"])
+    f = _load_font(4.4, bold=True)
+    bb = draw.textbbox((0, 0), label, font=f)
+    cy = y0 + 0.5 * (neck + 0.45 * foot)
+    cx = x_hinge_mm + sgn * (0.52 * d_tot)
+    draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(cy) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
+
+
 def _draw_circular_disc_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, disc: dict, paths: CardPaths):
-    """Draw a true circular overhanging cake top disc with center valley crease & precision bayonet slots (ZERO text on visible top!)."""
+    """Draw a true circular cake top disc with center crease, precision slots, and outward rim locking tabs."""
     cx, cy = disc["sheet_center_mm"]
     R = float(disc["radius_mm"])
     d_px = int(round(_px(2.0 * R)))
@@ -277,6 +308,15 @@ def _draw_circular_disc_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
     for i in range(len(pts_px)):
         draw.line([pts_px[i], pts_px[(i + 1) % len(pts_px)]], fill=COL_CUT, width=3)
 
+    # Outward rim locking tabs (left & right edges of disc -> horizontal slots in enclosing cylinder drum!)
+    for tab in disc.get("tabs", []):
+        edge = tab.get("edge", "right")
+        x_h = cx + float(tab["edge_p0_mm"][0])
+        y_mid = cy - 0.5 * (float(tab["edge_p0_mm"][1]) + float(tab["edge_p1_mm"][1]))
+        neck = float(tab["neck_width_mm"])
+        draw.line([(_px(x_h), _px(y_mid - 0.5 * neck)), (_px(x_h), _px(y_mid + 0.5 * neck))], fill=COL_TAB_FILL, width=5)
+        _draw_bayonet_l_hook_side_mm(draw, x_h, y_mid, tab, leftward=(edge == "left"))
+
     # Center crease (X = 0: blue dashed valley OR green dash-dot mountain!)
     for fl in disc.get("fold_lines", []):
         p0 = (_px(cx + fl["p0_mm"][0]), _px(cy - fl["p0_mm"][1]))
@@ -286,13 +326,15 @@ def _draw_circular_disc_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
         else:
             _draw_dashed_line(draw, p0, p1, COL_VALLEY, width=4, dash_mm=3.5, gap_mm=2.0)
 
-    # Precision vertical bayonet slots (ZERO text inside visible frosted disc!)
+    # Precision vertical locking slots (ZERO text inside visible frosted disc!)
     for slt in disc.get("slots", []):
         p0 = (cx + slt["p0_mm"][0], cy - slt["p0_mm"][1])
         p1 = (cx + slt["p1_mm"][0], cy - slt["p1_mm"][1])
         _draw_oriented_slot_mm(draw, p0, p1, float(slt["width_mm"]), COL_SLOT)
 
-    title_str = f"{disc['short_label']}  (\u00d8 {2.0*R:.0f} mm True Circle  |  {len(disc.get('slots', []))} Slots)"
+    n_tabs = len(disc.get("tabs", []))
+    tab_txt = f"  |  {n_tabs} Rim Tabs" if n_tabs else ""
+    title_str = f"{disc['short_label']}  (\u00d8 {2.0*R:.0f} mm True Circle  |  {len(disc.get('slots', []))} Slots{tab_txt})"
     f_title = _load_font(7.0, bold=True)
     bb_t = draw.textbbox((0, 0), title_str, font=f_title)
     tx = max(_px(10.0), min(_px(cx) - 0.5 * (bb_t[2] - bb_t[0]), sheet.width - _px(10.0) - (bb_t[2] - bb_t[0])))
@@ -314,6 +356,12 @@ def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
     outer_px = [pt(s, z) for (s, z) in band["outer_polygon_mm"]]
     for i in range(len(outer_px)):
         draw.line([outer_px[i], outer_px[(i + 1) % len(outer_px)]], fill=COL_CUT, width=3)
+
+    # Horizontal rim slots receiving circular disc outward tabs (ZERO text inside artwork!)
+    for slt in band.get("slots", []):
+        p0 = (sx0 + float(slt["p0_mm"][0]), sy0 + H - float(slt["p0_mm"][1]))
+        p1 = (sx0 + float(slt["p1_mm"][0]), sy0 + H - float(slt["p1_mm"][1]))
+        _draw_oriented_slot_mm(draw, p0, p1, float(slt["width_mm"]), COL_SLOT)
 
     has_top_tab = False
     for tab in band.get("tabs", []):
@@ -343,13 +391,15 @@ def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
             _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
             _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + H + 3.4), f"\u2191C{slk['layer_index']}L", COL_HSLOT)
 
-    # Flame stem vertical locking slit (interlocks directly into C3's back vertical slit-lock!)
+    # Flame stem vertical locking slit (interlocks directly into C3's back vertical slit-lock near candle top!)
     if band.get("part_kind") == "flame_topper":
         s_mid = 0.5 * L
-        p0 = (sx0 + s_mid, sy0 + H)
-        p1 = (sx0 + s_mid, sy0 + H - 8.5)
+        # Upper slit sits cleanly below the flame base (inside C3's candle cavity)
+        z_slit_bot = max(0.0, H - 28.0)
+        p0 = (sx0 + s_mid, sy0 + H - z_slit_bot)
+        p1 = (sx0 + s_mid, sy0 + H - (z_slit_bot + 8.5))
         _draw_oriented_slot_mm(draw, p0, p1, 1.00, COL_HSLOT)
-        _draw_outside_slot_label_mm(draw, p0, (sx0 + s_mid, sy0 + H + 3.4), "\u2191C3", COL_HSLOT)
+        _draw_outside_slot_label_mm(draw, p0, (sx0 + L + 4.0, sy0 + H - (z_slit_bot + 4.2)), "\u2191C3", COL_HSLOT)
 
     title_str = f"{band['short_label']} ({L:.0f}\u00d7{H:.0f}mm)"
     f_title = _load_font(6.2 if L < 35.0 else 7.0, bold=True)

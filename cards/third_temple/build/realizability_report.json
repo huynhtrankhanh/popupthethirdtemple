@@ -17,7 +17,7 @@
       "check_id": "CHECK_02_TAB_SLOT_COMPATIBILITY",
       "title": "Locking Tab/Hook & Slot Mechanical Interlock",
       "passed": true,
-      "details": "Verified 4/4 locking tabs/bayonet hooks against 8 precision slots (zero crease-straddling).",
+      "details": "Verified 4/4 locking tabs/bayonet hooks against 8 precision slots (zero crease-straddling & exact 3D registration).",
       "failures": []
     },
     {

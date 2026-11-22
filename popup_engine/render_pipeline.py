@@ -34,7 +34,7 @@ def _split_slice_parts(manifest: dict):
 
 
 def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
-    """Compile real MuJoCo 4.0 `<flexcomp dim="2">` disjoint-Z mountain-disc MJCF for `deformable_cylinders_180`."""
+    """Compile real MuJoCo 4.0 `<flexcomp dim="2">` nested parallelogram valley-disc MJCF for `deformable_cylinders_180`."""
     paths.ensure_dirs()
     kin = manifest["kinematics"]
     layers = sorted(kin["cylinder_layers"], key=lambda l: l["index"])
@@ -76,14 +76,15 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
         code = lay["code"]
         R = float(lay["radius_mm"])
         H = float(lay["height_mm"])
-        z0 = float(lay["z_bottom_mm"])
         nu = int(lay["flex_nu"])
         nv = int(lay["flex_nv"])
         young = float(lay["young_pa"])
         mass = float(lay["mass_kg"])
         mid_i = nu // 2
-        f_rad = 0.00030 if lay_i == len(layers) - 1 else 0.00035
+        f_rad = 0.00028 if lay_i == len(layers) - 1 else 0.00032
 
+        # Bitmask contact isolation: page=1, drums=2, D1=4, D2=8 -> C2 physically rests on D1 (1|4=5), C3 physically rests on D2 (1|8=9)!
+        flex_conaff = 1 if lay_i == 0 else (1 | (1 << (lay_i + 1)))
         for side in ("L", "R"):
             bid = f"{code}_{side}"
             asset_lines.append(f'    <texture name="tex_{bid}" type="2d" file="{proc_dir}/mj_{bid}.png"/>')
@@ -91,8 +92,8 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
             flex_lines.append(
                 f'    <flexcomp name="fc_{bid}" type="mesh" file="{mesh_dir}/flex_{bid}.obj" dim="2" '
                 f'mass="{mass:.5f}" radius="{f_rad:.5f}" material="mat_{bid}">\n'
-                f'      <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>\n'
-                f'      <elasticity young="{young:.2e}" poisson="0.25" elastic2d="both" thickness="{_mm(t_paper):.5f}" damping="0.0018"/>\n'
+                f'      <contact contype="2" conaffinity="{flex_conaff}" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>\n'
+                f'      <elasticity young="{young:.2e}" poisson="0.25" elastic2d="both" thickness="{_mm(t_paper):.5f}" damping="0.0020"/>\n'
                 f'    </flexcomp>'
             )
 
@@ -116,95 +117,85 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
             asset_lines.append(f'    <material name="mat_{dc}" texture="tex_{dc}" specular="0.10" shininess="0.10" reflectance="0.0"/>')
             asset_lines.append(f'    <mesh name="mesh_{dc}_L" file="{mesh_dir}/disc_{dc}_L.obj"/>')
             asset_lines.append(f'    <mesh name="mesh_{dc}_R" file="{mesh_dir}/disc_{dc}_R.obj"/>')
-            span_y = min(0.018, 0.62 * _mm(R))
+            span_y = min(0.016, 0.58 * _mm(R))
             for y_off in (-span_y, +span_y):
                 connect_lines.append(
                     f'    <connect body1="D{idx}_L" body2="D{idx}_R" anchor="{_mm(R):.5f} {y_off:.4f} 0" solref="0.0015 1"/>'
                 )
-
-        # Upper layers (idx >= 2) sit strictly on top of the previous disc's MOUNTAIN peak M_{idx-1} -> ZERO disc-cylinder slicing!
-        if lay_i > 0:
-            prev_lay = layers[lay_i - 1]
-            prev_idx = prev_lay["index"]
-            prev_R = float(prev_lay["radius_mm"])
-            is_top = (lay_i == len(layers) - 1)
-            connect_lines.append(
-                f'    <connect body1="D{prev_idx}_L" body2="c{idx}_stage" anchor="{_mm(prev_R):.5f} 0 0" solref="0.002 1"/>'
-            )
-            for j in range(nv):
-                k_back = j * nu + 0
+            # Hidden Central Spine Core P0 (continuous with Flame F1 along X=0) captures D_k's valley crease -> exact 1-DOF parallelogram!
+            for y_off in (-0.0040, +0.0040):
                 connect_lines.append(
-                    f'    <connect body1="fc_{code}_L_{k_back}" body2="c{idx}_stage" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>'
+                    f'    <connect name="conn_P0_D{idx}_{"a" if y_off < 0 else "b"}" body1="D{idx}_L" body2="card_spine_root" anchor="{_mm(R):.5f} {y_off:.4f} 0" solref="0.0030 1"/>'
                 )
-            dc = lay.get("disc_code")
-            disc_L_xml = ""
-            disc_R_xml = ""
-            if dc:
-                disc_L_xml = f"""
-          <body name="D{idx}_L" pos="0 0 {_mm(H):.5f}">
-            <joint name="j_d{idx}_L" type="hinge" axis="0 1 0" range="-91 -2.0" stiffness="0.0008" springref="-2.0" damping="0.0004"/>
-            <geom name="geom_{dc}_L" type="mesh" mesh="mesh_{dc}_L" material="mat_{dc}" mass="0.0006" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-          </body>"""
-                disc_R_xml = f"""
-          <body name="D{idx}_R" pos="0 0 {_mm(H):.5f}">
-            <joint name="j_d{idx}_R" type="hinge" axis="0 -1 0" range="-91 -2.0" stiffness="0.0008" springref="-2.0" damping="0.0004"/>
-            <geom name="geom_{dc}_R" type="mesh" mesh="mesh_{dc}_R" material="mat_{dc}" mass="0.0006" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-          </body>"""
-            flame_geom_xml = ""
-            if is_top and fl is not None:
-                flame_geom_xml = (
-                    f'\n      <geom name="g_flame_stem" type="box" pos="0 {_mm(-R + 1.2):.5f} {_mm(0.5*H):.5f}" '
-                    f'size="0.00018 0.0012 {_mm(0.5*H):.5f}" rgba="0.96 0.94 0.88 1" mass="0.00015" contype="0" conaffinity="0"/>'
-                    f'\n      <geom name="geom_{fl["code"]}" type="mesh" mesh="mesh_{fl["code"]}" pos="0 0 {_mm(H):.5f}" '
-                    f'material="mat_{fl["code"]}" mass="0.00015" contype="0" conaffinity="0"/>'
-                )
-            y_slide_xml = '\n      <joint name="j_c3_y" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>' if is_top else ""
-            k_rib = 0.120 if is_top else 0.550
-            stage_bodies.append(f"""
-    <body name="c{idx}_stage" pos="0 {_mm(origin_y):.5f} {_mm(z0):.5f}">
-      <joint name="j_c{idx}_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0004"/>{y_slide_xml}
-      <inertial pos="0 0 {_mm(0.5*H):.5f}" mass="0.0003" diaginertia="1e-6 1e-6 1e-6"/>{flame_geom_xml}
-      <body name="rib{idx}_L" pos="{_mm(-R):.5f} 0 0">
-        <geom name="col_rib{idx}_L" type="capsule" fromto="0 0 0.0004 0 0 {_mm(H - 0.4):.5f}" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib{idx}_Lx" type="slide" axis="1 0 0" range="-0.001 {_mm(R):.5f}" stiffness="{k_rib:.3f}" springref="0" damping="0.0004"/>
-        <joint name="j_rib{idx}_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
-        <inertial pos="0 0 {_mm(0.5*H):.5f}" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>{disc_L_xml}
-      </body>
-      <body name="rib{idx}_R" pos="{_mm(+R):.5f} 0 0">
-        <geom name="col_rib{idx}_R" type="capsule" fromto="0 0 0.0004 0 0 {_mm(H - 0.4):.5f}" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib{idx}_Rx" type="slide" axis="-1 0 0" range="-0.001 {_mm(R):.5f}" stiffness="{k_rib:.3f}" springref="0" damping="0.0004"/>
-        <joint name="j_rib{idx}_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
-        <inertial pos="0 0 {_mm(0.5*H):.5f}" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>{disc_R_xml}
-      </body>
-    </body>""")
 
+    # Flame topper mounted strictly to top candle C3's physical back vertical slit-lock seam!
     if fl is not None:
         fc = fl["code"]
+        top_lay = layers[-1]
+        top_code = top_lay["code"]
+        top_R = float(top_lay["radius_mm"])
+        top_H = float(top_lay["height_mm"])
+        top_z0 = float(top_lay["z_bottom_mm"])
+        top_nu = int(top_lay["flex_nu"])
+        top_nv = int(top_lay["flex_nv"])
         asset_lines.append(f'    <texture name="tex_{fc}" type="2d" file="{proc_dir}/mj_{fc}.png"/>')
         asset_lines.append(f'    <material name="mat_{fc}" texture="tex_{fc}" emission="0.35" specular="0.05" shininess="0.05"/>')
         asset_lines.append(f'    <mesh name="mesh_{fc}" file="{mesh_dir}/flame_{fc}.obj"/>')
+        stage_bodies.append(f"""
+    <body name="flame_stage" pos="0 {_mm(origin_y):.5f} {_mm(top_z0):.5f}">
+      <joint name="j_flame_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0005"/>
+      <joint name="j_flame_y" type="slide" axis="0 1 0" range="-0.025 0.025" damping="0.0005"/>
+      <inertial pos="0 0 {_mm(0.5*top_H):.5f}" mass="0.0002" diaginertia="1e-6 1e-6 1e-6"/>
+      <geom name="g_flame_stem" type="box" pos="0 {_mm(-top_R + 1.2):.5f} {_mm(0.5*top_H):.5f}" size="0.00018 0.0012 {_mm(0.5*top_H):.5f}" rgba="0.96 0.94 0.88 1" mass="0.00010" contype="0" conaffinity="0"/>
+      <geom name="geom_{fc}" type="mesh" mesh="mesh_{fc}" pos="0 0 {_mm(top_H):.5f}" material="mat_{fc}" mass="0.00012" contype="0" conaffinity="0"/>
+    </body>""")
+        for j in (0, top_nv // 2, top_nv - 1):
+            k_back = j * top_nu + 0
+            connect_lines.append(
+                f'    <connect body1="fc_{top_code}_L_{k_back}" body2="flame_stage" anchor="0 0 0" solref="0.002 1" solimp="0.95 0.99 0.0002"/>'
+            )
 
-    # Base Layer 1 directly hinged on page_L & page_R with mountain-folded D1!
-    lay1 = layers[0]
-    R1, H1, z0_1, dc1 = float(lay1["radius_mm"]), float(lay1["height_mm"]), float(lay1["z_bottom_mm"]), lay1["disc_code"]
-    chain_L = f"""
-        <body name="rib1_L" pos="{_mm(-R1):.6f} {_mm(origin_y):.6f} {_mm(z0_1):.6f}">
-          <joint name="j_rib1_L" type="hinge" axis="0 1 0" range="-91 0.0" stiffness="0.0200" springref="0" damping="0.0006"/>
-          <inertial pos="0 0 {_mm(0.5*H1):.6f}" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
-          <body name="D1_L" pos="0 0 {_mm(H1):.6f}">
-            <joint name="j_d1_L" type="hinge" axis="0 1 0" range="-91 -1.0" stiffness="0.0030" springref="-1.0" damping="0.0006"/>
-            <geom name="geom_{dc1}_L" type="mesh" mesh="mesh_{dc1}_L" material="mat_{dc1}" mass="0.0014" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-          </body>
-        </body>"""
-    chain_R = f"""
-        <body name="rib1_R" pos="{_mm(+R1):.6f} {_mm(origin_y):.6f} {_mm(z0_1):.6f}">
-          <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-91 0.0" stiffness="0.0200" springref="0" damping="0.0006"/>
-          <inertial pos="0 0 {_mm(0.5*H1):.6f}" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
-          <body name="D1_R" pos="0 0 {_mm(H1):.6f}">
-            <joint name="j_d1_R" type="hinge" axis="0 -1 0" range="-91 -1.0" stiffness="0.0030" springref="-1.0" damping="0.0006"/>
-            <geom name="geom_{dc1}_R" type="mesh" mesh="mesh_{dc1}_R" material="mat_{dc1}" mass="0.0014" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-          </body>
-        </body>"""
+    # Recursively build pure 1-to-1 Nested Parallelogram Valley-Disc kinematic chain on page_L and page_R!
+    def build_chain_xml(lay_i: int, side: str, indent: str) -> str:
+        lay = layers[lay_i]
+        idx = lay["index"]
+        R = float(lay["radius_mm"])
+        H = float(lay["height_mm"])
+        z0 = float(lay["z_bottom_mm"])
+        seat_h = float(lay.get("disc_seat_h_mm", H))
+        dc = lay.get("disc_code")
+        sgn = -1.0 if side == "L" else +1.0
+        axis_y = "0 1 0" if side == "L" else "0 -1 0"
+        if lay_i == 0:
+            pos_str = f"{_mm(sgn * R):.6f} {_mm(origin_y):.6f} {_mm(z0):.6f}"
+        else:
+            prev_R = float(layers[lay_i - 1]["radius_mm"])
+            # Local frame of D_{prev}_L has anchor at x=-prev_R so x=-R is at +(prev_R - R); D_{prev}_R has x=+R at -(prev_R - R)
+            # Rests cleanly +t_paper on top of D_{prev}'s cardstock surface!
+            dx_local = (prev_R - R) if side == "L" else -(prev_R - R)
+            pos_str = f"{_mm(dx_local):.6f} 0 {_mm(t_paper):.6f}"
+        rib_stiff = 0.0015 if lay_i == 0 else (0.0008 if lay_i == 1 else 0.00002)
+        rib_damp = 0.0003 if lay_i < 2 else 0.00003
+        rib_mass = 0.0007 if lay_i == 0 else (0.0004 if lay_i == 1 else 0.0002)
+        child_xml = ""
+        if dc:
+            next_xml = build_chain_xml(lay_i + 1, side, indent + "    ") if lay_i + 1 < len(layers) else ""
+            d_stiff = 0.0025 if lay_i == 0 else 0.0012
+            d_mass = 0.0012 if lay_i == 0 else 0.0006
+            disc_ctype = 1 << (lay_i + 2)  # D1=4, D2=8 -> supports upper cylinder via real physical contact!
+            child_xml = f"""
+{indent}  <body name="D{idx}_{side}" pos="0 0 {_mm(seat_h):.6f}">
+{indent}    <joint name="j_d{idx}_{side}" type="hinge" axis="{axis_y}" range="-1.0 91.0" stiffness="{d_stiff:.4f}" springref="0.0" damping="0.0006"/>
+{indent}    <geom name="geom_{dc}_{side}" type="mesh" mesh="mesh_{dc}_{side}" material="mat_{dc}" mass="{d_mass:.4f}" contype="{disc_ctype}" conaffinity="1" friction="0.02 0.005 0.0005"/>{next_xml}
+{indent}  </body>"""
+        return f"""
+{indent}<body name="rib{idx}_{side}" pos="{pos_str}">
+{indent}  <joint name="j_rib{idx}_{side}" type="hinge" axis="{axis_y}" range="-91.0 2.0" stiffness="{rib_stiff:.5f}" springref="0.0" damping="{rib_damp:.5f}"/>
+{indent}  <inertial pos="0 0 {_mm(0.5*H):.6f}" mass="{rib_mass:.4f}" diaginertia="1e-6 1e-6 1e-6"/>{child_xml}
+{indent}</body>"""
+
+    chain_L = build_chain_xml(0, "L", "        ")
+    chain_R = build_chain_xml(0, "R", "        ")
 
     xml = f"""<mujoco model="{card_id}_deformable_cylinders_180_popup">
   <compiler angle="degree" coordinate="local"/>
@@ -295,18 +286,40 @@ def _measure_deformable_world_extents(model, data, manifest: dict):
         min_cover_clr = min(min_cover_clr, float(((vw @ nL) + cover_back_offset_mm).min()),
                             float(((vw @ nR) + cover_back_offset_mm).min()))
 
-    # Measure inter-layer vertical Z overlap across consecutive concentric cylinder shells
+    # Measure TRUE 3D inter-layer slicing across nested parallelogram valley stack:
+    # Check (1) upper cylinder vertices dipping BELOW their supporting valley disc planes D_k(L/R),
+    # and (2) disc vertices escaping outside their enclosing cylinder's Y envelope!
     layers = sorted(manifest["kinematics"]["cylinder_layers"], key=lambda l: l["index"])
-    layer_z = []
-    for lay in layers:
-        fid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_FLEX, f"fc_{lay['code']}_L")
-        if fid >= 0:
-            v0, vn = model.flex_vertadr[fid], model.flex_vertnum[fid]
-            w = data.flexvert_xpos[v0:v0 + vn] * 1000.0
-            layer_z.append((float(w[:, 2].min()), float(w[:, 2].max())))
     max_layer_ovl = 0.0
-    for i in range(len(layer_z) - 1):
-        max_layer_ovl = max(max_layer_ovl, layer_z[i][1] - layer_z[i + 1][0])
+    for i in range(len(layers) - 1):
+        parent_lay = layers[i]
+        child_lay = layers[i + 1]
+        dc = parent_lay.get("disc_code")
+        if not dc:
+            continue
+        for side, sgn in (("L", -1.0), ("R", +1.0)):
+            bid_d = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, f"D{parent_lay['index']}_{side}")
+            gid_d = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"geom_{dc}_{side}")
+            fid_c = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_FLEX, f"fc_{child_lay['code']}_{side}")
+            if bid_d >= 0 and fid_c >= 0:
+                R_dmat = data.xmat[bid_d].reshape(3, 3)
+                p_d = data.xpos[bid_d] * 1000.0
+                n_up = R_dmat[:, 2]  # Body local +Z of disc = true upward normal facing child cylinder!
+                v0, vn = model.flex_vertadr[fid_c], model.flex_vertnum[fid_c]
+                vc = data.flexvert_xpos[v0:v0 + vn] * 1000.0
+                # Signed height of child cylinder above supporting disc top plane (with 0.35mm paper half-thick allowance)
+                min_h = float(((vc - p_d) @ n_up).min())
+                max_layer_ovl = max(max_layer_ovl, max(0.0, -min_h - 0.35))
+            # Check disc stays radially nested inside enclosing parent cylinder Y span
+            fid_p = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_FLEX, f"fc_{parent_lay['code']}_{side}")
+            if gid_d >= 0 and fid_p >= 0:
+                mid_d = model.geom_dataid[gid_d]
+                vl_d = model.mesh_vert[model.mesh_vertadr[mid_d]:model.mesh_vertadr[mid_d] + model.mesh_vertnum[mid_d]]
+                vw_d = (vl_d @ data.geom_xmat[gid_d].reshape(3, 3).T + data.geom_xpos[gid_d]) * 1000.0
+                v0p, vnp = model.flex_vertadr[fid_p], model.flex_vertnum[fid_p]
+                vp = data.flexvert_xpos[v0p:v0p + vnp] * 1000.0
+                y_esc = max(float(vw_d[:, 1].max() - vp[:, 1].max()), float(vp[:, 1].min() - vw_d[:, 1].min()))
+                max_layer_ovl = max(max_layer_ovl, max(0.0, y_esc - 0.35))
 
     all_x = np.concatenate(xs); all_y = np.concatenate(ys); all_z = np.concatenate(zs)
     max_r = float(np.hypot(all_x, all_z).max())

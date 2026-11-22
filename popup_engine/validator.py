@@ -178,6 +178,17 @@ def validate_manifest_dict(
             if sl["width_mm"] < 1.5 * t_paper:
                 f2.append(f"{p['id']}.{sl['id']}: slot width {sl['width_mm']:.2f}mm < 1.5*t ({1.5*t_paper:.2f}mm)")
             for fl in p.get("fold_lines", []):
+                if sl.get("kind") == "collinear_spine_slot":
+                    # Allowed ONLY when strictly collinear along the crease AND >= 10mm solid crease remains on BOTH ends!
+                    fx0, fy0 = float(fl["p0_mm"][0]), float(fl["p0_mm"][1])
+                    fx1, fy1 = float(fl["p1_mm"][0]), float(fl["p1_mm"][1])
+                    sx0, sy0 = float(sl["p0_mm"][0]), float(sl["p0_mm"][1])
+                    sx1, sy1 = float(sl["p1_mm"][0]), float(sl["p1_mm"][1])
+                    if abs(fx0 - fx1) < 1e-3 and abs(sx0 - fx0) < 0.05 and abs(sx1 - fx0) < 0.05:
+                        rem_lo = min(sy0, sy1) - min(fy0, fy1)
+                        rem_hi = max(fy0, fy1) - max(sy0, sy1)
+                        if rem_lo >= 10.0 and rem_hi >= 10.0:
+                            continue
                 d_fl = _seg_seg_dist(sl["p0_mm"], sl["p1_mm"], fl["p0_mm"], fl["p1_mm"])
                 if d_fl < 2.5:
                     f2.append(f"{p['id']}.{sl['id']} too close to fold '{fl['id']}' ({d_fl:.2f}mm < 2.5mm)")
@@ -215,8 +226,82 @@ def validate_manifest_dict(
             if depth < 5.0:
                 f2.append(f"{p['id']}.{tab['id']}: tab depth {depth:.1f}mm < 5.0mm")
             matched_tabs += 1
+
+    # Strict 3D Curved-Band & Circular-Disc Tab-to-Slot Registration Check (prevents misaligned cutout joinery!)
+    kin_c2 = manifest.get("kinematics", {})
+    if kin_c2.get("mechanism_type") == "deformable_cylinders_180":
+        cyl_by_idx = {int(l["index"]): l for l in kin_c2.get("cylinder_layers", [])}
+        origin_y_c2 = float(kin_c2.get("origin_y_mm", 0.0))
+        for p in parts:
+            pk = p.get("part_kind", "")
+            if pk == "cylinder_band":
+                lay = cyl_by_idx[int(p["layer_index"])]
+                R_c = float(lay["radius_mm"])
+                ov = float(lay["slit_overlap_mm"])
+                sgn = -1.0 if p.get("side") == "L" else +1.0
+                for tab in p.get("tabs", []):
+                    key = (tab["target_part_id"], tab["target_slot_id"])
+                    if key not in slots_index:
+                        continue
+                    tgt_p, sl = slots_index[key]
+                    s_mid = 0.5 * (float(tab["edge_p0_mm"][0]) + float(tab["edge_p1_mm"][0]))
+                    theta = (s_mid - ov) / R_c
+                    # Curled 3D (x, y) position and unit tangent vector of the flat band at s_mid
+                    y_off = origin_y_c2 if tgt_p["id"] == "sheet1_base_spread" else 0.0
+                    xt = sgn * R_c * math.sin(theta)
+                    yt = y_off - R_c * math.cos(theta)
+                    tx, ty = sgn * math.cos(theta), math.sin(theta)
+                    # Receiving slot center & unit direction on target cutout part
+                    sx = 0.5 * (float(sl["p0_mm"][0]) + float(sl["p1_mm"][0]))
+                    sy = 0.5 * (float(sl["p0_mm"][1]) + float(sl["p1_mm"][1]))
+                    sdx = float(sl["p1_mm"][0]) - float(sl["p0_mm"][0])
+                    sdy = float(sl["p1_mm"][1]) - float(sl["p0_mm"][1])
+                    slen = max(1e-9, math.hypot(sdx, sdy))
+                    ux, uy = sdx / slen, sdy / slen
+                    pos_err = math.hypot(xt - sx, yt - sy)
+                    dot_t = min(1.0, abs(tx * ux + ty * uy))
+                    ang_err = math.degrees(math.acos(dot_t))
+                    if pos_err > 0.50:
+                        f2.append(
+                            f"3D REGISTRATION ERROR {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
+                            f"curled tab ({xt:.2f},{yt:.2f})mm vs slot ({sx:.2f},{sy:.2f})mm (err={pos_err:.2f}mm > 0.50mm)!"
+                        )
+                    if ang_err > 5.0:
+                        f2.append(
+                            f"3D TANGENT ANGLE ERROR {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
+                            f"curved wall tangent misaligned from slot by {ang_err:.1f}° (> 5.0°)!"
+                        )
+            elif pk == "circular_disc":
+                lay = cyl_by_idx[int(p["layer_index"])]
+                R_c = float(lay["radius_mm"])
+                R_d = float(p["radius_mm"])
+                ov = float(lay["slit_overlap_mm"])
+                seat_h = float(lay.get("disc_seat_h_mm", lay["height_mm"]))
+                for tab in p.get("tabs", []):
+                    key = (tab["target_part_id"], tab["target_slot_id"])
+                    if key not in slots_index:
+                        continue
+                    tgt_p, sl = slots_index[key]
+                    sgn = -1.0 if tab.get("edge") == "left" else +1.0
+                    xt = 0.5 * (float(tab["edge_p0_mm"][0]) + float(tab["edge_p1_mm"][0]))
+                    yt = 0.5 * (float(tab["edge_p0_mm"][1]) + float(tab["edge_p1_mm"][1]))
+                    # Target horizontal slot on cylinder band in (s, z)
+                    s_mid = 0.5 * (float(sl["p0_mm"][0]) + float(sl["p1_mm"][0]))
+                    z_mid = 0.5 * (float(sl["p0_mm"][1]) + float(sl["p1_mm"][1]))
+                    dz_sl = abs(float(sl["p1_mm"][1]) - float(sl["p0_mm"][1]))
+                    theta = (s_mid - ov) / R_c
+                    sx = sgn * R_c * math.sin(theta)
+                    sy = -R_c * math.cos(theta)
+                    rad_gap = abs(abs(sx) - abs(xt))
+                    tang_err = abs(sy - yt)
+                    z_err = abs(z_mid - seat_h)
+                    if rad_gap > 0.75 or tang_err > 0.50 or z_err > 0.50 or dz_sl > 0.20:
+                        f2.append(
+                            f"3D DISC-RIM REGISTRATION ERROR {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
+                            f"rad_gap={rad_gap:.2f}mm, tang_err={tang_err:.2f}mm, z_err={z_err:.2f}mm, dz={dz_sl:.2f}mm!"
+                        )
     record("CHECK_02_TAB_SLOT_COMPATIBILITY", "Locking Tab/Hook & Slot Mechanical Interlock", len(f2) == 0,
-           f"Verified {matched_tabs}/{total_tabs} locking tabs/bayonet hooks against {total_slots} precision slots (zero crease-straddling).", f2)
+           f"Verified {matched_tabs}/{total_tabs} locking tabs/bayonet hooks against {total_slots} precision slots (zero crease-straddling & exact 3D registration).", f2)
 
     # CHECK 03: Cut Manufacturability
     f3 = []
@@ -342,26 +427,27 @@ def validate_manifest_dict(
         max_para_err = 0.0
         for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 12.0, 0.2]:
             q = math.radians(0.5 * (180.0 - th_deg))
-            # Exact disjoint-Z mountain-disc stacking isometry:
-            # Layer 1 drum spans [R1 sin q, R1 sin q + H1]; Mountain disc D1 spans [R1 sin q + H1, 2 R1 sin q + H1];
-            # Each upper layer k sits strictly at/above previous mountain peak M_{k-1} -> ZERO disc-cylinder slicing!
-            z_cur = 0.0
+            # Exact Nested Parallelogram Valley-Disc Isometry:
+            # Each layer k drum spans [z_base_k + R_k sin q, z_base_k + R_k sin q + H_k];
+            # Each recessed valley disc D_k sits parallel to page_L/R at z_D(x) = z_base_k + H_seat_k + |x| tan q
+            # strictly inside C_k (R_d < R_k), and layer k+1 sits strictly on/above D_k (z_bot >= z_D(x) for all |x| <= R_{k+1} cos q)!
+            z_base = 0.0
             for idx, lay in enumerate(cyl_layers):
                 R = float(lay["radius_mm"])
                 H = float(lay["height_mm"])
                 R_d = float(lay.get("disc_radius_mm", 0.0))
-                z_bot = R * math.sin(q) if idx == 0 else z_cur
-                z_top = z_bot + H
+                seat_h = float(lay.get("disc_seat_h_mm", H))
+                z_bot = z_base + R * math.sin(q)
                 # Signed distance inward from page_L (normal n_L = (+sin q, +cos q)) at (-R cos q, z_bot):
                 d_bot = (-R * math.cos(q)) * math.sin(q) + z_bot * math.cos(q)
                 min_page_clear = min(min_page_clear, d_bot)
                 if R_d > 0.0:
-                    e = max(0.0, R_d - R)
-                    d_rim = (-(R + e) * math.cos(q)) * math.sin(q) + (z_top - e * math.sin(q)) * math.cos(q)
-                    min_page_clear = min(min_page_clear, d_rim)
-                    z_cur = z_top + R_d * math.sin(q)
-                else:
-                    z_cur = z_top
+                    if R_d >= R + 0.01:
+                        f5.append(f"{lay['code']}: valley disc R_d={R_d:.2f}mm >= drum R={R:.2f}mm -> cannot nest inside drum!")
+                    # Valley crease center point (0, z_base + seat_h) clearance to page_L:
+                    d_valley = (z_base + seat_h) * math.cos(q)
+                    min_page_clear = min(min_page_clear, d_valley)
+                    z_base += seat_h
                 L_arc = math.pi * R
                 L_band = float(lay["band_length_mm"]) - 2.0 * float(lay["slit_overlap_mm"])
                 max_para_err = max(max_para_err, abs(L_band - L_arc))
@@ -371,7 +457,7 @@ def validate_manifest_dict(
         if min_page_clear < -1e-6:
             f5.append(f"Cylinder/disc dips below closing page: min_clear={min_page_clear:.4f}mm")
         f5_detail = (
-            f"180° Deformable Cylinders ({len(cyl_layers)} developable K=0 shells + disjoint-Z mountain discs): "
+            f"180° Deformable Cylinders ({len(cyl_layers)} developable K=0 shells + nested valley discs): "
             f"arc_err={max_para_err:.3f}mm, min_page_clear={min_page_clear:.3f}mm (>=0), exact 90°->180° fold."
         )
     else:

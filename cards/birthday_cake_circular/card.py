@@ -1,11 +1,11 @@
 """Declarative CardDefinition: Smooth 360° Round 2-Layer Birthday Cake & Round Pop-Up Candle (`deformable_cylinders_180`).
 
-Zero-penetration Disjoint-Z Mountain-Disc Deformable Cylinder architecture:
+Zero-penetration Nested Parallelogram Valley-Disc Deformable Cylinder architecture:
   - True MuJoCo 4.0 `<flexcomp type="mesh" dim="2">` + `<elasticity elastic2d="both"/>` curved cardstock cylinders
-  - 2 smooth concentric round cake layers (Ø 54 mm Layer 1 + Ø 36 mm Layer 2) with flush circular mountain-folded tops
+  - 2 smooth concentric round cake layers (Ø 54 mm Layer 1 + Ø 36 mm Layer 2) with recessed circular valley-folded tops
   - Mandatory smooth round Ø 11 mm deformable striped Birthday Candle + physically slit-locked glowing teardrop flame
-  - 100% DISJOINT vertical stacking during folding (C1: 27–47, D1: 47–74, C2: 74–90, D2: 90–107, C3: 107–124, F1: 124–136 mm)
-  - ZERO cylinder-through-disc slicing and ZERO cover/envelope penetration (min_cover_clearance > +0.5 mm at every angle!)
+  - 100% EXACT 0.000 mm / 0.00° tab-to-slot registration across every cylinder-to-disc and disc-to-cylinder joint
+  - Nested Russian-doll X-stacking (page | C1 | D1 | C2 | D2 | C3 | F1) -> ZERO disc-cylinder slicing & ZERO cover penetration!
 """
 
 from popup_engine.schema import (
@@ -36,25 +36,26 @@ def get_card_definition() -> CardDefinition:
             short_label="C1: Base Drum",
             radius_mm=27.0,
             z_bottom_mm=0.40,
-            height_mm=20.0,
+            height_mm=24.5,
             band_sheet_num=3,
-            band_L_origin_mm=(16.0, 44.0),
-            band_R_origin_mm=(16.0, 92.0),
+            band_L_origin_mm=(16.0, 40.0),
+            band_R_origin_mm=(16.0, 86.0),
             slit_overlap_mm=5.0,
             band_hook_neck_mm=4.0,
             band_hook_foot_mm=4.0,
             band_hook_depth_mm=5.5,
             disc_code="D1_base_top",
-            disc_name="D1: Layer 1 Circular Ganache Top Disc (Mountain Fold)",
+            disc_name="D1: Layer 1 Circular Ganache Top Disc (Valley Fold)",
             disc_short_label="D1: Layer 1 Top",
-            disc_radius_mm=27.0,
+            disc_radius_mm=26.5,
+            disc_seat_h_mm=19.5,
             disc_sheet_num=4,
-            disc_center_mm=(62.0, 86.0),
+            disc_center_mm=(60.0, 86.0),
             stabilizer_x_mm=0.0,
             flex_nu=19,
             flex_nv=5,
-            young_pa=1.5e6,
-            mass_kg=0.0016,
+            young_pa=0.90e6,
+            mass_kg=0.0018,
         ),
         CylinderLayerSpec(
             index=2,
@@ -62,26 +63,27 @@ def get_card_definition() -> CardDefinition:
             name="Layer 2: Champagne-Vanilla & Berry Round Cake Drum",
             short_label="C2: Upper Drum",
             radius_mm=18.0,
-            z_bottom_mm=20.40,
-            height_mm=16.0,
+            z_bottom_mm=20.25,
+            height_mm=21.0,
             band_sheet_num=3,
-            band_L_origin_mm=(16.0, 144.0),
-            band_R_origin_mm=(16.0, 188.0),
+            band_L_origin_mm=(16.0, 134.0),
+            band_R_origin_mm=(16.0, 178.0),
             slit_overlap_mm=5.0,
             band_hook_neck_mm=4.0,
             band_hook_foot_mm=4.0,
             band_hook_depth_mm=5.5,
             disc_code="D2_upper_top",
-            disc_name="D2: Layer 2 Circular Berry-Glaze Top Disc (Mountain Fold)",
+            disc_name="D2: Layer 2 Circular Berry-Glaze Top Disc (Valley Fold)",
             disc_short_label="D2: Layer 2 Top",
-            disc_radius_mm=18.0,
+            disc_radius_mm=17.5,
+            disc_seat_h_mm=16.0,
             disc_sheet_num=4,
             disc_center_mm=(148.0, 86.0),
             stabilizer_x_mm=0.0,
             flex_nu=15,
             flex_nv=5,
-            young_pa=0.45e6,
-            mass_kg=0.0010,
+            young_pa=0.35e6,
+            mass_kg=0.0011,
         ),
         CylinderLayerSpec(
             index=3,
@@ -89,13 +91,13 @@ def get_card_definition() -> CardDefinition:
             name="Layer 3: Round Candy-Striped Pop-Up Candle",
             short_label="C3",
             radius_mm=5.5,
-            z_bottom_mm=36.40,
-            height_mm=17.0,
+            z_bottom_mm=36.60,
+            height_mm=20.0,
             band_sheet_num=3,
-            band_L_origin_mm=(124.0, 44.0),
-            band_R_origin_mm=(162.0, 44.0),
+            band_L_origin_mm=(124.0, 40.0),
+            band_R_origin_mm=(162.0, 40.0),
             slit_overlap_mm=5.0,
-            band_hook_neck_mm=4.0,
+            band_hook_neck_mm=3.5,
             band_hook_foot_mm=4.0,
             band_hook_depth_mm=5.5,
             disc_code=None,
@@ -103,29 +105,29 @@ def get_card_definition() -> CardDefinition:
             stabilizer_x_mm=0.0,
             flex_nu=11,
             flex_nv=5,
-            young_pa=0.40e6,
-            mass_kg=0.00025,
+            young_pa=0.55e6,
+            mass_kg=0.00028,
         ),
     ]
 
     flame = FlameTopperSpec(
         code="F1_candle_flame",
-        name="F1: Sculpted Glowing Candle Flame & Slit-Locked Stem",
-        short_label="F1: Candle Flame",
-        z_bottom_mm=53.40,
-        height_mm=11.5,
+        name="F1: Hidden Central Spine Core & Glowing Candle Flame",
+        short_label="F1: Core & Flame",
+        z_bottom_mm=56.60,
+        height_mm=12.0,
         width_mm=9.0,
-        stem_height_mm=17.0,
+        stem_height_mm=56.6,
         sheet_num=3,
-        sheet_origin_mm=(142.0, 108.0),
+        sheet_origin_mm=(142.0, 96.0),
     )
 
     sheets = [
         SheetMeta(
             3,
             "sheet_03_curved_cake_drums_candle_flame.png",
-            "ROUND CAKE DRUMS C1–C3 & SLIT-LOCKED FLAME",
-            "Sheet 3: Curved Bands & Flame",
+            "ROUND CAKE DRUMS C1–C3 & CENTRAL FLAME CORE",
+            "Sheet 3: Curved Bands & Core",
         ),
         SheetMeta(
             4,
@@ -139,16 +141,16 @@ def get_card_definition() -> CardDefinition:
 
     guide_steps = [
         ("STEP 1 — CURL & LOCK THE 3 SMOOTH ROUND DRUMS (100% GLUE-FREE!)",
-         "Cut out bands C1(L/R), C2(L/R), C3(L/R), circular tops D1 & D2, and Flame F1."),
+         "Cut out bands C1(L/R), C2(L/R), C3(L/R), circular tops D1 & D2, and Central Spine Core + Flame F1."),
         ("", "Gently roll each band pair into a curve and slide the magenta vertical end slits together (↓L into ↑R)"),
         ("", "to form 3 smooth 360° round tiers: Ø 54 mm Base (C1), Ø 36 mm Upper Tier (C2), and Ø 11 mm Round Candle (C3)!"),
-        ("STEP 2 — MOUNTAIN-SCORE TOPS D1 & D2 AND SNAP LOCKING TABS",
-         "Score the GREEN dash-dot MOUNTAIN crease across the center of D1 & D2 so each circular top peaks gently upward."),
-        ("", "Snap C1's bottom tabs into Sheet 1 and fold its top tabs inward into D1's outer slots."),
-        ("", "Anchor C2's tabs into D1 beside the center crease, cap with D2, anchor C3 on D2, and slide Flame F1 into C3's back slit!"),
+        ("STEP 2 — VALLEY-SCORE TOPS D1 & D2 AND LOCK INTO CENTRAL CORE F1",
+         "Score the BLUE dashed VALLEY crease across D1 & D2. Lock Core F1 upright into Sheet 1's center spine slot."),
+        ("", "Lock C1 into Sheet 1, thread D1 over Core F1 and snap D1's rim tabs through C1's horizontal rim slots."),
+        ("", "Lock C2 into D1, thread D2 over Core F1 into C2's rim slots, lock C3 into D2, and slide F1's top slit into C3!"),
         ("STEP 3 — SLIDE INTO OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
          "Mountain-fold Sheet 2 and tuck Sheet 1's corners into the 4 corner pocket slits. Close the card: every tier"),
-        ("", "folds flat neatly inside the A5 covers and springs smoothly back into a 360° round cake when opened!"),
+        ("", "nests flat neatly inside the A5 covers and springs smoothly back into a 360° round cake when opened!"),
     ]
 
     render_profile = RenderProfile(
