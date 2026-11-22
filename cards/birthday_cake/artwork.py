@@ -87,7 +87,7 @@ def _paint_cake_slice(sl: SliceSpec, card: CardDefinition, paths: CardPaths):
 
     # --- TIER 2 (Middle Vanilla-Gold Tier: z = 24..42 mm) ---
     s2_0, s2_1 = (11.0, 65.0) if is_center else (12.0, 64.0)
-    x2_0, x2_1 = int(round(s2_0 * PX_PER_MM)), int(round(s2_1 * PX_PER_MM))
+    x2_0, x2_1 = int(round((s2_0 - sl.s_start_mm) * PX_PER_MM)), int(round((s2_1 - sl.s_start_mm) * PX_PER_MM))
     y_t2_top = _mm_to_y(42.0, mh, H)
     draw.rectangle([x2_0, y_t2_top, x2_1, y_t1_top], fill=(254, 238, 206), outline=(188, 146, 86), width=3)
     # Festive plum-berry ribbon band & gold dots across Tier 2

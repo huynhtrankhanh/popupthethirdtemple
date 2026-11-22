@@ -18,7 +18,7 @@ from popup_engine.mesh_pipeline import (
     load_serif_font,
     save_spread_and_cover_outputs,
 )
-from popup_engine.schema import CardDefinition, CardPaths, CylinderLayerSpec, FlameTopperSpec
+from popup_engine.schema import CardDefinition, CardPaths, CylinderLayerSpec, FlameTopperSpec, flame_outer_polygon_mm
 
 
 def _draw_seamless_frosting_drips(draw: ImageDraw.ImageDraw, W: int, base_h: int, drip_col, hi_col, n_drips: int = 16, seed: int = 0):
@@ -225,26 +225,11 @@ def _paint_flame(fl: FlameTopperSpec, card: CardDefinition, paths: CardPaths):
     draw.ellipse([int(W * 0.30), int(H_fl * 0.44), int(W * 0.70), int(H_fl * 0.90)], fill=(255, 252, 228))
     draw.rectangle([cx - 3, H_fl - 22, cx + 3, H_fl + 8], fill=(64, 40, 28))
 
-    # Clip cutout alpha to stepped spine-core + candle-stem + flame polygon
+    # Clip cutout alpha to exact manifest stepped spine-core + candle-stem + flame polygon
     mask_im = Image.new("L", (W, H_tot), 0)
     md = ImageDraw.Draw(mask_im)
     sh, fh = fl.stem_height_mm, fl.height_mm
-    sw_top = 2.8
-    if sh > 45.0:
-        sw_core = min(4.2, 0.5 * fl.width_mm - 0.3)
-        half_r = [
-            (sw_core, 0.0), (sw_core, 39.0), (sw_top, 41.5), (sw_top, sh),
-            (0.32 * fl.width_mm, sh + 0.16 * fh), (0.48 * fl.width_mm, sh + 0.40 * fh),
-            (0.42 * fl.width_mm, sh + 0.66 * fh), (0.22 * fl.width_mm, sh + 0.86 * fh),
-            (0.0, sh + fh),
-        ]
-    else:
-        half_r = [
-            (sw_top, 0.0), (sw_top, sh), (0.32 * fl.width_mm, sh + 0.16 * fh),
-            (0.48 * fl.width_mm, sh + 0.40 * fh), (0.42 * fl.width_mm, sh + 0.66 * fh),
-            (0.22 * fl.width_mm, sh + 0.86 * fh), (0.0, sh + fh),
-        ]
-    poly_sz = [(0.5 * fl.width_mm + x, z) for (x, z) in half_r] + [(0.5 * fl.width_mm - x, z) for (x, z) in reversed(half_r[:-1])]
+    poly_sz = flame_outer_polygon_mm(fl)
     poly_px = [(s / fl.width_mm * (W - 1), (1.0 - z / (sh + fh)) * (H_tot - 1)) for (s, z) in poly_sz]
     md.polygon(poly_px, fill=255)
     rgba = img.convert("RGBA")
@@ -257,7 +242,7 @@ def _paint_flame(fl: FlameTopperSpec, card: CardDefinition, paths: CardPaths):
 
     nv, nf = build_flame_obj(
         os.path.join(paths.meshes_dir, f"flame_{fl.code}.obj"),
-        width_mm=fl.width_mm, height_mm=fl.height_mm, paper_thick_mm=card.envelope.paper_thickness_mm,
+        width_mm=9.0, height_mm=fl.height_mm, paper_thick_mm=card.envelope.paper_thickness_mm,
     )
     print(f"  [{paths.card_id}] {fl.code:18s}: flame=({W}x{H_tot}), mesh=({nv}v, {nf}f)")
 
@@ -343,7 +328,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     tiers = [
         ("I. PISTACHIO BASE", "\u00d8 54 mm Smooth Ganache Tier"),
         ("II. VANILLA VELVET", "\u00d8 36 mm Smooth Berry Tier"),
-        ("III. ROUND CANDLE", "\u00d8 11 mm Striped Wax & Flame"),
+        ("III. ROUND CANDLE", "\u00d8 14 mm Striped Wax & Flame"),
     ]
     for idx, (ht, st) in enumerate(tiers):
         yy = ry0 + 420 + idx * 400

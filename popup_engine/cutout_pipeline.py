@@ -129,7 +129,13 @@ def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dic
     for i in range(len(pts_px) - 1):
         draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     if not is_flat:
-        _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
+        # Permitted underside fold crease along the notch line (z = -d_n, strictly below Sheet 1 underside)
+        _draw_dashed_line(
+            draw,
+            (_px(x0), _px(y_hinge_mm + sgn * d_n)),
+            (_px(x1), _px(y_hinge_mm + sgn * d_n)),
+            COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1,
+        )
     label = tab.get("label", tab["id"])
     f = _load_font(4.8, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
@@ -233,21 +239,23 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
                 _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + max_h - z_lbl), f"\u2193{v_lbl}", COL_HSLOT)
             else:
                 z_bot = float(hs["z_bot_u_mm"])
-                p0 = (sx0 + s_pos, sy0 + max_h - z_bot)
+                z_cut = float(hs.get("z_bot_cut_u_mm", z_bot))
+                p0 = (sx0 + s_pos, sy0 + max_h - z_cut)
                 p1 = (sx0 + s_pos, sy0 + max_h - float(hs["z_mid_mm"]))
                 _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
                 lbl_pos = (sx0 + s_start - 4.4, sy0 + max_h - (z_bot - 3.6))
-                _draw_outside_slot_label_mm(draw, p0, lbl_pos, f"\u2191{v_lbl}", COL_HSLOT)
+                _draw_outside_slot_label_mm(draw, (sx0 + s_pos, sy0 + max_h - z_bot), lbl_pos, f"\u2191{v_lbl}", COL_HSLOT)
         elif sl["id"] == hs["v_code"]:
             s_pos = float(hs["v_mm"])
             u_lbl = f"U{hs['u_index']}"
             if hs.get("v_cut_dir", "up") == "up":
                 z_bot = float(hs["z_bot_v_mm"])
-                p0 = (sx0 + s_pos, sy0 + max_h - z_bot)
+                z_cut = float(hs.get("z_bot_cut_v_mm", z_bot))
+                p0 = (sx0 + s_pos, sy0 + max_h - z_cut)
                 p1 = (sx0 + s_pos, sy0 + max_h - float(hs["z_mid_mm"]))
                 _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
                 lbl_pos = (sx0 + s_start - 4.4, sy0 + max_h - (z_bot - 3.6)) if z_bot > 0.0 else (sx0 + s_pos, sy0 + max_h + 3.2)
-                _draw_outside_slot_label_mm(draw, p0, lbl_pos, f"\u2191{u_lbl}", COL_HSLOT)
+                _draw_outside_slot_label_mm(draw, (sx0 + s_pos, sy0 + max_h - z_bot), lbl_pos, f"\u2191{u_lbl}", COL_HSLOT)
             else:
                 p0 = (sx0 + s_pos, sy0 + max_h - float(hs["h_v_mm"]))
                 p1 = (sx0 + s_pos, sy0 + max_h - float(hs["z_mid_mm"]))
@@ -307,7 +315,12 @@ def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, ta
     for i in range(len(pts_px) - 1):
         draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     if not is_flat:
-        _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
+        _draw_dashed_line(
+            draw,
+            (_px(x_hinge_mm + sgn * d_n), _px(y0)),
+            (_px(x_hinge_mm + sgn * d_n), _px(y1)),
+            COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1,
+        )
     label = tab.get("label", tab["id"])
     f = _load_font(4.4, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)

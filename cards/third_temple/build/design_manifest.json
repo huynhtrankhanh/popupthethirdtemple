@@ -67,6 +67,8 @@
         "h_v_mm": 48.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 12.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 30.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -77,10 +79,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 18.0
         }
@@ -97,20 +101,24 @@
         "h_v_mm": 68.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 12.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 40.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
         "u_solid_bridge_mm": 40.0,
         "v_solid_bridge_mm": 28.0,
-        "u_end_margin_mm": 38.0,
+        "u_end_margin_mm": 37.5,
         "v_end_margin_mm": 5.5,
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 28.0
         }
@@ -127,6 +135,8 @@
         "h_v_mm": 68.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 12.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 40.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -137,10 +147,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 28.0
         }
@@ -157,20 +169,24 @@
         "h_v_mm": 44.0,
         "z_bot_u_mm": 12.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 28.0,
         "u_cut_dir": "up",
         "v_cut_dir": "down",
         "u_solid_bridge_mm": 17.2,
         "v_solid_bridge_mm": 28.0,
         "u_end_margin_mm": 5.5,
-        "v_end_margin_mm": 18.0,
+        "v_end_margin_mm": 17.5,
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 16.0
         }
@@ -187,6 +203,8 @@
         "h_v_mm": 44.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 22.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -197,10 +215,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 22.0
         }
@@ -217,6 +237,8 @@
         "h_v_mm": 48.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 24.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -227,10 +249,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 24.0
         }
@@ -247,6 +271,8 @@
         "h_v_mm": 48.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 24.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -257,10 +283,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 24.0
         }
@@ -277,20 +305,24 @@
         "h_v_mm": 34.0,
         "z_bot_u_mm": 12.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 21.0,
         "u_cut_dir": "up",
         "v_cut_dir": "down",
         "u_solid_bridge_mm": 9.0,
         "v_solid_bridge_mm": 21.0,
         "u_end_margin_mm": 5.5,
-        "v_end_margin_mm": 36.0,
+        "v_end_margin_mm": 35.5,
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 9.0
         }
@@ -307,6 +339,8 @@
         "h_v_mm": 34.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 17.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -317,10 +351,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 17.0
         }
@@ -337,6 +373,8 @@
         "h_v_mm": 28.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 11.5,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -347,10 +385,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 11.5
         }
@@ -367,6 +407,8 @@
         "h_v_mm": 28.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 11.5,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -377,10 +419,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 11.5
         }
@@ -397,6 +441,8 @@
         "h_v_mm": 33.6,
         "z_bot_u_mm": 12.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 22.8,
         "u_cut_dir": "up",
         "v_cut_dir": "down",
@@ -407,10 +453,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 10.8
         }
@@ -427,6 +475,8 @@
         "h_v_mm": 33.6,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 16.8,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -437,10 +487,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 16.8
         }
@@ -457,6 +509,8 @@
         "h_v_mm": 44.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 22.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -467,10 +521,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 22.0
         }
@@ -487,6 +543,8 @@
         "h_v_mm": 44.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 22.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -497,10 +555,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 22.0
         }
@@ -517,6 +577,8 @@
         "h_v_mm": 24.0,
         "z_bot_u_mm": 10.5,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 17.25,
         "u_cut_dir": "up",
         "v_cut_dir": "down",
@@ -527,10 +589,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": true,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 6.75
         }
@@ -547,6 +611,8 @@
         "h_v_mm": 24.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 12.0,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -557,10 +623,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 12.0
         }
@@ -577,6 +645,8 @@
         "h_v_mm": 19.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 6.1,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -587,10 +657,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 6.1
         }
@@ -607,6 +679,8 @@
         "h_v_mm": 19.0,
         "z_bot_u_mm": 0.0,
         "z_bot_v_mm": 0.0,
+        "z_bot_cut_u_mm": 0.0,
+        "z_bot_cut_v_mm": 0.0,
         "z_mid_mm": 6.1,
         "u_cut_dir": "down",
         "v_cut_dir": "up",
@@ -617,10 +691,12 @@
         "slot_width_mm": 1.15,
         "is_corbel_joint": false,
         "mounting_witness": {
-          "policy": "zero_bend_no_fold_vertical_slide",
+          "policy": "zero_bend_zero_penetration_vertical_slide",
           "requires_bending_to_fit": false,
+          "allow_solid_penetration": false,
           "requires_tab_fold_during_insert": false,
           "requires_post_insert_fold": false,
+          "permitted_fold_ids_used": [],
           "thickness_clearance_mm": 0.8,
           "slide_depth_mm": 6.1
         }
@@ -682,13 +758,13 @@
   },
   "analytical_folded_extents_mm": {
     "max_r_mm": 140.007,
-    "min_y_mm": -83.355,
+    "min_y_mm": -83.002,
     "max_y_mm": 75.037,
-    "min_lat_mm": -83.355,
+    "min_lat_mm": -83.002,
     "max_lat_mm": 75.037,
     "r_margin_mm": 8.493,
-    "y_margin_mm": 21.645,
-    "lat_margin_mm": 21.645
+    "y_margin_mm": 21.998,
+    "lat_margin_mm": 21.998
   },
   "sheets": [
     {
@@ -793,6 +869,528 @@
       "low": "Low Processional Gate-to-Sanctuary",
       "side": "Square-On Side Colonnade Elevation"
     }
+  },
+  "assembly_witness": {
+    "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
+    "allow_bending_to_fit": false,
+    "allow_solid_penetration": false,
+    "max_substep_translation_mm": 0.12,
+    "max_substep_rotation_deg": 0.5,
+    "steps": [
+      {
+        "step_id": "step_01_base_sheet1",
+        "description": "Place Sheet 1 (Base Spread) flat on work surface.",
+        "active_parts": [
+          "sheet1_base_spread"
+        ],
+        "phases": [
+          {
+            "phase": "place_base",
+            "from_pose": {
+              "sheet1_base_spread": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.0
+              }
+            },
+            "to_pose": {
+              "sheet1_base_spread": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.0
+              }
+            },
+            "folds_from_deg": {},
+            "folds_to_deg": {}
+          }
+        ]
+      },
+      {
+        "step_id": "step_02_mount_U1_sanctuary",
+        "description": "Drop U1_sanctuary straight into Sheet 1 base slots (dx=-5.0mm), slide +5.0mm, fold feet 90 deg at permitted creases.",
+        "active_parts": [
+          "U1_sanctuary"
+        ],
+        "phases": [
+          {
+            "phase": "drop_in",
+            "from_pose": {
+              "U1_sanctuary": {
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 36.0
+              }
+            },
+            "to_pose": {
+              "U1_sanctuary": {
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {
+              "fold_hook_U1_1": 0.0,
+              "fold_hook_U1_2": 0.0
+            },
+            "folds_to_deg": {
+              "fold_hook_U1_1": 0.0,
+              "fold_hook_U1_2": 0.0
+            }
+          },
+          {
+            "phase": "slide_lock",
+            "from_pose": {
+              "U1_sanctuary": {
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "to_pose": {
+              "U1_sanctuary": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {
+              "fold_hook_U1_1": 0.0,
+              "fold_hook_U1_2": 0.0
+            },
+            "folds_to_deg": {
+              "fold_hook_U1_1": 0.0,
+              "fold_hook_U1_2": 0.0
+            }
+          },
+          {
+            "phase": "fold_lock_feet",
+            "from_pose": {
+              "U1_sanctuary": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "to_pose": {
+              "U1_sanctuary": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {
+              "fold_hook_U1_1": 0.0,
+              "fold_hook_U1_2": 0.0
+            },
+            "folds_to_deg": {
+              "fold_hook_U1_1": 90.0,
+              "fold_hook_U1_2": 90.0
+            }
+          }
+        ]
+      },
+      {
+        "step_id": "step_03_mount_V1_outer_west",
+        "description": "Drop V1_outer_west straight into Sheet 1 base slots (dx=-5.0mm, clearing U1_sanctuary spine miter), slide +5.0mm, fold feet 90 deg.",
+        "active_parts": [
+          "V1_outer_west"
+        ],
+        "phases": [
+          {
+            "phase": "drop_in",
+            "from_pose": {
+              "V1_outer_west": {
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 36.0
+              }
+            },
+            "to_pose": {
+              "V1_outer_west": {
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {
+              "fold_hook_V1_1": 0.0,
+              "fold_hook_V1_2": 0.0
+            },
+            "folds_to_deg": {
+              "fold_hook_V1_1": 0.0,
+              "fold_hook_V1_2": 0.0
+            }
+          },
+          {
+            "phase": "slide_lock",
+            "from_pose": {
+              "V1_outer_west": {
+                "dx_mm": -5.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "to_pose": {
+              "V1_outer_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {
+              "fold_hook_V1_1": 0.0,
+              "fold_hook_V1_2": 0.0
+            },
+            "folds_to_deg": {
+              "fold_hook_V1_1": 0.0,
+              "fold_hook_V1_2": 0.0
+            }
+          },
+          {
+            "phase": "fold_lock_feet",
+            "from_pose": {
+              "V1_outer_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "to_pose": {
+              "V1_outer_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {
+              "fold_hook_V1_1": 0.0,
+              "fold_hook_V1_2": 0.0
+            },
+            "folds_to_deg": {
+              "fold_hook_V1_1": 90.0,
+              "fold_hook_V1_2": 90.0
+            }
+          }
+        ]
+      },
+      {
+        "step_id": "step_04_stage_upper_U",
+        "description": "Position upper U-panels (U2_porch, U3_altar, U4_east_gate, U5_steps) cleanly above U1+V1 at z=86.0mm.",
+        "active_parts": [
+          "U2_porch",
+          "U3_altar",
+          "U4_east_gate",
+          "U5_steps"
+        ],
+        "phases": [
+          {
+            "phase": "stage_elevated",
+            "from_pose": {
+              "U2_porch": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 116.0
+              },
+              "U3_altar": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 116.0
+              },
+              "U4_east_gate": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 116.0
+              },
+              "U5_steps": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 116.0
+              }
+            },
+            "to_pose": {
+              "U2_porch": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "U3_altar": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "U4_east_gate": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "U5_steps": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              }
+            },
+            "folds_from_deg": {},
+            "folds_to_deg": {}
+          }
+        ]
+      },
+      {
+        "step_id": "step_05_interlock_V4_outer_east",
+        "description": "Slide V4_outer_east straight DOWN into upper U-panels' half-slots (z=156.0->86.0mm, 0 contacts).",
+        "active_parts": [
+          "V4_outer_east"
+        ],
+        "phases": [
+          {
+            "phase": "vertical_halfslot_slide",
+            "from_pose": {
+              "V4_outer_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 156.0
+              }
+            },
+            "to_pose": {
+              "V4_outer_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              }
+            },
+            "folds_from_deg": {},
+            "folds_to_deg": {}
+          }
+        ]
+      },
+      {
+        "step_id": "step_05_interlock_V2_inner_west",
+        "description": "Slide V2_inner_west straight DOWN into upper U-panels' half-slots (z=156.0->86.0mm, 0 contacts).",
+        "active_parts": [
+          "V2_inner_west"
+        ],
+        "phases": [
+          {
+            "phase": "vertical_halfslot_slide",
+            "from_pose": {
+              "V2_inner_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 156.0
+              }
+            },
+            "to_pose": {
+              "V2_inner_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              }
+            },
+            "folds_from_deg": {},
+            "folds_to_deg": {}
+          }
+        ]
+      },
+      {
+        "step_id": "step_05_interlock_V3_inner_east",
+        "description": "Slide V3_inner_east straight DOWN into upper U-panels' half-slots (z=156.0->86.0mm, 0 contacts).",
+        "active_parts": [
+          "V3_inner_east"
+        ],
+        "phases": [
+          {
+            "phase": "vertical_halfslot_slide",
+            "from_pose": {
+              "V3_inner_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 156.0
+              }
+            },
+            "to_pose": {
+              "V3_inner_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              }
+            },
+            "folds_from_deg": {},
+            "folds_to_deg": {}
+          }
+        ]
+      },
+      {
+        "step_id": "step_06_lower_upper_grid",
+        "description": "Lower interlocked upper grid straight DOWN onto U1 + V1 base cradle (0 contacts).",
+        "active_parts": [
+          "U2_porch",
+          "U3_altar",
+          "U4_east_gate",
+          "U5_steps",
+          "V4_outer_east",
+          "V2_inner_west",
+          "V3_inner_east"
+        ],
+        "phases": [
+          {
+            "phase": "gravity_drop_lock",
+            "from_pose": {
+              "U2_porch": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "U3_altar": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "U4_east_gate": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "U5_steps": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "V4_outer_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "V2_inner_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              },
+              "V3_inner_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 86.0
+              }
+            },
+            "to_pose": {
+              "U2_porch": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              },
+              "U3_altar": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              },
+              "U4_east_gate": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              },
+              "U5_steps": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              },
+              "V4_outer_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              },
+              "V2_inner_west": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              },
+              "V3_inner_east": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06
+              }
+            },
+            "folds_from_deg": {},
+            "folds_to_deg": {}
+          }
+        ]
+      },
+      {
+        "step_id": "step_07_mount_sheet2",
+        "description": "Pre-crease Sheet 2 along permitted mountain fold 'fold_cover_spine' and seat cleanly beneath folded L-hook feet.",
+        "active_parts": [
+          "sheet2_outer_cover"
+        ],
+        "phases": [
+          {
+            "phase": "precrease_mountain_fold",
+            "from_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -24.0
+              }
+            },
+            "to_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -24.0
+              }
+            },
+            "folds_from_deg": {
+              "fold_cover_spine": 0.0
+            },
+            "folds_to_deg": {
+              "fold_cover_spine": -26.0
+            }
+          },
+          {
+            "phase": "unfold_cover_flat",
+            "from_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -24.0
+              }
+            },
+            "to_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -24.0
+              }
+            },
+            "folds_from_deg": {
+              "fold_cover_spine": -26.0
+            },
+            "folds_to_deg": {
+              "fold_cover_spine": 0.0
+            }
+          },
+          {
+            "phase": "seat_cover_sleeve",
+            "from_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -24.0
+              }
+            },
+            "to_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -1.55
+              }
+            },
+            "folds_from_deg": {
+              "fold_cover_spine": 0.0
+            },
+            "folds_to_deg": {
+              "fold_cover_spine": 0.0
+            }
+          }
+        ]
+      }
+    ]
   },
   "parts": [
     {
@@ -1049,16 +1647,16 @@
       "family": "U",
       "index": 1,
       "grid_pos_mm": 0.0,
-      "s_start_mm": 0.0,
+      "s_start_mm": 0.5,
       "s_end_mm": 104.0,
-      "length_mm": 104.0,
+      "length_mm": 103.5,
       "max_height_mm": 74.0,
       "corbel_ext_mm": 0.0,
       "corbel_z_min_mm": 0.0,
       "mass_kg": 0.0028,
       "top_profile_sz_mm": [
         [
-          0.0,
+          0.5,
           50.0
         ],
         [
@@ -1112,14 +1710,14 @@
         32.0
       ],
       "sheet_bbox_mm": [
-        53.0,
+        53.5,
         32.0,
         157.0,
         112.5
       ],
       "outer_polygon_mm": [
         [
-          0.0,
+          0.5,
           0.0
         ],
         [
@@ -1167,7 +1765,7 @@
           50.0
         ],
         [
-          0.0,
+          0.5,
           50.0
         ]
       ],
@@ -1194,11 +1792,29 @@
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
           "target_slot_id": "slot_base_hook_U1_1",
+          "fold_line_local_mm": {
+            "id": "fold_hook_U1_1",
+            "kind": "valley",
+            "p0_mm": [
+              14.0,
+              -1.0
+            ],
+            "p1_mm": [
+              24.0,
+              -1.0
+            ],
+            "z_mm": -1.0,
+            "max_angle_deg": 90.0
+          },
           "mounting_witness": {
-            "policy": "zero_bend_drop_and_slide",
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
             "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_hook_U1_1"
+            ],
             "drop_clearance_mm": 0.8,
             "thickness_clearance_mm": 0.6,
             "notch_gap_mm": 1.0,
@@ -1210,21 +1826,33 @@
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
               },
               {
                 "phase": "drop_in",
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
               },
               {
                 "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "fold_deg": 0.0,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_hook_U1_1",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_hook_U1_1' (0 contacts)"
               }
             ]
           }
@@ -1249,11 +1877,29 @@
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
           "target_slot_id": "slot_base_hook_U1_2",
+          "fold_line_local_mm": {
+            "id": "fold_hook_U1_2",
+            "kind": "valley",
+            "p0_mm": [
+              74.0,
+              -1.0
+            ],
+            "p1_mm": [
+              84.0,
+              -1.0
+            ],
+            "z_mm": -1.0,
+            "max_angle_deg": 90.0
+          },
           "mounting_witness": {
-            "policy": "zero_bend_drop_and_slide",
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
             "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_hook_U1_2"
+            ],
             "drop_clearance_mm": 0.8,
             "thickness_clearance_mm": 0.6,
             "notch_gap_mm": 1.0,
@@ -1265,21 +1911,33 @@
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
               },
               {
                 "phase": "drop_in",
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
               },
               {
                 "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "fold_deg": 0.0,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_hook_U1_2",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_hook_U1_2' (0 contacts)"
               }
             ]
           }
@@ -2475,16 +3133,16 @@
       "family": "V",
       "index": 1,
       "grid_pos_mm": 0.0,
-      "s_start_mm": 0.0,
+      "s_start_mm": 0.5,
       "s_end_mm": 78.0,
-      "length_mm": 78.0,
+      "length_mm": 77.5,
       "max_height_mm": 48.0,
       "corbel_ext_mm": 0.0,
       "corbel_z_min_mm": 0.0,
       "mass_kg": 0.0022,
       "top_profile_sz_mm": [
         [
-          0.0,
+          0.5,
           48.0
         ],
         [
@@ -2534,14 +3192,14 @@
         146.0
       ],
       "sheet_bbox_mm": [
-        18.0,
+        18.5,
         146.0,
         96.0,
         200.5
       ],
       "outer_polygon_mm": [
         [
-          0.0,
+          0.5,
           0.0
         ],
         [
@@ -2585,7 +3243,7 @@
           48.0
         ],
         [
-          0.0,
+          0.5,
           48.0
         ]
       ],
@@ -2612,11 +3270,29 @@
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
           "target_slot_id": "slot_base_hook_V1_1",
+          "fold_line_local_mm": {
+            "id": "fold_hook_V1_1",
+            "kind": "valley",
+            "p0_mm": [
+              21.0,
+              -1.0
+            ],
+            "p1_mm": [
+              29.0,
+              -1.0
+            ],
+            "z_mm": -1.0,
+            "max_angle_deg": 90.0
+          },
           "mounting_witness": {
-            "policy": "zero_bend_drop_and_slide",
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
             "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_hook_V1_1"
+            ],
             "drop_clearance_mm": 0.8,
             "thickness_clearance_mm": 0.6,
             "notch_gap_mm": 1.0,
@@ -2628,21 +3304,33 @@
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
               },
               {
                 "phase": "drop_in",
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
               },
               {
                 "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "fold_deg": 0.0,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_hook_V1_1",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_hook_V1_1' (0 contacts)"
               }
             ]
           }
@@ -2667,11 +3355,29 @@
           "slot_clearance_mm": 0.8,
           "target_part_id": "sheet1_base_spread",
           "target_slot_id": "slot_base_hook_V1_2",
+          "fold_line_local_mm": {
+            "id": "fold_hook_V1_2",
+            "kind": "valley",
+            "p0_mm": [
+              56.5,
+              -1.0
+            ],
+            "p1_mm": [
+              64.5,
+              -1.0
+            ],
+            "z_mm": -1.0,
+            "max_angle_deg": 90.0
+          },
           "mounting_witness": {
-            "policy": "zero_bend_drop_and_slide",
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
             "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
             "requires_tab_fold_during_insert": false,
             "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_hook_V1_2"
+            ],
             "drop_clearance_mm": 0.8,
             "thickness_clearance_mm": 0.6,
             "notch_gap_mm": 1.0,
@@ -2683,21 +3389,33 @@
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 8.0,
-                "note": "Align rigid, unbent, unfolded tab directly over slot center"
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
               },
               {
                 "phase": "drop_in",
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
               },
               {
                 "phase": "slide_lock",
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
                 "dz_mm": 0.06,
-                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock"
+                "fold_deg": 0.0,
+                "note": "Straight +5.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_hook_V1_2",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_hook_V1_2' (0 contacts)"
               }
             ]
           }

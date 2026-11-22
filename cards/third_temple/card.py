@@ -39,11 +39,11 @@ def get_card_definition() -> CardDefinition:
             family="U", index=1, code="U1_sanctuary",
             name="U1: Inner Sanctuary (Heikhal & Holy of Holies)",
             short_label="U1: Sanctuary",
-            grid_pos_mm=0.0, length_mm=L_U, max_height_mm=74.0,
+            grid_pos_mm=0.0, s_start_mm=0.5, length_mm=L_U - 0.5, max_height_mm=74.0,
             art_file="art_v3_tier1_sanctuary.png", plinth_add_mm=0.0,
-            top_profile_sz=mirror_right_profile([
+            top_profile_sz=[(max(0.5, s), z) for (s, z) in mirror_right_profile([
                 (52.0, 50.0), (42.5, 50.0), (42.5, 45.0), (20.5, 45.0), (20.5, 74.0), (0.0, 74.0),
-            ], L_U),
+            ], L_U)],
             base_hooks=[
                 BayonetHookSpec("hook_U1_1", s_neck_start=14.0, neck_width=10.0),
                 BayonetHookSpec("hook_U1_2", s_neck_start=74.0, neck_width=10.0),
@@ -120,9 +120,9 @@ def get_card_definition() -> CardDefinition:
             family="V", index=1, code="V1_outer_west",
             name="V1: West Outer Colonnade Wall (Right Page Base Anchor)",
             short_label="V1: West Colonnade",
-            grid_pos_mm=0.0, length_mm=L_V, max_height_mm=48.0,
+            grid_pos_mm=0.0, s_start_mm=0.5, length_mm=L_V - 0.5, max_height_mm=48.0,
             art_file="art_side_colonnade.png",
-            top_profile_sz=_V_OUTER_PROFILE,
+            top_profile_sz=[(max(0.5, s), z) for (s, z) in _V_OUTER_PROFILE],
             base_hooks=[
                 BayonetHookSpec("hook_V1_1", s_neck_start=21.0, neck_width=8.0),
                 BayonetHookSpec("hook_V1_2", s_neck_start=56.5, neck_width=8.0),

@@ -50,8 +50,8 @@ def get_card_definition() -> CardDefinition:
             family="U", index=1, code="U1_cake_back",
             name="U1: Rear Frosted Cake Facade (Left Page Base Anchor)",
             short_label="U1: Cake Rear Tier",
-            grid_pos_mm=0.0, length_mm=L_CAKE, max_height_mm=42.0,
-            top_profile_sz=_OUTER_CAKE_PROFILE,
+            grid_pos_mm=0.0, s_start_mm=0.5, length_mm=L_CAKE - 0.5, max_height_mm=42.0,
+            top_profile_sz=[(max(0.5, s), z) for (s, z) in _OUTER_CAKE_PROFILE],
             base_hooks=[
                 BayonetHookSpec("hook_U1_1", s_neck_start=15.0, neck_width=8.0),
                 BayonetHookSpec("hook_U1_2", s_neck_start=48.0, neck_width=8.0),
@@ -83,8 +83,8 @@ def get_card_definition() -> CardDefinition:
             family="V", index=1, code="V1_cake_left",
             name="V1: Left Frosted Cake Side (Right Page Base Anchor)",
             short_label="V1: Cake Left Tier",
-            grid_pos_mm=0.0, length_mm=L_CAKE, max_height_mm=42.0,
-            top_profile_sz=_OUTER_CAKE_PROFILE,
+            grid_pos_mm=0.0, s_start_mm=0.5, length_mm=L_CAKE - 0.5, max_height_mm=42.0,
+            top_profile_sz=[(max(0.5, s), z) for (s, z) in _OUTER_CAKE_PROFILE],
             base_hooks=[
                 BayonetHookSpec("hook_V1_1", s_neck_start=15.0, neck_width=8.0),
                 BayonetHookSpec("hook_V1_2", s_neck_start=48.0, neck_width=8.0),

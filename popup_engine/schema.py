@@ -496,6 +496,8 @@ def compute_half_slot_intersections(card: CardDefinition) -> List[dict]:
                 "h_v_mm": round(h_v, 2),
                 "z_bot_u_mm": round(z_corb_u, 2),
                 "z_bot_v_mm": round(z_corb_v, 2),
+                "z_bot_cut_u_mm": 0.0,
+                "z_bot_cut_v_mm": 0.0,
                 "z_mid_mm": z_mid,
                 "u_cut_dir": u_cut_dir,
                 "v_cut_dir": v_cut_dir,
@@ -556,27 +558,44 @@ def build_tab_mounting_witness(
     kind: str,
     cross_block_key: str,
     notch_gap_mm: float = 1.0,
+    fold_line_id: Optional[str] = None,
 ) -> dict:
-    """Emit a formal, MuJoCo-replayable SE(3) zero-bend mounting witness into the interchange manifest."""
+    """Emit a formal, MuJoCo-replayable SE(3) zero-bend, zero-solid-penetration mounting witness.
+
+    Folding is explicitly distinguished from bending: bending uncreased cardstock is strictly
+    forbidden (`requires_bending_to_fit=False`), whereas rigid hinge folding is permitted ONLY
+    along explicitly declared `fold_lines` / `fold_line_local_mm` IDs (`permitted_fold_ids_used`).
+    """
     is_flat = (kind == "flat_keyed_l_hook")
+    waypoints = [
+        {"phase": "approach", "dx_mm": round(-foot_mm, 3), "dy_mm": 0.0, "dz_mm": 8.0, "fold_deg": 0.0,
+         "note": "Align rigid, unbent tab directly over receiving slot opening"},
+        {"phase": "drop_in", "dx_mm": round(-foot_mm, 3), "dy_mm": 0.0, "dz_mm": 0.06, "fold_deg": 0.0,
+         "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"},
+        {"phase": "slide_lock", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.06, "fold_deg": 0.0,
+         "note": f"Straight +{foot_mm:.1f} mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"},
+    ]
+    permitted_folds: List[str] = []
+    if (not is_flat) and fold_line_id:
+        permitted_folds.append(fold_line_id)
+        waypoints.append({
+            "phase": "fold_lock_foot", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.06, "fold_deg": 90.0,
+            "fold_line_id": fold_line_id,
+            "note": f"Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease '{fold_line_id}' (0 contacts)",
+        })
     return {
-        "policy": "zero_bend_no_fold_drop_and_slide" if is_flat else "zero_bend_drop_and_slide",
+        "policy": "zero_bend_zero_penetration_flat_drop_slide" if is_flat else "zero_bend_zero_penetration_drop_slide_fold",
         "requires_bending_to_fit": False,
+        "allow_solid_penetration": False,
         "requires_tab_fold_during_insert": False,
         "requires_post_insert_fold": not is_flat,
+        "permitted_fold_ids_used": permitted_folds,
         "drop_clearance_mm": round(slot_clearance_mm, 3),
         "thickness_clearance_mm": round(slot_width_mm - paper_thick_mm, 3),
         "notch_gap_mm": round(notch_gap_mm, 3),
         "lock_axis_slide_mm": round(foot_mm, 3),
         "cross_block_key": cross_block_key,
-        "waypoints_local_mm": [
-            {"phase": "approach", "dx_mm": round(-foot_mm, 3), "dy_mm": 0.0, "dz_mm": 8.0,
-             "note": "Align rigid, unbent, unfolded tab directly over slot center"},
-            {"phase": "drop_in", "dx_mm": round(-foot_mm, 3), "dy_mm": 0.0, "dz_mm": 0.06,
-             "note": "Straight rigid-body drop through slot (0 contacts, 0 bending, 0 folding)"},
-            {"phase": "slide_lock", "dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.06,
-             "note": f"Straight +{foot_mm:.1f} mm rigid slide to hook L-foot behind solid cardstock"},
-        ],
+        "waypoints_local_mm": waypoints,
     }
 
 
@@ -590,12 +609,14 @@ def build_twist_lock_mounting_witness(
     paper_thick_mm: float,
     cross_block_key: str,
 ) -> dict:
-    """Emit a formal, whole-disc SE(3) MuJoCo-replayable zero-bend drop-and-twist witness into the interchange manifest."""
+    """Emit a formal, whole-disc SE(3) MuJoCo-replayable zero-bend, zero-penetration drop-and-twist witness."""
     return {
-        "policy": "zero_bend_no_fold_drop_and_twist",
+        "policy": "zero_bend_zero_penetration_drop_and_twist",
         "requires_bending_to_fit": False,
+        "allow_solid_penetration": False,
         "requires_tab_fold_during_insert": False,
         "requires_post_insert_fold": False,
+        "permitted_fold_ids_used": [],
         "radial_clearance_mm": round(cyl_radius_mm - disc_radius_mm, 3),
         "drop_clearance_mm": round(chute_width_mm - ear_width_mm, 3),
         "thickness_clearance_mm": round(channel_h_mm - paper_thick_mm, 3),
@@ -613,56 +634,451 @@ def build_twist_lock_mounting_witness(
 
 
 def build_slit_mounting_witness(slot_width_mm: float, paper_thick_mm: float, slide_depth_mm: float) -> dict:
-    """Emit a formal zero-bend, zero-fold vertical slide witness for a half-slot or vertical slit-lock."""
+    """Emit a formal zero-bend, zero-penetration vertical slide witness for a half-slot or vertical slit-lock."""
     return {
-        "policy": "zero_bend_no_fold_vertical_slide",
+        "policy": "zero_bend_zero_penetration_vertical_slide",
         "requires_bending_to_fit": False,
+        "allow_solid_penetration": False,
         "requires_tab_fold_during_insert": False,
         "requires_post_insert_fold": False,
+        "permitted_fold_ids_used": [],
         "thickness_clearance_mm": round(slot_width_mm - paper_thick_mm, 3),
         "slide_depth_mm": round(slide_depth_mm, 3),
     }
 
 
-def _flame_outer_polygon_mm(fl: FlameTopperSpec) -> List[List[float]]:
+def flame_outer_polygon_mm(fl: FlameTopperSpec) -> List[List[float]]:
     """Closed CCW polygon in (s, z) mm for the stepped central spine core + candle stem + sculpted teardrop flame.
 
-    Lower/middle spine core (z in [0, 39] mm) is 8.4 mm wide (drops cleanly through 9.2 mm center slots on D1/D2
-    with ZERO bending-to-fit, leaving 4.6 mm solid cardstock web behind each 3.8 mm horizontal capture notch),
-    chamfering cleanly to 5.6 mm inside the upper candle cavity (z in [41.5, sh]).
+    Local coordinate mapping: `y = s - 0.5 * fl.width_mm` (for `fl.width_mm = 13.0 mm`, `s_zero = 6.5 mm`).
+    When `fl.stem_height_mm > 45.0`:
+      - Lower spine core (z in [0, 39.8] mm): y in [-2.2, +6.2] (width 8.4 mm) — at dy = -4.0 mm drop-in,
+        occupies y in [-6.2, +2.2], clearing C3 (R=7.0 mm, inner [-6.825, +6.825]), D2 & D1 center slots
+        ([-6.6, +2.6]), and Sheet 1 slot ([-6.6, +2.2]) with ZERO contacts and ZERO solid penetration!
+      - Horizontal capture notches on +Y edge at D1 & D2 cut y in [+2.4, +6.2] (depth 3.8 mm, web 4.6 mm).
+      - Upper candle stem (z in [41.5, sh]): y in [-2.2, +2.4] (4.6 mm wide, strictly inside C3).
+      - Teardrop flame (z in [sh, sh + fh]): centered around y = 0.0 ([-4.3, +4.3], strictly above C3).
     """
-    cx = 0.5 * fl.width_mm
+    s0 = 0.5 * fl.width_mm
     sh = fl.stem_height_mm
     fh = fl.height_mm
-    sw_top = 2.8  # 5.6 mm wide candle stem fits inside Ø 11 mm candle
     if sh > 45.0:
-        sw_core = min(4.2, 0.5 * fl.width_mm - 0.3)  # 8.4 mm wide spine core inside C1 & C2
-        z_taper0, z_taper1 = 39.0, 41.5
-        half_right = [
-            (sw_core, 0.0),
-            (sw_core, z_taper0),
-            (sw_top, z_taper1),
-            (sw_top, sh),
-            (0.32 * fl.width_mm, sh + 0.16 * fh),
-            (0.48 * fl.width_mm, sh + 0.40 * fh),
-            (0.42 * fl.width_mm, sh + 0.66 * fh),
-            (0.22 * fl.width_mm, sh + 0.86 * fh),
-            (0.0, sh + fh),
+        y_left = -2.2
+        y_core_r = +6.2
+        y_stem_r = +2.4
+        z_taper0, z_taper1 = 39.8, 41.5
+        pts = [
+            (s0 + y_left, 0.0),
+            (s0 + y_core_r, 0.0),
+            (s0 + y_core_r, z_taper0),
+            (s0 + y_stem_r, z_taper1),
+            (s0 + y_stem_r, sh),
+            (s0 + 3.0, sh + 0.16 * fh),
+            (s0 + 4.3, sh + 0.40 * fh),
+            (s0 + 3.8, sh + 0.66 * fh),
+            (s0 + 2.0, sh + 0.86 * fh),
+            (s0 + 0.0, sh + fh),
+            (s0 - 2.0, sh + 0.86 * fh),
+            (s0 - 3.8, sh + 0.66 * fh),
+            (s0 - 4.3, sh + 0.40 * fh),
+            (s0 - 3.0, sh + 0.16 * fh),
+            (s0 + y_left, sh),
         ]
-    else:
-        half_right = [
-            (sw_top, 0.0),
-            (sw_top, sh),
-            (0.32 * fl.width_mm, sh + 0.16 * fh),
-            (0.48 * fl.width_mm, sh + 0.40 * fh),
-            (0.42 * fl.width_mm, sh + 0.66 * fh),
-            (0.22 * fl.width_mm, sh + 0.86 * fh),
-            (0.0, sh + fh),
-        ]
-    pts = [(round(cx + x, 3), round(z, 3)) for (x, z) in half_right]
+        return [[round(p[0], 3), round(p[1], 3)] for p in pts]
+    sw_top = 2.8
+    half_right = [
+        (sw_top, 0.0),
+        (sw_top, sh),
+        (0.32 * fl.width_mm, sh + 0.16 * fh),
+        (0.48 * fl.width_mm, sh + 0.40 * fh),
+        (0.42 * fl.width_mm, sh + 0.66 * fh),
+        (0.22 * fl.width_mm, sh + 0.86 * fh),
+        (0.0, sh + fh),
+    ]
+    pts = [(round(s0 + x, 3), round(z, 3)) for (x, z) in half_right]
     for (x, z) in reversed(half_right[:-1]):
-        pts.append((round(cx - x, 3), round(z, 3)))
+        pts.append((round(s0 - x, 3), round(z, 3)))
     return [[p[0], p[1]] for p in pts]
+
+
+_flame_outer_polygon_mm = flame_outer_polygon_mm
+
+
+def build_sliceform_assembly_witness(card: CardDefinition, parts: List[dict], half_slots: List[dict]) -> dict:
+    """Emit a formal, full-card zero-bend, zero-solid-penetration step-by-step assembly witness."""
+    u1 = card.u_slices[0]
+    v1 = card.v_slices[0]
+    u_upper = card.u_slices[1:]
+    v_upper = card.v_slices[1:]
+    foot_u1 = u1.base_hooks[0].foot_width if u1.base_hooks else card.joinery.hook_foot_w_mm
+    foot_v1 = v1.base_hooks[0].foot_width if v1.base_hooks else card.joinery.hook_foot_w_mm
+    u1_part = next(p for p in parts if p["id"] == u1.code)
+    v1_part = next(p for p in parts if p["id"] == v1.code)
+    u1_folds = [t["fold_line_local_mm"]["id"] for t in u1_part.get("tabs", []) if t.get("fold_line_local_mm")]
+    v1_folds = [t["fold_line_local_mm"]["id"] for t in v1_part.get("tabs", []) if t.get("fold_line_local_mm")]
+    z_lift = round(max(u1.max_height_mm, v1.max_height_mm) + 12.0, 2)
+    z_v_start = round(z_lift + max((u.max_height_mm for u in u_upper), default=50.0) + 12.0, 2)
+    z_seat = 0.06  # +0.06 mm above Sheet 1 top face (zero solid penetration)
+
+    steps = [
+        {
+            "step_id": "step_01_base_sheet1",
+            "description": "Place Sheet 1 (Base Spread) flat on work surface.",
+            "active_parts": ["sheet1_base_spread"],
+            "phases": [{
+                "phase": "place_base",
+                "from_pose": {"sheet1_base_spread": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                "to_pose": {"sheet1_base_spread": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                "folds_from_deg": {}, "folds_to_deg": {},
+            }],
+        },
+        {
+            "step_id": f"step_02_mount_{u1.code}",
+            "description": f"Drop {u1.code} straight into Sheet 1 base slots (dx=-{foot_u1:.1f}mm), slide +{foot_u1:.1f}mm, fold feet 90 deg at permitted creases.",
+            "active_parts": [u1.code],
+            "phases": [
+                {
+                    "phase": "drop_in",
+                    "from_pose": {u1.code: {"dx_mm": -foot_u1, "dy_mm": 0.0, "dz_mm": 36.0}},
+                    "to_pose": {u1.code: {"dx_mm": -foot_u1, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "folds_from_deg": {fid: 0.0 for fid in u1_folds},
+                    "folds_to_deg": {fid: 0.0 for fid in u1_folds},
+                },
+                {
+                    "phase": "slide_lock",
+                    "from_pose": {u1.code: {"dx_mm": -foot_u1, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "to_pose": {u1.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "folds_from_deg": {fid: 0.0 for fid in u1_folds},
+                    "folds_to_deg": {fid: 0.0 for fid in u1_folds},
+                },
+                {
+                    "phase": "fold_lock_feet",
+                    "from_pose": {u1.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "to_pose": {u1.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "folds_from_deg": {fid: 0.0 for fid in u1_folds},
+                    "folds_to_deg": {fid: 90.0 for fid in u1_folds},
+                },
+            ],
+        },
+        {
+            "step_id": f"step_03_mount_{v1.code}",
+            "description": f"Drop {v1.code} straight into Sheet 1 base slots (dx=-{foot_v1:.1f}mm, clearing {u1.code} spine miter), slide +{foot_v1:.1f}mm, fold feet 90 deg.",
+            "active_parts": [v1.code],
+            "phases": [
+                {
+                    "phase": "drop_in",
+                    "from_pose": {v1.code: {"dx_mm": -foot_v1, "dy_mm": 0.0, "dz_mm": 36.0}},
+                    "to_pose": {v1.code: {"dx_mm": -foot_v1, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "folds_from_deg": {fid: 0.0 for fid in v1_folds},
+                    "folds_to_deg": {fid: 0.0 for fid in v1_folds},
+                },
+                {
+                    "phase": "slide_lock",
+                    "from_pose": {v1.code: {"dx_mm": -foot_v1, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "to_pose": {v1.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "folds_from_deg": {fid: 0.0 for fid in v1_folds},
+                    "folds_to_deg": {fid: 0.0 for fid in v1_folds},
+                },
+                {
+                    "phase": "fold_lock_feet",
+                    "from_pose": {v1.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "to_pose": {v1.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat}},
+                    "folds_from_deg": {fid: 0.0 for fid in v1_folds},
+                    "folds_to_deg": {fid: 90.0 for fid in v1_folds},
+                },
+            ],
+        },
+        {
+            "step_id": "step_04_stage_upper_U",
+            "description": f"Position upper U-panels ({', '.join(u.code for u in u_upper)}) cleanly above U1+V1 at z={z_lift}mm.",
+            "active_parts": [u.code for u in u_upper],
+            "phases": [{
+                "phase": "stage_elevated",
+                "from_pose": {u.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_lift + 30.0} for u in u_upper},
+                "to_pose": {u.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_lift} for u in u_upper},
+                "folds_from_deg": {}, "folds_to_deg": {},
+            }],
+        },
+    ]
+
+    for vs in v_upper:
+        steps.append({
+            "step_id": f"step_05_interlock_{vs.code}",
+            "description": f"Slide {vs.code} straight DOWN into upper U-panels' half-slots (z={z_v_start}->{z_lift}mm, 0 contacts).",
+            "active_parts": [vs.code],
+            "phases": [{
+                "phase": "vertical_halfslot_slide",
+                "from_pose": {vs.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_v_start}},
+                "to_pose": {vs.code: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_lift}},
+                "folds_from_deg": {}, "folds_to_deg": {},
+            }],
+        })
+
+    upper_ids = [u.code for u in u_upper] + [v.code for v in v_upper]
+    steps.append({
+        "step_id": "step_06_lower_upper_grid",
+        "description": "Lower interlocked upper grid straight DOWN onto U1 + V1 base cradle (0 contacts).",
+        "active_parts": upper_ids,
+        "phases": [{
+            "phase": "gravity_drop_lock",
+            "from_pose": {pid: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_lift} for pid in upper_ids},
+            "to_pose": {pid: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": z_seat} for pid in upper_ids},
+            "folds_from_deg": {}, "folds_to_deg": {},
+        }],
+    })
+
+    steps.append({
+        "step_id": "step_07_mount_sheet2",
+        "description": "Pre-crease Sheet 2 along permitted mountain fold 'fold_cover_spine' and seat cleanly beneath folded L-hook feet.",
+        "active_parts": ["sheet2_outer_cover"],
+        "phases": [
+            {
+                "phase": "precrease_mountain_fold",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": -26.0},
+            },
+            {
+                "phase": "unfold_cover_flat",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "folds_from_deg": {"fold_cover_spine": -26.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+            {
+                "phase": "seat_cover_sleeve",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+        ],
+    })
+
+    return {
+        "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
+        "allow_bending_to_fit": False,
+        "allow_solid_penetration": False,
+        "max_substep_translation_mm": 0.12,
+        "max_substep_rotation_deg": 0.5,
+        "steps": steps,
+    }
+
+
+def build_cylinder_assembly_witness(
+    card: CardDefinition,
+    parts: List[dict],
+    cyl_kin: List[dict],
+    slit_locks: List[dict],
+    flame_kin: Optional[dict],
+) -> dict:
+    """Emit a formal, full-card zero-bend, zero-solid-penetration step-by-step assembly witness for deformable cylinders."""
+    part_map = {p["id"]: p for p in parts}
+    steps = [
+        {
+            "step_id": "step_01_base_sheet1",
+            "description": "Place Sheet 1 (Base Spread) flat on work surface.",
+            "active_parts": ["sheet1_base_spread"],
+            "phases": [{
+                "phase": "place_base",
+                "from_pose": {"sheet1_base_spread": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                "to_pose": {"sheet1_base_spread": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                "folds_from_deg": {}, "folds_to_deg": {},
+            }],
+        },
+    ]
+
+    step_num = 2
+    for li, lay in enumerate(cyl_kin):
+        code = lay["code"]
+        bL, bR = f"{code}_L", f"{code}_R"
+        H = float(lay["height_mm"])
+        R = float(lay["radius_mm"])
+        z_stage = round(max(24.0, H + 8.0), 2)
+        pL = part_map[bL]
+        pR = part_map[bR]
+        foot_mm = float(pL["tabs"][0]["foot_width_mm"])
+        c_folds = [t["fold_line_local_mm"]["id"] for p in (pL, pR) for t in p.get("tabs", []) if t.get("fold_line_local_mm")]
+
+        # 1. Vertical slit-lock mating: R (cut UP from bottom) drops straight DOWN onto L (cut DOWN from top)!
+        phases_drum = [
+            {
+                "phase": "vertical_slitlock_mate",
+                "from_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage + H + 8.0},
+                },
+                "to_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                },
+                "folds_from_deg": {fid: 0.0 for fid in c_folds},
+                "folds_to_deg": {fid: 0.0 for fid in c_folds},
+            },
+            {
+                "phase": "drop_in",
+                "from_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                },
+                "to_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": 0.0},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": 0.0},
+                },
+                "folds_from_deg": {fid: 0.0 for fid in c_folds},
+                "folds_to_deg": {fid: 0.0 for fid in c_folds},
+            },
+            {
+                "phase": "slide_lock",
+                "from_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": 0.0},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": 0.0},
+                },
+                "to_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0},
+                    bR: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0},
+                },
+                "folds_from_deg": {fid: 0.0 for fid in c_folds},
+                "folds_to_deg": {fid: 0.0 for fid in c_folds},
+            },
+        ]
+        if c_folds:
+            phases_drum.append({
+                "phase": "fold_lock_feet",
+                "from_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0},
+                    bR: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0},
+                },
+                "to_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0},
+                    bR: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0},
+                },
+                "folds_from_deg": {fid: 0.0 for fid in c_folds},
+                "folds_to_deg": {fid: 90.0 for fid in c_folds},
+            })
+        steps.append({
+            "step_id": f"step_{step_num:02d}_mount_{code}",
+            "description": f"Slit-lock {bR} straight DOWN onto {bL}, drop closed {code} into receiving slots (dy=-{foot_mm:.1f}mm), slide +{foot_mm:.1f}mm" + (" and fold underside feet 90 deg." if c_folds else " (flat keyed hooks, 0 fold)."),
+            "active_parts": [bL, bR],
+            "phases": phases_drum,
+        })
+        step_num += 1
+
+        if lay.get("disc_code"):
+            dc = lay["disc_code"]
+            dp = part_map[dc]
+            vf_id = dp["fold_lines"][0]["id"]
+            tw_deg = float(dp["tabs"][0]["mounting_witness"]["twist_lock_deg"])
+            steps.append({
+                "step_id": f"step_{step_num:02d}_mount_{dc}",
+                "description": f"Pre-fold {dc} along permitted valley crease '{vf_id}', drop flat rigid disc into {code}'s open-top chutes (-{tw_deg:.1f} deg), twist +{tw_deg:.1f} deg CCW.",
+                "active_parts": [dc],
+                "phases": [
+                    {
+                        "phase": "precrease_valley_fold",
+                        "from_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 28.0, "dtheta_deg": -tw_deg}},
+                        "to_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 28.0, "dtheta_deg": -tw_deg}},
+                        "folds_from_deg": {vf_id: 0.0},
+                        "folds_to_deg": {vf_id: 45.0},
+                    },
+                    {
+                        "phase": "unfold_disc_flat",
+                        "from_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 28.0, "dtheta_deg": -tw_deg}},
+                        "to_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 28.0, "dtheta_deg": -tw_deg}},
+                        "folds_from_deg": {vf_id: 45.0},
+                        "folds_to_deg": {vf_id: 0.0},
+                    },
+                    {
+                        "phase": "drop_in",
+                        "from_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 28.0, "dtheta_deg": -tw_deg}},
+                        "to_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0, "dtheta_deg": -tw_deg}},
+                        "folds_from_deg": {vf_id: 0.0},
+                        "folds_to_deg": {vf_id: 0.0},
+                    },
+                    {
+                        "phase": "twist_lock",
+                        "from_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0, "dtheta_deg": -tw_deg}},
+                        "to_pose": {dc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0, "dtheta_deg": 0.0}},
+                        "folds_from_deg": {vf_id: 0.0},
+                        "folds_to_deg": {vf_id: 0.0},
+                    },
+                ],
+            })
+            step_num += 1
+
+    if flame_kin is not None:
+        fc = flame_kin["code"]
+        fp = part_map[fc]
+        f_foot = float(fp["tabs"][0]["foot_width_mm"])
+        f_folds = [t["fold_line_local_mm"]["id"] for t in fp.get("tabs", []) if t.get("fold_line_local_mm")]
+        steps.append({
+            "step_id": f"step_{step_num:02d}_mount_{fc}",
+            "description": f"Drop Notched Spine Core + Flame {fc} straight down through C3, D2, D1 & Sheet 1 (dy=-{f_foot:.1f}mm), slide +{f_foot:.1f}mm to engage notches & fold foot 90 deg.",
+            "active_parts": [fc],
+            "phases": [
+                {
+                    "phase": "drop_in",
+                    "from_pose": {fc: {"dx_mm": 0.0, "dy_mm": -f_foot, "dz_mm": 64.0}},
+                    "to_pose": {fc: {"dx_mm": 0.0, "dy_mm": -f_foot, "dz_mm": 0.0}},
+                    "folds_from_deg": {fid: 0.0 for fid in f_folds},
+                    "folds_to_deg": {fid: 0.0 for fid in f_folds},
+                },
+                {
+                    "phase": "slide_lock",
+                    "from_pose": {fc: {"dx_mm": 0.0, "dy_mm": -f_foot, "dz_mm": 0.0}},
+                    "to_pose": {fc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                    "folds_from_deg": {fid: 0.0 for fid in f_folds},
+                    "folds_to_deg": {fid: 0.0 for fid in f_folds},
+                },
+                {
+                    "phase": "fold_lock_feet",
+                    "from_pose": {fc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                    "to_pose": {fc: {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": 0.0}},
+                    "folds_from_deg": {fid: 0.0 for fid in f_folds},
+                    "folds_to_deg": {fid: 90.0 for fid in f_folds},
+                },
+            ],
+        })
+        step_num += 1
+
+    steps.append({
+        "step_id": f"step_{step_num:02d}_mount_sheet2",
+        "description": "Pre-crease Sheet 2 along permitted mountain fold 'fold_cover_spine' and seat cleanly beneath folded L-hook feet.",
+        "active_parts": ["sheet2_outer_cover"],
+        "phases": [
+            {
+                "phase": "precrease_mountain_fold",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": -26.0},
+            },
+            {
+                "phase": "unfold_cover_flat",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "folds_from_deg": {"fold_cover_spine": -26.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+            {
+                "phase": "seat_cover_sleeve",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+        ],
+    })
+
+    return {
+        "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
+        "allow_bending_to_fit": False,
+        "allow_solid_penetration": False,
+        "max_substep_translation_mm": 0.12,
+        "max_substep_rotation_deg": 0.5,
+        "steps": steps,
+    }
 
 
 def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths) -> dict:
@@ -674,16 +1090,26 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
     parts = []
     slit_locks = []
 
-    def make_vslot(slot_id: str, owner_part: str, label: str, x_mm: float, y_center_mm: float,
-                   neck_mm: float, foot_mm: float, tab_id: str) -> dict:
-        sl_len = round(neck_mm + foot_mm + jn.base_slot_clearance_mm, 3)
+    def make_vslot(slot_id: str, owner_part: str, label: str, x_mm: float, y_lock_center_mm: float,
+                   neck_mm: float, foot_mm: float, tab_id: str,
+                   y_range_override_mm: Optional[Tuple[float, float]] = None) -> dict:
+        if y_range_override_mm is not None:
+            y0, y1 = float(y_range_override_mm[0]), float(y_range_override_mm[1])
+            sl_len = round(y1 - y0, 3)
+        else:
+            # Drop-and-slide L-hook slot: when tab drops at dy = -foot, [y_lock - 0.5*neck - foot, y_lock + 0.5*neck]
+            # clears [y0, y1] with 0.5*clr air gap on BOTH ends; sliding +foot hooks the entire foot behind y1!
+            y0 = y_lock_center_mm - 0.5 * neck_mm - foot_mm - 0.5 * jn.base_slot_clearance_mm
+            y1 = y_lock_center_mm + 0.5 * neck_mm + 0.5 * jn.base_slot_clearance_mm
+            sl_len = round(y1 - y0, 3)
         return {
             "id": slot_id,
             "owner_slice_code": owner_part,
             "owner_part_id": owner_part,
             "label": label,
-            "p0_mm": [round(x_mm, 3), round(y_center_mm - 0.5 * sl_len, 3)],
-            "p1_mm": [round(x_mm, 3), round(y_center_mm + 0.5 * sl_len, 3)],
+            "p0_mm": [round(x_mm, 3), round(y0, 3)],
+            "p1_mm": [round(x_mm, 3), round(y1, 3)],
+            "lock_center_mm": [round(x_mm, 3), round(y_lock_center_mm, 3)],
             "width_mm": jn.base_slot_w_mm,
             "length_mm": sl_len,
             "receives_tab_id": tab_id,
@@ -711,6 +1137,16 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                       cross_block_key: str = "F1_candle_flame") -> dict:
         s0 = round(s_mid - 0.5 * neck_mm, 3)
         s1 = round(s_mid + 0.5 * neck_mm, 3)
+        is_flat = (kind == "flat_keyed_l_hook")
+        fold_id = None if is_flat else f"fold_{tab_id}"
+        fold_line_local = None if is_flat else {
+            "id": fold_id,
+            "kind": "valley",
+            "p0_mm": [s0, round(z_edge - notch_gap_mm, 3)],
+            "p1_mm": [s1, round(z_edge - notch_gap_mm, 3)],
+            "z_mm": round(-notch_gap_mm, 3),
+            "max_angle_deg": 90.0,
+        }
         return {
             "id": tab_id,
             "label": label,
@@ -726,19 +1162,23 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "slot_clearance_mm": jn.base_slot_clearance_mm,
             "target_part_id": target_part_id,
             "target_slot_id": target_slot_id,
+            "fold_line_local_mm": fold_line_local,
             "mounting_witness": build_tab_mounting_witness(
                 neck_mm, foot_mm, jn.base_slot_clearance_mm, jn.base_slot_w_mm,
-                env.paper_thickness_mm, kind, cross_block_key, notch_gap_mm,
+                env.paper_thickness_mm, kind, cross_block_key, notch_gap_mm, fold_line_id=fold_id,
             ),
         }
 
     def make_open_top_chute_slot(slot_id: str, owner_part: str, label: str, s_lock_mm: float, z_mm: float,
                                  side: str, ear_w_mm: float, twist_arc_mm: float, band_h_mm: float, tab_id: str) -> dict:
-        """Open-top L-shaped bayonet twist-lock channel on C_k(L/R): vertical entry chute + horizontal lock channel."""
+        """Open-top L-shaped bayonet twist-lock channel on C_k(L/R): vertical entry chute + horizontal lock channel.
+
+        With `+s` running Back (-Y) -> Front (+Y) on BOTH L and R bands, a CCW twist (-twist_deg -> 0 deg):
+          - Moves the Right ear (+X, side='R') in +Y (+s), so s_chute = s_lock - twist_arc
+          - Moves the Left ear  (-X, side='L') in -Y (-s), so s_chute = s_lock + twist_arc
+        """
         chute_w = round(ear_w_mm + 0.8, 3)
-        # Viewed from OUTSIDE a cylinder, +s (left-to-right on printed front) is ALWAYS CCW on BOTH L and R bands!
-        # So a CCW twist (-twist_deg -> 0 deg) moves BOTH L and R disc ears in the +s direction (chute -> lock)!
-        s_chute = round(s_lock_mm - twist_arc_mm, 3)
+        s_chute = round(s_lock_mm + (twist_arc_mm if side == "L" else -twist_arc_mm), 3)
         s_min = min(s_lock_mm - 0.5 * ear_w_mm - 0.4, s_chute - 0.5 * chute_w)
         s_max = max(s_lock_mm + 0.5 * ear_w_mm + 0.4, s_chute + 0.5 * chute_w)
         return {
@@ -796,19 +1236,23 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             band_slots[f"{lay.code}_{side}"] = []
 
     cy_base = card.origin_y_mm
-    # Hidden Central Spine Core P0 (integrated with Flame F1) drops straight through collinear slots on Sheet 1, D1, D2 (ZERO bending-to-fit!)
+    # Hidden Central Spine Core P0 (integrated with Flame F1) drops straight through collinear slots on C3 -> D2 -> D1 -> Sheet 1 (ZERO bending, ZERO solid penetration!)
     if fl is not None:
         core_neck, core_foot = 4.0, 4.0
+        # F1 bottom L-hook neck spans y in [-2.2, +1.8] (center -0.2), foot in [+1.8, +5.8];
+        # at dy = -4.0 mm drop-in, tab spans [-6.2, +1.8] strictly inside Sheet 1 slot [-6.6, +2.2] (0.40 mm clearance both ends!)
         s1_core_slot = make_vslot(
-            "slot_F1_spine_bot", fl.code, "F1", 0.0, cy_base, core_neck, core_foot, f"hook_{fl.code}_bot"
+            "slot_F1_spine_bot", fl.code, "F1", 0.0, cy_base - 0.2, core_neck, core_foot, f"hook_{fl.code}_bot"
         )
         s1_core_slot["kind"] = "collinear_spine_slot"
         surface_slots["sheet1_base_spread"].append(s1_core_slot)
         for lay in layers:
             if lay.disc_code:
-                # 9.2 mm drop-in slot (>= 8.4 mm core width + 0.8 mm clearance -> ZERO bending during insertion!)
+                # F1 lower core spans y in [-2.2, +6.2] (8.4 mm); at dy = -4.0 mm drop-in, core spans [-6.2, +2.2],
+                # strictly inside 9.2 mm center slot [-6.6, +2.6] (0.40 mm clearance both ends, >= 10.9 mm crease margin on D2!)
                 d_core_slot = make_vslot(
-                    f"slot_{lay.disc_code}_core", fl.code, "F1", 0.0, 0.0, 4.4, 4.0, f"pass_{fl.code}_{lay.disc_code}"
+                    f"slot_{lay.disc_code}_core", fl.code, "F1", 0.0, 0.0, 4.4, 4.0, f"pass_{fl.code}_{lay.disc_code}",
+                    y_range_override_mm=(-6.6, +2.6),
                 )
                 d_core_slot["kind"] = "collinear_spine_slot"
                 surface_slots[lay.disc_code].append(d_core_slot)
@@ -1125,18 +1569,20 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         tot_h = fl.stem_height_mm + fl.height_mm
         fx0, fy0 = fl.sheet_origin_mm
         f_depth = jn.hook_depth_mm
+        s_zero = 0.5 * fl.width_mm
+        # Neck spans y in [-2.2, +1.8] (s_mid = s_zero - 0.2), foot spans [+1.8, +5.8] (inside core [-2.2, +6.2]!)
         f_tabs = [make_hook_tab(
-            f"hook_{fl.code}_bot", "F1\u2192", 0.5 * fl.width_mm, 0.0, "bottom",
+            f"hook_{fl.code}_bot", "F1\u2192", s_zero - 0.2, 0.0, "bottom",
             4.0, 4.0, f_depth, "sheet1_base_spread", "slot_F1_spine_bot",
             kind="bayonet_l_hook", notch_gap_mm=1.0,
         )]
         # Physical zero-bend horizontal capture notches at each circular disc elevation (D1, D2):
-        # F1 (8.4 mm core) drops straight through 9.2 mm center slots on D1/D2 with ZERO bending;
-        # sliding F1 +4.0 mm simultaneously locks Sheet 1 AND seats D1 & D2 3.4 mm deep inside these 1.0 mm notches!
+        # F1 lower core spans y in [-2.2, +6.2] (width 8.4 mm); drops at dy = -4.0 mm ([-6.2, +2.2]) straight through
+        # C3 (inner [-6.825, +6.825]), D2 & D1 center slots ([-6.6, +2.6]), and Sheet 1 slot ([-6.6, +2.2]) with 0 contacts!
+        # Sliding F1 +4.0 mm seats D1 & D2's solid cardstock (y >= +2.6) 3.6 mm deep into these 1.0 mm notches (y in [+2.4, +6.2])!
         core_notches = []
         z_acc = float(layers[0].z_bottom_mm) if layers else 0.4
-        sw_core = min(4.2, 0.5 * fl.width_mm - 0.3)
-        s_right = round(0.5 * fl.width_mm + sw_core, 3)
+        s_right = round(s_zero + 6.2, 3)
         notch_depth = 3.8
         for lay in layers:
             if lay.disc_code:
@@ -1148,9 +1594,11 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                     "z_mm": round(z_acc, 3),
                     "s_outer_mm": s_right,
                     "s_inner_mm": round(s_right - notch_depth, 3),
+                    "y_outer_mm": 6.2,
+                    "y_inner_mm": 2.4,
                     "depth_mm": notch_depth,
                     "notch_h_mm": 1.00,
-                    "remaining_web_mm": round(2.0 * sw_core - notch_depth, 3),
+                    "remaining_web_mm": 4.6,
                 })
                 z_acc += env.paper_thickness_mm
         parts.append({
@@ -1289,6 +1737,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "fold_distance_m": rp.fold_distance_m,
             "view_titles": rp.view_titles,
         },
+        "assembly_witness": build_cylinder_assembly_witness(card, parts, cyl_kin, slit_locks, flame_kin),
         "parts": parts,
     }
     with open(paths.manifest_path, "w") as f:
@@ -1414,6 +1863,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
         tabs = []
         other_root = v1.code if sl.family == "U" else u1.code
         for idx, hk in enumerate(sl.base_hooks, start=1):
+            fold_id = f"fold_{hk.id}"
             tabs.append({
                 "id": hk.id,
                 "label": f"{sl.family}{sl.index}-{idx}\u2192",
@@ -1428,9 +1878,18 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
                 "slot_clearance_mm": hk.slot_clearance,
                 "target_part_id": "sheet1_base_spread",
                 "target_slot_id": f"slot_base_{hk.id}",
+                "fold_line_local_mm": {
+                    "id": fold_id,
+                    "kind": "valley",
+                    "p0_mm": [round(hk.s_neck_start, 3), -1.0],
+                    "p1_mm": [round(hk.s_neck_end, 3), -1.0],
+                    "z_mm": -1.0,
+                    "max_angle_deg": 90.0,
+                },
                 "mounting_witness": build_tab_mounting_witness(
                     hk.neck_width, hk.foot_width, hk.slot_clearance, jn.base_slot_w_mm,
                     env.paper_thickness_mm, "bayonet_l_hook", other_root, notch_gap_mm=1.0,
+                    fold_line_id=fold_id,
                 ),
             })
 
@@ -1560,6 +2019,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
             "fold_distance_m": rp.fold_distance_m,
             "view_titles": rp.view_titles,
         },
+        "assembly_witness": build_sliceform_assembly_witness(card, parts, half_slots),
         "parts": parts,
     }
     with open(paths.manifest_path, "w") as f:
