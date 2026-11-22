@@ -15,6 +15,7 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from popup_engine.assembly_verifier import verify_full_card_assembly_witness
 from popup_engine.schema import CardPaths, load_interchange_manifest
 from popup_engine.video import encode_av1_video
 
@@ -377,8 +378,8 @@ def _build_notched_spine_core_mjcf(xml_path: str, jp: dict) -> str:
     return xml
 
 
-def _build_nobend_witness_replay_mjcf(xml_path: str, t: float, neck: float, foot: float, clr: float, sw: float, ngap: float, depth: float) -> str:
-    """TEST G: 100% Rigid, Unbent, Unfolded MuJoCo Model for Direct Replay of `mounting_witness` Waypoints (ZERO <connect>)."""
+def _build_nobend_witness_replay_mjcf(xml_path: str, t: float, neck: float, foot: float, clr: float, sw: float, ngap: float, depth: float, foldable: bool = False) -> str:
+    """TEST G: Rigid, Unbent MuJoCo Model for Direct Replay of `mounting_witness` Waypoints (ZERO <connect>, Permitted Fold Only!)."""
     sx0 = -0.5 * neck - foot - 0.5 * clr
     sx1 = +0.5 * neck + 0.5 * clr
     sy0, sy1 = -0.5 * sw, +0.5 * sw
@@ -396,10 +397,24 @@ def _build_nobend_witness_replay_mjcf(xml_path: str, t: float, neck: float, foot
             f'contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>'
         )
     wall_hx = 0.5 * neck + 5.5
-    foot_h = max(1.5, depth - ngap)
-    foot_z = -(ngap + 0.5 * foot_h)
+    foot_h = max(1.5, depth - ngap - 0.15)
+    foot_z = -(ngap + 0.15 + 0.5 * foot_h)
     foot_cx = 0.5 * foot
     foot_hx = 0.5 * (neck + foot)
+    if foldable:
+        foot_xml = f"""      <body name="tab_foot_hinged" pos="0 0 {_mm(-ngap):.6f}">
+        <joint name="j_witness_fold" type="hinge" axis="1 0 0" range="-100 100" damping="0.0002"/>
+        <geom name="flat_foot" type="box" pos="{_mm(foot_cx):.6f} 0 {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(foot_hx):.6f} {_mm(0.5*t):.6f} {_mm(0.5*foot_h):.6f}"
+              rgba="0.88 0.30 0.22 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      </body>"""
+        backing_xml = f"""    <body name="backing_mocap" mocap="true" pos="0 0 -0.050">
+      <geom name="backing_geom" type="box" size="{_mm(26.0):.6f} {_mm(14.0):.6f} {_mm(0.5*t):.6f}"
+            rgba="0.16 0.24 0.44 0.45" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>
+    </body>"""
+    else:
+        foot_xml = f"""      <geom name="flat_foot" type="box" pos="{_mm(foot_cx):.6f} 0 {_mm(foot_z):.6f}" size="{_mm(foot_hx):.6f} {_mm(0.5*t):.6f} {_mm(0.5*foot_h):.6f}"
+            rgba="0.88 0.30 0.22 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>"""
+        backing_xml = ""
     xml = f"""<mujoco model="nobend_mounting_witness_replay">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
@@ -420,14 +435,14 @@ def _build_nobend_witness_replay_mjcf(xml_path: str, t: float, neck: float, foot
       <geom name="key_stop_geom" type="box" size="{_mm(0.25):.6f} {_mm(6.0):.6f} {_mm(6.0):.6f}"
             rgba="0.22 0.58 0.62 0.60" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
     </body>
+{backing_xml}
     <body name="rigid_tab_panel" pos="0 0 {_mm(0.5*t):.6f}">
       <freejoint name="witness_free"/>
       <geom name="panel_wall" type="box" pos="0 0 {_mm(10.0):.6f}" size="{_mm(wall_hx):.6f} {_mm(0.5*t):.6f} {_mm(10.0):.6f}"
             rgba="0.26 0.58 0.78 1.0" mass="0.0020" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="flat_neck" type="box" pos="0 0 {_mm(-0.5*ngap):.6f}" size="{_mm(0.5*neck):.6f} {_mm(0.5*t):.6f} {_mm(0.5*ngap):.6f}"
+      <geom name="flat_neck" type="box" pos="0 0 {_mm(-0.5*(ngap - 0.15)):.6f}" size="{_mm(0.5*neck):.6f} {_mm(0.5*t):.6f} {_mm(0.5*(ngap - 0.15)):.6f}"
             rgba="0.90 0.62 0.24 1.0" mass="0.0003" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="flat_foot" type="box" pos="{_mm(foot_cx):.6f} 0 {_mm(foot_z):.6f}" size="{_mm(foot_hx):.6f} {_mm(0.5*t):.6f} {_mm(0.5*foot_h):.6f}"
-            rgba="0.88 0.30 0.22 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+{foot_xml}
     </body>
   </worldbody>
 </mujoco>
@@ -890,10 +905,12 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
 
     for w_idx, (tid, tkind, neck_mm, foot_mm, clr_mm, sw_mm, ngap_mm, depth_mm, mw) in enumerate(seen_archetypes.values()):
         w_xml = os.path.join(paths.sim_dir, f"nobend_witness_replay_{w_idx}.xml")
-        _build_nobend_witness_replay_mjcf(w_xml, t_pap, neck_mm, foot_mm, clr_mm, sw_mm, ngap_mm, depth_mm)
+        has_fold = bool(mw.get("requires_post_insert_fold", False) and len(mw.get("waypoints_local_mm", [])) >= 4)
+        _build_nobend_witness_replay_mjcf(w_xml, t_pap, neck_mm, foot_mm, clr_mm, sw_mm, ngap_mm, depth_mm, foldable=has_fold)
         mg = mujoco.MjModel.from_xml_path(w_xml)
         dg = mujoco.MjData(mg)
         gbid = mujoco.mj_name2id(mg, mujoco.mjtObj.mjOBJ_BODY, "rigid_tab_panel")
+        j_fold_id = mujoco.mj_name2id(mg, mujoco.mjtObj.mjOBJ_JOINT, "j_witness_fold") if has_fold else -1
         wps = mw["waypoints_local_mm"]
         p_app = np.array([_mm(wps[0]["dx_mm"]), _mm(wps[0]["dy_mm"]), _mm(0.5 * t_pap + wps[0]["dz_mm"])])
         p_drp = np.array([_mm(wps[1]["dx_mm"]), _mm(wps[1]["dy_mm"]), _mm(0.5 * t_pap + wps[1]["dz_mm"])])
@@ -902,60 +919,96 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
 
         rg = mujoco.Renderer(mg, height=960, width=1280) if w_idx == 0 else None
         rg_vid = mujoco.Renderer(mg, height=540, width=720) if (render_video and w_idx == 0) else None
-        arch_hdr = f"Zero-Bend Mounting Proof  ({neck_mm:.1f}mm Neck / +{foot_mm:.1f}mm Slide Lock)"
+        arch_hdr = f"Zero-Bend Zero-Penetration Mounting Proof ({neck_mm:.1f}mm Neck / +{foot_mm:.1f}mm Slide)"
+
+        # Anti-tunneling dense substep counts (<= 0.12 mm per step -> cannot tunnel through 0.35 mm cardstock!)
+        n_drop = max(25, int(math.ceil(float(np.linalg.norm(p_drp - p_app) * 1000.0) / 0.12)))
+        n_slide = max(25, int(math.ceil(float(np.linalg.norm(p_lck - p_drp) * 1000.0) / 0.12)))
+        vid_drop_stride = max(1, n_drop // 24)
+        vid_slide_stride = max(1, n_slide // 24)
 
         # Phase 1: Rigid Approach -> Drop-In (MUST have ZERO contacts and ZERO penetration!)
         drop_max_con, drop_max_pen = 0, 0.0
-        for s_i in range(25):
-            a = s_i / 24.0
+        for s_i in range(n_drop + 1):
+            a = s_i / n_drop
             pos = (1.0 - a) * p_app + a * p_drp
             mujoco.mj_resetData(mg, dg)
             dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, 0.050])
             dg.qpos[0:3] = pos
             dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+            if j_fold_id >= 0:
+                dg.qpos[mg.jnt_qposadr[j_fold_id]] = 0.0
             mujoco.mj_forward(mg, dg)
             drop_max_con = max(drop_max_con, int(dg.ncon))
             for ci in range(dg.ncon):
                 drop_max_pen = max(drop_max_pen, max(0.0, -float(dg.contact[ci].dist) * 1000.0))
-            if rg is not None and s_i in (0, 14):
+            if rg is not None and s_i in (0, int(round(0.60 * n_drop))):
                 witness_frames.append((f"{'1. Approach (Rigid Unbent)' if s_i == 0 else '2. Mid-Drop (0 Contacts!)'}  |  ncon={dg.ncon}",
                                        _render_cam(rg, dg, [0.0, 0.0, 0.004], 0.068, -46.0, -20.0)))
-            if rg_vid is not None:
-                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.004], 0.068, -48.0 + 0.3 * s_i, -20.0)
-                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 1: Straight Rigid Drop-In (Zero Bending)  |  Contacts = {dg.ncon}"))
+            if rg_vid is not None and (s_i % vid_drop_stride == 0 or s_i == n_drop):
+                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.004], 0.068, -48.0 + 7.5 * a, -20.0)
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 1: Straight Rigid Drop-In (0 Bending, 0 Penetration)  |  Contacts = {dg.ncon}"))
 
-        # Phase 2: Rigid Drop-In -> Slide-Lock (MUST have ZERO jamming / penetration <= 0.05 mm!)
+        # Phase 2: Rigid Drop-In -> Slide-Lock (MUST have ZERO contacts and ZERO solid penetration!)
         slide_max_con, slide_max_pen = 0, 0.0
-        for s_i in range(25):
-            a = s_i / 24.0
+        for s_i in range(n_slide + 1):
+            a = s_i / n_slide
             pos = (1.0 - a) * p_drp + a * p_lck
             mujoco.mj_resetData(mg, dg)
             dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, 0.050])
             dg.qpos[0:3] = pos
             dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+            if j_fold_id >= 0:
+                dg.qpos[mg.jnt_qposadr[j_fold_id]] = 0.0
             mujoco.mj_forward(mg, dg)
             slide_max_con = max(slide_max_con, int(dg.ncon))
             for ci in range(dg.ncon):
                 slide_max_pen = max(slide_max_pen, max(0.0, -float(dg.contact[ci].dist) * 1000.0))
-            if rg_vid is not None:
-                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.003], 0.068, -40.5 + 0.2 * s_i, -20.0)
-                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 2: Straight +{a*foot_mm:.1f}mm Slide to Hook Undercut  |  Penetration = {slide_max_pen:.3f}mm"))
+            if rg_vid is not None and (s_i % vid_slide_stride == 0 or s_i == n_slide):
+                im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.003], 0.068, -40.5 + 5.0 * a, -20.0)
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, f"PHASE 2: Straight +{a*foot_mm:.1f}mm Slide Lock  |  Contacts = {dg.ncon}, Pen = {slide_max_pen:.3f}mm"))
 
-        # Phase 3: Lower cross-block key & immediately apply +0.50 N straight pull-out from exact mounted witness pose!
+        # Phase 2B (if permitted post-insert fold exists): Fold L-foot 0 -> 90 deg at permitted crease (0 contacts!)
+        fold_max_con, fold_max_pen = 0, 0.0
+        if has_fold and j_fold_id >= 0:
+            n_fold = 90  # <= 1 deg/step
+            for s_i in range(n_fold + 1):
+                a = s_i / n_fold
+                mujoco.mj_resetData(mg, dg)
+                dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, 0.050])
+                dg.qpos[0:3] = p_lck
+                dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+                dg.qpos[mg.jnt_qposadr[j_fold_id]] = math.radians(90.0 * a)
+                mujoco.mj_forward(mg, dg)
+                fold_max_con = max(fold_max_con, int(dg.ncon))
+                for ci in range(dg.ncon):
+                    fold_max_pen = max(fold_max_pen, max(0.0, -float(dg.contact[ci].dist) * 1000.0))
+
+        # Phase 3: Lower cross-block key (+ Sheet 2 backing if foldable) & immediately apply +0.50 N pull-out from mounted pose!
+        fold_final_rad = math.radians(90.0) if (has_fold and j_fold_id >= 0) else 0.0
+        z_back_seat = _mm(0.5 * t_pap + wps[2]["dz_mm"] - ngap_mm - t_pap - 0.10)
         if rg_vid is not None:
             for k_i in range(10):
                 ak = k_i / 9.0
                 mujoco.mj_resetData(mg, dg)
                 dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, _mm(22.0 * (1.0 - ak) + 6.0 * ak)])
+                if has_fold and mg.nmocap >= 2:
+                    dg.mocap_pos[1] = np.array([0.0, 0.0, _mm(-15.0) * (1.0 - ak) + z_back_seat * ak])
                 dg.qpos[0:3] = p_lck
                 dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+                if j_fold_id >= 0:
+                    dg.qpos[mg.jnt_qposadr[j_fold_id]] = fold_final_rad
                 mujoco.mj_forward(mg, dg)
                 im_v = _render_cam(rg_vid, dg, [0.0, 0.0, 0.003], 0.068, -35.5, -20.0)
-                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, "PHASE 3: Cross-Block Key Engaged (Prevents Reverse Slide)"))
+                witness_vid_frames.append(_hud_mount(im_v, arch_hdr, "PHASE 3: Cross-Block Key & Cover Backing Engaged"))
         mujoco.mj_resetData(mg, dg)
         dg.mocap_pos[0] = np.array([_mm(-(wall_hx + 0.35)), 0.0, _mm(6.0)])
+        if has_fold and mg.nmocap >= 2:
+            dg.mocap_pos[1] = np.array([0.0, 0.0, z_back_seat])
         dg.qpos[0:3] = p_lck
         dg.qpos[3:7] = np.array([1.0, 0.0, 0.0, 0.0])
+        if j_fold_id >= 0:
+            dg.qpos[mg.jnt_qposadr[j_fold_id]] = fold_final_rad
         mujoco.mj_forward(mg, dg)
         z0_g = float(dg.xpos[gbid][2] * 1000.0)
         max_ncon_g, max_fn_g = 0, 0.0
@@ -977,21 +1030,23 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
                                    _render_cam(rg, dg, [0.0, 0.0, 0.002], 0.068, -46.0, -20.0)))
 
         ok_w = bool(
-            (drop_max_con == 0) and (drop_max_pen <= 0.01)
-            and (slide_max_pen <= 0.05)
+            (drop_max_con == 0) and (drop_max_pen == 0.0)
+            and (slide_max_con == 0) and (slide_max_pen == 0.0)
+            and (fold_max_con == 0) and (fold_max_pen == 0.0)
             and (max_ncon_g >= 1) and (max_fn_g >= 0.42)
-            and (abs(dz_g) <= ngap_mm + 0.50)
+            and (abs(dz_g) <= ngap_mm + 0.65)
         )
         test_g_pass = bool(test_g_pass and ok_w)
         witness_results.append({
             "sample_tab_id": tid, "kind": tkind, "neck_mm": neck_mm, "foot_mm": foot_mm, "notch_gap_mm": ngap_mm,
             "drop_contacts": drop_max_con, "drop_max_pen_mm": round(drop_max_pen, 4),
             "slide_contacts": slide_max_con, "slide_max_pen_mm": round(slide_max_pen, 4),
+            "fold_contacts": fold_max_con, "fold_max_pen_mm": round(fold_max_pen, 4),
             "post_mount_pullout_dz_mm": round(dz_g, 4), "post_mount_reaction_N": round(max_fn_g, 4),
             "passed": ok_w,
         })
         print(f"  [TEST G: No-Bend Witness ({tkind} {neck_mm:.1f}/{foot_mm:.1f})] "
-              f"drop_con={drop_max_con}, slide_pen={slide_max_pen:.3f}mm, lock_dz={dz_g:+.3f}mm @ 0.50N (F={max_fn_g:.2f}N) -> {'PASS' if ok_w else 'FAIL'}")
+              f"drop_con={drop_max_con}, slide_con={slide_max_con}, fold_con={fold_max_con}, lock_dz={dz_g:+.3f}mm @ 0.50N (F={max_fn_g:.2f}N) -> {'PASS' if ok_w else 'FAIL'}")
 
     # --- TEST H (for deformable_cylinders_180): WHOLE-ASSEMBLY 6-DOF Rigid Disc-in-Closed-Cylinder Twist-Lock Witness ---
     test_h_rep = None
@@ -1031,10 +1086,14 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
                 r = math.radians(0.5 * deg)
                 return np.array([math.cos(r), 0.0, 0.0, math.sin(r)])
 
-            # Phase 1: Straight vertical drop of ENTIRE rigid disc + both ears inside closed cylinder at -twist_deg (0 contacts!)
+            # Phase 1: Straight vertical drop of ENTIRE rigid disc + both ears inside closed cylinder at -twist_deg (anti-tunneling <= 0.12 mm/step!)
+            n_drop_h = max(25, int(math.ceil(24.0 / 0.12)))
+            n_twist_h = max(25, int(math.ceil(twist_deg / 0.5)))
+            h_drop_stride = max(1, n_drop_h // 24)
+            h_twist_stride = max(1, n_twist_h // 24)
             drop_con_h, drop_pen_h = 0, 0.0
-            for s_i in range(25):
-                a = s_i / 24.0
+            for s_i in range(n_drop_h + 1):
+                a = s_i / n_drop_h
                 z_cur = _mm(seat_h + 24.0 * (1.0 - a))
                 mujoco.mj_resetData(mh, dh)
                 dh.qpos[0:3] = np.array([0.0, 0.0, z_cur])
@@ -1043,17 +1102,17 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
                 drop_con_h = max(drop_con_h, int(dh.ncon))
                 for ci in range(dh.ncon):
                     drop_pen_h = max(drop_pen_h, max(0.0, -float(dh.contact[ci].dist) * 1000.0))
-                if rh is not None and s_i == 12:
+                if rh is not None and s_i == n_drop_h // 2:
                     disc_frames.append((f"1. Rigid Whole-Disc Drop (-{twist_deg:.1f}°) | ncon={dh.ncon}",
                                         _render_cam(rh, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -35.0, -28.0)))
-                if rh_vid is not None:
-                    iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -35.0 + 0.3 * s_i, -28.0)
+                if rh_vid is not None and (s_i % h_drop_stride == 0 or s_i == n_drop_h):
+                    iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -35.0 + 7.5 * a, -28.0)
                     witness_vid_frames.append(_hud_mount(iv, dhdr, f"WHOLE DISC DROP (-{twist_deg:.1f} deg, ZERO BENDING) | Contacts = {dh.ncon}"))
 
             # Phase 2: Pure Z-axis twist from -twist_deg -> 0 deg into BOTH horizontal bayonet channels (0 contacts!)
             twist_con_h, twist_pen_h = 0, 0.0
-            for s_i in range(25):
-                a = s_i / 24.0
+            for s_i in range(n_twist_h + 1):
+                a = s_i / n_twist_h
                 ang_cur = -twist_deg * (1.0 - a)
                 mujoco.mj_resetData(mh, dh)
                 dh.qpos[0:3] = np.array([0.0, 0.0, _mm(seat_h)])
@@ -1062,11 +1121,11 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
                 twist_con_h = max(twist_con_h, int(dh.ncon))
                 for ci in range(dh.ncon):
                     twist_pen_h = max(twist_pen_h, max(0.0, -float(dh.contact[ci].dist) * 1000.0))
-                if rh is not None and s_i == 24:
+                if rh is not None and s_i == n_twist_h:
                     disc_frames.append((f"2. Rigid +{twist_deg:.1f}° Twist Lock | ncon={dh.ncon}",
                                         _render_cam(rh, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -28.0, -24.0)))
-                if rh_vid is not None:
-                    iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -27.5, -28.0 + 0.2 * s_i)
+                if rh_vid is not None and (s_i % h_twist_stride == 0 or s_i == n_twist_h):
+                    iv = _render_cam(rh_vid, dh, [0.0, 0.0, _mm(seat_h)], 0.115, -27.5, -28.0 + 5.0 * a)
                     witness_vid_frames.append(_hud_mount(iv, dhdr, f"WHOLE DISC TWIST (+{a*twist_deg:.1f} deg CCW) | Contacts = {dh.ncon}"))
 
             # Phase 3: Immediate +0.50 N pull-UP AND -0.50 N push-DOWN 6-DOF contact lock test from exact twisted state!
@@ -1148,7 +1207,11 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
             d5.text((x0 + 10, 102), lbl, fill=(154, 228, 176), font=f_s)
         fig5.save(os.path.join(paths.renders_dir, "tab_slot_05_nobend_mounting_witness.png"))
 
-    all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass and test_e_pass and test_f_pass and test_g_pass and test_h_pass)
+    # --- TEST I (ALL CARDS): FULL-CARD REAL-COLLISION SOLID-NON-PENETRATION ASSEMBLY WITNESS VERIFIER ---
+    test_i_rep = verify_full_card_assembly_witness(manifest, paths.sim_dir, renders_dir=paths.renders_dir)
+    test_i_pass = bool(test_i_rep.get("passed", False))
+
+    all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass and test_e_pass and test_f_pass and test_g_pass and test_h_pass and test_i_pass)
     single_tests = {
         "test_a_pullout": {"applied_force_N": 0.50, "vertical_displacement_mm": round(dz_mm, 4),
                            "active_contacts": max_ncon_a, "contact_reaction_N": round(max_fn_a, 4), "passed": test_a_pass},
@@ -1164,6 +1227,7 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
             "results": witness_results,
             "passed": test_g_pass,
         },
+        "test_i_full_card_assembly_witness": test_i_rep,
     }
     if test_e_rep is not None:
         single_tests["test_e_unbacked_flat_keyed_lhook"] = test_e_rep
@@ -1171,11 +1235,11 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
         single_tests["test_f_notched_spine_core_vertical"] = test_f_rep
     if test_h_rep is not None:
         single_tests["test_h_whole_disc_twist_witness"] = test_h_rep
-    n_tests = 5 + int(test_e_rep is not None) + int(test_f_rep is not None) + int(test_h_rep is not None)
+    n_tests = 6 + int(test_e_rep is not None) + int(test_f_rep is not None) + int(test_h_rep is not None)
     report = {
         "schema_version": "2.0",
         "card_id": cid,
-        "method": f"MuJoCo 6-DOF rigid-body contact verification ({n_tests} tests, ZERO <connect> pins, ZERO bending-to-fit)",
+        "method": f"MuJoCo 6-DOF rigid-body contact & full-card non-penetration verification ({n_tests} tests, ZERO <connect> pins, ZERO bending-to-fit, ZERO solid penetration)",
         "all_passed": all_ok,
         "single_joint_tests": single_tests,
         "contact_driven_sliceform_test": {

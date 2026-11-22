@@ -3,15 +3,15 @@
 
 Commands:
   list                       List all discovered card plugins under `cards/`
-  build    <card_id|--all>   Run full uniform pipeline: manifest -> artwork/meshes -> MuJoCo 360° -> 6-DOF contacts -> cutouts -> 11-check validator
+  build    <card_id|--all>   Run full uniform pipeline: manifest -> artwork/meshes -> MuJoCo 360° -> 6-DOF contacts -> cutouts -> 12-check validator
   manifest <card_id|--all>   Compile declarative `CardDefinition` -> `build/design_manifest.json` (`popup_card.v2`)
   assets   <card_id|--all>   Generate 2D textures & double-sided 3D OBJ meshes
   render   <card_id|--all>   Run zero-gear MuJoCo simulation & 360° museum-studio render pipeline
-  contacts <card_id|--all>   Run real 6-DOF MuJoCo contact-physics & zero-bend mounting witness verification
+  contacts <card_id|--all>   Run real 6-DOF MuJoCo contact-physics & full-card non-penetration assembly witness verification
   assembly <card_id|--all>   Render explicit 3D step-by-step zero-bend assembly video & storyboard
   stress   <card_id|--all>   Run 5-cycle thick-paper (0.55 mm / 400 gsm) fold/expand weakpoint stress test
   cutouts  <card_id|--all>   Generate 1:1 printable A4 sheets & multi-page PDF (outside-margin labels)
-  validate <card_id|--all>   Run uniform 11-check physical realizability validator
+  validate <card_id|--all>   Run uniform 12-check physical realizability validator
 """
 
 import argparse

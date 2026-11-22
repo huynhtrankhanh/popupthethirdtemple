@@ -21,7 +21,8 @@ Architecture:
   - `cutout_pipeline.py` : Uniform 1:1 A4 printable cutout sheets & PDF generator (outside-margin labels)
   - `stress_test.py`     : Uniform 5-cycle thick-paper (0.55 mm / 400 gsm) stress & weakpoint analyzer
   - `video.py`           : Uniform AV1 MP4 encoder (`libsvtav1`)
-  - `validator.py`       : Uniform 11-check physical realizability validator consuming the interchange manifest
+  - `assembly_verifier.py`: Full-card real-collision MuJoCo solid-non-penetration assembly witness verifier (TEST I)
+  - `validator.py`       : Uniform 12-check physical realizability validator consuming the interchange manifest
 """
 
 from popup_engine.schema import (

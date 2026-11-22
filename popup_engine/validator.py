@@ -1,25 +1,29 @@
-"""Uniform 11-Check Physical Realizability Validator for the `popup_card.v2` Common Interchange Format.
+"""Uniform 12-Check Physical Realizability Validator for the `popup_card.v2` Common Interchange Format.
 
-NON-NEGOTIABLE ZERO-BEND ASSEMBLY POLICY:
-  Bending-to-fit is NEVER allowed. Every locking tab MUST drop straight through its
-  receiving slot (`slot_length >= tab_wing_span + 0.3 mm`) with zero transient wing
-  bending/curling during assembly. T-tabs (`wing > slot_length`) are strictly forbidden.
+NON-NEGOTIABLE ZERO-BEND & ZERO-SOLID-PENETRATION ASSEMBLY POLICY:
+  1. Bending-to-fit uncreased cardstock is NEVER allowed. Every locking tab MUST drop cleanly
+     through its receiving slot (`slot_length >= tab_wing_span + 0.3 mm`) with zero transient bending.
+  2. Moving through solids during card assembly is STRICTLY DISALLOWED (0 solid contacts, 0.000 mm
+     penetration across anti-tunneling <= 0.15 mm substeps on the FULL card with all parts present).
+  3. Folding is explicitly distinct from bending: rigid-body folding IS permitted during or after
+     insertion ONLY along explicitly declared permitted fold lines (`fold_lines` / `fold_line_local_mm`).
 
 Consumes ANY card's `build/design_manifest.json` + MuJoCo MJCF + simulation report + 6-DOF contact report,
-and outputs a deterministic 11-check `realizability_report.json` with exact diagnostics.
+and outputs a deterministic 12-check `realizability_report.json` with exact diagnostics.
 
 Checks:
-  01. CHECK_01_ZERO_GLUE               - 100% glue-free tab/hook-and-slot construction
-  02. CHECK_02_TAB_SLOT_COMPATIBILITY  - Zero-bend drop-in L-hook interlock, exact 3D registration & core notches
-  03. CHECK_03_CUT_MANUFACTURABILITY   - Single connected polygons, min corner >= 30°, min web >= 4.5 mm
-  04. CHECK_04_FOLD_REALIZABILITY      - Zero blind creases, sufficient solid cardstock bridge
-  05. CHECK_05_RIGID_ISOMETRY          - Zero-stretch rigid isometry & page clearance (0°–180°)
-  06. CHECK_06_ZERO_VIRTUAL_GEARS      - MuJoCo <equality> audit: zero artificial gears on pop-up walls
-  07. CHECK_07_MONOTONIC_FOLDING       - Strict monotonic 90° -> 180° sweep & MuJoCo constraint accuracy
-  08. CHECK_08_COLLISION_FREE          - Bay clearance, inter-layer clearance & solid bridges >= 4.5 mm
-  09. CHECK_09_FOLDED_A4_ENVELOPE      - Analytical + MuJoCo folded containment inside envelope
-  10. CHECK_10_CUTOUT_SHEET_FIT        - Printable A4 sheet margin (>= 5 mm) & part spacing (>= 2 mm)
-  11. CHECK_11_MUJOCO_TAB_SLOT_CONTACTS - Real 6-DOF MuJoCo contact-physics tests (ZERO <connect> pins)
+  01. CHECK_01_ZERO_GLUE                     - 100% glue-free tab/hook-and-slot construction
+  02. CHECK_02_TAB_SLOT_COMPATIBILITY        - Zero-bend drop-in interlock, permitted-fold audit, 3D registration & core notches
+  03. CHECK_03_CUT_MANUFACTURABILITY         - Single connected polygons, min corner >= 30°, min web >= 4.5 mm
+  04. CHECK_04_FOLD_REALIZABILITY            - Zero blind creases, sufficient solid cardstock bridge
+  05. CHECK_05_RIGID_ISOMETRY                - Zero-stretch rigid isometry & page clearance (0°–180°)
+  06. CHECK_06_ZERO_VIRTUAL_GEARS            - MuJoCo <equality> audit: zero artificial gears on pop-up walls
+  07. CHECK_07_MONOTONIC_FOLDING             - Strict monotonic 90° -> 180° sweep & MuJoCo constraint accuracy
+  08. CHECK_08_COLLISION_FREE                - Bay clearance, inter-layer clearance & solid bridges >= 4.5 mm
+  09. CHECK_09_FOLDED_A4_ENVELOPE            - Analytical + MuJoCo folded containment inside envelope
+  10. CHECK_10_CUTOUT_SHEET_FIT              - Printable A4 sheet margin (>= 5 mm) & part spacing (>= 2 mm)
+  11. CHECK_11_MUJOCO_TAB_SLOT_CONTACTS      - Real 6-DOF MuJoCo contact-physics tests (ZERO <connect> pins)
+  12. CHECK_12_ASSEMBLY_SOLID_NONPENETRATION - Full-card real-collision assembly witness (ZERO moving through solids, permitted folds only)
 """
 
 import argparse
@@ -204,6 +208,17 @@ def validate_manifest_dict(
                 if d_ss < 4.0:
                     f2.append(f"{p['id']}: slots '{sls[i]['id']}' and '{sls[j]['id']}' only {d_ss:.2f}mm apart (< 4.0mm)")
 
+    # Collect authoritative allowlist of ALL explicitly permitted fold lines (part fold_lines + tab fold_line_local_mm)
+    permitted_fold_ids = set()
+    for p in parts:
+        for fl in p.get("fold_lines", []):
+            if fl.get("id"):
+                permitted_fold_ids.add(fl["id"])
+        for tb in p.get("tabs", []):
+            tfl = tb.get("fold_line_local_mm")
+            if tfl and tfl.get("id"):
+                permitted_fold_ids.add(tfl["id"])
+
     matched_tabs = 0
     for p in parts:
         for tab in p.get("tabs", []):
@@ -251,23 +266,38 @@ def validate_manifest_dict(
                     f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: tab kind '{tkind}' requires bending to fit "
                     f"(strictly forbidden by engine Zero-Bend Assembly Policy; use drop-and-slide L-hook or drop-and-twist bayonet ear)!"
                 )
-            # Explicit Zero-Bend Mounting Witness audit in interchange format (required for EVERY tab on ALL cards!)
+            # Explicit Zero-Bend, Zero-Solid-Penetration Mounting Witness audit (permitted folds allowed ONLY at declared fold lines!)
             mw = tab.get("mounting_witness")
             if not mw:
                 f2.append(f"{p['id']}.{tab['id']}: missing 'mounting_witness' in design_manifest.json!")
             else:
                 if mw.get("requires_bending_to_fit", True) is not False:
                     f2.append(f"BENDING-TO-FIT VIOLATION {p['id']}.{tab['id']}: mounting_witness requires_bending_to_fit != False!")
-                if mw.get("requires_tab_fold_during_insert", True) is not False:
-                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness requires tab fold during insertion!")
+                if mw.get("allow_solid_penetration", True) is not False:
+                    f2.append(f"SOLID-PENETRATION POLICY VIOLATION {p['id']}.{tab['id']}: mounting_witness allow_solid_penetration != False!")
+                # Folding (during or after insertion) is permitted ONLY along explicitly declared permitted fold lines!
+                for fid in mw.get("permitted_fold_ids_used", []):
+                    if fid not in permitted_fold_ids:
+                        f2.append(f"UNPERMITTED FOLD VIOLATION {p['id']}.{tab['id']}: witness references undeclared fold '{fid}'!")
+                if mw.get("requires_tab_fold_during_insert", False) and not mw.get("permitted_fold_ids_used"):
+                    f2.append(f"UNPERMITTED FOLD VIOLATION {p['id']}.{tab['id']}: fold during insert without declared permitted_fold_ids_used!")
                 if float(mw.get("drop_clearance_mm", 0.0)) < 0.30:
                     f2.append(f"{p['id']}.{tab['id']}: mounting_witness drop_clearance_mm < 0.30mm!")
                 if float(mw.get("thickness_clearance_mm", 0.0)) < 0.25:
                     f2.append(f"{p['id']}.{tab['id']}: mounting_witness thickness_clearance_mm < 0.25mm!")
                 wps = mw.get("waypoints_local_mm", [])
-                expected_phases = ["approach", "drop_in", "twist_lock"] if tkind == "bayonet_twist_ear" else ["approach", "drop_in", "slide_lock"]
-                if [w.get("phase") for w in wps] != expected_phases:
-                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness phases {[w.get('phase') for w in wps]} != {expected_phases}!")
+                phases = [w.get("phase") for w in wps]
+                if tkind == "bayonet_twist_ear":
+                    valid_seqs = (["approach", "drop_in", "twist_lock"],)
+                elif tkind == "bayonet_l_hook":
+                    valid_seqs = (["approach", "drop_in", "slide_lock", "fold_lock_foot"], ["approach", "drop_in", "slide_lock"])
+                else:
+                    valid_seqs = (["approach", "drop_in", "slide_lock"],)
+                if phases not in valid_seqs:
+                    f2.append(f"{p['id']}.{tab['id']}: mounting_witness phases {phases} not in {valid_seqs}!")
+                for w in wps:
+                    if w.get("fold_line_id") and w["fold_line_id"] not in permitted_fold_ids:
+                        f2.append(f"UNPERMITTED FOLD VIOLATION {p['id']}.{tab['id']}: waypoint uses undeclared fold '{w['fold_line_id']}'!")
                 if tkind == "bayonet_twist_ear" and float(mw.get("radial_clearance_mm", 0.0)) < 0.35:
                     f2.append(f"{p['id']}.{tab['id']}: whole-disc twist witness radial_clearance_mm < 0.35mm!")
                 if not mw.get("cross_block_key"):
@@ -317,9 +347,12 @@ def validate_manifest_dict(
                     xt = sgn * R_c * math.sin(theta)
                     yt = y_off - R_c * math.cos(theta)
                     tx, ty = sgn * math.cos(theta), math.sin(theta)
-                    # Receiving slot center & unit direction on target cutout part
-                    sx = 0.5 * (float(sl["p0_mm"][0]) + float(sl["p1_mm"][0]))
-                    sy = 0.5 * (float(sl["p0_mm"][1]) + float(sl["p1_mm"][1]))
+                    # Receiving slot locked-neck center & unit direction on target cutout part
+                    if "lock_center_mm" in sl:
+                        sx, sy = float(sl["lock_center_mm"][0]), float(sl["lock_center_mm"][1])
+                    else:
+                        sx = 0.5 * (float(sl["p0_mm"][0]) + float(sl["p1_mm"][0]))
+                        sy = 0.5 * (float(sl["p0_mm"][1]) + float(sl["p1_mm"][1]))
                     sdx = float(sl["p1_mm"][0]) - float(sl["p0_mm"][0])
                     sdy = float(sl["p1_mm"][1]) - float(sl["p0_mm"][1])
                     slen = max(1e-9, math.hypot(sdx, sdy))
@@ -327,6 +360,18 @@ def validate_manifest_dict(
                     pos_err = math.hypot(xt - sx, yt - sy)
                     dot_t = min(1.0, abs(tx * ux + ty * uy))
                     ang_err = math.degrees(math.acos(dot_t))
+                    # Also verify exact drop-in clearance at dy = -foot: [yt - 0.5*neck - foot, yt + 0.5*neck] strictly inside [p0_y, p1_y]!
+                    neck_t = float(tab["neck_width_mm"])
+                    foot_t = float(tab.get("foot_width_mm", 0.0))
+                    sl_y0, sl_y1 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1])), max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+                    drop_lo = (yt - 0.5 * neck_t - foot_t) - sl_y0
+                    drop_hi = sl_y1 - (yt + 0.5 * neck_t)
+                    if drop_lo < 0.25 or drop_hi < 0.25:
+                        f2.append(
+                            f"DROP-IN SOLID COLLISION {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
+                            f"drop-in span [{yt - 0.5*neck_t - foot_t:.2f}, {yt + 0.5*neck_t:.2f}] vs slot [{sl_y0:.2f}, {sl_y1:.2f}] "
+                            f"(clearances {drop_lo:.2f}mm, {drop_hi:.2f}mm < 0.25mm)!"
+                        )
                     if pos_err > 0.50:
                         f2.append(
                             f"3D REGISTRATION ERROR {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
@@ -366,6 +411,35 @@ def validate_manifest_dict(
                             f"3D DISC-RIM REGISTRATION ERROR {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
                             f"rad_gap={rad_gap:.2f}mm, tang_err={tang_err:.2f}mm, z_err={z_err:.2f}mm, dz={dz_sl:.2f}mm!"
                         )
+                    # Verify CCW bayonet twist-lock chute handedness matches +s = +Y on BOTH L and R bands!
+                    if sl.get("kind") == "open_top_bayonet_chute":
+                        s_ch = float(sl["s_chute_mm"])
+                        expected_sign = +1.0 if tab.get("edge") == "left" else -1.0
+                        if (s_ch - s_mid) * expected_sign <= 0.5:
+                            f2.append(
+                                f"CHUTE HANDEDNESS ERROR {p['id']}.{tab['id']} -> {tgt_p['id']}.{sl['id']}: "
+                                f"s_chute={s_ch:.2f}mm vs s_lock={s_mid:.2f}mm has wrong sign for CCW twist!"
+                            )
+
+    # Audit full-card assembly_witness schema & permitted-fold allowlist
+    aw = manifest.get("assembly_witness")
+    if not aw or not aw.get("steps"):
+        f2.append("Missing full-card 'assembly_witness' in design_manifest.json!")
+    else:
+        if aw.get("allow_bending_to_fit", True) is not False:
+            f2.append("assembly_witness must set allow_bending_to_fit=False!")
+        if aw.get("allow_solid_penetration", True) is not False:
+            f2.append("assembly_witness must set allow_solid_penetration=False!")
+        covered_parts = set()
+        for st in aw["steps"]:
+            covered_parts.update(st.get("active_parts", []))
+            for ph in st.get("phases", []):
+                for fid in set(list(ph.get("folds_from_deg", {}).keys()) + list(ph.get("folds_to_deg", {}).keys())):
+                    if fid not in permitted_fold_ids:
+                        f2.append(f"UNPERMITTED FOLD in assembly_witness {st.get('step_id')}.{ph.get('phase')}: '{fid}' not in permitted fold lines!")
+        missing_parts = [p["id"] for p in parts if p["id"] not in covered_parts]
+        if missing_parts:
+            f2.append(f"assembly_witness omits card part(s): {missing_parts}")
     record("CHECK_02_TAB_SLOT_COMPATIBILITY", "Locking Tab/Hook & Slot Mechanical Interlock", len(f2) == 0,
            f"Verified {matched_tabs}/{total_tabs} locking tabs/bayonet hooks against {total_slots} precision slots (zero crease-straddling & exact 3D registration).", f2)
 
@@ -731,8 +805,12 @@ def validate_manifest_dict(
         if not td.get("passed", False):
             f11.append(f"TEST D (2x2 Contact Lift) FAILED: {td}")
         if not tg or not tg.get("passed", False):
-            f11.append(f"TEST G (No-Bend No-Fold Mounting Witness Replay) FAILED or missing: {tg}")
-        extra_txt = f" No-Bend Witness={tg.get('archetypes_verified', 0)} archetype(s) 0-contact drop PASS." if tg else ""
+            f11.append(f"TEST G (Zero-Bend Zero-Penetration Mounting Witness Replay) FAILED or missing: {tg}")
+        else:
+            for wr in tg.get("results", []):
+                if int(wr.get("drop_contacts", 1)) != 0 or int(wr.get("slide_contacts", 1)) != 0 or int(wr.get("fold_contacts", 0)) != 0:
+                    f11.append(f"TEST G SOLID PENETRATION on {wr.get('sample_tab_id')}: {wr}")
+        extra_txt = f" No-Bend Witness={tg.get('archetypes_verified', 0)} archetype(s) 0-contact drop+slide+fold PASS." if tg else ""
         if mech_type == "deformable_cylinders_180":
             if not te or not te.get("passed", False):
                 f11.append(f"TEST E (Unbacked Flat Keyed L-Hook 0.50N) FAILED or missing: {te}")
@@ -755,6 +833,34 @@ def validate_manifest_dict(
     else:
         f11.append("6-DOF MuJoCo contact physics report not provided or missing.")
     record("CHECK_11_MUJOCO_TAB_SLOT_CONTACTS", "MuJoCo 6-DOF Real Contact-Physics Verification", len(f11) == 0, c11_detail, f11)
+
+    # CHECK 12: Full-Card Assembly Solid-Non-Penetration Witness (Disallows Moving Through Solids; Permitted Folds Only)
+    f12 = []
+    c12_detail = "Missing TEST I full-card solid-non-penetration assembly witness report."
+    if contact_report_path and os.path.exists(contact_report_path):
+        crep = json.load(open(contact_report_path))
+        ti = crep.get("single_joint_tests", {}).get("test_i_full_card_assembly_witness")
+        if not ti:
+            f12.append("TEST I (Full-Card Solid-Non-Penetration Assembly Witness) missing from tab_slot_contact_report.json!")
+        else:
+            if not ti.get("passed", False):
+                f12.append(f"TEST I FAILED: contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm')}mm, sample={ti.get('sample_collisions', [])[:2]}")
+            if int(ti.get("total_solid_contacts", 1)) != 0 or float(ti.get("max_solid_penetration_mm", 1.0)) > 0.0:
+                f12.append(f"MOVING THROUGH SOLIDS DETECTED: {ti.get('total_solid_contacts')} contact(s), max_pen={ti.get('max_solid_penetration_mm')}mm!")
+            if not ti.get("all_folds_permitted", False):
+                f12.append(f"UNPERMITTED FOLDS USED: {ti.get('unpermitted_folds')}")
+            if float(ti.get("max_substep_mm", 99.0)) > 0.15:
+                f12.append(f"Anti-tunneling step too coarse: max_substep_mm={ti.get('max_substep_mm')}mm (> 0.15mm)")
+            if int(ti.get("parts_verified", 0)) != len(parts):
+                f12.append(f"Incomplete card assembly: verified {ti.get('parts_verified')}/{len(parts)} parts!")
+            c12_detail = (
+                f"Full-card MuJoCo solid-collision replay ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
+                f"solid_contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm', 0):.4f}mm, "
+                f"parts={ti.get('parts_verified')}/{ti.get('total_parts')}, permitted_folds_only={ti.get('all_folds_permitted')}."
+            )
+    else:
+        f12.append("Contact physics report missing for CHECK_12.")
+    record("CHECK_12_ASSEMBLY_SOLID_NONPENETRATION", "Full-Card Assembly Zero Solid-Through-Solid Witness", len(f12) == 0, c12_detail, f12)
 
     all_passed = all(r["passed"] for r in results)
     return {

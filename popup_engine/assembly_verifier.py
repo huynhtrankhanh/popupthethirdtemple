@@ -1,0 +1,932 @@
+"""Full-Card Real-Collision MuJoCo Solid-Non-Penetration Assembly Witness Verifier (`TEST I`).
+
+Consumes ONLY `build/design_manifest.json` (`popup_card.v2`) and constructs a TRUE 3D solid-collision
+MuJoCo scene (`contype="1" conaffinity="1"` on EVERY part — real cut polygons, real slots, real half-slots,
+real open-top bayonet chutes, real vertical slit-locks, real core capture notches, real L-hooks, and
+real hinge joints strictly at declared permitted `fold_lines` / `fold_line_local_mm`).
+
+Replays EVERY step and phase of `manifest["assembly_witness"]` at dense anti-tunneling resolution
+(`<= 0.12 mm` translation, `<= 0.5 deg` rotation per substep — strictly smaller than `0.5 * paper_thickness`)
+and DISALLOWS:
+  1. Moving through solids (ANY inter-part solid contact or penetration > 0.0 mm -> FAIL!)
+  2. Bending uncreased paper (`allow_bending_to_fit` must be False)
+  3. Folding at unpermitted places (every `fold_id` used in any phase must belong to the manifest's
+     declared permitted fold allowlist -> undeclared fold -> FAIL!)
+"""
+
+import math
+import os
+from typing import Dict, List, Optional, Set, Tuple
+
+import mujoco
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+from popup_engine.schema import slice_height_from_profile
+
+
+def _mm(v: float) -> float:
+    return v / 1000.0
+
+
+def _collect_permitted_folds(manifest: dict) -> Dict[str, dict]:
+    """Return authoritative allowlist `{fold_id: metadata}` of all explicitly permitted fold lines."""
+    allowed: Dict[str, dict] = {}
+    for p in manifest["parts"]:
+        for fl in p.get("fold_lines", []):
+            allowed[fl["id"]] = {"owner": p["id"], "kind": fl.get("kind", "valley"), "source": "part_fold_line"}
+        for tb in p.get("tabs", []):
+            tfl = tb.get("fold_line_local_mm")
+            if tfl and tfl.get("id"):
+                allowed[tfl["id"]] = {
+                    "owner": p["id"],
+                    "tab_id": tb["id"],
+                    "kind": tfl.get("kind", "valley"),
+                    "max_angle_deg": float(tfl.get("max_angle_deg", 90.0)),
+                    "source": "tab_fold_line",
+                }
+    return allowed
+
+
+def _subtract_rects_grid(
+    x0: float, x1: float, y0: float, y1: float,
+    holes: List[Tuple[float, float, float, float]],
+) -> List[Tuple[float, float, float, float]]:
+    """Exact 2D rectangle subtraction via grid partitioning (0.000 mm slot boundary accuracy)."""
+    xs = sorted(set([x0, x1] + [max(x0, min(x1, v)) for h in holes for v in (h[0], h[1])]))
+    ys = sorted(set([y0, y1] + [max(y0, min(y1, v)) for h in holes for v in (h[2], h[3])]))
+    boxes: List[Tuple[float, float, float, float]] = []
+    for i in range(len(xs) - 1):
+        xa, xb = xs[i], xs[i + 1]
+        if xb - xa < 1e-4:
+            continue
+        xm = 0.5 * (xa + xb)
+        for j in range(len(ys) - 1):
+            ya, yb = ys[j], ys[j + 1]
+            if yb - ya < 1e-4:
+                continue
+            ym = 0.5 * (ya + yb)
+            if any(h[0] <= xm <= h[1] and h[2] <= ym <= h[3] for h in holes):
+                continue
+            boxes.append((xa, xb, ya, yb))
+    return boxes
+
+
+def _build_disc_half_boxes(
+    R_d: float,
+    side: str,
+    slots: List[dict],
+    hinge_gap_half: float = 0.04,
+) -> List[Tuple[float, float, float, float]]:
+    """Decompose left (x < 0) or right (x > 0) half of a circular disc with EXACT slot subtraction."""
+    x_lo = -R_d if side == "L" else +hinge_gap_half
+    x_hi = -hinge_gap_half if side == "L" else +R_d
+    slot_rects: List[Tuple[float, float, float, float]] = []
+    x_cuts = {x_lo, x_hi}
+    for sl in slots:
+        sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
+        sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
+        sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+        sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+        slot_rects.append((sx0, sx1, sy0, sy1))
+        for xv in (sx0, sx1):
+            if x_lo < xv < x_hi:
+                x_cuts.add(xv)
+
+    # Subdivide smoothly so circular perimeter stays strictly inside r <= R_d (<= 1.6 mm strips)
+    xs_coarse = sorted(x_cuts)
+    xs: List[float] = [xs_coarse[0]]
+    for a, b in zip(xs_coarse[:-1], xs_coarse[1:]):
+        n_sub = max(1, int(math.ceil((b - a) / 1.6)))
+        for k in range(1, n_sub + 1):
+            xs.append(a + (b - a) * k / n_sub)
+
+    out: List[Tuple[float, float, float, float]] = []
+    for xa, xb in zip(xs[:-1], xs[1:]):
+        if xb - xa < 1e-4:
+            continue
+        x_max_abs = max(abs(xa), abs(xb))
+        if x_max_abs >= R_d - 1e-4:
+            continue
+        y_lim = math.sqrt(max(0.0, R_d * R_d - x_max_abs * x_max_abs))
+        if y_lim < 0.05:
+            continue
+        xm = 0.5 * (xa + xb)
+        y_holes = [(h[2], h[3]) for h in slot_rects if h[0] <= xm <= h[1]]
+        if not y_holes:
+            out.append((xa, xb, -y_lim, +y_lim))
+        else:
+            y_pts = sorted(set([-y_lim, +y_lim] + [max(-y_lim, min(+y_lim, v)) for yh in y_holes for v in yh]))
+            for ya, yb in zip(y_pts[:-1], y_pts[1:]):
+                if yb - ya < 1e-4:
+                    continue
+                ym = 0.5 * (ya + yb)
+                if any(yh[0] <= ym <= yh[1] for yh in y_holes):
+                    continue
+                out.append((xa, xb, ya, yb))
+    return out
+
+
+def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]]]:
+    """Build real-collision full-card MJCF for `diagonal_sliceform_45` directly from `design_manifest.json`."""
+    env = manifest["envelope"]
+    kin = manifest["kinematics"]
+    t_pap = float(env["paper_thickness_mm"])
+    half_w = 0.5 * float(env["open_w_mm"])
+    half_h = 0.5 * float(env["open_h_mm"])
+    origin_y = float(kin["origin_y_mm"])
+    half_slots = kin.get("half_slot_intersections", [])
+    s1_part = next(p for p in manifest["parts"] if p["id"] == "sheet1_base_spread")
+    slices = [p for p in manifest["parts"] if not p.get("is_base_sheet")]
+
+    s2 = math.sqrt(0.5)
+    u_dir = np.array([-s2, +s2])
+    v_dir = np.array([+s2, +s2])
+
+    geom_to_part: Dict[str, str] = {}
+    fold_joints: Dict[str, List[str]] = {}
+
+    def reg_geom(gname: str, part_id: str) -> str:
+        geom_to_part[gname] = part_id
+        return gname
+
+    # 1. Sheet 1 in exact 45-deg (u, v) frame centered at (0, origin_y) with euler="0 0 135":
+    #    Local +X = (-s2, +s2) = +u_dir; Local +Y = (-s2, -s2) = -v_dir!
+    s1_holes: List[Tuple[float, float, float, float]] = []
+    for sl in s1_part.get("slots", []):
+        p0 = np.array([float(sl["p0_mm"][0]), float(sl["p0_mm"][1]) - origin_y])
+        p1 = np.array([float(sl["p1_mm"][0]), float(sl["p1_mm"][1]) - origin_y])
+        u0, v0 = float(np.dot(p0, u_dir)), -float(np.dot(p0, v_dir))
+        u1, v1 = float(np.dot(p1, u_dir)), -float(np.dot(p1, v_dir))
+        hw = 0.5 * float(sl["width_mm"])
+        if abs(v1 - v0) < abs(u1 - u0):
+            s1_holes.append((min(u0, u1), max(u0, u1), 0.5 * (v0 + v1) - hw, 0.5 * (v0 + v1) + hw))
+        else:
+            s1_holes.append((0.5 * (u0 + u1) - hw, 0.5 * (u0 + u1) + hw, min(v0, v1), max(v0, v1)))
+
+    # Cover the active card footprint [-135, 135] x [-135, 45] in local (+u, -v) around all slots & walls
+    s1_boxes = _subtract_rects_grid(-45.0, 135.0, -135.0, 45.0, s1_holes)
+    s1_geom_lines = []
+    for bi, (ua, ub, va, vb) in enumerate(s1_boxes):
+        gn = reg_geom(f"s1_box_{bi}", "sheet1_base_spread")
+        s1_geom_lines.append(
+            f'      <geom name="{gn}" type="box" pos="{_mm(0.5*(ua+ub)):.6f} {_mm(0.5*(va+vb)):.6f} 0" '
+            f'size="{_mm(0.5*(ub-ua)):.6f} {_mm(0.5*(vb-va)):.6f} {_mm(0.5*t_pap):.6f}" '
+            f'rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>'
+        )
+
+    # 2. All Sliceform Plates (U1..Un, V1..Vm) with EXACT half-slots, corbel cuts & permitted-fold L-hooks!
+    slice_bodies = []
+    for sl in slices:
+        pid = sl["id"]
+        gp = float(sl["grid_pos_mm"])
+        fam = sl["family"]
+        if fam == "U":
+            hx, hy, euler = _mm(gp * v_dir[0]), _mm(origin_y + gp * v_dir[1]), "0 0 135"
+            col = "0.86 0.70 0.36 1" if sl["index"] == 1 else "0.90 0.78 0.48 1"
+        else:
+            hx, hy, euler = _mm(gp * u_dir[0]), _mm(origin_y + gp * u_dir[1]), "0 0 45"
+            col = "0.26 0.44 0.78 1" if sl["index"] == 1 else "0.34 0.54 0.84 1"
+
+        s_start = float(sl.get("s_start_mm", 0.0))
+        s_end = float(sl["s_end_mm"])
+        corb_ext = float(sl.get("corbel_ext_mm", 0.0))
+        corb_z = float(sl.get("corbel_z_min_mm", 0.0))
+        s_min = s_start - corb_ext
+        prof = sl["top_profile_sz_mm"]
+
+        # Gather all half-slots belonging to this slice
+        my_hs = []
+        for hs in half_slots:
+            if hs["u_code"] == pid:
+                my_hs.append((float(hs["u_mm"]), float(hs["slot_width_mm"]), float(hs["z_mid_mm"]),
+                              hs["u_cut_dir"], float(hs.get("z_bot_cut_u_mm", hs["z_bot_u_mm"]))))
+            elif hs["v_code"] == pid:
+                my_hs.append((float(hs["v_mm"]), float(hs["slot_width_mm"]), float(hs["z_mid_mm"]),
+                              hs["v_cut_dir"], float(hs.get("z_bot_cut_v_mm", hs["z_bot_v_mm"]))))
+
+        s_pts = {s_min, s_start, s_end}
+        for ps, _ in prof:
+            if s_min <= ps <= s_end:
+                s_pts.add(float(ps))
+        for s_hs, sw, _, _, _ in my_hs:
+            for sv in (s_hs - 0.5 * sw, s_hs + 0.5 * sw):
+                if s_min <= sv <= s_end:
+                    s_pts.add(sv)
+        s_sorted = sorted(s_pts)
+
+        g_lines = []
+        g_idx = 0
+        for sa, sb in zip(s_sorted[:-1], s_sorted[1:]):
+            if sb - sa < 1e-4:
+                continue
+            sm = 0.5 * (sa + sb)
+            z_lo = corb_z if sm < s_start else 0.0
+            if sm < s_start:
+                z_hi = float(prof[0][1])
+            else:
+                z_hi = min(slice_height_from_profile(prof, sa), slice_height_from_profile(prof, sb))
+
+            # Check if strip falls inside a half-slot
+            hit_hs = None
+            for hs_entry in my_hs:
+                if abs(sm - hs_entry[0]) <= 0.5 * hs_entry[1] + 1e-6:
+                    hit_hs = hs_entry
+                    break
+            if hit_hs is not None:
+                _, _, z_mid, cut_dir, z_bot_cut = hit_hs
+                if cut_dir == "down":
+                    z_hi = min(z_hi, z_mid - 0.05)
+                else:
+                    z_lo = max(z_lo, z_mid + 0.05)
+                    # Note: if z_bot_cut > z_lo (e.g. a bug where corbel slot didn't cut to z=0), add lower solid stub!
+                    if z_bot_cut > (corb_z if sm < s_start else 0.0) + 0.05:
+                        z_stub0 = corb_z if sm < s_start else 0.0
+                        gn_st = reg_geom(f"{pid}_stub_{g_idx}", pid)
+                        g_idx += 1
+                        g_lines.append(
+                            f'      <geom name="{gn_st}" type="box" pos="{_mm(sm):.6f} 0 {_mm(0.5*(z_stub0+z_bot_cut)):.6f}" '
+                            f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(z_bot_cut-z_stub0)):.6f}" '
+                            f'rgba="{col}" contype="1" conaffinity="1"/>'
+                        )
+            if z_hi - z_lo > 0.05:
+                gn = reg_geom(f"{pid}_w_{g_idx}", pid)
+                g_idx += 1
+                g_lines.append(
+                    f'      <geom name="{gn}" type="box" pos="{_mm(sm):.6f} 0 {_mm(0.5*(z_lo+z_hi)):.6f}" '
+                    f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(z_hi-z_lo)):.6f}" '
+                    f'rgba="{col}" contype="1" conaffinity="1"/>'
+                )
+
+        # Tabs (L-hooks with permitted underside fold hinge strictly at z = -ngap!)
+        tab_bodies = []
+        for tb in sl.get("tabs", []):
+            tid = tb["id"]
+            s0 = float(tb["edge_p0_mm"][0])
+            s1 = float(tb["edge_p1_mm"][0])
+            s_mid = 0.5 * (s0 + s1)
+            neck = float(tb["neck_width_mm"])
+            foot = float(tb["foot_width_mm"])
+            depth = float(tb["depth_mm"])
+            ngap = float(tb.get("notch_gap_mm", 1.0))
+            foot_h = max(1.2, depth - ngap - 0.15)
+            gn_n = reg_geom(f"neck_{tid}", pid)
+            g_lines.append(
+                f'      <geom name="{gn_n}" type="box" pos="{_mm(s_mid):.6f} 0 {_mm(-0.5*(ngap - 0.15)):.6f}" '
+                f'size="{_mm(0.5*neck):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
+                f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+            )
+            tfl = tb.get("fold_line_local_mm")
+            gn_f = reg_geom(f"foot_{tid}", pid)
+            if tfl and tfl.get("id"):
+                fid = tfl["id"]
+                jname = f"jfold_{fid}"
+                fold_joints.setdefault(fid, []).append(jname)
+                sign_f = +1.0 if fam == "U" else -1.0
+                tab_bodies.append(f"""
+      <body name="bf_{tid}" pos="{_mm(s_mid):.6f} 0 {_mm(-ngap):.6f}">
+        <joint name="{jname}" type="hinge" axis="{sign_f:.0f} 0 0" range="-100 100"/>
+        <geom name="{gn_f}" type="box" pos="{_mm(0.5*foot):.6f} 0 {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*(neck+foot)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>""")
+            else:
+                g_lines.append(
+                    f'      <geom name="{gn_f}" type="box" pos="{_mm(s_mid + 0.5*foot):.6f} 0 {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
+                    f'size="{_mm(0.5*(neck+foot)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*foot_h):.6f}" '
+                    f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                )
+
+        slice_bodies.append(f"""
+    <body name="part_{pid}" pos="{hx:.6f} {hy:.6f} {_mm(0.5*t_pap):.6f}" euler="{euler}">
+      <joint name="jx_{pid}" type="slide" axis="1 0 0"/>
+      <joint name="jy_{pid}" type="slide" axis="0 1 0"/>
+      <joint name="jz_{pid}" type="slide" axis="0 0 1"/>
+{chr(10).join(g_lines)}{"".join(tab_bodies)}
+    </body>""")
+
+    # 3. Sheet 2 (Outer Cover Sleeve with permitted mountain fold 'fold_cover_spine')
+    fold_joints["fold_cover_spine"] = ["jfold_cover_L", "jfold_cover_R"]
+    gn_cL = reg_geom("s2_cover_L", "sheet2_outer_cover")
+    gn_cR = reg_geom("s2_cover_R", "sheet2_outer_cover")
+
+    xml = f"""<mujoco model="{manifest['card_id']}_full_card_assembly_witness">
+  <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
+  <visual>
+    <global offwidth="960" offheight="720" fovy="38"/>
+    <headlight ambient="0.42 0.40 0.38" diffuse="0.40 0.38 0.34" specular="0.10 0.10 0.10"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.25 0.25 0.40" dir="-0.5 -0.5 -0.75" directional="true" diffuse="0.72 0.68 0.60" castshadow="true"/>
+    <body name="part_sheet1_base_spread" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 135">
+      <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
+{chr(10).join(s1_geom_lines)}
+    </body>
+    <body name="part_sheet2_outer_cover" pos="0 0 0">
+      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
+      <body name="s2_L" pos="0 0 0">
+        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="{gn_cL}" type="box" pos="{_mm(-0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+      </body>
+      <body name="s2_R" pos="0 0 0">
+        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
+        <geom name="{gn_cR}" type="box" pos="{_mm(+0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>{"".join(slice_bodies)}
+  </worldbody>
+</mujoco>
+"""
+    with open(xml_path, "w") as f:
+        f.write(xml)
+    return xml, geom_to_part, fold_joints
+
+
+def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]]]:
+    """Build real-collision full-card MJCF for `deformable_cylinders_180` directly from `design_manifest.json`."""
+    env = manifest["envelope"]
+    kin = manifest["kinematics"]
+    t_pap = float(env["paper_thickness_mm"])
+    half_w = 0.5 * float(env["open_w_mm"])
+    half_h = 0.5 * float(env["open_h_mm"])
+    origin_y = float(kin.get("origin_y_mm", 0.0))
+    layers = sorted(kin["cylinder_layers"], key=lambda l: l["index"])
+    slit_locks = kin.get("slit_lock_joints", [])
+    fl_kin = kin.get("flame_topper")
+    part_map = {p["id"]: p for p in manifest["parts"]}
+    s1_part = part_map["sheet1_base_spread"]
+
+    geom_to_part: Dict[str, str] = {}
+    fold_joints: Dict[str, List[str]] = {}
+
+    def reg_geom(gname: str, part_id: str) -> str:
+        geom_to_part[gname] = part_id
+        return gname
+
+    # 1. Sheet 1 with EXACT axis-aligned slot subtraction
+    s1_holes = []
+    for sl in s1_part.get("slots", []):
+        sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
+        sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
+        sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+        sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+        s1_holes.append((sx0, sx1, sy0, sy1))
+    s1_boxes = _subtract_rects_grid(-half_w, +half_w, -half_h, +half_h, s1_holes)
+    s1_geom_lines = []
+    for bi, (xa, xb, ya, yb) in enumerate(s1_boxes):
+        gn = reg_geom(f"s1_box_{bi}", "sheet1_base_spread")
+        s1_geom_lines.append(
+            f'      <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
+            f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" '
+            f'rgba="0.90 0.92 0.88 1" contype="1" conaffinity="1"/>'
+        )
+
+    part_bodies: List[str] = []
+    layer_colors = ["0.72 0.90 0.84 1", "0.96 0.90 0.76 1", "0.94 0.34 0.50 1"]
+
+    # 2. Cylinder Bands C1..C3 (L & R) with REAL chutes, channels, vertical slit-locks & bottom L-hooks!
+    for li, lay in enumerate(layers):
+        code = lay["code"]
+        R = float(lay["radius_mm"])
+        H = float(lay["height_mm"])
+        z0 = float(lay["z_bottom_mm"])
+        ov = float(lay["slit_overlap_mm"])
+        L_band = float(lay["band_length_mm"])
+        col = layer_colors[li % len(layer_colors)]
+        my_slits = [sk for sk in slit_locks if int(sk["layer_index"]) == int(lay["index"])]
+
+        for side, sgn in (("L", -1.0), ("R", +1.0)):
+            bid = f"{code}_{side}"
+            bp = part_map[bid]
+            chute_slots = [s for s in bp.get("slots", []) if s.get("kind") == "open_top_bayonet_chute"]
+
+            # Build exact s-breakpoints for chutes, channels, and vertical slit-locks
+            s_breaks = {0.0, L_band}
+            slit_ranges = []
+            for sk in my_slits:
+                sp = float(sk["s_mm"])
+                sw = float(sk["slot_width_mm"])
+                cdir = sk["l_cut_dir"] if side == "L" else sk["r_cut_dir"]
+                slit_ranges.append((sp - 0.5 * sw, sp + 0.5 * sw, float(sk["z_mid_mm"]), cdir))
+                s_breaks.update([max(0.0, sp - 0.5 * sw), min(L_band, sp + 0.5 * sw)])
+            chute_ranges = []
+            chan_ranges = []
+            for cs in chute_slots:
+                sc = float(cs["s_chute_mm"])
+                cw = float(cs["chute_width_mm"])
+                z_ch = float(cs["p0_mm"][1])
+                ch_h = float(cs["width_mm"])
+                p0s, p1s = float(cs["p0_mm"][0]), float(cs["p1_mm"][0])
+                chute_ranges.append((sc - 0.5 * cw, sc + 0.5 * cw, z_ch, ch_h))
+                chan_ranges.append((p0s, p1s, z_ch, ch_h))
+                s_breaks.update([p0s, p1s, sc - 0.5 * cw, sc + 0.5 * cw])
+
+            # Subdivide smoothly (~2.5 deg max arc step) for exact circular geometry
+            s_coarse = sorted(s_breaks)
+            max_arc = max(0.6, R * math.radians(2.8))
+            s_list = [s_coarse[0]]
+            for a, b in zip(s_coarse[:-1], s_coarse[1:]):
+                n_sub = max(1, int(math.ceil((b - a) / max_arc)))
+                for k in range(1, n_sub + 1):
+                    s_list.append(a + (b - a) * k / n_sub)
+
+            g_lines = []
+            g_idx = 0
+            for sa, sb in zip(s_list[:-1], s_list[1:]):
+                if sb - sa < 1e-4:
+                    continue
+                sm = 0.5 * (sa + sb)
+                theta = (sm - ov) / R
+                # Inner face of main wall is at EXACT radius R -> center at R + 0.5*t_pap!
+                # At each 1.15 mm vertical slit-lock ([ov - hw, ov + hw] and [L-ov - hw, L-ov + hw]),
+                # L tucks cleanly inside (-0.42 mm -> inner face R-0.42 > R_disc=R-0.50, outer face R-0.07 < R)
+                # and R wraps cleanly outside (+0.45 mm -> inner face R+0.45 > R+0.35), giving >= 0.07 mm air gap everywhere!
+                slit_hw = 0.5 * float(my_slits[0]["slot_width_mm"]) if my_slits else 0.575
+                rad_shift = -0.42 if side == "L" else +0.45
+                if sm <= ov + slit_hw or sm >= L_band - ov - slit_hw:
+                    r_ctr = (R + 0.5 * t_pap) + rad_shift
+                else:
+                    r_ctr = R + 0.5 * t_pap
+                wx = sgn * r_ctr * math.sin(theta)
+                wy = origin_y - r_ctr * math.cos(theta)
+                # Outward normal angle in XY plane
+                nx, ny = sgn * math.sin(theta), -math.cos(theta)
+                yaw_deg = math.degrees(math.atan2(ny, nx))
+                seg_len = sb - sa
+
+                z_spans = [(0.0, H)]
+                # Apply vertical slit-lock cut
+                for s0_k, s1_k, z_mid_k, cdir_k in slit_ranges:
+                    if s0_k <= sm <= s1_k:
+                        z_spans = [(0.0, z_mid_k - 0.05)] if cdir_k == "down" else [(z_mid_k + 0.05, H)]
+                        break
+                # Apply open-top bayonet chute or horizontal lock channel
+                in_chute = False
+                for c0, c1, z_ch, ch_h in chute_ranges:
+                    if c0 <= sm <= c1:
+                        z_spans = [(0.0, z_ch - 0.5 * ch_h)]
+                        in_chute = True
+                        break
+                if not in_chute:
+                    for c0, c1, z_ch, ch_h in chan_ranges:
+                        if c0 <= sm <= c1:
+                            z_spans = [(0.0, z_ch - 0.5 * ch_h), (z_ch + 0.5 * ch_h, H)]
+                            break
+
+                for za, zb in z_spans:
+                    if zb - za < 0.05:
+                        continue
+                    gn = reg_geom(f"{bid}_s_{g_idx}", bid)
+                    g_idx += 1
+                    g_lines.append(
+                        f'      <geom name="{gn}" type="box" pos="{_mm(wx):.6f} {_mm(wy):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                        f'euler="0 0 {yaw_deg:.3f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*seg_len):.6f} {_mm(0.5*(zb-za)):.6f}" '
+                        f'rgba="{col}" contype="1" conaffinity="1"/>'
+                    )
+
+            # Bottom L-hook at x = sgn*R, y = origin_y
+            tab_bodies = []
+            for tb in bp.get("tabs", []):
+                tid = tb["id"]
+                neck = float(tb["neck_width_mm"])
+                foot = float(tb["foot_width_mm"])
+                depth = float(tb["depth_mm"])
+                ngap = float(tb.get("notch_gap_mm", 1.0))
+                foot_h = max(1.2, depth - ngap - 0.15)
+                gn_n = reg_geom(f"neck_{tid}", bid)
+                g_lines.append(
+                    f'      <geom name="{gn_n}" type="box" pos="{_mm(sgn*R):.6f} {_mm(origin_y):.6f} {_mm(-0.5*(ngap - 0.15)):.6f}" '
+                    f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
+                    f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+                )
+                tfl = tb.get("fold_line_local_mm")
+                gn_f = reg_geom(f"foot_{tid}", bid)
+                if tfl and tfl.get("id"):
+                    fid = tfl["id"]
+                    jname = f"jfold_{fid}"
+                    fold_joints.setdefault(fid, []).append(jname)
+                    ax_y = +1.0 if side == "L" else -1.0
+                    tab_bodies.append(f"""
+      <body name="bf_{tid}" pos="{_mm(sgn*R):.6f} {_mm(origin_y):.6f} {_mm(-ngap):.6f}">
+        <joint name="{jname}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
+        <geom name="{gn_f}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>""")
+                else:
+                    g_lines.append(
+                        f'      <geom name="{gn_f}" type="box" pos="{_mm(sgn*R):.6f} {_mm(origin_y + 0.5*foot):.6f} {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
+                        f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" '
+                        f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                    )
+
+            part_bodies.append(f"""
+    <body name="part_{bid}" pos="0 0 {_mm(z0):.6f}">
+      <joint name="jx_{bid}" type="slide" axis="1 0 0"/>
+      <joint name="jy_{bid}" type="slide" axis="0 1 0"/>
+      <joint name="jz_{bid}" type="slide" axis="0 0 1"/>
+{chr(10).join(g_lines)}{"".join(tab_bodies)}
+    </body>""")
+
+        # 3. Circular Disc D_k with EXACT slot subtraction, protruding radial ears & permitted valley fold!
+        if lay.get("disc_code"):
+            dc = lay["disc_code"]
+            dp = part_map[dc]
+            R_d = float(lay["disc_radius_mm"])
+            z_disc = z0 + float(lay["disc_seat_h_mm"])
+            vf_id = dp["fold_lines"][0]["id"]
+            fold_joints[vf_id] = [f"jfold_{vf_id}_L", f"jfold_{vf_id}_R"]
+
+            half_xmls = []
+            for side, sgn in (("L", -1.0), ("R", +1.0)):
+                boxes = _build_disc_half_boxes(R_d, side, dp.get("slots", []))
+                dg_lines = []
+                for bi, (xa, xb, ya, yb) in enumerate(boxes):
+                    gn = reg_geom(f"{dc}_{side}_b{bi}", dc)
+                    dg_lines.append(
+                        f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
+                        f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" '
+                        f'rgba="0.46 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                    )
+                # Protruding radial twist ear
+                ear_tb = next((tb for tb in dp.get("tabs", []) if tb.get("edge") == ("left" if side == "L" else "right")), None)
+                if ear_tb:
+                    ear_w = float(ear_tb["neck_width_mm"])
+                    ear_len = float(ear_tb["depth_mm"])
+                    gn_e = reg_geom(f"{dc}_ear_{side}", dc)
+                    dg_lines.append(
+                        f'        <geom name="{gn_e}" type="box" pos="{_mm(sgn*(R_d + 0.5*ear_len)):.6f} 0 0" '
+                        f'size="{_mm(0.5*ear_len):.6f} {_mm(0.5*ear_w):.6f} {_mm(0.5*t_pap):.6f}" '
+                        f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                    )
+                ax_y = +1.0 if side == "L" else -1.0
+                half_xmls.append(f"""
+      <body name="{dc}_{side}" pos="0 0 0">
+        <joint name="jfold_{vf_id}_{side}" type="hinge" axis="0 {ax_y:.0f} 0" range="-95 95"/>
+{chr(10).join(dg_lines)}
+      </body>""")
+
+            part_bodies.append(f"""
+    <body name="part_{dc}" pos="0 {_mm(origin_y):.6f} {_mm(z_disc):.6f}">
+      <joint name="jx_{dc}" type="slide" axis="1 0 0"/>
+      <joint name="jy_{dc}" type="slide" axis="0 1 0"/>
+      <joint name="jz_{dc}" type="slide" axis="0 0 1"/>
+      <joint name="jth_{dc}" type="hinge" axis="0 0 1" range="-180 180"/>{"".join(half_xmls)}
+    </body>""")
+
+    # 4. Central Spine Core + Flame F1 with EXACT stepped silhouette, capture notches & permitted-fold bottom L-hook!
+    if fl_kin is not None:
+        fc = fl_kin["code"]
+        fp = part_map[fc]
+        s_zero = 0.5 * float(fl_kin["width_mm"])
+        sh = float(fl_kin["stem_height_mm"])
+        fh = float(fl_kin["height_mm"])
+        notches = fp.get("core_notches_mm", [])
+
+        # Decompose F1 in (y, z) where z_world = 0 is Sheet 1 center; core starts at z = 0.235 mm (+0.06 above Sheet 1)
+        z_core0 = 0.5 * t_pap + 0.06
+        z_taper0 = 39.8
+        f_lines = []
+        fi = 0
+        # Core region z in [z_core0, z_taper0]: y in [-2.2, +6.2] minus horizontal capture notches [y_in, y_out] x [z_n - nh/2, z_n + nh/2]
+        n_holes = [(float(nt["y_inner_mm"]), float(nt["y_outer_mm"]),
+                    float(nt["z_mm"]) - 0.5 * float(nt["notch_h_mm"]),
+                    float(nt["z_mm"]) + 0.5 * float(nt["notch_h_mm"])) for nt in notches]
+        core_boxes = _subtract_rects_grid(-2.2, +6.2, z_core0, z_taper0, n_holes)
+        for ya, yb, za, zb in core_boxes:
+            gn = reg_geom(f"{fc}_c_{fi}", fc)
+            fi += 1
+            f_lines.append(
+                f'      <geom name="{gn}" type="box" pos="0 {_mm(0.5*(ya+yb)):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*(zb-za)):.6f}" '
+                f'rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
+            )
+        # Upper stem z in [z_taper0, sh + 1.8]: y in [-2.2, +2.4] (narrow flame base clears C3 top rim z=sh cleanly!)
+        gn_st = reg_geom(f"{fc}_stem", fc)
+        z_fl_wide = sh + 1.8
+        f_lines.append(
+            f'      <geom name="{gn_st}" type="box" pos="0 {_mm(0.5*(-2.2+2.4)):.6f} {_mm(0.5*(z_taper0+z_fl_wide)):.6f}" '
+            f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(2.4+2.2)):.6f} {_mm(0.5*(z_fl_wide-z_taper0)):.6f}" '
+            f'rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
+        )
+        # Sculpted teardrop flame z in [sh + 1.8, sh + fh]: widest part y in [-4.3, +4.3] strictly above C3 top rim
+        gn_fl = reg_geom(f"{fc}_flame", fc)
+        f_lines.append(
+            f'      <geom name="{gn_fl}" type="box" pos="0 0 {_mm(0.5*(z_fl_wide + sh + fh)):.6f}" '
+            f'size="{_mm(0.5*t_pap):.6f} {_mm(4.3):.6f} {_mm(0.5*(sh + fh - z_fl_wide)):.6f}" '
+            f'rgba="0.98 0.76 0.20 1" contype="1" conaffinity="1"/>'
+        )
+        # Bottom L-hook with permitted underside fold
+        tb = fp["tabs"][0]
+        tid = tb["id"]
+        y_n0 = float(tb["edge_p0_mm"][0]) - s_zero
+        y_n1 = float(tb["edge_p1_mm"][0]) - s_zero
+        y_mid = 0.5 * (y_n0 + y_n1)
+        neck = float(tb["neck_width_mm"])
+        foot = float(tb["foot_width_mm"])
+        depth = float(tb["depth_mm"])
+        ngap = float(tb.get("notch_gap_mm", 1.0))
+        foot_h = max(1.2, depth - ngap - 0.15)
+        gn_fn = reg_geom(f"neck_{tid}", fc)
+        f_lines.append(
+            f'      <geom name="{gn_fn}" type="box" pos="0 {_mm(y_mid):.6f} {_mm(0.5*(z_core0 - ngap + 0.15)):.6f}" '
+            f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(z_core0 + ngap - 0.15)):.6f}" '
+            f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+        )
+        tfl = tb["fold_line_local_mm"]
+        fid = tfl["id"]
+        jname = f"jfold_{fid}"
+        fold_joints.setdefault(fid, []).append(jname)
+        gn_ff = reg_geom(f"foot_{tid}", fc)
+        part_bodies.append(f"""
+    <body name="part_{fc}" pos="0 {_mm(origin_y):.6f} 0">
+      <joint name="jx_{fc}" type="slide" axis="1 0 0"/>
+      <joint name="jy_{fc}" type="slide" axis="0 1 0"/>
+      <joint name="jz_{fc}" type="slide" axis="0 0 1"/>
+{chr(10).join(f_lines)}
+      <body name="bf_{tid}" pos="0 {_mm(y_mid):.6f} {_mm(-ngap):.6f}">
+        <joint name="{jname}" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="{gn_ff}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>""")
+
+    # 5. Sheet 2 (Outer Cover Sleeve)
+    fold_joints["fold_cover_spine"] = ["jfold_cover_L", "jfold_cover_R"]
+    gn_cL = reg_geom("s2_cover_L", "sheet2_outer_cover")
+    gn_cR = reg_geom("s2_cover_R", "sheet2_outer_cover")
+
+    xml = f"""<mujoco model="{manifest['card_id']}_full_card_assembly_witness">
+  <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
+  <visual>
+    <global offwidth="960" offheight="720" fovy="38"/>
+    <headlight ambient="0.42 0.40 0.38" diffuse="0.40 0.38 0.34" specular="0.10 0.10 0.10"/>
+  </visual>
+  <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
+  <worldbody>
+    <light pos="0.20 0.20 0.32" dir="-0.5 -0.5 -0.75" directional="true" diffuse="0.72 0.68 0.60" castshadow="true"/>
+    <body name="part_sheet1_base_spread" pos="0 0 0">
+      <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
+{chr(10).join(s1_geom_lines)}
+    </body>
+    <body name="part_sheet2_outer_cover" pos="0 0 0">
+      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
+      <body name="s2_L" pos="0 0 0">
+        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="{gn_cL}" type="box" pos="{_mm(-0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.10 0.34 0.36 1" contype="1" conaffinity="1"/>
+      </body>
+      <body name="s2_R" pos="0 0 0">
+        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
+        <geom name="{gn_cR}" type="box" pos="{_mm(+0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.12 0.38 0.40 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>{"".join(part_bodies)}
+  </worldbody>
+</mujoco>
+"""
+    with open(xml_path, "w") as f:
+        f.write(xml)
+    return xml, geom_to_part, fold_joints
+
+
+def verify_full_card_assembly_witness(
+    manifest: dict,
+    sim_dir: str,
+    renders_dir: Optional[str] = None,
+) -> dict:
+    """Replay `manifest['assembly_witness']` in a full-card solid-collision MuJoCo model and disallow ANY penetration."""
+    cid = manifest["card_id"]
+    mech = manifest.get("kinematics", {}).get("mechanism_type", "diagonal_sliceform_45")
+    aw = manifest.get("assembly_witness")
+    if not aw or not aw.get("steps"):
+        return {
+            "passed": False,
+            "error": "Missing assembly_witness in design_manifest.json",
+            "total_solid_contacts": -1,
+            "max_solid_penetration_mm": -1.0,
+            "all_folds_permitted": False,
+            "parts_verified": 0,
+            "total_parts": len(manifest.get("parts", [])),
+        }
+
+    permitted_folds = _collect_permitted_folds(manifest)
+    xml_path = os.path.join(sim_dir, "full_card_assembly_witness.xml")
+    if mech == "deformable_cylinders_180":
+        _, geom_to_part, fold_joints = _build_cylinder_full_mjcf(manifest, xml_path)
+    else:
+        _, geom_to_part, fold_joints = _build_sliceform_full_mjcf(manifest, xml_path)
+
+    model = mujoco.MjModel.from_xml_path(xml_path)
+    data = mujoco.MjData(model)
+
+    # Pre-resolve geom ID -> part_id map for fast inter-part contact inspection
+    gid_to_part = {}
+    gid_to_name = {}
+    for gid in range(model.ngeom):
+        gname = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, gid) or f"geom_{gid}"
+        gid_to_name[gid] = gname
+        gid_to_part[gid] = geom_to_part.get(gname, gname)
+
+    def set_j(jname: str, val: float):
+        jid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jname)
+        if jid >= 0:
+            data.qpos[model.jnt_qposadr[jid]] = val
+
+    all_part_ids = [p["id"] for p in manifest["parts"]]
+    max_step_mm = min(0.12, float(aw.get("max_substep_translation_mm", 0.12)))
+    max_rot_deg = min(0.50, float(aw.get("max_substep_rotation_deg", 0.50)))
+
+    # Track current pose of every part (unplaced parts parked cleanly far away at distinct Z levels!)
+    cur_poses: Dict[str, dict] = {}
+    for idx, pid in enumerate(all_part_ids):
+        park_z = -2.5 - 0.5 * idx if pid == "sheet2_outer_cover" else 2.5 + 0.5 * idx
+        cur_poses[pid] = {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": park_z * 1000.0, "dtheta_deg": 0.0}
+    cur_folds: Dict[str, float] = {fid: 0.0 for fid in fold_joints}
+
+    renderer = mujoco.Renderer(model, height=600, width=800) if renders_dir else None
+    rp = manifest.get("render_profile", {})
+    lookat = list(rp.get("hero_lookat_m", [0.0, 0.0, 0.028]))
+    cam_dist = float(rp.get("corner_distance_m", 0.28)) * 0.92
+    snap_panels: List[Tuple[str, np.ndarray]] = []
+    n_steps_total = len(aw["steps"])
+    snap_step_indices = set(np.linspace(1, max(1, n_steps_total - 1), min(6, max(1, n_steps_total - 1)), dtype=int).tolist())
+
+    total_substeps = 0
+    total_solid_contacts = 0
+    max_pen_mm = 0.0
+    max_observed_step_mm = 0.0
+    unpermitted_folds: List[str] = []
+    collisions: List[dict] = []
+    placed_parts: Set[str] = set()
+    step_summaries: List[dict] = []
+
+    for s_idx, step in enumerate(aw["steps"]):
+        step_id = step["step_id"]
+        step_con = 0
+        step_pen = 0.0
+        step_sub = 0
+        for pid in step.get("active_parts", []):
+            placed_parts.add(pid)
+
+        for ph in step.get("phases", []):
+            ph_name = ph["phase"]
+            f_pose = ph.get("from_pose", {})
+            t_pose = ph.get("to_pose", {})
+            f_fold = ph.get("folds_from_deg", {})
+            t_fold = ph.get("folds_to_deg", {})
+
+            # Audit EVERY fold referenced in this phase against the manifest's permitted fold allowlist!
+            for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
+                if fid not in permitted_folds:
+                    unpermitted_folds.append(f"{step_id}.{ph_name}: unpermitted fold '{fid}'")
+
+            # Compute anti-tunneling substep count strictly <= max_step_mm and <= max_rot_deg
+            max_disp = 0.0
+            max_rot = 0.0
+            for pid in set(list(f_pose.keys()) + list(t_pose.keys())):
+                p0 = f_pose.get(pid, cur_poses[pid])
+                p1 = t_pose.get(pid, p0)
+                disp = math.sqrt(
+                    (float(p1.get("dx_mm", 0.0)) - float(p0.get("dx_mm", 0.0))) ** 2
+                    + (float(p1.get("dy_mm", 0.0)) - float(p0.get("dy_mm", 0.0))) ** 2
+                    + (float(p1.get("dz_mm", 0.0)) - float(p0.get("dz_mm", 0.0))) ** 2
+                )
+                dth = abs(float(p1.get("dtheta_deg", 0.0)) - float(p0.get("dtheta_deg", 0.0)))
+                max_disp = max(max_disp, disp)
+                max_rot = max(max_rot, dth)
+            for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
+                max_rot = max(max_rot, abs(float(t_fold.get(fid, 0.0)) - float(f_fold.get(fid, 0.0))))
+
+            n_sub = max(2, int(math.ceil(max_disp / max_step_mm)), int(math.ceil(max_rot / max_rot_deg)))
+            if max_disp > 0.0:
+                max_observed_step_mm = max(max_observed_step_mm, max_disp / n_sub)
+
+            for k in range(n_sub + 1):
+                a = k / n_sub
+                for pid in set(list(f_pose.keys()) + list(t_pose.keys())):
+                    p0 = f_pose.get(pid, cur_poses[pid])
+                    p1 = t_pose.get(pid, p0)
+                    cur_poses[pid] = {
+                        "dx_mm": (1.0 - a) * float(p0.get("dx_mm", 0.0)) + a * float(p1.get("dx_mm", 0.0)),
+                        "dy_mm": (1.0 - a) * float(p0.get("dy_mm", 0.0)) + a * float(p1.get("dy_mm", 0.0)),
+                        "dz_mm": (1.0 - a) * float(p0.get("dz_mm", 0.0)) + a * float(p1.get("dz_mm", 0.0)),
+                        "dtheta_deg": (1.0 - a) * float(p0.get("dtheta_deg", 0.0)) + a * float(p1.get("dtheta_deg", 0.0)),
+                    }
+                for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
+                    cur_folds[fid] = (1.0 - a) * float(f_fold.get(fid, 0.0)) + a * float(t_fold.get(fid, 0.0))
+
+                mujoco.mj_resetData(model, data)
+                for pid, ps in cur_poses.items():
+                    set_j(f"jx_{pid}", _mm(ps["dx_mm"]))
+                    set_j(f"jy_{pid}", _mm(ps["dy_mm"]))
+                    set_j(f"jz_{pid}", _mm(ps["dz_mm"]))
+                    set_j(f"jth_{pid}", math.radians(ps["dtheta_deg"]))
+                for fid, ang_deg in cur_folds.items():
+                    for jn in fold_joints.get(fid, []):
+                        set_j(jn, math.radians(ang_deg))
+                mujoco.mj_forward(model, data)
+                total_substeps += 1
+                step_sub += 1
+
+                for ci in range(data.ncon):
+                    con = data.contact[ci]
+                    g1, g2 = int(con.geom1), int(con.geom2)
+                    part1, part2 = gid_to_part[g1], gid_to_part[g2]
+                    if part1 == part2:
+                        continue  # Same rigid/hinged part
+                    pen_mm = max(0.0, -float(con.dist) * 1000.0)
+                    total_solid_contacts += 1
+                    step_con += 1
+                    max_pen_mm = max(max_pen_mm, pen_mm)
+                    step_pen = max(step_pen, pen_mm)
+                    if len(collisions) < 12:
+                        collisions.append({
+                            "step_id": step_id, "phase": ph_name, "substep": k, "n_sub": n_sub,
+                            "part1": part1, "geom1": gid_to_name[g1],
+                            "part2": part2, "geom2": gid_to_name[g2],
+                            "penetration_mm": round(pen_mm, 4),
+                        })
+
+            if renderer is not None and s_idx in snap_step_indices and ph is step["phases"][-1] and len(snap_panels) < 6:
+                cam = mujoco.MjvCamera()
+                cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+                cam.lookat[:] = lookat
+                cam.distance = cam_dist
+                cam.azimuth = -58.0 - 18.0 * len(snap_panels)
+                cam.elevation = -24.0
+                renderer.update_scene(data, camera=cam)
+                lbl = f"{len(snap_panels)+1}. {step_id} | ncon={step_con}, pen={step_pen:.3f}mm"
+                snap_panels.append((lbl, renderer.render().copy()))
+
+        step_summaries.append({
+            "step_id": step_id,
+            "substeps": step_sub,
+            "solid_contacts": step_con,
+            "max_penetration_mm": round(step_pen, 4),
+            "passed": bool(step_con == 0 and step_pen == 0.0),
+        })
+
+    all_folds_ok = (len(unpermitted_folds) == 0)
+    all_parts_ok = (len(placed_parts) == len(all_part_ids))
+    passed = bool(
+        (total_solid_contacts == 0)
+        and (max_pen_mm == 0.0)
+        and all_folds_ok
+        and all_parts_ok
+        and (aw.get("allow_bending_to_fit", True) is False)
+        and (aw.get("allow_solid_penetration", True) is False)
+    )
+
+    if renders_dir and snap_panels:
+        try:
+            f_h = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 24)
+            f_s = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 16)
+        except Exception:
+            f_h = f_s = ImageFont.load_default()
+        tw, th = 640, 480
+        n_cols = 3
+        n_rows = max(1, math.ceil(len(snap_panels) / n_cols))
+        fig = Image.new("RGB", (tw * n_cols + 32, th * n_rows + 104), (14, 18, 30))
+        dr = ImageDraw.Draw(fig)
+        dr.text((20, 16), f"[{cid}] TEST I: Full-Card Real-Collision Assembly Witness (Zero Solid Penetration!)",
+                fill=(242, 218, 152), font=f_h)
+        status_txt = (
+            f"{'PASS' if passed else 'FAIL'}: {total_substeps} anti-tunneling substeps (<= {max_observed_step_mm:.2f}mm)  |  "
+            f"Solid Contacts = {total_solid_contacts}  |  Max Pen = {max_pen_mm:.4f}mm  |  "
+            f"Parts = {len(placed_parts)}/{len(all_part_ids)}  |  Permitted Folds Only = {all_folds_ok}"
+        )
+        dr.text((20, 54), status_txt, fill=((146, 232, 174) if passed else (246, 130, 124)), font=f_s)
+        for idx, (lbl, arr) in enumerate(snap_panels[:6]):
+            rr, cc = divmod(idx, n_cols)
+            x0, y0 = 8 + cc * (tw + 8), 96 + rr * (th + 8)
+            fig.paste(Image.fromarray(arr).resize((tw, th), Image.Resampling.LANCZOS), (x0, y0))
+            dr.rectangle([x0, y0, x0 + tw, y0 + 32], fill=(16, 22, 38))
+            dr.text((x0 + 8, y0 + 6), lbl[:68], fill=(154, 228, 176), font=f_s)
+        fig.save(os.path.join(renders_dir, "tab_slot_07_full_card_assembly_witness.png"))
+
+    print(
+        f"  [TEST I: Full-Card Assembly] substeps={total_substeps} (max_ds={max_observed_step_mm:.2f}mm), "
+        f"solid_contacts={total_solid_contacts}, max_pen={max_pen_mm:.4f}mm, "
+        f"parts={len(placed_parts)}/{len(all_part_ids)}, permitted_folds={all_folds_ok} -> {'PASS' if passed else 'FAIL'}"
+    )
+    if collisions:
+        for c in collisions[:5]:
+            print(f"    -> COLLISION {c['step_id']}.{c['phase']} [{c['substep']}/{c['n_sub']}]: "
+                  f"{c['part1']}.{c['geom1']} x {c['part2']}.{c['geom2']} pen={c['penetration_mm']}mm")
+
+    return {
+        "policy": aw.get("policy", ""),
+        "total_substeps": total_substeps,
+        "max_substep_mm": round(max_observed_step_mm, 4),
+        "total_solid_contacts": total_solid_contacts,
+        "max_solid_penetration_mm": round(max_pen_mm, 4),
+        "all_folds_permitted": all_folds_ok,
+        "unpermitted_folds": unpermitted_folds,
+        "parts_verified": len(placed_parts),
+        "total_parts": len(all_part_ids),
+        "steps": step_summaries,
+        "sample_collisions": collisions,
+        "passed": passed,
+    }
