@@ -47,11 +47,13 @@ def _render_cam(renderer, data, lookat, dist, az, el):
 def _extract_joinery_params(manifest: dict) -> dict:
     env = manifest["envelope"]
     jn = manifest["joinery"]
-    # Pick representative bayonet hook neck width from the first hook in manifest (fallback 10.0 mm)
+    # Pick representative bayonet hook neck width from the first non-base structural part (fallback 10.0 mm)
     neck_w = 10.0
     for p in manifest["parts"]:
+        if p.get("is_base_sheet"):
+            continue
         for t in p.get("tabs", []):
-            if t.get("kind") == "bayonet_l_hook":
+            if t.get("kind") in ("bayonet_l_hook", "flat_keyed_l_hook"):
                 neck_w = float(t["neck_width_mm"])
                 break
         else:

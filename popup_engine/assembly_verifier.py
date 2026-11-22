@@ -36,16 +36,149 @@ def _collect_permitted_folds(manifest: dict) -> Dict[str, dict]:
         for fl in p.get("fold_lines", []):
             allowed[fl["id"]] = {"owner": p["id"], "kind": fl.get("kind", "valley"), "source": "part_fold_line"}
         for tb in p.get("tabs", []):
-            tfl = tb.get("fold_line_local_mm")
-            if tfl and tfl.get("id"):
-                allowed[tfl["id"]] = {
-                    "owner": p["id"],
-                    "tab_id": tb["id"],
-                    "kind": tfl.get("kind", "valley"),
-                    "max_angle_deg": float(tfl.get("max_angle_deg", 90.0)),
-                    "source": "tab_fold_line",
-                }
+            for key_name in ("fold_line_local_mm", "fold_line_edge_local_mm"):
+                tfl = tb.get(key_name)
+                if tfl and tfl.get("id"):
+                    allowed[tfl["id"]] = {
+                        "owner": p["id"],
+                        "tab_id": tb["id"],
+                        "kind": tfl.get("kind", "valley"),
+                        "max_angle_deg": float(tfl.get("max_angle_deg", 90.0)),
+                        "source": key_name,
+                    }
     return allowed
+
+
+def _check_mechanical_connectivity(manifest: dict) -> Tuple[int, int, List[str]]:
+    """Verify ALL card parts form a single mechanically connected graph (tabs->slots, half-slots, slit-locks, notches)."""
+    parts = manifest.get("parts", [])
+    all_ids = [p["id"] for p in parts]
+    adj: Dict[str, Set[str]] = {pid: set() for pid in all_ids}
+    for p in parts:
+        pid = p["id"]
+        for tb in p.get("tabs", []):
+            tgt = tb.get("target_part_id")
+            if tgt in adj:
+                adj[pid].add(tgt)
+                adj[tgt].add(pid)
+        for nt in p.get("core_notches_mm", []):
+            dc = nt.get("disc_code")
+            if dc in adj:
+                adj[pid].add(dc)
+                adj[dc].add(pid)
+    kin = manifest.get("kinematics", {})
+    for hs in kin.get("half_slot_intersections", []):
+        u, v = hs.get("u_code"), hs.get("v_code")
+        if u in adj and v in adj:
+            adj[u].add(v); adj[v].add(u)
+    for sk in kin.get("slit_lock_joints", []):
+        l_id, r_id = sk.get("l_code"), sk.get("r_code")
+        if l_id in adj and r_id in adj:
+            adj[l_id].add(r_id); adj[r_id].add(l_id)
+    if not all_ids:
+        return 0, 0, []
+    root = "sheet1_base_spread" if "sheet1_base_spread" in adj else all_ids[0]
+    seen = {root}
+    queue = [root]
+    while queue:
+        cur = queue.pop(0)
+        for nxt in adj[cur]:
+            if nxt not in seen:
+                seen.add(nxt)
+                queue.append(nxt)
+    disconnected = [pid for pid in all_ids if pid not in seen]
+    return len(seen), len(all_ids), disconnected
+
+
+def _build_sheet1_cover_tabs_xml(s1_part: dict, t_pap: float, reg_geom, fold_joints: Dict[str, List[str]]) -> str:
+    """Build Sheet 1's 4 dual-hinged perimeter lock tabs in world XY (fold_down -> Sheet 2 slot -> fold_lock)."""
+    blocks = []
+    for tb in s1_part.get("tabs", []):
+        tid = tb["id"]
+        edge = tb.get("edge", "right")
+        sgn = -1.0 if edge == "left" else +1.0
+        ax_y = -1.0 if edge == "left" else +1.0
+        x_e = float(tb["edge_p0_mm"][0])
+        y_c = 0.5 * (float(tb["edge_p0_mm"][1]) + float(tb["edge_p1_mm"][1]))
+        neck = float(tb["neck_width_mm"])
+        foot = float(tb["foot_width_mm"])
+        depth = float(tb["depth_mm"])
+        ngap = float(tb.get("notch_gap_mm", 2.20))
+        neck_len = max(0.5, ngap - 0.40)
+        foot_len = max(1.5, depth - ngap - 0.15)
+        f_down = tb["fold_line_edge_local_mm"]["id"]
+        f_lock = tb["fold_line_local_mm"]["id"]
+        j_down = f"jfold_{f_down}"
+        j_lock = f"jfold_{f_lock}"
+        fold_joints.setdefault(f_down, []).append(j_down)
+        fold_joints.setdefault(f_lock, []).append(j_lock)
+        gn_n = reg_geom(f"neck_{tid}", "sheet1_base_spread")
+        gn_f = reg_geom(f"foot_{tid}", "sheet1_base_spread")
+        blocks.append(f"""
+    <body name="s1tab_{tid}" pos="{_mm(x_e):.6f} {_mm(y_c):.6f} 0">
+      <joint name="{j_down}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
+      <geom name="{gn_n}" type="box" pos="{_mm(sgn * (0.25 + 0.5 * neck_len)):.6f} 0 0" size="{_mm(0.5 * neck_len):.6f} {_mm(0.5 * neck):.6f} {_mm(0.5 * t_pap):.6f}" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="s1foot_{tid}" pos="{_mm(sgn * ngap):.6f} 0 0">
+        <joint name="{j_lock}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
+        <geom name="{gn_f}" type="box" pos="{_mm(sgn * (0.15 + 0.5 * foot_len)):.6f} {_mm(0.5 * foot):.6f} 0" size="{_mm(0.5 * foot_len):.6f} {_mm(0.5 * (neck + foot)):.6f} {_mm(0.5 * t_pap):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>""")
+    return "".join(blocks)
+
+
+def _build_sheet2_slotted_cover_xml(
+    s2_part: dict,
+    half_w: float,
+    half_h: float,
+    t_pap: float,
+    col_L: str,
+    col_R: str,
+    reg_geom,
+    fold_joints: Dict[str, List[str]],
+) -> str:
+    """Build Sheet 2 Outer Cover Sleeve with EXACT subtraction of its 4 border lock slots."""
+    fold_joints["fold_cover_spine"] = ["jfold_cover_L", "jfold_cover_R"]
+    holes_L: List[Tuple[float, float, float, float]] = []
+    holes_R: List[Tuple[float, float, float, float]] = []
+    for sl in s2_part.get("slots", []):
+        sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
+        sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
+        sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+        sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+        if 0.5 * (sx0 + sx1) < 0.0:
+            holes_L.append((sx0, sx1, sy0, sy1))
+        else:
+            holes_R.append((sx0, sx1, sy0, sy1))
+
+    boxes_L = _subtract_rects_grid(-half_w, -0.05, -half_h, +half_h, holes_L)
+    boxes_R = _subtract_rects_grid(+0.05, +half_w, -half_h, +half_h, holes_R)
+    gL = []
+    for bi, (xa, xb, ya, yb) in enumerate(boxes_L):
+        gn = reg_geom(f"s2_L_b{bi}", "sheet2_outer_cover")
+        gL.append(
+            f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
+            f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" rgba="{col_L}" contype="1" conaffinity="1"/>'
+        )
+    gR = []
+    for bi, (xa, xb, ya, yb) in enumerate(boxes_R):
+        gn = reg_geom(f"s2_R_b{bi}", "sheet2_outer_cover")
+        gR.append(
+            f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
+            f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" rgba="{col_R}" contype="1" conaffinity="1"/>'
+        )
+    return f"""    <body name="part_sheet2_outer_cover" pos="0 0 0">
+      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
+      <body name="s2_L" pos="0 0 0">
+        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
+{chr(10).join(gL)}
+      </body>
+      <body name="s2_R" pos="0 0 0">
+        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
+{chr(10).join(gR)}
+      </body>
+    </body>"""
 
 
 def _subtract_rects_grid(
@@ -303,10 +436,10 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
 {chr(10).join(g_lines)}{"".join(tab_bodies)}
     </body>""")
 
-    # 3. Sheet 2 (Outer Cover Sleeve with permitted mountain fold 'fold_cover_spine')
-    fold_joints["fold_cover_spine"] = ["jfold_cover_L", "jfold_cover_R"]
-    gn_cL = reg_geom("s2_cover_L", "sheet2_outer_cover")
-    gn_cR = reg_geom("s2_cover_R", "sheet2_outer_cover")
+    # 3. Sheet 1's 4 dual-hinged perimeter cover lock tabs + Sheet 2 Outer Cover Sleeve with 4 real carved border slots!
+    s2_part = next(p for p in manifest["parts"] if p["id"] == "sheet2_outer_cover")
+    s1_cover_tabs_xml = _build_sheet1_cover_tabs_xml(s1_part, t_pap, reg_geom, fold_joints)
+    s2_xml = _build_sheet2_slotted_cover_xml(s2_part, half_w, half_h, t_pap, "0.16 0.24 0.44 1", "0.18 0.28 0.50 1", reg_geom, fold_joints)
 
     xml = f"""<mujoco model="{manifest['card_id']}_full_card_assembly_witness">
   <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
@@ -317,25 +450,15 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
   <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
   <worldbody>
     <light pos="0.25 0.25 0.40" dir="-0.5 -0.5 -0.75" directional="true" diffuse="0.72 0.68 0.60" castshadow="true"/>
-    <body name="part_sheet1_base_spread" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 135">
+    <body name="part_sheet1_base_spread" pos="0 0 0">
       <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
       <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
       <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
+      <body name="sheet1_diag_plate" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 135">
 {chr(10).join(s1_geom_lines)}
+      </body>{s1_cover_tabs_xml}
     </body>
-    <body name="part_sheet2_outer_cover" pos="0 0 0">
-      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
-      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
-      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
-      <body name="s2_L" pos="0 0 0">
-        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
-        <geom name="{gn_cL}" type="box" pos="{_mm(-0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
-      </body>
-      <body name="s2_R" pos="0 0 0">
-        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
-        <geom name="{gn_cR}" type="box" pos="{_mm(+0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
-      </body>
-    </body>{"".join(slice_bodies)}
+{s2_xml}{"".join(slice_bodies)}
   </worldbody>
 </mujoco>
 """
@@ -365,7 +488,10 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
         geom_to_part[gname] = part_id
         return gname
 
-    # 1. Sheet 1 with EXACT axis-aligned slot subtraction
+    # 1. Sheet 1 with EXACT axis-aligned slot subtraction (inner spread [-137, +137] x [-100, +100])
+    s1_poly = s1_part["outer_polygon_mm"]
+    s1_x0, s1_x1 = min(p[0] for p in s1_poly), max(p[0] for p in s1_poly)
+    s1_y0, s1_y1 = min(p[1] for p in s1_poly), max(p[1] for p in s1_poly)
     s1_holes = []
     for sl in s1_part.get("slots", []):
         sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
@@ -373,7 +499,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
         sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
         sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
         s1_holes.append((sx0, sx1, sy0, sy1))
-    s1_boxes = _subtract_rects_grid(-half_w, +half_w, -half_h, +half_h, s1_holes)
+    s1_boxes = _subtract_rects_grid(s1_x0, s1_x1, s1_y0, s1_y1, s1_holes)
     s1_geom_lines = []
     for bi, (xa, xb, ya, yb) in enumerate(s1_boxes):
         gn = reg_geom(f"s1_box_{bi}", "sheet1_base_spread")
@@ -650,10 +776,10 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
       </body>
     </body>""")
 
-    # 5. Sheet 2 (Outer Cover Sleeve)
-    fold_joints["fold_cover_spine"] = ["jfold_cover_L", "jfold_cover_R"]
-    gn_cL = reg_geom("s2_cover_L", "sheet2_outer_cover")
-    gn_cR = reg_geom("s2_cover_R", "sheet2_outer_cover")
+    # 5. Sheet 1's 4 dual-hinged perimeter cover tabs + Sheet 2 Outer Cover Sleeve with 4 real carved border slots!
+    s2_part = part_map["sheet2_outer_cover"]
+    s1_cover_tabs_xml = _build_sheet1_cover_tabs_xml(s1_part, t_pap, reg_geom, fold_joints)
+    s2_xml = _build_sheet2_slotted_cover_xml(s2_part, half_w, half_h, t_pap, "0.10 0.34 0.36 1", "0.12 0.38 0.40 1", reg_geom, fold_joints)
 
     xml = f"""<mujoco model="{manifest['card_id']}_full_card_assembly_witness">
   <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
@@ -668,21 +794,9 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
       <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
       <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
       <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
-{chr(10).join(s1_geom_lines)}
+{chr(10).join(s1_geom_lines)}{s1_cover_tabs_xml}
     </body>
-    <body name="part_sheet2_outer_cover" pos="0 0 0">
-      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
-      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
-      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
-      <body name="s2_L" pos="0 0 0">
-        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
-        <geom name="{gn_cL}" type="box" pos="{_mm(-0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.10 0.34 0.36 1" contype="1" conaffinity="1"/>
-      </body>
-      <body name="s2_R" pos="0 0 0">
-        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
-        <geom name="{gn_cR}" type="box" pos="{_mm(+0.5*(half_w + 0.05)):.6f} 0 0" size="{_mm(0.5*(half_w - 0.05)):.6f} {_mm(half_h):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.12 0.38 0.40 1" contype="1" conaffinity="1"/>
-      </body>
-    </body>{"".join(part_bodies)}
+{s2_xml}{"".join(part_bodies)}
   </worldbody>
 </mujoco>
 """
@@ -888,7 +1002,19 @@ def verify_full_card_assembly_witness(
             fid = fl["id"]
             if fid in cur_folds and abs(cur_folds[fid]) > 0.5:
                 final_pose_errors.append(f"Part fold '{fid}' not flat (0 deg) at end of open assembly: {cur_folds[fid]:.1f} deg")
+        for tb in p.get("tabs", []):
+            for key_name in ("fold_line_edge_local_mm", "fold_line_local_mm"):
+                tfl = tb.get(key_name)
+                if tfl and tfl.get("id"):
+                    fid = tfl["id"]
+                    req_ang = float(tfl.get("max_angle_deg", 90.0))
+                    if abs(cur_folds.get(fid, 0.0) - req_ang) > 0.5:
+                        final_pose_errors.append(
+                            f"Tab fold '{fid}' not locked at {req_ang:.0f} deg at end of assembly: {cur_folds.get(fid, 0.0):.1f} deg"
+                        )
 
+    conn_n, conn_tot, disconnected_parts = _check_mechanical_connectivity(manifest)
+    mech_connected_ok = (len(disconnected_parts) == 0 and conn_n == conn_tot)
     all_folds_ok = (len(unpermitted_folds) == 0)
     all_parts_ok = (len(placed_parts) == len(all_part_ids))
     final_seated_ok = (len(final_pose_errors) == 0)
@@ -898,6 +1024,7 @@ def verify_full_card_assembly_witness(
         and all_folds_ok
         and all_parts_ok
         and final_seated_ok
+        and mech_connected_ok
         and (aw.get("allow_bending_to_fit", True) is False)
         and (aw.get("allow_solid_penetration", True) is False)
     )
@@ -950,6 +1077,9 @@ def verify_full_card_assembly_witness(
         "unpermitted_folds": unpermitted_folds,
         "final_seated_ok": final_seated_ok,
         "final_pose_errors": final_pose_errors,
+        "mechanically_connected": mech_connected_ok,
+        "connected_parts": conn_n,
+        "disconnected_parts": disconnected_parts,
         "parts_verified": len(placed_parts),
         "total_parts": len(all_part_ids),
         "steps": step_summaries,

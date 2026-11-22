@@ -186,8 +186,8 @@ def get_card_definition() -> CardDefinition:
          "Lower the pre-assembled 7-panel Temple STRAIGHT DOWN onto U1 + V1 until all 7 outer half-slots seat flush."),
         ("", "Once seated, the interlocking frame keeps U1 and V1 securely locked in their base slots!"),
         ("OUTER COVER SLEEVE (SHEET 2)",
-         "Mountain-fold Sheet 2. Tuck Sheet 1's corners into the 4 corner pocket slits (100% glue-free), OR lightly"),
-        ("", "fasten Sheet 1 to Sheet 2 around the outer perimeter border to conceal the 4 tucked tabs completely flat."),
+         "Fold Sheet 1's 4 outer border locking tabs 90° down, mountain-fold Sheet 2, insert all 4 tabs through"),
+        ("", "Sheet 2's 4 border slots, slide -4 mm to lock, and fold the 4 locking feet flat on the underside!"),
     ]
 
     render_profile = RenderProfile(

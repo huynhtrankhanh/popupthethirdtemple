@@ -500,12 +500,33 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
     slit_locks = manifest["kinematics"].get("slit_lock_joints", [])
     mech_type = manifest["kinematics"].get("mechanism_type", "diagonal_sliceform_45")
 
-    # Sheet 1: Clean Base Spread with ONLY precision base slots (ZERO floor text labels!)
+    # Sheet 1: Clean Base Spread (274 x 200 mm) with precision base slots & 4 perimeter fold-down lock tabs!
     W_px, H_px = int(round(_px(open_w))), int(round(_px(open_h)))
-    base = Image.open(os.path.join(paths.build_dir, s1_part["assets"]["spread_full_png"])).convert("RGB").resize((W_px, H_px), Image.Resampling.LANCZOS)
+    base = Image.new("RGB", (W_px, H_px), (255, 255, 255))
+    s1_poly = s1_part["outer_polygon_mm"]
+    s1_x0 = min(p[0] for p in s1_poly)
+    s1_x1 = max(p[0] for p in s1_poly)
+    s1_y0 = min(p[1] for p in s1_poly)
+    s1_y1 = max(p[1] for p in s1_poly)
+    sw1_px = int(round(_px(s1_x1 - s1_x0)))
+    sh1_px = int(round(_px(s1_y1 - s1_y0)))
+    ox1_px = int(round(_px(half_w + s1_x0)))
+    oy1_px = int(round(_px(half_h - s1_y1)))
+    spread_art = Image.open(os.path.join(paths.build_dir, s1_part["assets"]["spread_full_png"])).convert("RGB").resize((sw1_px, sh1_px), Image.Resampling.LANCZOS)
+    base.paste(spread_art, (ox1_px, oy1_px))
     d1 = ImageDraw.Draw(base)
-    d1.rectangle([1, 1, W_px - 2, H_px - 2], outline=COL_CUT, width=3)
-    _draw_dashed_line(d1, (_px(half_w), _px(4)), (_px(half_w), _px(open_h - 4)), COL_VALLEY, width=4, dash_mm=5.0, gap_mm=2.5)
+    d1.rectangle([ox1_px, oy1_px, ox1_px + sw1_px, oy1_px + sh1_px], outline=COL_CUT, width=3)
+    _draw_dashed_line(d1, (_px(half_w), _px(half_h - s1_y1 + 4)), (_px(half_w), _px(half_h - s1_y0 - 4)), COL_VALLEY, width=4, dash_mm=5.0, gap_mm=2.5)
+    for tab in s1_part.get("tabs", []):
+        edge = tab.get("edge", "right")
+        x_h = half_w + float(tab["edge_p0_mm"][0])
+        y_mid = half_h - 0.5 * (float(tab["edge_p0_mm"][1]) + float(tab["edge_p1_mm"][1]))
+        neck = float(tab["neck_width_mm"])
+        # Open cut boundary at tab edge & draw dual-crease perimeter L-hook!
+        d1.line([(_px(x_h), _px(y_mid - 0.5 * neck)), (_px(x_h), _px(y_mid + 0.5 * neck))], fill=COL_TAB_FILL, width=5)
+        _draw_bayonet_l_hook_side_mm(d1, x_h, y_mid, tab, leftward=(edge == "left"))
+        if tab.get("fold_line_edge_local_mm"):
+            _draw_dashed_line(d1, (_px(x_h), _px(y_mid - 0.5 * neck)), (_px(x_h), _px(y_mid + 0.5 * neck)), COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
     for slt in s1_part["slots"]:
         p0 = (half_w - slt["p0_mm"][0], half_h + slt["p0_mm"][1])
         p1 = (half_w - slt["p1_mm"][0], half_h + slt["p1_mm"][1])
@@ -513,7 +534,7 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
     s1_path = os.path.join(paths.cutouts_dir, "sheet_01_base_spread_slots_landscape.png")
     base.save(s1_path, dpi=(DPI, DPI))
 
-    # Sheet 2: Outer Cover Sleeve
+    # Sheet 2: Outer Cover Sleeve with 4 precision border lock slots receiving Sheet 1's 4 perimeter L-hooks
     half_W_px = W_px // 2
     s2_img = Image.new("RGB", (W_px, H_px), (20, 34, 72))
     bc = Image.open(os.path.join(paths.build_dir, s2_part["assets"]["back_cover_png"])).convert("RGB").resize((half_W_px, H_px), Image.Resampling.LANCZOS)
@@ -524,9 +545,9 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
     d2.rectangle([1, 1, W_px - 2, H_px - 2], outline=COL_CUT, width=3)
     _draw_dashdot_line(d2, (_px(half_w), _px(4)), (_px(half_w), _px(open_h - 4)), COL_MOUNTAIN, width=5)
     for slt in s2_part["slots"]:
-        x0, y0 = slt["p0_mm"]
-        x1, y1 = slt["p1_mm"]
-        d2.line([(_px(half_w + x0), _px(half_h - y0)), (_px(half_w + x1), _px(half_h - y1))], fill=(240, 110, 110), width=5)
+        p0 = (half_w + float(slt["p0_mm"][0]), half_h - float(slt["p0_mm"][1]))
+        p1 = (half_w + float(slt["p1_mm"][0]), half_h - float(slt["p1_mm"][1]))
+        _draw_oriented_slot_mm(d2, p0, p1, float(slt["width_mm"]), COL_SLOT)
     s2_path = os.path.join(paths.cutouts_dir, "sheet_02_outer_cover_sleeve_landscape.png")
     s2_img.save(s2_path, dpi=(DPI, DPI))
 

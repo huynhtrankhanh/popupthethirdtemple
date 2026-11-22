@@ -217,9 +217,10 @@ def validate_manifest_dict(
             if fl.get("id"):
                 permitted_fold_ids.add(fl["id"])
         for tb in p.get("tabs", []):
-            tfl = tb.get("fold_line_local_mm")
-            if tfl and tfl.get("id"):
-                permitted_fold_ids.add(tfl["id"])
+            for key_name in ("fold_line_local_mm", "fold_line_edge_local_mm"):
+                tfl = tb.get(key_name)
+                if tfl and tfl.get("id"):
+                    permitted_fold_ids.add(tfl["id"])
 
     matched_tabs = 0
     for p in parts:
@@ -488,8 +489,6 @@ def validate_manifest_dict(
                     f3.append(f"{p['id']}: hole {hi} to hole {hj} web = {d_hh:.2f}mm (< 4.5mm)")
 
         for sl in p.get("slots", []):
-            if sl.get("kind") == "cover_corner_pocket":
-                continue
             d_so = _min_distance_poly_to_poly([sl["p0_mm"], sl["p1_mm"]], outer)
             if d_so < 3.5:
                 f3.append(f"{p['id']}.{sl['id']}: slot too close to outer edge ({d_so:.2f}mm < 3.5mm)")
@@ -855,7 +854,9 @@ def validate_manifest_dict(
     if not ti.get("all_folds_permitted", False):
         f12.append(f"UNPERMITTED FOLDS USED (folding allowed ONLY at declared fold lines): {ti.get('unpermitted_folds')}")
     if not ti.get("final_seated_ok", False):
-        f12.append(f"PARTS NOT AT FINAL SEATED POSE: {ti.get('final_pose_errors')}")
+        f12.append(f"INCOMPLETE ASSEMBLY (parts/tabs not at final locked pose): {ti.get('final_pose_errors')}")
+    if not ti.get("mechanically_connected", False):
+        f12.append(f"INCOMPLETE ASSEMBLY (unattached floating part(s)): {ti.get('disconnected_parts')}")
     if float(ti.get("max_substep_mm", 99.0)) > 0.15:
         f12.append(f"Anti-tunneling step too coarse: max_substep_mm={ti.get('max_substep_mm')}mm (> 0.15mm)")
     if int(ti.get("parts_verified", 0)) != len(parts):
@@ -869,7 +870,7 @@ def validate_manifest_dict(
     c12_detail = (
         f"Live checker MuJoCo solid-collision replay ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
         f"solid_contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm', 0):.4f}mm, "
-        f"parts={ti.get('parts_verified')}/{ti.get('total_parts')}, seated={ti.get('final_seated_ok')}, "
+        f"connected={ti.get('connected_parts')}/{ti.get('total_parts')}, seated={ti.get('final_seated_ok')}, "
         f"permitted_folds_only={ti.get('all_folds_permitted')}."
     )
     record("CHECK_12_ASSEMBLY_SOLID_NONPENETRATION", "Full-Card Assembly Zero Solid-Through-Solid Witness (Live Checker)", len(f12) == 0, c12_detail, f12)

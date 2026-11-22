@@ -133,7 +133,7 @@ def get_card_definition() -> CardDefinition:
          "Lower the pre-assembled 4-panel cake STRAIGHT DOWN onto U1 + V1 until all 4 outer half-slots (\u2191V1 / \u2191U1) seat flush."),
         ("", "Once seated, the interlocking frame keeps U1 and V1 securely locked in their base slots!"),
         ("OUTER COVER SLEEVE (SHEET 2)",
-         "Mountain-fold Sheet 2. Tuck Sheet 1's corners into the 4 corner pocket slits (100% glue-free), or fasten outer border."),
+         "Fold Sheet 1's 4 outer border locking tabs 90° down, mountain-fold Sheet 2, drop tabs into Sheet 2's 4 border slots, slide -4 mm & fold feet flat!"),
     ]
 
     render_profile = RenderProfile(

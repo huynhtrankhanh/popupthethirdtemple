@@ -148,8 +148,8 @@ def get_card_definition() -> CardDefinition:
          "Score the BLUE dashed VALLEY crease on D1 & D2. Insert C1 into Sheet 1 (+4 mm slide) and fold C1's bottom feet flat under Sheet 1."),
         ("", "Drop D1 straight into C1's top L-chutes and twist +11° CCW to lock its flat rim ears; mount C2, drop-and-twist D2 (+16°), mount C3."),
         ("", "Drop Core F1 straight down through C3, D2, D1 & Sheet 1, slide +4 mm to lock its notches onto D1 & D2 and key all tiers!"),
-        ("STEP 3 — SLIDE INTO OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
-         "Mountain-fold Sheet 2 and tuck Sheet 1's corners into the 4 corner pocket slits. Close the card: every tier"),
+        ("STEP 3 — LOCK INTO OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
+         "Fold Sheet 1's 4 border tabs 90° down, mountain-fold Sheet 2, insert tabs into Sheet 2's 4 border slots, slide -4 mm & fold feet flat."),
         ("", "nests flat neatly inside the A5 covers and springs smoothly back into a 360° round cake when opened!"),
     ]
 

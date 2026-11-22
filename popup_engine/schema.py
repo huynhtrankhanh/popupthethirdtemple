@@ -704,6 +704,151 @@ def flame_outer_polygon_mm(fl: FlameTopperSpec) -> List[List[float]]:
 _flame_outer_polygon_mm = flame_outer_polygon_mm
 
 
+def _build_sheet1_cover_lock_hardware(env: EnvelopeSpec, jn: JoinerySpec) -> Tuple[List[dict], List[dict], List[List[float]]]:
+    """Build 4 glue-free, zero-bend, permitted-fold perimeter L-hooks on Sheet 1 + 4 matching border slots on Sheet 2.
+
+    Sheet 1 inner spread spans [-137, +137] x [-100, +100] mm (leaving a clean 5.0 mm A4 print margin even with
+    6.5 mm perimeter tabs reaching +/-143.5 mm). Each tab has TWO explicitly permitted valley fold lines:
+      1. `fold_S1_{tag}_down` (along x = +/-137 mm): folds 90 deg DOWN before mating Sheet 2
+      2. `fold_S1_{tag}_lock` (2.20 mm out, strictly below Sheet 2's underside): folds 90 deg FLAT beneath Sheet 2
+    Sheet 2 (full 297 x 210 mm) has 4 matching 12.8 x 0.95 mm vertical border slots at x = +/-137 mm (11.5 mm from edge).
+    """
+    sx_edge = 137.0
+    sy_half = 100.0
+    neck = 8.0
+    foot = 4.0
+    depth = 6.5
+    ngap = 2.20
+    clr = jn.base_slot_clearance_mm
+    s1_poly = [[-sx_edge, -sy_half], [sx_edge, -sy_half], [sx_edge, sy_half], [-sx_edge, sy_half]]
+
+    s1_tabs: List[dict] = []
+    s2_slots: List[dict] = []
+    specs = [
+        ("BL", -sx_edge, -80.0, "left"),
+        ("TL", -sx_edge, +80.0, "left"),
+        ("BR", +sx_edge, -80.0, "right"),
+        ("TR", +sx_edge, +80.0, "right"),
+    ]
+    for tag, x_e, y_c, edge in specs:
+        tab_id = f"hook_S1_{tag}"
+        slot_id = f"slot_cover_{tag}"
+        f_down = f"fold_S1_{tag}_down"
+        f_lock = f"fold_S1_{tag}_lock"
+        sgn = -1.0 if edge == "left" else +1.0
+        # Drop-and-slide slot on Sheet 2: when Sheet 2 rises at dy = +foot (+4.0 mm), slot [y_c - 8.4, y_c + 4.4]
+        # sits at [y_c - 4.4, y_c + 8.4], clearing hanging tab [y_c - 4.0, y_c + 8.0] with 0.40 mm on both ends!
+        y_sl0 = round(y_c - 0.5 * neck - foot - 0.5 * clr, 3)
+        y_sl1 = round(y_c + 0.5 * neck + 0.5 * clr, 3)
+        s2_slots.append({
+            "id": slot_id,
+            "kind": "cover_border_lock_slot",
+            "owner_part_id": "sheet1_base_spread",
+            "label": f"S1-{tag}",
+            "p0_mm": [round(x_e, 3), y_sl0],
+            "p1_mm": [round(x_e, 3), y_sl1],
+            "lock_center_mm": [round(x_e, 3), round(y_c, 3)],
+            "width_mm": jn.base_slot_w_mm,
+            "length_mm": round(y_sl1 - y_sl0, 3),
+            "receives_tab_id": tab_id,
+        })
+        mw = build_tab_mounting_witness(
+            neck, foot, clr, jn.base_slot_w_mm, env.paper_thickness_mm,
+            "bayonet_l_hook", "sheet2_outer_cover", notch_gap_mm=ngap, fold_line_id=f_lock,
+        )
+        mw["requires_tab_fold_during_insert"] = True
+        mw["permitted_fold_ids_used"] = [f_down, f_lock]
+        s1_tabs.append({
+            "id": tab_id,
+            "label": f"S1-{tag}\u2192",
+            "kind": "bayonet_l_hook",
+            "edge": edge,
+            "edge_p0_mm": [round(x_e, 3), round(y_c - 0.5 * neck, 3)],
+            "edge_p1_mm": [round(x_e, 3), round(y_c + 0.5 * neck, 3)],
+            "neck_width_mm": neck,
+            "wing_width_mm": round(neck + foot, 3),
+            "foot_width_mm": foot,
+            "depth_mm": depth,
+            "notch_gap_mm": ngap,
+            "slot_clearance_mm": clr,
+            "target_part_id": "sheet2_outer_cover",
+            "target_slot_id": slot_id,
+            "fold_line_edge_local_mm": {
+                "id": f_down,
+                "kind": "valley",
+                "p0_mm": [round(x_e, 3), round(y_c - 0.5 * neck, 3)],
+                "p1_mm": [round(x_e, 3), round(y_c + 0.5 * neck, 3)],
+                "max_angle_deg": 90.0,
+            },
+            "fold_line_local_mm": {
+                "id": f_lock,
+                "kind": "valley",
+                "p0_mm": [round(x_e + sgn * ngap, 3), round(y_c - 0.5 * neck, 3)],
+                "p1_mm": [round(x_e + sgn * ngap, 3), round(y_c + 0.5 * neck, 3)],
+                "z_mm": round(-ngap, 3),
+                "max_angle_deg": 90.0,
+            },
+            "mounting_witness": mw,
+        })
+    return s1_tabs, s2_slots, s1_poly
+
+
+def _build_sheet2_lock_witness_step(step_id: str) -> dict:
+    """Complete zero-bend, zero-penetration Sheet 1 <-> Sheet 2 mechanical lock witness using permitted folds."""
+    tags = ("BL", "TL", "BR", "TR")
+    down_ids = [f"fold_S1_{t}_down" for t in tags]
+    lock_ids = [f"fold_S1_{t}_lock" for t in tags]
+    return {
+        "step_id": step_id,
+        "description": "Fold Sheet 1's 4 perimeter lock tabs 90 deg down at permitted edge creases, pre-crease Sheet 2, raise Sheet 2 onto tabs (dy=+4mm), slide -4mm to lock, and fold all 4 tab feet 90 deg flat underneath Sheet 2.",
+        "active_parts": ["sheet2_outer_cover"],
+        "phases": [
+            {
+                "phase": "fold_cover_tabs_down",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "folds_from_deg": {fid: 0.0 for fid in down_ids},
+                "folds_to_deg": {fid: 90.0 for fid in down_ids},
+            },
+            {
+                "phase": "precrease_mountain_fold",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": -26.0},
+            },
+            {
+                "phase": "unfold_cover_flat",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "folds_from_deg": {"fold_cover_spine": -26.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+            {
+                "phase": "raise_cover_onto_tabs",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -1.55}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+            {
+                "phase": "slide_lock_cover",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -1.55}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
+                "folds_from_deg": {"fold_cover_spine": 0.0},
+                "folds_to_deg": {"fold_cover_spine": 0.0},
+            },
+            {
+                "phase": "fold_cover_lock_feet",
+                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
+                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
+                "folds_from_deg": {fid: 0.0 for fid in lock_ids},
+                "folds_to_deg": {fid: 90.0 for fid in lock_ids},
+            },
+        ],
+    }
+
+
 def build_sliceform_assembly_witness(card: CardDefinition, parts: List[dict], half_slots: List[dict]) -> dict:
     """Emit a formal, full-card zero-bend, zero-solid-penetration step-by-step assembly witness."""
     u1 = card.u_slices[0]
@@ -827,34 +972,7 @@ def build_sliceform_assembly_witness(card: CardDefinition, parts: List[dict], ha
         }],
     })
 
-    steps.append({
-        "step_id": "step_07_mount_sheet2",
-        "description": "Pre-crease Sheet 2 along permitted mountain fold 'fold_cover_spine' and seat cleanly beneath folded L-hook feet.",
-        "active_parts": ["sheet2_outer_cover"],
-        "phases": [
-            {
-                "phase": "precrease_mountain_fold",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "folds_from_deg": {"fold_cover_spine": 0.0},
-                "folds_to_deg": {"fold_cover_spine": -26.0},
-            },
-            {
-                "phase": "unfold_cover_flat",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "folds_from_deg": {"fold_cover_spine": -26.0},
-                "folds_to_deg": {"fold_cover_spine": 0.0},
-            },
-            {
-                "phase": "seat_cover_sleeve",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
-                "folds_from_deg": {"fold_cover_spine": 0.0},
-                "folds_to_deg": {"fold_cover_spine": 0.0},
-            },
-        ],
-    })
+    steps.append(_build_sheet2_lock_witness_step("step_07_mount_sheet2"))
 
     return {
         "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
@@ -1042,34 +1160,7 @@ def build_cylinder_assembly_witness(
         })
         step_num += 1
 
-    steps.append({
-        "step_id": f"step_{step_num:02d}_mount_sheet2",
-        "description": "Pre-crease Sheet 2 along permitted mountain fold 'fold_cover_spine' and seat cleanly beneath folded L-hook feet.",
-        "active_parts": ["sheet2_outer_cover"],
-        "phases": [
-            {
-                "phase": "precrease_mountain_fold",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "folds_from_deg": {"fold_cover_spine": 0.0},
-                "folds_to_deg": {"fold_cover_spine": -26.0},
-            },
-            {
-                "phase": "unfold_cover_flat",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "folds_from_deg": {"fold_cover_spine": -26.0},
-                "folds_to_deg": {"fold_cover_spine": 0.0},
-            },
-            {
-                "phase": "seat_cover_sleeve",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": -1.55}},
-                "folds_from_deg": {"fold_cover_spine": 0.0},
-                "folds_to_deg": {"fold_cover_spine": 0.0},
-            },
-        ],
-    })
+    steps.append(_build_sheet2_lock_witness_step(f"step_{step_num:02d}_mount_sheet2"))
 
     return {
         "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
@@ -1292,7 +1383,8 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                     lay.stabilizer_hook_neck_mm, lay.stabilizer_hook_foot_mm, f"hook_{stab_id}_top",
                 ))
 
-    # 1. Sheet 1: Landscape Base Spread
+    # 1. Sheet 1: Landscape Base Spread + 4 Glue-Free Fold-Down Perimeter Lock Tabs into Sheet 2
+    s1_cover_tabs, s2_cover_slots, s1_poly = _build_sheet1_cover_lock_hardware(env, jn)
     parts.append({
         "id": "sheet1_base_spread",
         "name": "Sheet 1: Patisserie Circular Doily Spread (Landscape Base)",
@@ -1303,19 +1395,16 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         "sheet_num": 1,
         "sheet_size_mm": [env.open_w_mm, env.open_h_mm],
         "sheet_bbox_mm": [0.0, 0.0, env.open_w_mm, env.open_h_mm],
-        "outer_polygon_mm": [
-            [-env.half_w_mm, -env.half_h_mm], [env.half_w_mm, -env.half_h_mm],
-            [env.half_w_mm, env.half_h_mm], [-env.half_w_mm, env.half_h_mm],
-        ],
+        "outer_polygon_mm": s1_poly,
         "interior_holes_mm": [],
         "fold_lines": [{
             "id": "fold_spine_center",
-            "p0_mm": [0.0, -env.half_h_mm],
-            "p1_mm": [0.0, env.half_h_mm],
+            "p0_mm": [0.0, -100.0],
+            "p1_mm": [0.0, 100.0],
             "kind": "valley",
-            "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
+            "min_solid_span_mm": 170.0,
         }],
-        "tabs": [],
+        "tabs": s1_cover_tabs,
         "slots": surface_slots["sheet1_base_spread"],
         "is_base_sheet": True,
         "assets": {
@@ -1327,18 +1416,10 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         },
     })
 
-    # 2. Sheet 2: Outer Cover Sleeve (4 Glue-Free Corner Pocket Slits)
-    dx_in, dx_out = env.half_w_mm - 8.5, env.half_w_mm - 24.5
-    dy_in, dy_out = env.half_h_mm - 23.0, env.half_h_mm - 7.0
-    pocket_slots = [
-        {"id": "slot_cover_BL", "kind": "cover_corner_pocket", "p0_mm": [-dx_in, -dy_in], "p1_mm": [-dx_out, -dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BL"},
-        {"id": "slot_cover_BR", "kind": "cover_corner_pocket", "p0_mm": [dx_out, -dy_out], "p1_mm": [dx_in, -dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BR"},
-        {"id": "slot_cover_TL", "kind": "cover_corner_pocket", "p0_mm": [-dx_in, dy_in], "p1_mm": [-dx_out, dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TL"},
-        {"id": "slot_cover_TR", "kind": "cover_corner_pocket", "p0_mm": [dx_out, dy_out], "p1_mm": [dx_in, dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TR"},
-    ]
+    # 2. Sheet 2: Outer Cover Sleeve (4 Glue-Free Border Lock Slots receiving Sheet 1's 4 Perimeter L-Hooks)
     parts.append({
         "id": "sheet2_outer_cover",
-        "name": "Sheet 2: Outer Cover Sleeve (4 Corner Pocket Slits)",
+        "name": "Sheet 2: Outer Cover Sleeve (4 Border Lock Slots)",
         "short_label": "Sheet 2: Cover Sleeve",
         "family": "cover",
         "part_kind": "cover_sheet",
@@ -1359,7 +1440,7 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
         }],
         "tabs": [],
-        "slots": pocket_slots,
+        "slots": s2_cover_slots,
         "is_base_sheet": True,
         "assets": {
             "front_cover_png": "processed/tex_front_cover.png",
@@ -1778,6 +1859,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
                 "owner_part_id": sl.code,
             })
 
+    s1_cover_tabs, s2_cover_slots, s1_poly = _build_sheet1_cover_lock_hardware(env, jn)
     parts.append({
         "id": "sheet1_base_spread",
         "name": "Sheet 1: Illuminated Courtyard Spread (Landscape Base)",
@@ -1787,19 +1869,16 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
         "sheet_num": 1,
         "sheet_size_mm": [env.open_w_mm, env.open_h_mm],
         "sheet_bbox_mm": [0.0, 0.0, env.open_w_mm, env.open_h_mm],
-        "outer_polygon_mm": [
-            [-env.half_w_mm, -env.half_h_mm], [env.half_w_mm, -env.half_h_mm],
-            [env.half_w_mm, env.half_h_mm], [-env.half_w_mm, env.half_h_mm],
-        ],
+        "outer_polygon_mm": s1_poly,
         "interior_holes_mm": [],
         "fold_lines": [{
             "id": "fold_spine_center",
-            "p0_mm": [0.0, -env.half_h_mm],
-            "p1_mm": [0.0, env.half_h_mm],
+            "p0_mm": [0.0, -100.0],
+            "p1_mm": [0.0, 100.0],
             "kind": "valley",
-            "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
+            "min_solid_span_mm": 170.0,
         }],
-        "tabs": [],
+        "tabs": s1_cover_tabs,
         "slots": base_slots,
         "is_base_sheet": True,
         "assets": {
@@ -1811,18 +1890,10 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
         },
     })
 
-    # 2. Sheet 2: Outer Cover Sleeve with 4 Glue-Free Corner Pocket Slits
-    dx_in, dx_out = env.half_w_mm - 8.5, env.half_w_mm - 24.5
-    dy_in, dy_out = env.half_h_mm - 23.0, env.half_h_mm - 7.0
-    pocket_slots = [
-        {"id": "slot_cover_BL", "p0_mm": [-dx_in, -dy_in], "p1_mm": [-dx_out, -dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BL"},
-        {"id": "slot_cover_BR", "p0_mm": [dx_out, -dy_out], "p1_mm": [dx_in, -dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BR"},
-        {"id": "slot_cover_TL", "p0_mm": [-dx_in, dy_in], "p1_mm": [-dx_out, dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TL"},
-        {"id": "slot_cover_TR", "p0_mm": [dx_out, dy_out], "p1_mm": [dx_in, dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TR"},
-    ]
+    # 2. Sheet 2: Outer Cover Sleeve with 4 Glue-Free Border Lock Slots
     parts.append({
         "id": "sheet2_outer_cover",
-        "name": "Sheet 2: Outer Cover Sleeve (4 Corner Pocket Slits)",
+        "name": "Sheet 2: Outer Cover Sleeve (4 Border Lock Slots)",
         "short_label": "Sheet 2: Cover Sleeve",
         "family": "cover",
         "index": 2,
@@ -1842,7 +1913,7 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
             "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
         }],
         "tabs": [],
-        "slots": pocket_slots,
+        "slots": s2_cover_slots,
         "is_base_sheet": True,
         "assets": {
             "front_cover_png": "processed/tex_front_cover.png",
