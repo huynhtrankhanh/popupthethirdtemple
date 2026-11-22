@@ -28,8 +28,8 @@
     "min_margin_mm": 5.0
   },
   "joinery": {
-    "half_slot_w_mm": 1.0,
-    "base_slot_w_mm": 0.8,
+    "half_slot_w_mm": 1.15,
+    "base_slot_w_mm": 0.95,
     "base_slot_clearance_mm": 0.8,
     "hook_foot_w_mm": 5.0,
     "hook_depth_mm": 6.5
@@ -73,7 +73,7 @@
         "v_solid_bridge_mm": 18.0,
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 5.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -95,7 +95,7 @@
         "v_solid_bridge_mm": 28.0,
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 5.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -117,7 +117,7 @@
         "v_solid_bridge_mm": 28.0,
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 5.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -139,7 +139,7 @@
         "v_solid_bridge_mm": 28.0,
         "u_end_margin_mm": 5.5,
         "v_end_margin_mm": 18.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -161,7 +161,7 @@
         "v_solid_bridge_mm": 22.0,
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 23.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -183,7 +183,7 @@
         "v_solid_bridge_mm": 24.0,
         "u_end_margin_mm": 43.5,
         "v_end_margin_mm": 23.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -205,7 +205,7 @@
         "v_solid_bridge_mm": 24.0,
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 23.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -227,7 +227,7 @@
         "v_solid_bridge_mm": 21.0,
         "u_end_margin_mm": 5.5,
         "v_end_margin_mm": 36.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -249,7 +249,7 @@
         "v_solid_bridge_mm": 17.0,
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 41.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -271,7 +271,7 @@
         "v_solid_bridge_mm": 16.5,
         "u_end_margin_mm": 43.5,
         "v_end_margin_mm": 41.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -293,7 +293,7 @@
         "v_solid_bridge_mm": 16.5,
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 41.5,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -315,7 +315,7 @@
         "v_solid_bridge_mm": 22.8,
         "u_end_margin_mm": 5.5,
         "v_end_margin_mm": 24.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -337,7 +337,7 @@
         "v_solid_bridge_mm": 16.8,
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 24.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -359,7 +359,7 @@
         "v_solid_bridge_mm": 22.0,
         "u_end_margin_mm": 43.5,
         "v_end_margin_mm": 24.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -381,7 +381,7 @@
         "v_solid_bridge_mm": 22.0,
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 24.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -403,7 +403,7 @@
         "v_solid_bridge_mm": 17.25,
         "u_end_margin_mm": 5.0,
         "v_end_margin_mm": 8.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": true
       },
       {
@@ -425,7 +425,7 @@
         "v_solid_bridge_mm": 12.0,
         "u_end_margin_mm": 8.0,
         "v_end_margin_mm": 8.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -447,7 +447,7 @@
         "v_solid_bridge_mm": 12.9,
         "u_end_margin_mm": 43.0,
         "v_end_margin_mm": 8.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       },
       {
@@ -469,7 +469,7 @@
         "v_solid_bridge_mm": 12.9,
         "u_end_margin_mm": 38.0,
         "v_end_margin_mm": 8.0,
-        "slot_width_mm": 1.0,
+        "slot_width_mm": 1.15,
         "is_corbel_joint": false
       }
     ],
@@ -707,7 +707,7 @@
             -17.253,
             -30.747
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 15.8,
           "receives_tab_id": "hook_U1_1",
           "owner_part_id": "U1_sanctuary"
@@ -724,7 +724,7 @@
             -59.68,
             11.68
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 15.8,
           "receives_tab_id": "hook_U1_2",
           "owner_part_id": "U1_sanctuary"
@@ -741,7 +741,7 @@
             20.789,
             -27.211
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 13.8,
           "receives_tab_id": "hook_V1_1",
           "owner_part_id": "V1_outer_west"
@@ -758,7 +758,7 @@
             45.891,
             -2.109
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 13.8,
           "receives_tab_id": "hook_V1_2",
           "owner_part_id": "V1_outer_west"
@@ -836,7 +836,7 @@
             -124.0,
             -98.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_BL"
         },
         {
@@ -849,7 +849,7 @@
             140.0,
             -82.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_BR"
         },
         {
@@ -862,7 +862,7 @@
             -124.0,
             98.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_TL"
         },
         {
@@ -875,7 +875,7 @@
             140.0,
             82.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_TR"
         }
       ],

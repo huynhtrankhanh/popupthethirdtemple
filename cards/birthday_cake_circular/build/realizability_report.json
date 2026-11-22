@@ -52,21 +52,21 @@
       "check_id": "CHECK_07_MONOTONIC_FOLDING",
       "title": "Continuous Monotonic 0\u00b0\u2013180\u00b0 Folding (Zero Toggle)",
       "passed": true,
-      "details": "Wall angle sweeps strictly monotonically 90.0\u00b0 -> 179.90\u00b0; MuJoCo max eq_err=0.1427mm.",
+      "details": "Wall angle sweeps strictly monotonically 90.0\u00b0 -> 179.90\u00b0; MuJoCo max eq_err=0.1383mm.",
       "failures": []
     },
     {
       "check_id": "CHECK_08_COLLISION_FREE",
       "title": "Collision-Free Concentric Cylinders, Disjoint Stacking & Slit-Lock Bridges",
       "passed": true,
-      "details": "3 Concentric Deformable Cylinders (6 slit-locks): min radial clearance=9.0mm, min bridge=8.0mm, end margin=5.0mm, max layer overlap=0.06mm (<1.0mm).",
+      "details": "3 Concentric Deformable Cylinders (6 slit-locks): min radial clearance=9.0mm, min bridge=8.0mm, end margin=5.0mm, max layer overlap=0.08mm (<1.0mm).",
       "failures": []
     },
     {
       "check_id": "CHECK_09_FOLDED_A4_ENVELOPE",
       "title": "Folded Envelope Containment (0\u00b0 Closed)",
       "passed": true,
-      "details": "Envelope: r <= 148.5mm, Y in [-105.0, 105.0]mm | MuJoCo: r_max=135.24mm (margin 13.26mm), Y=[-42.2, 42.3]mm (margin 62.75mm), min_cover_clr=+0.64mm (>0)",
+      "details": "Envelope: r <= 148.5mm, Y in [-105.0, 105.0]mm | MuJoCo: r_max=135.04mm (margin 13.46mm), Y=[-42.1, 42.2]mm (margin 62.79mm), min_cover_clr=+0.64mm (>0)",
       "failures": []
     },
     {
@@ -80,7 +80,7 @@
       "check_id": "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
       "title": "MuJoCo 6-DOF Real Contact-Physics Verification",
       "passed": true,
-      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.122mm @ 0.50N; Half-slot shear 87.1\u00b0->38.6\u00b0->84.1\u00b0; 2x2 contact fold 90.0\u00b0->38.1\u00b0->87.1\u00b0 (max_ncon=12).",
+      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.123mm @ 0.50N; Half-slot shear 87.1\u00b0->37.9\u00b0->82.6\u00b0; 2x2 contact fold 90.0\u00b0->35.2\u00b0->86.2\u00b0 (max_ncon=13).",
       "failures": []
     }
   ]

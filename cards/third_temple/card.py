@@ -27,8 +27,8 @@ _V_INNER_PROFILE = [
 
 def get_card_definition() -> CardDefinition:
     joinery = JoinerySpec(
-        half_slot_w_mm=1.00,
-        base_slot_w_mm=0.80,
+        half_slot_w_mm=1.15,
+        base_slot_w_mm=0.95,
         base_slot_clearance_mm=0.80,
         hook_foot_w_mm=5.0,
         hook_depth_mm=6.5,

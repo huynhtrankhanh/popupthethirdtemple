@@ -59,68 +59,68 @@
 
     <flexcomp name="fc_C1_base_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_L.obj" dim="2" mass="0.00160" radius="0.00035" material="mat_C1_base_drum_L">
       <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>
-      <elasticity young="1.50e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+      <elasticity young="1.50e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.0018"/>
     </flexcomp>
     <flexcomp name="fc_C1_base_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_R.obj" dim="2" mass="0.00160" radius="0.00035" material="mat_C1_base_drum_R">
       <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>
-      <elasticity young="1.50e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+      <elasticity young="1.50e+06" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.0018"/>
     </flexcomp>
     <flexcomp name="fc_C2_upper_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C2_upper_drum_L.obj" dim="2" mass="0.00100" radius="0.00035" material="mat_C2_upper_drum_L">
       <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>
-      <elasticity young="4.50e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+      <elasticity young="4.50e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.0018"/>
     </flexcomp>
     <flexcomp name="fc_C2_upper_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C2_upper_drum_R.obj" dim="2" mass="0.00100" radius="0.00035" material="mat_C2_upper_drum_R">
       <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>
-      <elasticity young="4.50e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+      <elasticity young="4.50e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.0018"/>
     </flexcomp>
     <flexcomp name="fc_C3_candle_drum_L" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_L.obj" dim="2" mass="0.00025" radius="0.00030" material="mat_C3_candle_drum_L">
       <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>
-      <elasticity young="4.00e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+      <elasticity young="4.00e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.0018"/>
     </flexcomp>
     <flexcomp name="fc_C3_candle_drum_R" type="mesh" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_R.obj" dim="2" mass="0.00025" radius="0.00030" material="mat_C3_candle_drum_R">
       <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>
-      <elasticity young="4.00e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.005"/>
+      <elasticity young="4.00e+05" poisson="0.25" elastic2d="both" thickness="0.00035" damping="0.0018"/>
     </flexcomp>
     <body name="c2_stage" pos="0 0.00000 0.02040">
-      <joint name="j_c2_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0010"/>
+      <joint name="j_c2_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0004"/>
       <inertial pos="0 0 0.00800" mass="0.0003" diaginertia="1e-6 1e-6 1e-6"/>
       <body name="rib2_L" pos="-0.01800 0 0">
         <geom name="col_rib2_L" type="capsule" fromto="0 0 0.0004 0 0 0.01560" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib2_Lx" type="slide" axis="1 0 0" range="-0.001 0.01800" stiffness="0.045" springref="0" damping="0.0006"/>
-        <joint name="j_rib2_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0006"/>
+        <joint name="j_rib2_Lx" type="slide" axis="1 0 0" range="-0.001 0.01800" stiffness="0.550" springref="0" damping="0.0004"/>
+        <joint name="j_rib2_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
         <inertial pos="0 0 0.00800" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>
           <body name="D2_L" pos="0 0 0.01600">
-            <joint name="j_d2_L" type="hinge" axis="0 1 0" range="-91 -3.0" stiffness="0.0005" springref="-3.0" damping="0.0008"/>
+            <joint name="j_d2_L" type="hinge" axis="0 1 0" range="-91 -2.0" stiffness="0.0008" springref="-2.0" damping="0.0004"/>
             <geom name="geom_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" material="mat_D2_upper_top" mass="0.0006" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>
       </body>
       <body name="rib2_R" pos="0.01800 0 0">
         <geom name="col_rib2_R" type="capsule" fromto="0 0 0.0004 0 0 0.01560" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib2_Rx" type="slide" axis="-1 0 0" range="-0.001 0.01800" stiffness="0.045" springref="0" damping="0.0006"/>
-        <joint name="j_rib2_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0006"/>
+        <joint name="j_rib2_Rx" type="slide" axis="-1 0 0" range="-0.001 0.01800" stiffness="0.550" springref="0" damping="0.0004"/>
+        <joint name="j_rib2_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
         <inertial pos="0 0 0.00800" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>
           <body name="D2_R" pos="0 0 0.01600">
-            <joint name="j_d2_R" type="hinge" axis="0 -1 0" range="-91 -3.0" stiffness="0.0005" springref="-3.0" damping="0.0008"/>
+            <joint name="j_d2_R" type="hinge" axis="0 -1 0" range="-91 -2.0" stiffness="0.0008" springref="-2.0" damping="0.0004"/>
             <geom name="geom_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" material="mat_D2_upper_top" mass="0.0006" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>
       </body>
     </body>
     <body name="c3_stage" pos="0 0.00000 0.03640">
-      <joint name="j_c3_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0010"/>
-      <joint name="j_c3_y" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0008"/>
+      <joint name="j_c3_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0004"/>
+      <joint name="j_c3_y" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
       <inertial pos="0 0 0.00850" mass="0.0003" diaginertia="1e-6 1e-6 1e-6"/>
       <geom name="g_flame_stem" type="box" pos="0 -0.00430 0.00850" size="0.00018 0.0012 0.00850" rgba="0.96 0.94 0.88 1" mass="0.00015" contype="0" conaffinity="0"/>
       <geom name="geom_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.01700" material="mat_F1_candle_flame" mass="0.00015" contype="0" conaffinity="0"/>
       <body name="rib3_L" pos="-0.00550 0 0">
         <geom name="col_rib3_L" type="capsule" fromto="0 0 0.0004 0 0 0.01660" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib3_Lx" type="slide" axis="1 0 0" range="-0.001 0.00550" stiffness="0.015" springref="0" damping="0.0006"/>
-        <joint name="j_rib3_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0006"/>
+        <joint name="j_rib3_Lx" type="slide" axis="1 0 0" range="-0.001 0.00550" stiffness="0.120" springref="0" damping="0.0004"/>
+        <joint name="j_rib3_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
         <inertial pos="0 0 0.00850" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>
       </body>
       <body name="rib3_R" pos="0.00550 0 0">
         <geom name="col_rib3_R" type="capsule" fromto="0 0 0.0004 0 0 0.01660" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib3_Rx" type="slide" axis="-1 0 0" range="-0.001 0.00550" stiffness="0.015" springref="0" damping="0.0006"/>
-        <joint name="j_rib3_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0006"/>
+        <joint name="j_rib3_Rx" type="slide" axis="-1 0 0" range="-0.001 0.00550" stiffness="0.120" springref="0" damping="0.0004"/>
+        <joint name="j_rib3_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
         <inertial pos="0 0 0.00850" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>
       </body>
     </body>
@@ -133,10 +133,10 @@
         <!-- 4mm thick invisible backing collision slab strictly below z=0.0000 prevents any tunneling out the back cover! -->
         <geom name="col_page_L" type="box" pos="-0.074250 0 -0.00200" size="0.074250 0.105000 0.0020" rgba="0 0 0 0" contype="1" conaffinity="2" friction="0.02 0.005 0.0005"/>
         <body name="rib1_L" pos="-0.027000 0.000000 0.000400">
-          <joint name="j_rib1_L" type="hinge" axis="0 1 0" range="-91 1" stiffness="0.0180" springref="0" damping="0.0012"/>
+          <joint name="j_rib1_L" type="hinge" axis="0 1 0" range="-91 0.0" stiffness="0.0200" springref="0" damping="0.0006"/>
           <inertial pos="0 0 0.010000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
           <body name="D1_L" pos="0 0 0.020000">
-            <joint name="j_d1_L" type="hinge" axis="0 1 0" range="-91 -1.0" stiffness="0.0020" springref="-1.0" damping="0.0012"/>
+            <joint name="j_d1_L" type="hinge" axis="0 1 0" range="-91 -1.0" stiffness="0.0030" springref="-1.0" damping="0.0006"/>
             <geom name="geom_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" material="mat_D1_base_top" mass="0.0014" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>
         </body>
@@ -148,10 +148,10 @@
         <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
         <geom name="col_page_R" type="box" pos="0.074250 0 -0.00200" size="0.074250 0.105000 0.0020" rgba="0 0 0 0" contype="1" conaffinity="2" friction="0.02 0.005 0.0005"/>
         <body name="rib1_R" pos="0.027000 0.000000 0.000400">
-          <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-91 1" stiffness="0.0180" springref="0" damping="0.0012"/>
+          <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-91 0.0" stiffness="0.0200" springref="0" damping="0.0006"/>
           <inertial pos="0 0 0.010000" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
           <body name="D1_R" pos="0 0 0.020000">
-            <joint name="j_d1_R" type="hinge" axis="0 -1 0" range="-91 -1.0" stiffness="0.0020" springref="-1.0" damping="0.0012"/>
+            <joint name="j_d1_R" type="hinge" axis="0 -1 0" range="-91 -1.0" stiffness="0.0030" springref="-1.0" damping="0.0006"/>
             <geom name="geom_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" material="mat_D1_base_top" mass="0.0014" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>
         </body>

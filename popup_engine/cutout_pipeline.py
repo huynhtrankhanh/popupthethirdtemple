@@ -135,7 +135,7 @@ def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dic
     draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(y_hinge_mm + sgn * 4.0) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
 
 
-def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: int, title: str, subtitle: str):
+def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: int, title: str, subtitle: str, half_slot_w_mm: float = 1.20):
     f_t = _load_font(12.0, bold=True)
     f_s = _load_font(7.2, italic=True)
     f_l = _load_font(6.8, bold=True)
@@ -149,7 +149,7 @@ def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: in
     draw.line([(_px(10), ly), (_px(17), ly)], fill=COL_CUT, width=4)
     draw.text((_px(18.5), ly - _px(1.5)), "CUT (Red)", fill=COL_INK, font=f_l)
     draw.rectangle([_px(38), ly - _px(0.6), _px(46), ly + _px(0.6)], fill=COL_HSLOT)
-    draw.text((_px(47.5), ly - _px(1.5)), "HALF-SLOT (1.0mm Slide)", fill=COL_INK, font=f_l)
+    draw.text((_px(47.5), ly - _px(1.5)), f"HALF-SLOT ({half_slot_w_mm:.1f}mm Slide)", fill=COL_INK, font=f_l)
     draw.rectangle([_px(94), ly - _px(0.6), _px(102), ly + _px(0.6)], fill=COL_SLOT)
     draw.text((_px(103.5), ly - _px(1.5)), "BAYONET BASE SLOT", fill=COL_INK, font=f_l)
     _draw_dashed_line(draw, (_px(143), ly), (_px(151), ly), COL_VALLEY, width=3)
@@ -418,7 +418,8 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
         snum = int(sm["sheet_num"])
         sheet = Image.new("RGB", (PW_px, PH_px), (255, 255, 255))
         draw = ImageDraw.Draw(sheet)
-        _draw_header_and_scale_bar(draw, PW_px, snum, total_sheets, sm["title"], rp["cutout_subtitle"])
+        _draw_header_and_scale_bar(draw, PW_px, snum, total_sheets, sm["title"], rp["cutout_subtitle"],
+                                   half_slot_w_mm=float(manifest["joinery"]["half_slot_w_mm"]))
         for sl in slice_parts:
             if int(sl["sheet_num"]) == snum:
                 pkind = sl.get("part_kind", "slice")

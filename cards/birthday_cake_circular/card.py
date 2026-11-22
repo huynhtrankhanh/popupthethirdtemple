@@ -21,8 +21,8 @@ from popup_engine.schema import (
 
 def get_card_definition() -> CardDefinition:
     joinery = JoinerySpec(
-        half_slot_w_mm=1.00,
-        base_slot_w_mm=0.80,
+        half_slot_w_mm=1.15,
+        base_slot_w_mm=0.95,
         base_slot_clearance_mm=0.80,
         hook_foot_w_mm=4.0,
         hook_depth_mm=5.5,

@@ -98,9 +98,9 @@ class EnvelopeSpec:
 
 @dataclass
 class JoinerySpec:
-    """Uniform zero-bend sliceform joinery parameters (mm)."""
-    half_slot_w_mm: float = 1.00
-    base_slot_w_mm: float = 0.80
+    """Uniform zero-bend sliceform & deformable-cylinder joinery parameters (mm) — thick-paper (0.35–0.55 mm) compatible."""
+    half_slot_w_mm: float = 1.15
+    base_slot_w_mm: float = 0.95
     base_slot_clearance_mm: float = 0.80
     hook_foot_w_mm: float = 5.0
     hook_depth_mm: float = 6.5
@@ -630,11 +630,11 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                     bot_slot_id, band_id, f"C{lay.index}{side}", sgn * 3.5, -lay.radius_mm,
                     lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
                 ))
-            # Top slot on lay.disc_code for cylinder band (inward-folded hook set 4.5 mm inside flush rim so edge web >= 3.5 mm!)
+            # Top slot on lay.disc_code for cylinder band (inward-folded hook set 5.0 mm inside flush rim so edge web >= 4.2 mm!)
             if lay.disc_code:
                 top_tab_id = f"hook_{band_id}_top"
                 top_slot_id = f"slot_{band_id}_top"
-                slot_x = max(4.5, lay.disc_radius_mm - 4.5)
+                slot_x = max(4.5, lay.disc_radius_mm - 5.0)
                 surface_slots[lay.disc_code].append(make_vslot(
                     top_slot_id, band_id, f"C{lay.index}{side}T", sgn * slot_x, 0.0,
                     lay.band_hook_neck_mm, lay.band_hook_foot_mm, top_tab_id,

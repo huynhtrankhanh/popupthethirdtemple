@@ -24,9 +24,9 @@
             <joint name="j_V2" type="hinge" axis="0 0 1" range="-95 95" damping="0.0003"/>
             <geom name="V2_top" type="box" pos="0.017000 0 0.019600" size="0.017000 0.000175 0.006400"
                   rgba="0.24 0.40 0.74 1.0" mass="0.0008" contype="1" conaffinity="1" friction="0.15 0.005 0.0005"/>
-            <geom name="V2_bL" type="box" pos="0.009750 0 0.006600" size="0.009750 0.000175 0.006600"
+            <geom name="V2_bL" type="box" pos="0.009713 0 0.006600" size="0.009713 0.000175 0.006600"
                   rgba="0.24 0.40 0.74 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.15 0.005 0.0005"/>
-            <geom name="V2_bR" type="box" pos="0.027250 0 0.006600" size="0.006750 0.000175 0.006600"
+            <geom name="V2_bR" type="box" pos="0.027288 0 0.006600" size="0.006713 0.000175 0.006600"
                   rgba="0.24 0.40 0.74 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.15 0.005 0.0005"/>
           </body>
         </body>
@@ -44,9 +44,9 @@
             <joint name="j_U2" type="hinge" axis="0 0 1" range="-95 95" damping="0.0003"/>
             <geom name="U2_bot" type="box" pos="0.017000 0 0.006500" size="0.017000 0.000175 0.006500"
                   rgba="0.86 0.68 0.34 1.0" mass="0.0008" contype="1" conaffinity="1" friction="0.15 0.005 0.0005"/>
-            <geom name="U2_tL" type="box" pos="0.009750 0 0.019500" size="0.009750 0.000175 0.006500"
+            <geom name="U2_tL" type="box" pos="0.009713 0 0.019500" size="0.009713 0.000175 0.006500"
                   rgba="0.86 0.68 0.34 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.15 0.005 0.0005"/>
-            <geom name="U2_tR" type="box" pos="0.027250 0 0.019500" size="0.006750 0.000175 0.006500"
+            <geom name="U2_tR" type="box" pos="0.027288 0 0.019500" size="0.006713 0.000175 0.006500"
                   rgba="0.86 0.68 0.34 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.15 0.005 0.0005"/>
           </body>
         </body>

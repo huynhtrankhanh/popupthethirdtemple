@@ -15,9 +15,9 @@
     <body name="u_slice_fixed" pos="0 0 0">
       <geom name="u_bot_bridge" type="box" pos="0 0 0.007500" size="0.018000 0.000175 0.007500"
             rgba="0.90 0.76 0.44 1.0" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
-      <geom name="u_top_L" type="box" pos="-0.009250 0 0.022500" size="0.008750 0.000175 0.007500"
+      <geom name="u_top_L" type="box" pos="-0.009287 0 0.022500" size="0.008712 0.000175 0.007500"
             rgba="0.88 0.74 0.42 1.0" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
-      <geom name="u_top_R" type="box" pos="0.009250 0 0.022500" size="0.008750 0.000175 0.007500"
+      <geom name="u_top_R" type="box" pos="0.009287 0 0.022500" size="0.008712 0.000175 0.007500"
             rgba="0.88 0.74 0.42 1.0" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
       <geom name="u_frieze" type="box" pos="0 0.000200 0.012000" size="0.017800 0.000030 0.001200"
             rgba="0.14 0.26 0.58 1.0" contype="0" conaffinity="0"/>
@@ -27,9 +27,9 @@
       <freejoint name="v_free"/>
       <geom name="v_top_bridge" type="box" pos="0 0 0.022600" size="0.000175 0.018000 0.007400"
             rgba="0.22 0.38 0.72 1.0" mass="0.0010" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
-      <geom name="v_bot_neg" type="box" pos="0 -0.009250 0.007600" size="0.000175 0.008750 0.007600"
+      <geom name="v_bot_neg" type="box" pos="0 -0.009287 0.007600" size="0.000175 0.008712 0.007600"
             rgba="0.25 0.42 0.76 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
-      <geom name="v_bot_pos" type="box" pos="0 0.009250 0.007600" size="0.000175 0.008750 0.007600"
+      <geom name="v_bot_pos" type="box" pos="0 0.009287 0.007600" size="0.000175 0.008712 0.007600"
             rgba="0.25 0.42 0.76 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
     </body>
   </worldbody>

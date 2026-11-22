@@ -28,8 +28,8 @@
     "min_margin_mm": 5.0
   },
   "joinery": {
-    "half_slot_w_mm": 1.0,
-    "base_slot_w_mm": 0.8,
+    "half_slot_w_mm": 1.15,
+    "base_slot_w_mm": 0.95,
     "base_slot_clearance_mm": 0.8,
     "hook_foot_w_mm": 4.0,
     "hook_depth_mm": 5.5
@@ -111,7 +111,7 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 10.0,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.15
       },
       {
         "id": "slit_C1_front",
@@ -126,7 +126,7 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 10.0,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.15
       },
       {
         "id": "slit_C2_back",
@@ -141,7 +141,7 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 8.0,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.15
       },
       {
         "id": "slit_C2_front",
@@ -156,7 +156,7 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 8.0,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.15
       },
       {
         "id": "slit_C3_back",
@@ -171,7 +171,7 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 8.5,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.15
       },
       {
         "id": "slit_C3_front",
@@ -186,7 +186,7 @@
         "r_cut_dir": "up",
         "solid_bridge_mm": 8.5,
         "end_margin_mm": 5.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.15
       }
     ],
     "half_slot_intersections": [],
@@ -359,7 +359,7 @@
             -27.0,
             4.4
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C1_base_drum_L_bot"
         },
@@ -376,7 +376,7 @@
             27.0,
             4.4
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C1_base_drum_R_bot"
         }
@@ -455,7 +455,7 @@
             -124.0,
             -98.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_BL"
         },
         {
@@ -469,7 +469,7 @@
             140.0,
             -82.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_BR"
         },
         {
@@ -483,7 +483,7 @@
             -124.0,
             98.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_TL"
         },
         {
@@ -497,7 +497,7 @@
             140.0,
             82.0
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "receives_tab_id": "corner_TR"
         }
       ],
@@ -922,14 +922,14 @@
           "owner_part_id": "C1_base_drum_L",
           "label": "C1LT",
           "p0_mm": [
-            -22.5,
+            -22.0,
             -4.4
           ],
           "p1_mm": [
-            -22.5,
+            -22.0,
             4.4
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C1_base_drum_L_top"
         },
@@ -939,14 +939,14 @@
           "owner_part_id": "C1_base_drum_R",
           "label": "C1RT",
           "p0_mm": [
-            22.5,
+            22.0,
             -4.4
           ],
           "p1_mm": [
-            22.5,
+            22.0,
             4.4
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C1_base_drum_R_top"
         },
@@ -963,7 +963,7 @@
             -3.5,
             -13.6
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C2_upper_drum_L_bot"
         },
@@ -980,7 +980,7 @@
             3.5,
             -13.6
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C2_upper_drum_R_bot"
         }
@@ -1404,14 +1404,14 @@
           "owner_part_id": "C2_upper_drum_L",
           "label": "C2LT",
           "p0_mm": [
-            -13.5,
+            -13.0,
             -4.4
           ],
           "p1_mm": [
-            -13.5,
+            -13.0,
             4.4
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C2_upper_drum_L_top"
         },
@@ -1421,14 +1421,14 @@
           "owner_part_id": "C2_upper_drum_R",
           "label": "C2RT",
           "p0_mm": [
-            13.5,
+            13.0,
             -4.4
           ],
           "p1_mm": [
-            13.5,
+            13.0,
             4.4
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C2_upper_drum_R_top"
         },
@@ -1445,7 +1445,7 @@
             -3.5,
             -1.1
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C3_candle_drum_L_bot"
         },
@@ -1462,7 +1462,7 @@
             3.5,
             -1.1
           ],
-          "width_mm": 0.8,
+          "width_mm": 0.95,
           "length_mm": 8.8,
           "receives_tab_id": "hook_C3_candle_drum_R_bot"
         }

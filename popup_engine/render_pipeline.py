@@ -92,7 +92,7 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
                 f'    <flexcomp name="fc_{bid}" type="mesh" file="{mesh_dir}/flex_{bid}.obj" dim="2" '
                 f'mass="{mass:.5f}" radius="{f_rad:.5f}" material="mat_{bid}">\n'
                 f'      <contact contype="2" conaffinity="1" selfcollide="none" solref="0.0025 1" solimp="0.96 0.995 0.00005"/>\n'
-                f'      <elasticity young="{young:.2e}" poisson="0.25" elastic2d="both" thickness="{_mm(t_paper):.5f}" damping="0.005"/>\n'
+                f'      <elasticity young="{young:.2e}" poisson="0.25" elastic2d="both" thickness="{_mm(t_paper):.5f}" damping="0.0018"/>\n'
                 f'    </flexcomp>'
             )
 
@@ -142,12 +142,12 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
             if dc:
                 disc_L_xml = f"""
           <body name="D{idx}_L" pos="0 0 {_mm(H):.5f}">
-            <joint name="j_d{idx}_L" type="hinge" axis="0 1 0" range="-91 -3.0" stiffness="0.0005" springref="-3.0" damping="0.0008"/>
+            <joint name="j_d{idx}_L" type="hinge" axis="0 1 0" range="-91 -2.0" stiffness="0.0008" springref="-2.0" damping="0.0004"/>
             <geom name="geom_{dc}_L" type="mesh" mesh="mesh_{dc}_L" material="mat_{dc}" mass="0.0006" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>"""
                 disc_R_xml = f"""
           <body name="D{idx}_R" pos="0 0 {_mm(H):.5f}">
-            <joint name="j_d{idx}_R" type="hinge" axis="0 -1 0" range="-91 -3.0" stiffness="0.0005" springref="-3.0" damping="0.0008"/>
+            <joint name="j_d{idx}_R" type="hinge" axis="0 -1 0" range="-91 -2.0" stiffness="0.0008" springref="-2.0" damping="0.0004"/>
             <geom name="geom_{dc}_R" type="mesh" mesh="mesh_{dc}_R" material="mat_{dc}" mass="0.0006" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>"""
             flame_geom_xml = ""
@@ -158,22 +158,22 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
                     f'\n      <geom name="geom_{fl["code"]}" type="mesh" mesh="mesh_{fl["code"]}" pos="0 0 {_mm(H):.5f}" '
                     f'material="mat_{fl["code"]}" mass="0.00015" contype="0" conaffinity="0"/>'
                 )
-            y_slide_xml = '\n      <joint name="j_c3_y" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0008"/>' if is_top else ""
-            k_rib = 0.015 if is_top else 0.045
+            y_slide_xml = '\n      <joint name="j_c3_y" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>' if is_top else ""
+            k_rib = 0.120 if is_top else 0.550
             stage_bodies.append(f"""
     <body name="c{idx}_stage" pos="0 {_mm(origin_y):.5f} {_mm(z0):.5f}">
-      <joint name="j_c{idx}_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0010"/>{y_slide_xml}
+      <joint name="j_c{idx}_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0004"/>{y_slide_xml}
       <inertial pos="0 0 {_mm(0.5*H):.5f}" mass="0.0003" diaginertia="1e-6 1e-6 1e-6"/>{flame_geom_xml}
       <body name="rib{idx}_L" pos="{_mm(-R):.5f} 0 0">
         <geom name="col_rib{idx}_L" type="capsule" fromto="0 0 0.0004 0 0 {_mm(H - 0.4):.5f}" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib{idx}_Lx" type="slide" axis="1 0 0" range="-0.001 {_mm(R):.5f}" stiffness="{k_rib:.3f}" springref="0" damping="0.0006"/>
-        <joint name="j_rib{idx}_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0006"/>
+        <joint name="j_rib{idx}_Lx" type="slide" axis="1 0 0" range="-0.001 {_mm(R):.5f}" stiffness="{k_rib:.3f}" springref="0" damping="0.0004"/>
+        <joint name="j_rib{idx}_Ly" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
         <inertial pos="0 0 {_mm(0.5*H):.5f}" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>{disc_L_xml}
       </body>
       <body name="rib{idx}_R" pos="{_mm(+R):.5f} 0 0">
         <geom name="col_rib{idx}_R" type="capsule" fromto="0 0 0.0004 0 0 {_mm(H - 0.4):.5f}" size="0.0004" rgba="0 0 0 0" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
-        <joint name="j_rib{idx}_Rx" type="slide" axis="-1 0 0" range="-0.001 {_mm(R):.5f}" stiffness="{k_rib:.3f}" springref="0" damping="0.0006"/>
-        <joint name="j_rib{idx}_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0006"/>
+        <joint name="j_rib{idx}_Rx" type="slide" axis="-1 0 0" range="-0.001 {_mm(R):.5f}" stiffness="{k_rib:.3f}" springref="0" damping="0.0004"/>
+        <joint name="j_rib{idx}_Ry" type="slide" axis="0 1 0" range="-0.005 0.020" damping="0.0004"/>
         <inertial pos="0 0 {_mm(0.5*H):.5f}" mass="0.0003" diaginertia="5e-7 5e-7 5e-7"/>{disc_R_xml}
       </body>
     </body>""")
@@ -189,19 +189,19 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
     R1, H1, z0_1, dc1 = float(lay1["radius_mm"]), float(lay1["height_mm"]), float(lay1["z_bottom_mm"]), lay1["disc_code"]
     chain_L = f"""
         <body name="rib1_L" pos="{_mm(-R1):.6f} {_mm(origin_y):.6f} {_mm(z0_1):.6f}">
-          <joint name="j_rib1_L" type="hinge" axis="0 1 0" range="-91 1" stiffness="0.0180" springref="0" damping="0.0012"/>
+          <joint name="j_rib1_L" type="hinge" axis="0 1 0" range="-91 0.0" stiffness="0.0200" springref="0" damping="0.0006"/>
           <inertial pos="0 0 {_mm(0.5*H1):.6f}" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
           <body name="D1_L" pos="0 0 {_mm(H1):.6f}">
-            <joint name="j_d1_L" type="hinge" axis="0 1 0" range="-91 -1.0" stiffness="0.0020" springref="-1.0" damping="0.0012"/>
+            <joint name="j_d1_L" type="hinge" axis="0 1 0" range="-91 -1.0" stiffness="0.0030" springref="-1.0" damping="0.0006"/>
             <geom name="geom_{dc1}_L" type="mesh" mesh="mesh_{dc1}_L" material="mat_{dc1}" mass="0.0014" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>
         </body>"""
     chain_R = f"""
         <body name="rib1_R" pos="{_mm(+R1):.6f} {_mm(origin_y):.6f} {_mm(z0_1):.6f}">
-          <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-91 1" stiffness="0.0180" springref="0" damping="0.0012"/>
+          <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-91 0.0" stiffness="0.0200" springref="0" damping="0.0006"/>
           <inertial pos="0 0 {_mm(0.5*H1):.6f}" mass="0.0008" diaginertia="1e-6 1e-6 1e-6"/>
           <body name="D1_R" pos="0 0 {_mm(H1):.6f}">
-            <joint name="j_d1_R" type="hinge" axis="0 -1 0" range="-91 -1.0" stiffness="0.0020" springref="-1.0" damping="0.0012"/>
+            <joint name="j_d1_R" type="hinge" axis="0 -1 0" range="-91 -1.0" stiffness="0.0030" springref="-1.0" damping="0.0006"/>
             <geom name="geom_{dc1}_R" type="mesh" mesh="mesh_{dc1}_R" material="mat_{dc1}" mass="0.0014" contype="2" conaffinity="1" friction="0.02 0.005 0.0005"/>
           </body>
         </body>"""

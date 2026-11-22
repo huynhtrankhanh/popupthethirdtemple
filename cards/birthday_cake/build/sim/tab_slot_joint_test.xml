@@ -11,10 +11,10 @@
     <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
     <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
     <body name="receiver_plate" pos="0 0 0">
-      <geom name="recv_lip_lo" type="box" pos="0.000000 -0.008700 0" size="0.025000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="recv_lip_hi" type="box" pos="0.000000 0.008700 0" size="0.025000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="recv_cheek_L" type="box" pos="-0.017200 0.000000 0" size="0.007800 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="recv_cheek_R" type="box" pos="0.014700 0.000000 0" size="0.010300 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_lip_lo" type="box" pos="0.000000 -0.008738 0" size="0.025000 0.008262 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_lip_hi" type="box" pos="0.000000 0.008738 0" size="0.025000 0.008262 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_cheek_L" type="box" pos="-0.017200 0.000000 0" size="0.007800 0.000475 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_cheek_R" type="box" pos="0.014700 0.000000 0" size="0.010300 0.000475 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
       <geom name="cover_backing_sheet2" type="box" pos="0 0 -0.000900" size="0.025000 0.017000 0.000175"
             rgba="0.16 0.24 0.44 0.35" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>
       <geom name="v1_egg_crate_stop" type="box" pos="-0.004750 0 0.008000" size="0.000250 0.008000 0.008000"
