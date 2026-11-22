@@ -66,14 +66,31 @@ def _dilate_colors(rgb: np.ndarray, valid_mask: np.ndarray, max_dist: int = 36) 
 def _build_slice_mask(W: int, H: int, sl: SliceSpec) -> np.ndarray:
     img = Image.new("L", (W, H), 0)
     draw = ImageDraw.Draw(img)
+    s_min = sl.s_min_mm
+    full_w = sl.full_width_mm
 
     def to_px(poly):
-        return [((s / sl.length_mm) * (W - 1), (1.0 - z / sl.max_height_mm) * (H - 1)) for (s, z) in poly]
+        return [(((s - s_min) / full_w) * (W - 1), (1.0 - z / sl.max_height_mm) * (H - 1)) for (s, z) in poly]
 
     draw.polygon(to_px(sl.outer_polygon_sz()), fill=255)
     for h in sl.holes:
         draw.polygon(to_px(h.polygon()), fill=0)
     return np.array(img) > 127
+
+
+def _add_corbel_stone_ear(canvas: np.ndarray, sl: SliceSpec) -> np.ndarray:
+    """Extend canvas leftward by corbel_ext_mm using mirror-cloned stone pier texture (zero white gap!)."""
+    if sl.corbel_ext_mm <= 1e-6:
+        return canvas
+    corb_px = int(round(sl.corbel_ext_mm * PX_PER_MM))
+    H, W, _ = canvas.shape
+    out = np.full((H, W + corb_px, 3), 255, dtype=np.uint8)
+    out[:, corb_px:, :] = canvas
+    # Mirror-clone the adjacent leftmost limestone masonry pier strip onto the raised corbel buttress ear!
+    strip = canvas[:, :corb_px, :][:, ::-1, :]
+    # Subtle warm architectural stone shadow bevel (94% brightness) to distinguish stepped corbel buttress
+    out[:, :corb_px, :] = np.clip(strip.astype(np.float32) * 0.94, 0, 255).astype(np.uint8)
+    return out
 
 
 def prepare_u_slice_artwork(sl: SliceSpec):
@@ -263,17 +280,19 @@ def prepare_v_slice_artwork(sl: SliceSpec):
 
 
 def _finalize_slice_outputs(sl: SliceSpec, canvas: np.ndarray, W: int, H: int):
-    """Clip to exact tight polygon, bleed edge colors, save cutout RGBA + MuJoCo RGB + 3D OBJ mesh."""
-    cut_mask = _build_slice_mask(W, H, sl)
-    painted = ((canvas[:, :, 0] < 238) | (canvas[:, :, 1] < 238) | (canvas[:, :, 2] < 238)) & cut_mask
-    bled = _dilate_colors(canvas, painted, max_dist=32)
+    """Extend raised corbel buttress ear, clip to exact polygon, bleed colors, save RGBA + MuJoCo RGB + OBJ."""
+    canvas_ext = _add_corbel_stone_ear(canvas, sl)
+    H_e, W_e, _ = canvas_ext.shape
+    cut_mask = _build_slice_mask(W_e, H_e, sl)
+    painted = ((canvas_ext[:, :, 0] < 238) | (canvas_ext[:, :, 1] < 238) | (canvas_ext[:, :, 2] < 238)) & cut_mask
+    bled = _dilate_colors(canvas_ext, painted, max_dist=32)
 
     im_rgb = Image.fromarray(bled)
     im_rgb = ImageEnhance.Color(im_rgb).enhance(1.10)
     im_rgb = ImageEnhance.Contrast(im_rgb).enhance(1.05)
     final_rgb = np.array(im_rgb)
 
-    rgba = np.zeros((H, W, 4), dtype=np.uint8)
+    rgba = np.zeros((H_e, W_e, 4), dtype=np.uint8)
     rgba[:, :, :3] = final_rgb
     rgba[:, :, 3] = np.where(cut_mask, 255, 0).astype(np.uint8)
     Image.fromarray(rgba, mode="RGBA").save(os.path.join(ASSETS_PROC, f"cutout_{sl.code}.png"))
@@ -283,17 +302,17 @@ def _finalize_slice_outputs(sl: SliceSpec, canvas: np.ndarray, W: int, H: int):
 
     obj_path = os.path.join(ASSETS_MESH, f"slice_{sl.code}.obj")
     nv, nf = build_double_sided_slice_mesh(obj_path, sl, cut_mask)
-    print(f"  {sl.code:16s}: art=({W}x{H}), mesh=({nv}v, {nf}f)")
+    print(f"  {sl.code:16s}: art=({W_e}x{H_e}), mesh=({nv}v, {nf}f)")
 
 
 def build_double_sided_slice_mesh(obj_path: str, sl: SliceSpec, cut_mask: np.ndarray):
     """Build crisp double-sided UV-mapped 3D OBJ mesh in local slice coordinates (meters):
-      Local X in [0, length_mm]       (along slice direction uL or uR!)
-      Local Y in [-t/2, +t/2]         (paper thickness 0.35 mm, front face +Y, back face -Y)
-      Local Z in [0, max_height_mm]   (vertical upward along v_up!)
+      Local X in [-corbel_ext_mm, +length_mm] (so X = 0.0 is ALWAYS the exact s = 0 grid axis!)
+      Local Y in [-t/2, +t/2]                 (paper thickness 0.35 mm)
+      Local Z in [0, max_height_mm]           (vertical upward along v_up!)
     """
     H_img, W_img = cut_mask.shape
-    nx = max(56, int(round(sl.length_mm / 1.25)))
+    nx = max(56, int(round(sl.full_width_mm / 1.25)))
     nz = max(20, int(round(sl.max_height_mm / 1.25)))
 
     occ = np.zeros((nz, nx), dtype=bool)
@@ -303,7 +322,8 @@ def build_double_sided_slice_mesh(obj_path: str, sl: SliceSpec, cut_mask: np.nda
             px = min(W_img - 1, max(0, int(round(((ix + 0.5) / nx) * (W_img - 1)))))
             occ[iz, ix] = bool(cut_mask[py, px])
 
-    l_m = sl.length_mm / 1000.0
+    s_min_m = sl.s_min_mm / 1000.0
+    fw_m = sl.full_width_mm / 1000.0
     h_m = sl.max_height_mm / 1000.0
     ht = (PAPER_THICK / 1000.0) * 0.5
 
@@ -314,7 +334,7 @@ def build_double_sided_slice_mesh(obj_path: str, sl: SliceSpec, cut_mask: np.nda
         tbl = f_vid if is_front else b_vid
         k = (ix, iz)
         if k not in tbl:
-            x = (ix / nx) * l_m
+            x = s_min_m + (ix / nx) * fw_m
             z = (iz / nz) * h_m
             y = +ht if is_front else -ht
             u = ix / nx
