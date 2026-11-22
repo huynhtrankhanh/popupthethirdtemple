@@ -22,6 +22,7 @@ from popup_engine.schema import (
     SheetMeta,
     SliceSpec,
     analytical_folded_extents_mm,
+    circular_tiered_profile,
     compute_half_slot_intersections,
     export_interchange_manifest,
     load_interchange_manifest,

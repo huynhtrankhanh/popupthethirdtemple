@@ -69,44 +69,69 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
         asset_lines.append(f'    <material name="mat_{cid}" texture="tex_{cid}" specular="0.05" shininess="0.05" reflectance="0.0"/>')
         asset_lines.append(f'    <mesh name="mesh_{cid}" file="{mesh_dir}/slice_{cid}.obj"/>')
 
-    v_children_on_u1 = []
-    for vs in v_parts[1:]:
-        cid = vs["id"]
-        mass = float(vs.get("mass_kg", 0.0018))
-        v_children_on_u1.append(f"""
-          <body name="body_{cid}" pos="{_mm(vs['grid_pos_mm']):.6f} 0 0" euler="0 0 -90">
-            <joint name="j_{cid}" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_{cid}" type="mesh" mesh="mesh_{cid}" material="mat_{cid}" contype="0" conaffinity="0" mass="{mass:.4f}"/>
-          </body>""")
+    # Build a GENERAL BFS Kinematic Spanning Tree over the sliceform intersection graph!
+    # Works for BOTH dense rectangular grids (Third Temple 5x4, Square Cake 3x3) AND sparse circular-chord grids (5x5 Circular Cake)!
+    u1, v1 = u_parts[0], v_parts[0]
+    parts_by_id = {p["id"]: p for p in all_slices}
+    adj = {p["id"]: [] for p in all_slices}
+    for hs in kin["half_slot_intersections"]:
+        uc, vc = hs["u_code"], hs["v_code"]
+        adj[uc].append((vc, hs))
+        adj[vc].append((uc, hs))
 
-    u_children_on_v1 = []
-    for us in u_parts[1:]:
-        cid = us["id"]
-        mass = float(us.get("mass_kg", 0.0022))
-        u_children_on_v1.append(f"""
-          <body name="body_{cid}" pos="{_mm(us['grid_pos_mm']):.6f} 0 0" euler="0 0 90">
-            <joint name="j_{cid}" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
-            <geom name="geom_{cid}" type="mesh" mesh="mesh_{cid}" material="mat_{cid}" contype="0" conaffinity="0" mass="{mass:.4f}"/>
-          </body>""")
+    # Roots: U1 on page_L (anchor_s = 0.0) and V1 on page_R (anchor_s = 0.0)
+    anchor_s = {u1["id"]: 0.0, v1["id"]: 0.0}
+    children_map = {p["id"]: [] for p in all_slices}
+    tree_edge_ids = set()
+    visited = {u1["id"], v1["id"]}
+    queue = [u1["id"], v1["id"]]
+    while queue:
+        pid = queue.pop(0)
+        for cid, hs in adj[pid]:
+            if cid not in visited:
+                visited.add(cid)
+                tree_edge_ids.add(hs["id"])
+                children_map[pid].append(cid)
+                anchor_s[cid] = float(parts_by_id[pid]["grid_pos_mm"])
+                queue.append(cid)
+
+    def render_child_bodies(pid: str, indent: str = "          ") -> str:
+        out = []
+        p_anc = anchor_s[pid]
+        for cid in children_map[pid]:
+            cpart = parts_by_id[cid]
+            c_anc = anchor_s[cid]
+            pos_rel = float(cpart["grid_pos_mm"]) - p_anc
+            rot_z = -90 if cpart["family"] == "V" else 90
+            mass = float(cpart.get("mass_kg", 0.0020))
+            nested = render_child_bodies(cid, indent + "  ")
+            out.append(f"""
+{indent}<body name="body_{cid}" pos="{_mm(pos_rel):.6f} 0 0" euler="0 0 {rot_z}">
+{indent}  <joint name="j_{cid}" type="hinge" axis="0 0 1" range="-100 100" damping="0.002"/>
+{indent}  <geom name="geom_{cid}" type="mesh" mesh="mesh_{cid}" material="mat_{cid}" pos="{_mm(-c_anc):.6f} 0 0" contype="0" conaffinity="0" mass="{mass:.4f}"/>{nested}
+{indent}</body>""")
+        return "".join(out)
+
+    children_on_u1 = render_child_bodies(u1["id"])
+    children_on_v1 = render_child_bodies(v1["id"])
 
     connect_lines = []
     for hs in kin["half_slot_intersections"]:
-        if hs.get("is_corbel_joint", False):
-            continue
+        if hs["id"] in tree_edge_ids:
+            continue  # Already represented directly by a vertical hinge axis in the spanning tree!
         u_code = hs["u_code"]
         v_code = hs["v_code"]
-        u_m = _mm(hs["u_mm"])
+        u_rel = float(hs["u_mm"]) - anchor_s[u_code]
         zm_m = _mm(hs["z_mid_mm"])
         connect_lines.append(
             f'    <connect name="conn_{hs["id"]}_bot" body1="body_{u_code}" body2="body_{v_code}" '
-            f'anchor="{u_m:.6f} 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>'
+            f'anchor="{_mm(u_rel):.6f} 0 0" solref="0.003 1" solimp="0.99 0.999 0.0001"/>'
         )
         connect_lines.append(
             f'    <connect name="conn_{hs["id"]}_mid" body1="body_{u_code}" body2="body_{v_code}" '
-            f'anchor="{u_m:.6f} 0 {zm_m:.6f}" solref="0.003 1" solimp="0.99 0.999 0.0001"/>'
+            f'anchor="{_mm(u_rel):.6f} 0 {zm_m:.6f}" solref="0.003 1" solimp="0.99 0.999 0.0001"/>'
         )
 
-    u1, v1 = u_parts[0], v_parts[0]
     xml = f"""<mujoco model="{card_id}_sliceform_180_popup">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.002" gravity="0 0 -1.0" integrator="implicitfast" solver="Newton" iterations="120" tolerance="1e-10"/>
@@ -136,7 +161,7 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
 
         <body name="body_{u1['id']}" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 135">
           <joint name="j_{u1['id']}" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
-          <geom name="geom_{u1['id']}" type="mesh" mesh="mesh_{u1['id']}" material="mat_{u1['id']}" contype="0" conaffinity="0" mass="{float(u1.get('mass_kg', 0.0028)):.4f}"/>{''.join(v_children_on_u1)}
+          <geom name="geom_{u1['id']}" type="mesh" mesh="mesh_{u1['id']}" material="mat_{u1['id']}" contype="0" conaffinity="0" mass="{float(u1.get('mass_kg', 0.0028)):.4f}"/>{children_on_u1}
         </body>
       </body>
 
@@ -147,13 +172,13 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
 
         <body name="body_{v1['id']}" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 45">
           <joint name="j_{v1['id']}" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
-          <geom name="geom_{v1['id']}" type="mesh" mesh="mesh_{v1['id']}" material="mat_{v1['id']}" contype="0" conaffinity="0" mass="{float(v1.get('mass_kg', 0.0022)):.4f}"/>{''.join(u_children_on_v1)}
+          <geom name="geom_{v1['id']}" type="mesh" mesh="mesh_{v1['id']}" material="mat_{v1['id']}" contype="0" conaffinity="0" mass="{float(v1.get('mass_kg', 0.0022)):.4f}"/>{children_on_v1}
         </body>
       </body>
     </body>
   </worldbody>
 
-  <!-- ZERO VIRTUAL GEARS: ONLY book-spine symmetry + physical interior half-slot <connect> pins -->
+  <!-- ZERO VIRTUAL GEARS: ONLY book-spine symmetry + physical cycle-closing half-slot <connect> pins -->
   <equality>
     <joint name="eq_book_symmetry" joint1="spine_neg_x" joint2="spine_pos_x" polycoef="0 1 0 0 0" solref="0.003 1"/>
 {chr(10).join(connect_lines)}

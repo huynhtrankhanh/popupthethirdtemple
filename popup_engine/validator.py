@@ -373,7 +373,7 @@ def validate_manifest_dict(
            f"Wall angle sweeps strictly monotonically {dihedrals[0]:.1f}° -> {dihedrals[-1]:.2f}°"
            + (f"; MuJoCo max eq_err={max_eq:.4f}mm." if max_eq is not None else "."), f7)
 
-    # CHECK 08: Collision-Free Bay Spacing & Solid Half-Slot Bridges
+    # CHECK 08: Collision-Free Bay Spacing, Graph Connectivity & Solid Half-Slot Bridges
     f8 = []
     u_vs = sorted(kin.get("u_slice_v_mm", []))
     v_us = sorted(kin.get("v_slice_u_mm", []))
@@ -383,16 +383,39 @@ def validate_manifest_dict(
         f8.append(f"Sliceform bay spacing {min_gap:.2f}mm too narrow!")
     hs_list = kin.get("half_slot_intersections", [])
     min_bridge = 1e9
+    min_end_margin = 1e9
+    slice_ids = [p["id"] for p in parts if not p.get("is_base_sheet")]
+    adj = {sid: set() for sid in slice_ids}
     for hs in hs_list:
+        adj.setdefault(hs["u_code"], set()).add(hs["v_code"])
+        adj.setdefault(hs["v_code"], set()).add(hs["u_code"])
         b_min = min(float(hs["u_solid_bridge_mm"]), float(hs["v_solid_bridge_mm"]))
         min_bridge = min(min_bridge, b_min)
         if b_min < 4.5:
             f8.append(f"{hs['id']}: solid half-slot bridge {b_min:.2f}mm (< 4.5mm fragile!)")
+        if "u_end_margin_mm" in hs and "v_end_margin_mm" in hs:
+            em = min(float(hs["u_end_margin_mm"]), float(hs["v_end_margin_mm"]))
+            min_end_margin = min(min_end_margin, em)
+            if em < 4.5:
+                f8.append(f"{hs['id']}: half-slot end margin {em:.2f}mm (< 4.5mm fragile chord tip!)")
         if float(hs["slot_width_mm"]) < t_paper + 0.10:
             f8.append(f"{hs['id']}: half-slot width {hs['slot_width_mm']:.2f}mm too tight for {t_paper}mm cardstock!")
+    # BFS connectivity proof for sparse/circular sliceform graphs
+    if slice_ids:
+        seen = {slice_ids[0]}
+        q = [slice_ids[0]]
+        while q:
+            cur = q.pop(0)
+            for nxt in adj.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    q.append(nxt)
+        if len(seen) != len(slice_ids):
+            f8.append(f"Sliceform graph disconnected: reached {len(seen)}/{len(slice_ids)} slices!")
     nu, nv = len(u_vs), len(v_us)
-    record("CHECK_08_COLLISION_FREE", "Collision-Free Slice Spacing & Half-Slot Bridges", len(f8) == 0,
-           f"{nu}x{nv} Sliceform ({len(hs_list)} half-slots): min bay gap={min_gap:.1f}mm >> {t_paper:.2f}mm, min solid bridge={min_bridge:.2f}mm (>=4.5mm).", f8)
+    em_txt = f", min end margin={min_end_margin:.2f}mm" if min_end_margin < 1e8 else ""
+    record("CHECK_08_COLLISION_FREE", "Collision-Free Slice Spacing, Connectivity & Half-Slot Bridges", len(f8) == 0,
+           f"{nu}x{nv} Sliceform ({len(hs_list)} half-slots, connected): min bay gap={min_gap:.1f}mm >> {t_paper:.2f}mm, min bridge={min_bridge:.2f}mm{em_txt} (>=4.5mm).", f8)
 
     # CHECK 09: Folded Envelope Containment
     f9 = []

@@ -166,11 +166,14 @@ def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: in
 
 def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict, half_slots: List[dict], paths: CardPaths):
     sx0, sy0 = sl["sheet_origin_mm"]
+    s_start = float(sl.get("s_start_mm", 0.0))
     corb_ext = float(sl.get("corbel_ext_mm", 0.0))
     length_mm = float(sl["length_mm"])
+    s_end = float(sl.get("s_end_mm", s_start + length_mm))
+    s_min = s_start - corb_ext
     max_h = float(sl["max_height_mm"])
     full_w = length_mm + corb_ext
-    x_paste_mm = sx0 - corb_ext
+    x_paste_mm = sx0 + s_min
 
     art_path = os.path.join(paths.build_dir, sl["assets"]["cutout_png"])
     art = Image.open(art_path).convert("RGBA").resize((int(round(_px(full_w))), int(round(_px(max_h)))), Image.Resampling.LANCZOS)
@@ -204,7 +207,7 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
     top_prof = sl["top_profile_sz_mm"]
 
     def clear_top_z(s_pos: float) -> float:
-        return max(slice_height_from_profile(top_prof, max(0.0, min(length_mm, s_pos + dx)))
+        return max(slice_height_from_profile(top_prof, max(s_start, min(s_end, s_pos + dx)))
                    for dx in (-3.6, -2.0, 0.0, 2.0, 3.6))
 
     for hs in half_slots:
@@ -223,7 +226,7 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
                 p0 = (sx0 + s_pos, sy0 + max_h - z_bot)
                 p1 = (sx0 + s_pos, sy0 + max_h - float(hs["z_mid_mm"]))
                 _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
-                lbl_pos = (sx0 - 4.4, sy0 + max_h - (z_bot - 3.6))
+                lbl_pos = (sx0 + s_start - 4.4, sy0 + max_h - (z_bot - 3.6))
                 _draw_outside_slot_label_mm(draw, p0, lbl_pos, f"\u2191{v_lbl}", COL_HSLOT)
         elif sl["id"] == hs["v_code"]:
             s_pos = float(hs["v_mm"])
@@ -233,7 +236,7 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
                 p0 = (sx0 + s_pos, sy0 + max_h - z_bot)
                 p1 = (sx0 + s_pos, sy0 + max_h - float(hs["z_mid_mm"]))
                 _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
-                lbl_pos = (sx0 - 4.4, sy0 + max_h - (z_bot - 3.6)) if z_bot > 0.0 else (sx0 + s_pos, sy0 + max_h + 3.2)
+                lbl_pos = (sx0 + s_start - 4.4, sy0 + max_h - (z_bot - 3.6)) if z_bot > 0.0 else (sx0 + s_pos, sy0 + max_h + 3.2)
                 _draw_outside_slot_label_mm(draw, p0, lbl_pos, f"\u2191{u_lbl}", COL_HSLOT)
             else:
                 p0 = (sx0 + s_pos, sy0 + max_h - float(hs["h_v_mm"]))
@@ -244,9 +247,11 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
 
     n_hooks = len(sl.get("tabs", []))
     badge = "  [FLAT — ZERO TABS!]" if n_hooks == 0 else f"  [{n_hooks} Bayonet L-Hooks]"
-    draw.text((_px(x_paste_mm), _px(sy0 - 7.8)),
-              f"{sl['short_label']}  ({full_w:.0f} \u00d7 {max_h:.0f} mm){badge}",
-              fill=COL_INK, font=_load_font(7.2, bold=True))
+    title_str = f"{sl['short_label']}  ({full_w:.0f} \u00d7 {max_h:.0f} mm){badge}"
+    f_title = _load_font(7.2, bold=True)
+    bb_t = draw.textbbox((0, 0), title_str, font=f_title)
+    tx = min(_px(x_paste_mm), sheet.width - _px(10.0) - (bb_t[2] - bb_t[0]))
+    draw.text((max(_px(10.0), tx), _px(sy0 - 7.8)), title_str, fill=COL_INK, font=f_title)
 
 
 def run_cutout_pipeline(paths: CardPaths) -> List[str]:

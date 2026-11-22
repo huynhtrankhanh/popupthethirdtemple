@@ -155,20 +155,25 @@ class BayonetHookSpec:
 
 @dataclass
 class SliceSpec:
-    """One flat upright sliceform plate in Family U (along uL) or Family V (along uR)."""
+    """One flat upright sliceform plate in Family U (along uL) or Family V (along uR).
+
+    Supports BOTH rectangular footprints (`s_start_mm = 0.0`, constant `length_mm`) AND arbitrary
+    circular/polygonal chord footprints (`s_start_mm > 0.0`, variable `length_mm`)!
+    """
     family: str                    # "U" or "V"
     index: int                     # 1..Nu for U, 1..Nv for V
     code: str
     name: str
     short_label: str
     grid_pos_mm: float             # v_pos for U-slices, u_pos for V-slices
-    length_mm: float               # Main span s in [0, length_mm]
+    length_mm: float               # Main body span length (s in [s_start_mm, s_start_mm + length_mm])
     max_height_mm: float
-    top_profile_sz: List[Tuple[float, float]]  # monotonic s from 0 -> length_mm
+    top_profile_sz: List[Tuple[float, float]]  # monotonic s from s_start_mm -> s_end_mm
+    s_start_mm: float = 0.0        # Start coordinate of main body along slice axis (>= 0.0)
     art_file: str = ""
     plinth_add_mm: float = 0.0
-    corbel_ext_mm: float = 0.0     # Raised corbel ear extending to s = -corbel_ext_mm (for pure half-slots at s=0)
-    corbel_z_min_mm: float = 0.0   # Strictly >= 2 * corbel_ext_mm -> zero page dipping across 0°–180°
+    corbel_ext_mm: float = 0.0     # Raised corbel ear extending leftward to s_start_mm - corbel_ext_mm
+    corbel_z_min_mm: float = 0.0   # Strictly >= 2 * abs(s_min_mm) when s_min_mm < 0 -> zero page dipping!
     holes: List[ArchHoleSpec] = field(default_factory=list)
     base_hooks: List[BayonetHookSpec] = field(default_factory=list)
     sheet_num: int = 3
@@ -176,8 +181,12 @@ class SliceSpec:
     mass_kg: float = 0.0020
 
     @property
+    def s_end_mm(self) -> float:
+        return self.s_start_mm + self.length_mm
+
+    @property
     def s_min_mm(self) -> float:
-        return -self.corbel_ext_mm
+        return self.s_start_mm - self.corbel_ext_mm
 
     @property
     def full_width_mm(self) -> float:
@@ -199,17 +208,18 @@ class SliceSpec:
         return pts[-1][1]
 
     def outer_polygon_sz(self) -> List[Tuple[float, float]]:
-        """Closed CCW polygon in (s, z) mm including raised corbel ear at s in [-corbel_ext_mm, 0] if present."""
-        pts = [(0.0, 0.0), (self.length_mm, 0.0)]
+        """Closed CCW polygon in (s, z) mm including raised corbel ear at [s_min_mm, s_start_mm] if present."""
+        s0, s1 = self.s_start_mm, self.s_end_mm
+        pts = [(s0, 0.0), (s1, 0.0)]
         for s, z in reversed(self.top_profile_sz):
-            if abs(s - self.length_mm) < 1e-6 and abs(z) < 1e-6:
+            if abs(s - s1) < 1e-6 and abs(z) < 1e-6:
                 continue
             pts.append((s, z))
         if self.corbel_ext_mm > 0.0:
             z_edge = self.top_profile_sz[0][1]
-            pts.append((-self.corbel_ext_mm, z_edge))
-            pts.append((-self.corbel_ext_mm, self.corbel_z_min_mm))
-            pts.append((0.0, self.corbel_z_min_mm))
+            pts.append((s0 - self.corbel_ext_mm, z_edge))
+            pts.append((s0 - self.corbel_ext_mm, self.corbel_z_min_mm))
+            pts.append((s0, self.corbel_z_min_mm))
         clean = []
         for p in pts:
             if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-4:
@@ -281,16 +291,80 @@ class CardDefinition:
         return " ".join(self.citation_lines)
 
 
-def mirror_right_profile(half_xz: List[Tuple[float, float]], width: float) -> List[Tuple[float, float]]:
-    """Mirror a symmetric right-half profile (x from width/2 down to 0) across [0, width]."""
-    half = 0.5 * width
-    left = [(round(half - x, 3), round(z, 3)) for (x, z) in half_xz if z > 1e-6]
-    right = [(round(half + x, 3), round(z, 3)) for (x, z) in reversed(half_xz) if z > 1e-6]
+def mirror_right_profile(half_xz: List[Tuple[float, float]], width: float, s_center: Optional[float] = None) -> List[Tuple[float, float]]:
+    """Mirror a symmetric right-half profile (x from half-width down to 0) centered at `s_center` (default `width/2`)."""
+    center = 0.5 * width if s_center is None else s_center
+    left = [(round(center - x, 3), round(z, 3)) for (x, z) in half_xz if z > 1e-6]
+    right = [(round(center + x, 3), round(z, 3)) for (x, z) in reversed(half_xz) if z > 1e-6]
     clean = []
     for p in left + right:
         if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-3:
             clean.append(p)
     return clean
+
+
+def circular_tiered_profile(
+    center_mm: float,
+    grid_pos_mm: float,
+    tiers_rh: List[Tuple[float, float]],
+    center_topper_half_xz: Optional[List[Tuple[float, float]]] = None,
+    s_start_override: Optional[float] = None,
+    s_end_override: Optional[float] = None,
+) -> Tuple[float, float, List[Tuple[float, float]]]:
+    """Compute exact circular-chord (s_start, length, top_profile_sz) for a concentric circular tiered solid!
+
+    `tiers_rh`: list of `(radius_mm, height_mm)` from widest bottom tier to narrowest top tier.
+    At slice offset `delta = abs(grid_pos_mm - center_mm)`, each tier with `radius > delta` contributes
+    a circular chord of half-width `sqrt(radius^2 - delta^2)`.
+    Returns `(s_start_mm, length_mm, top_profile_sz)`.
+    """
+    delta = abs(grid_pos_mm - center_mm)
+    active = []
+    for r, h in tiers_rh:
+        if r > delta + 1e-3:
+            hw = round(math.sqrt(r * r - delta * delta), 2)
+            active.append((hw, float(h)))
+    if not active:
+        raise ValueError(f"Slice at grid_pos={grid_pos_mm} lies outside outermost circular tier (center={center_mm}).")
+
+    base_hw = active[0][0]
+    s_start = round(center_mm - base_hw, 2) if s_start_override is None else round(s_start_override, 2)
+    s_end = round(center_mm + base_hw, 2) if s_end_override is None else round(s_end_override, 2)
+    length = round(s_end - s_start, 2)
+
+    # Build symmetric right-half stepped profile from outer half-width down to 0
+    right_hw = round(s_end - center_mm, 2)
+    left_hw = round(center_mm - s_start, 2)
+    half_pts: List[Tuple[float, float]] = [(max(right_hw, left_hw), active[0][1])]
+    for i in range(1, len(active)):
+        hw_i, h_i = active[i]
+        h_prev = active[i - 1][1]
+        if hw_i < half_pts[-1][0] - 1.5:
+            half_pts.append((hw_i, h_prev))
+            half_pts.append((hw_i, h_i))
+        else:
+            half_pts[-1] = (half_pts[-1][0], max(half_pts[-1][1], h_i))
+
+    if center_topper_half_xz and delta < 1e-3:
+        top_h = active[-1][1]
+        tx0 = center_topper_half_xz[0][0]
+        half_pts.append((tx0, top_h))
+        half_pts.extend(center_topper_half_xz)
+    else:
+        half_pts.append((0.0, active[-1][1]))
+
+    prof = mirror_right_profile(half_pts, length, s_center=center_mm)
+    # Clamp outer endpoints cleanly to [s_start, s_end]
+    clamped = []
+    for s, z in prof:
+        sc = max(s_start, min(s_end, s))
+        if not clamped or math.hypot(sc - clamped[-1][0], z - clamped[-1][1]) > 1e-3:
+            clamped.append((round(sc, 3), round(z, 3)))
+    if abs(clamped[0][0] - s_start) > 1e-3:
+        clamped.insert(0, (s_start, active[0][1]))
+    if abs(clamped[-1][0] - s_end) > 1e-3:
+        clamped.append((s_end, active[0][1]))
+    return s_start, length, clamped
 
 
 def solve_sliceform_kinematics(theta_deg: float):
@@ -310,26 +384,30 @@ def solve_sliceform_kinematics(theta_deg: float):
 
 
 def compute_half_slot_intersections(card: CardDefinition) -> List[dict]:
-    """Compute ALL (Nu*Nv - 1) gravity-drop zero-bend slide-together half-slot intersections.
+    """Compute ALL intersecting gravity-drop zero-bend slide-together half-slots (dense rectangular OR sparse circular!).
 
-    UNOBSTRUCTED GRAVITY-DROP ASSEMBLY RULE:
-      - Base Cradle (U1 & V1): ALL half-slots face UPWARD (top-down ↓) leaving unbroken solid bottom rails.
-      - Free Grid (U2..Nu x V2..Nv): interior joints are U top-down (↓) x V bottom-up (↑);
-        ALL perimeter corbel ears (U2..Nu at V1, and V2..Nv at U1) face DOWNWARD (bottom-up ↑)!
+    Only pairs (U_i, V_j) whose actual chord spans overlap (`us.s_min < u < us.s_end` and `vs.s_min < v < vs.s_end`)
+    receive half-slots — naturally supporting circular, octagonal, and irregular sliceform footprints!
     """
     joints = []
+    eps = 0.5  # Require genuine overlap strictly inside both slices' chord bounds
     for us in card.u_slices:
         for vs in card.v_slices:
             if us.index == 1 and vs.index == 1:
-                continue  # Spine origin corner (0, 0) where U1 & V1 miter cleanly
+                continue  # Spine origin corner (0, 0) where U1 & V1 miter cleanly (or do not meet on a circle)
             u = vs.grid_pos_mm
             v = us.grid_pos_mm
+            if not (us.s_min_mm + eps < u < us.s_end_mm - eps and vs.s_min_mm + eps < v < vs.s_end_mm - eps):
+                continue
+
             h_u = us.height_at(u)
             h_v = vs.height_at(v)
             h_min = min(h_u, h_v)
 
-            z_corb_u = us.corbel_z_min_mm if abs(u) < 1e-6 else 0.0
-            z_corb_v = vs.corbel_z_min_mm if abs(v) < 1e-6 else 0.0
+            is_u_corbel = (us.corbel_ext_mm > 0.0 and abs(u - us.s_start_mm) < 1e-6)
+            is_v_corbel = (vs.corbel_ext_mm > 0.0 and abs(v - vs.s_start_mm) < 1e-6)
+            z_corb_u = us.corbel_z_min_mm if is_u_corbel else 0.0
+            z_corb_v = vs.corbel_z_min_mm if is_v_corbel else 0.0
             z_floor = max(z_corb_u, z_corb_v)
             z_mid = round(0.5 * (z_floor + h_min), 2)
 
@@ -359,8 +437,10 @@ def compute_half_slot_intersections(card: CardDefinition) -> List[dict]:
                 "v_cut_dir": v_cut_dir,
                 "u_solid_bridge_mm": u_bridge,
                 "v_solid_bridge_mm": v_bridge,
+                "u_end_margin_mm": round(min(u - us.s_min_mm, us.s_end_mm - u), 2),
+                "v_end_margin_mm": round(min(v - vs.s_min_mm, vs.s_end_mm - v), 2),
                 "slot_width_mm": card.joinery.half_slot_w_mm,
-                "is_corbel_joint": bool(abs(u) < 1e-6 or abs(v) < 1e-6),
+                "is_corbel_joint": bool(is_u_corbel or is_v_corbel),
             })
     return joints
 
@@ -522,11 +602,11 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
                 "target_slot_id": f"slot_base_{hk.id}",
             })
 
-        if sl.corbel_ext_mm > 0.0:
+        if sl.s_min_mm < -1e-6:
             corbel_checks.append({
                 "slice": sl.code,
                 "family": sl.family,
-                "corbel_ext_mm": sl.corbel_ext_mm,
+                "corbel_ext_mm": round(-sl.s_min_mm, 3),
                 "corbel_z_min_mm": sl.corbel_z_min_mm,
                 "grid_pos_mm": sl.grid_pos_mm,
             })
@@ -534,9 +614,9 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
         sx0, sy0 = sl.sheet_origin_mm
         pad_bot = max((hk.depth for hk in sl.base_hooks), default=0.0)
         bbox = [
-            round(sx0 - sl.corbel_ext_mm, 2),
+            round(sx0 + sl.s_min_mm, 2),
             round(sy0, 2),
-            round(sx0 + sl.length_mm, 2),
+            round(sx0 + sl.s_end_mm, 2),
             round(sy0 + sl.max_height_mm + pad_bot, 2),
         ]
         parts.append({
@@ -546,6 +626,8 @@ def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
             "family": sl.family,
             "index": sl.index,
             "grid_pos_mm": sl.grid_pos_mm,
+            "s_start_mm": sl.s_start_mm,
+            "s_end_mm": sl.s_end_mm,
             "length_mm": sl.length_mm,
             "max_height_mm": sl.max_height_mm,
             "corbel_ext_mm": sl.corbel_ext_mm,
