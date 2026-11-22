@@ -1,0 +1,1 @@
+"""Card plugin registry namespace."""
