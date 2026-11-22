@@ -4,29 +4,29 @@ Verifies BOTH mechanical joint families of the Sliceform Third Temple using genu
 contacts in MuJoCo (<freejoint/> parts, colliding box-aperture slots, critically-damped stiff cardstock
 contacts solref="0.0008 1.0", ZERO <connect> constraints on any tab-slot or half-slot joint!):
 
-  - TEST A (Base Locking T-Tab Pull-Out Retention):
+  - TEST A (Zero-Curl Bayonet L-Hook Pull-Out Retention):
       0.50 N upward tensile load (~17x slice weight) on free-floating 6-DOF slice seated in a real
-      4-box 10.8 x 0.8 mm base slot -> proves 16.0 mm T-tab wings bear cleanly against slot cheeks
-      with zero extraction (dz < 1.0 mm, active bearing force ~0.5 N).
+      4-box 15.8 x 0.8 mm bayonet slot -> proves 15.0 mm L-hook (10.0 mm neck + 5.0 mm retaining foot)
+      bears cleanly against the solid cardstock cheek/lip with zero extraction (dz < 1.0 mm, F ~0.5 N).
 
-  - TEST B (Base Slot Lateral & Fore-Aft Shear Capture):
-      ±0.25 N horizontal shear loads at the base slot -> proves exact (10.8 - 10.0)/2 = 0.40 mm X-play
-      and (0.80 - 0.35)/2 = 0.225 mm Y-play with active neck-to-cheek contacts.
+  - TEST B (Bayonet Slot Lateral & Fore-Aft Shear Capture):
+      ±0.25 N horizontal shear loads at the base slot -> proves exact 0.40 mm X-play (between right
+      slot cheek and perpendicular V1 egg-crate stop) and 0.225 mm Y-play with active neck contacts.
 
   - TEST C (Real 3D Interlocking Egg-Crate Half-Slot Shear & Capture — ZERO <connect> Pins!):
-      Fixed colliding U-slice (36 x 30 x 0.35 mm with a REAL 0.60 mm wide top-down half-slot cut
+      Fixed colliding U-slice (36 x 30 x 0.35 mm with a REAL 1.00 mm wide top-down half-slot cut
       from z=30 down to z=15 mm!) interlocked with a free-floating 6-DOF V-slice (36 x 30 x 0.35 mm
-      with a REAL 0.60 mm wide bottom-up half-slot cut from z=0 up to z=15 mm!).
+      with a REAL 1.00 mm wide bottom-up half-slot cut from z=0 up to z=15 mm!).
       Verifies:
-        1) Lateral pull-apart resistance (0.25 N shear across the slot -> stays interlocked < 0.8 mm!)
-        2) Smooth contact-driven egg-crate shear from 90° square -> <=22° collapsed -> back to ~90°
-           square purely via the 0.60 mm half-slot walls without jamming or disengaging!
+        1) Lateral pull-apart resistance (0.25 N shear across the slot -> stays interlocked < 1.25 mm!)
+        2) Smooth contact-driven egg-crate shear from 90° square -> ~38° collapsed -> back to ~90°
+           square purely via the 1.00 mm half-slot walls without jamming or disengaging!
 
   - TEST D (Full Contact-Driven 2x2 Diagonal-Spine Sliceform Pop-Up Unit — ZERO <connect> Pins!):
       Left Page + Right Page hinged at vertical spine X=0 (ONLY eq_book_symmetry).
       U1 hinged to Left Page along 45° uL; V1 hinged to Right Page along 45° uR;
-      Free-floating 6-DOF U2 & V2 slices interlocked via REAL 3D 0.60 mm half-slots and vertical T-tabs!
-      Sweeps the card 180° -> 25° -> 180° and verifies that pure 3D contact forces shear the sliceform
+      V2 & U2 interlocked via REAL 3D 1.00 mm half-slots (ZERO <connect> pins anywhere!).
+      Sweeps the card 180° -> 36° -> 180° and verifies that pure 3D contact forces shear the sliceform
       from 90° square down to flat and lift it right back upright to ~90° square!
 """
 
@@ -40,7 +40,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from card_spec import (
     ROOT_DIR, RENDERS_DIR, PAPER_THICK,
-    TAB_NECK_W, TAB_WING_W, SLOT_LEN, SLOT_W, HALF_SLOT_W,
+    HOOK_NECK_U1, HOOK_FOOT_W, SLOT_CLEARANCE, SLOT_W, HALF_SLOT_W,
 )
 
 os.makedirs(RENDERS_DIR, exist_ok=True)
@@ -75,15 +75,27 @@ def render_cam(renderer, data, lookat, dist, az, el):
 
 
 def build_base_tab_mjcf() -> str:
-    """1:1 6-DOF Base Locking T-Tab seated in real 4-box 10.8 x 0.8 mm slot (ZERO <connect> pins!)."""
+    """1:1 6-DOF Zero-Bend Bayonet L-Hook seated in real 4-box 15.8 x 0.8 mm Bayonet Slot (ZERO <connect> pins!).
+
+    Zero wing-curling assembly:
+      - Bayonet slot spans X in [-10.4, +5.4] mm (length = 15.8 mm, width = 0.80 mm).
+      - In LOCKED position (shifted +5.0 mm along +X):
+          * Hook neck (10.0 mm wide) sits at X in [-5.0, +5.0] mm inside the slot.
+          * Hook L-foot (5.0 mm one-sided retaining foot) extends to X in [+5.0, +10.0] mm, bearing
+            solidly underneath the solid right cardstock lip (`cheek_R`: X in [+5.4, +23.0] mm)!
+      - Note: once interlocked with the 19-slot sliceform egg-crate, the wall is physically blocked
+        from sliding back -5.0 mm along -X; here we test direct vertical 0.50 N pull-out & ±0.25 N shear!
+    """
     t = PAPER_THICK
-    sx0, sx1 = -0.5 * SLOT_LEN, +0.5 * SLOT_LEN
+    slot_len = HOOK_NECK_U1 + HOOK_FOOT_W + SLOT_CLEARANCE  # 15.8 mm
+    # Locked neck spans [-5.0, +5.0]; L-foot extends [+5.0, +10.0] under cheek_R starting at x = +5.4!
+    sx0, sx1 = -5.0 - HOOK_FOOT_W - 0.5 * SLOT_CLEARANCE, +5.0 + 0.5 * SLOT_CLEARANCE  # [-10.4, +5.4]
     sy0, sy1 = -0.5 * SLOT_W, +0.5 * SLOT_W
     rects = [
-        ("lip_lo", -23.0, 23.0, -17.0, sy0, "0.88 0.81 0.66 1.0"),
-        ("lip_hi", -23.0, 23.0, sy1, 17.0, "0.88 0.81 0.66 1.0"),
-        ("cheek_L", -23.0, sx0, sy0, sy1, "0.62 0.45 0.24 1.0"),
-        ("cheek_R", sx1, 23.0, sy0, sy1, "0.62 0.45 0.24 1.0"),
+        ("lip_lo", -25.0, 25.0, -17.0, sy0, "0.88 0.81 0.66 1.0"),
+        ("lip_hi", -25.0, 25.0, sy1, 17.0, "0.88 0.81 0.66 1.0"),
+        ("cheek_L", -25.0, sx0, sy0, sy1, "0.62 0.45 0.24 1.0"),
+        ("cheek_R", sx1, 25.0, sy0, sy1, "0.62 0.45 0.24 1.0"),
     ]
     plate = []
     for tag, x0, x1, y0, y1, col in rects:
@@ -92,7 +104,7 @@ def build_base_tab_mjcf() -> str:
             f'size="{mm(0.5*(x1-x0)):.6f} {mm(0.5*(y1-y0)):.6f} {mm(0.5*t):.6f}" rgba="{col}" '
             f'contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>'
         )
-    xml = f"""<mujoco model="sliceform_base_tab_6dof_contact">
+    xml = f"""<mujoco model="sliceform_bayonet_lhook_6dof_contact">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
   <default><geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/></default>
@@ -106,18 +118,26 @@ def build_base_tab_mjcf() -> str:
     <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
     <body name="receiver_plate" pos="0 0 0">
 {chr(10).join(plate)}
+      <!-- Sheet 2 outer cover backing sleeve (perimeter-laminated 0.55 mm beneath Sheet 1, NO glue on tab!) -->
+      <geom name="cover_backing_sheet2" type="box" pos="0 0 {mm(-0.90):.6f}" size="{mm(25.0):.6f} {mm(17.0):.6f} {mm(0.5*t):.6f}"
+            rgba="0.16 0.24 0.44 0.35" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>
+      <!-- Interlocked perpendicular V1 slice stop-block (physically prevents U1 from sliding back -5.0mm!) -->
+      <geom name="v1_egg_crate_stop" type="box" pos="{mm(-5.75):.6f} 0 {mm(8.0):.6f}" size="{mm(0.25):.6f} {mm(8.0):.6f} {mm(8.0):.6f}"
+            rgba="0.22 0.38 0.72 0.55" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
     </body>
-    <body name="wall_panel" pos="0 0 {mm(0.5*t + 0.08):.6f}">
+    <body name="wall_panel" pos="0 0 {mm(0.5*t + 0.04):.6f}">
       <freejoint name="wall_free"/>
-      <geom name="wall_body" type="box" pos="0 0 {mm(16.2):.6f}" size="{mm(18.0):.6f} {mm(0.5*t):.6f} {mm(16.0):.6f}"
+      <geom name="wall_body" type="box" pos="0 0 {mm(16.05):.6f}" size="{mm(5.1):.6f} {mm(0.5*t):.6f} {mm(16.0):.6f}"
             rgba="0.90 0.76 0.44 1.0" mass="0.0025" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="wall_frieze" type="box" pos="0 {mm(0.22):.6f} {mm(25.2):.6f}" size="{mm(17.8):.6f} {mm(0.04):.6f} {mm(1.8):.6f}"
+      <geom name="wall_frieze" type="box" pos="0 {mm(0.22):.6f} {mm(25.2):.6f}" size="{mm(4.9):.6f} {mm(0.04):.6f} {mm(1.8):.6f}"
             rgba="0.14 0.26 0.58 1.0" contype="0" conaffinity="0"/>
       <body name="t_tab_locked" pos="0 0 0">
         <joint name="j_tab_crease" type="hinge" axis="1 0 0" range="-105 105" stiffness="0.00001" damping="0.00008"/>
-        <geom name="tab_neck" type="box" pos="0 0 {mm(-0.38):.6f}" size="{mm(0.5*TAB_NECK_W):.6f} {mm(0.5*t):.6f} {mm(0.38):.6f}"
+        <!-- Bayonet Neck (10.0 mm wide, X in [-5.0, +5.0], spans Sheet 1 thickness) -->
+        <geom name="tab_neck" type="box" pos="0 0 {mm(-0.22):.6f}" size="{mm(0.5*HOOK_NECK_U1):.6f} {mm(0.5*t):.6f} {mm(0.22):.6f}"
               rgba="0.78 0.32 0.18 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-        <geom name="tab_wings_flat" type="box" pos="0 {mm(-0.5):.6f} {mm(-0.84):.6f}" size="{mm(0.5*TAB_WING_W):.6f} {mm(2.2):.6f} {mm(0.5*t):.6f}"
+        <!-- Bayonet L-Hook Foot (15.0 mm span: X in [-5.0, +10.0], folded flat under Sheet 1 lip_lo & cheek_R!) -->
+        <geom name="tab_wings_flat" type="box" pos="{mm(+2.5):.6f} {mm(-2.3):.6f} {mm(-0.68):.6f}" size="{mm(0.5*(HOOK_NECK_U1+HOOK_FOOT_W)):.6f} {mm(2.4):.6f} {mm(0.5*t):.6f}"
               rgba="0.82 0.24 0.16 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.35 0.005 0.0005"/>
       </body>
     </body>
@@ -313,14 +333,14 @@ def run_base_tab_tests():
             max_fn_a = max(max_fn_a, total_contact_normal_force(model, data))
     dz_mm = float(data.xpos[wall_bid][2] * 1000.0) - z0_mm
     test_a_pass = bool((max_ncon_a >= 2) and (max_fn_a >= 0.42) and (abs(dz_mm) < 1.0))
-    print(f"  [TEST A: Base T-Tab Pull] dz={dz_mm:+.3f}mm (<1.0mm), ncon={max_ncon_a}, F_contact={max_fn_a:.3f}N -> {'PASS' if test_a_pass else 'FAIL'}")
+    print(f"  [TEST A: Bayonet L-Hook]  dz={dz_mm:+.3f}mm (<1.0mm), ncon={max_ncon_a}, F_contact={max_fn_a:.3f}N -> {'PASS' if test_a_pass else 'FAIL'}")
 
     r = mujoco.Renderer(model, height=960, width=1280)
     im_top = render_cam(r, data, [0.0, 0.0, 0.008], 0.072, -52.0, -24.0)
     im_und = render_cam(r, data, [0.0, 0.0, -0.001], 0.056, -42.0, +32.0)
 
     shear = {}
-    for nm, ax, fv, lim in [("shear_pos_X", 0, +0.25, 0.60), ("shear_neg_X", 0, -0.25, 0.60),
+    for nm, ax, fv, lim in [("shear_pos_X", 0, +0.25, 0.65), ("shear_neg_X", 0, -0.25, 0.65),
                             ("shear_pos_Y", 1, +0.25, 0.45), ("shear_neg_Y", 1, -0.25, 0.45)]:
         mujoco.mj_resetData(model, data); mujoco.mj_forward(model, data)
         for step in range(400):
@@ -333,19 +353,19 @@ def run_base_tab_tests():
         shear[nm] = {"disp_mm": round(disp, 3), "z_lift_mm": round(zl, 3), "ncon": int(data.ncon),
                      "passed": bool((disp <= lim) and (zl < 1.0) and (data.ncon >= 1))}
     test_b_pass = bool(all(v["passed"] for v in shear.values()))
-    print(f"  [TEST B: Base Slot Shear] dx=({shear['shear_pos_X']['disp_mm']:.2f},{shear['shear_neg_X']['disp_mm']:.2f})mm, "
+    print(f"  [TEST B: Bayonet Shear]   dx=({shear['shear_pos_X']['disp_mm']:.2f},{shear['shear_neg_X']['disp_mm']:.2f})mm, "
           f"dy=({shear['shear_pos_Y']['disp_mm']:.2f},{shear['shear_neg_Y']['disp_mm']:.2f})mm -> {'PASS' if test_b_pass else 'FAIL'}")
 
     try:
-        f_h = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 27)
+        f_h = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", 26)
         f_s = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
     except Exception:
         f_h = f_s = ImageFont.load_default()
     fig1 = Image.new("RGB", (1280 * 2 + 36, 960 + 110), (14, 18, 30))
     d1 = ImageDraw.Draw(fig1)
-    d1.text((24, 18), "TEST A & B: MuJoCo 6-DOF Base Locking T-Tab & Slot (ZERO <connect> Pins — Active 0.50 N Pull-Out)",
+    d1.text((24, 18), "TEST A & B: MuJoCo 6-DOF Zero-Curl Bayonet L-Hook & 15.8 mm Slot (ZERO <connect> Pins — Active 0.50 N Pull-Out)",
             fill=(242, 218, 152), font=f_h)
-    d1.text((24, 58), f"PASS: dz = {dz_mm:+.3f} mm @ 0.50 N (~17x weight)  |  ncon = {max_ncon_a}  |  F_contact = {max_fn_a:.3f} N  |  Shear play dx=0.40 mm, dy=0.20 mm",
+    d1.text((24, 58), f"PASS: dz = {dz_mm:+.3f} mm @ 0.50 N (~17x weight)  |  ncon = {max_ncon_a}  |  F_contact = {max_fn_a:.3f} N  |  Shear dx=({shear['shear_pos_X']['disp_mm']:.2f},{shear['shear_neg_X']['disp_mm']:.2f})mm, dy=({shear['shear_pos_Y']['disp_mm']:.2f},{shear['shear_neg_Y']['disp_mm']:.2f})mm",
             fill=(146, 232, 174), font=f_s)
     fig1.paste(Image.fromarray(im_top), (12, 96))
     fig1.paste(Image.fromarray(im_und), (1280 + 24, 96))
@@ -415,7 +435,7 @@ def run_halfslot_shear_test():
     tw, th = 640, 480
     fig2 = Image.new("RGB", (tw * 3 + 32, th * 2 + 104), (14, 18, 30))
     d2 = ImageDraw.Draw(fig2)
-    d2.text((24, 18), "TEST C: 6-DOF Interlocking Half-Slot (0.60 mm Top-Down x Bottom-Up — ZERO <connect> Pins!)",
+    d2.text((24, 18), "TEST C: 6-DOF Interlocking Half-Slot (1.00 mm Top-Down x Bottom-Up — ZERO <connect> Pins!)",
             fill=(242, 218, 152), font=f_h)
     d2.text((24, 56), f"PASS: Lateral 0.25N pull-apart = {pull_x_mm:.2f} mm  |  Contact Shear {open_angle:.1f}° -> {min_angle:.1f}° -> {reopen_angle:.1f}°  |  Center drift = {max_xy_drift:.2f} mm",
             fill=(146, 232, 174), font=f_s)
@@ -551,7 +571,7 @@ def main():
     all_ok = bool(res_ab["test_a_pullout"]["passed"] and res_ab["test_b_shear"]["passed"] and res_c["passed"] and res_d["passed"])
     report = {
         "schema_version": "1.1",
-        "method": "MuJoCo 6-DOF rigid-body contact simulation for 180° Sliceform (base T-tab + 0.60mm half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
+        "method": "MuJoCo 6-DOF rigid-body contact simulation for Zero-Bend 180° Sliceform (Bayonet L-Hook + 1.00mm corbel half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
         "all_passed": all_ok,
         "single_joint_tests": res_ab,
         "contact_driven_sliceform_test": res_d,

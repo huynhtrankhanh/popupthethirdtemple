@@ -1,39 +1,39 @@
 {
   "schema_version": "1.1",
-  "method": "MuJoCo 6-DOF rigid-body contact simulation for 180\u00b0 Sliceform (base T-tab + 0.60mm half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
+  "method": "MuJoCo 6-DOF rigid-body contact simulation for Zero-Bend 180\u00b0 Sliceform (Bayonet L-Hook + 1.00mm corbel half-slot shear + 2x2 contact lift, ZERO <connect> pins)",
   "all_passed": true,
   "single_joint_tests": {
     "test_a_pullout": {
       "applied_force_N": 0.5,
-      "vertical_displacement_mm": 0.236,
-      "active_contacts": 16,
-      "contact_reaction_N": 0.6029,
+      "vertical_displacement_mm": 0.1217,
+      "active_contacts": 3,
+      "contact_reaction_N": 0.5807,
       "passed": true
     },
     "test_b_shear": {
       "directions": {
         "shear_pos_X": {
-          "disp_mm": 0.399,
-          "z_lift_mm": 0.224,
-          "ncon": 2,
+          "disp_mm": 0.397,
+          "z_lift_mm": 0.082,
+          "ncon": 4,
           "passed": true
         },
         "shear_neg_X": {
-          "disp_mm": 0.399,
-          "z_lift_mm": 0.224,
-          "ncon": 2,
+          "disp_mm": 0.397,
+          "z_lift_mm": 0.074,
+          "ncon": 4,
           "passed": true
         },
         "shear_pos_Y": {
-          "disp_mm": 0.163,
-          "z_lift_mm": 0.219,
-          "ncon": 8,
+          "disp_mm": 0.227,
+          "z_lift_mm": 0.085,
+          "ncon": 7,
           "passed": true
         },
         "shear_neg_Y": {
-          "disp_mm": 0.196,
-          "z_lift_mm": 0.24,
-          "ncon": 8,
+          "disp_mm": 0.267,
+          "z_lift_mm": 0.078,
+          "ncon": 2,
           "passed": true
         }
       },

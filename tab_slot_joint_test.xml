@@ -1,4 +1,4 @@
-<mujoco model="sliceform_base_tab_6dof_contact">
+<mujoco model="sliceform_bayonet_lhook_6dof_contact">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.00025" gravity="0 0 -9.81" integrator="implicitfast" solver="Newton" iterations="100" impratio="6" noslip_iterations="3" tolerance="1e-10"/>
   <default><geom solref="0.0008 1.0" solimp="0.96 0.995 0.00003"/></default>
@@ -11,22 +11,30 @@
     <light pos="0.04 0.05 0.07" dir="-0.4 -0.5 -0.75" directional="true" diffuse="0.75 0.70 0.62" castshadow="true"/>
     <light pos="-0.04 -0.04 -0.05" dir="0.5 0.5 0.7" directional="true" diffuse="0.42 0.46 0.56" castshadow="false"/>
     <body name="receiver_plate" pos="0 0 0">
-      <geom name="recv_lip_lo" type="box" pos="0.000000 -0.008700 0" size="0.023000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="recv_lip_hi" type="box" pos="0.000000 0.008700 0" size="0.023000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="recv_cheek_L" type="box" pos="-0.014200 0.000000 0" size="0.008800 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="recv_cheek_R" type="box" pos="0.014200 0.000000 0" size="0.008800 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_lip_lo" type="box" pos="0.000000 -0.008700 0" size="0.025000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_lip_hi" type="box" pos="0.000000 0.008700 0" size="0.025000 0.008300 0.000175" rgba="0.88 0.81 0.66 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_cheek_L" type="box" pos="-0.017700 0.000000 0" size="0.007300 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <geom name="recv_cheek_R" type="box" pos="0.015200 0.000000 0" size="0.009800 0.000400 0.000175" rgba="0.62 0.45 0.24 1.0" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
+      <!-- Sheet 2 outer cover backing sleeve (perimeter-laminated 0.55 mm beneath Sheet 1, NO glue on tab!) -->
+      <geom name="cover_backing_sheet2" type="box" pos="0 0 -0.000900" size="0.025000 0.017000 0.000175"
+            rgba="0.16 0.24 0.44 0.35" contype="1" conaffinity="1" friction="0.25 0.005 0.0005"/>
+      <!-- Interlocked perpendicular V1 slice stop-block (physically prevents U1 from sliding back -5.0mm!) -->
+      <geom name="v1_egg_crate_stop" type="box" pos="-0.005750 0 0.008000" size="0.000250 0.008000 0.008000"
+            rgba="0.22 0.38 0.72 0.55" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
     </body>
-    <body name="wall_panel" pos="0 0 0.000255">
+    <body name="wall_panel" pos="0 0 0.000215">
       <freejoint name="wall_free"/>
-      <geom name="wall_body" type="box" pos="0 0 0.016200" size="0.018000 0.000175 0.016000"
+      <geom name="wall_body" type="box" pos="0 0 0.016050" size="0.005100 0.000175 0.016000"
             rgba="0.90 0.76 0.44 1.0" mass="0.0025" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-      <geom name="wall_frieze" type="box" pos="0 0.000220 0.025200" size="0.017800 0.000040 0.001800"
+      <geom name="wall_frieze" type="box" pos="0 0.000220 0.025200" size="0.004900 0.000040 0.001800"
             rgba="0.14 0.26 0.58 1.0" contype="0" conaffinity="0"/>
       <body name="t_tab_locked" pos="0 0 0">
         <joint name="j_tab_crease" type="hinge" axis="1 0 0" range="-105 105" stiffness="0.00001" damping="0.00008"/>
-        <geom name="tab_neck" type="box" pos="0 0 -0.000380" size="0.005000 0.000175 0.000380"
+        <!-- Bayonet Neck (10.0 mm wide, X in [-5.0, +5.0], spans Sheet 1 thickness) -->
+        <geom name="tab_neck" type="box" pos="0 0 -0.000220" size="0.005000 0.000175 0.000220"
               rgba="0.78 0.32 0.18 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
-        <geom name="tab_wings_flat" type="box" pos="0 -0.000500 -0.000840" size="0.008000 0.002200 0.000175"
+        <!-- Bayonet L-Hook Foot (15.0 mm span: X in [-5.0, +10.0], folded flat under Sheet 1 lip_lo & cheek_R!) -->
+        <geom name="tab_wings_flat" type="box" pos="0.002500 -0.002300 -0.000680" size="0.007500 0.002400 0.000175"
               rgba="0.82 0.24 0.16 1.0" mass="0.0005" contype="1" conaffinity="1" friction="0.35 0.005 0.0005"/>
       </body>
     </body>
