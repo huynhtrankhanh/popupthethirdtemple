@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "design_name": "The Third Temple \u2014 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
+  "design_name": "The Third Temple \u2014 Zero-Bend 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
   "all_passed": true,
   "passed_count": 11,
   "total_checks": 11,
@@ -9,14 +9,14 @@
       "check_id": "CHECK_01_ZERO_GLUE",
       "title": "100% Glue-Free Tab-and-Slot Assembly",
       "passed": true,
-      "details": "assembly_mode='tab_and_slot_only', total_tabs=11, total_slots=15, glue_joints=0",
+      "details": "assembly_mode='tab_and_slot_only', total_tabs=4, total_slots=8, glue_joints=0",
       "failures": []
     },
     {
       "check_id": "CHECK_02_TAB_SLOT_COMPATIBILITY",
-      "title": "Locking T-Tab & Slot Mechanical Interlock",
+      "title": "Locking Tab/Hook & Slot Mechanical Interlock",
       "passed": true,
-      "details": "Verified 11/11 locking T-tabs against 15 precision slots (zero crease-straddling).",
+      "details": "Verified 4/4 locking tabs/bayonet hooks against 8 precision slots (zero crease-straddling).",
       "failures": []
     },
     {
@@ -51,14 +51,14 @@
       "check_id": "CHECK_07_MONOTONIC_FOLDING",
       "title": "Continuous Monotonic 0\u00b0\u2013180\u00b0 Folding (Zero Toggle)",
       "passed": true,
-      "details": "Wall angle sweeps strictly monotonically 90.0\u00b0 -> 179.86\u00b0; MuJoCo max eq_err=0.0397mm.",
+      "details": "Wall angle sweeps strictly monotonically 90.0\u00b0 -> 179.86\u00b0; MuJoCo max eq_err=0.0396mm.",
       "failures": []
     },
     {
       "check_id": "CHECK_08_COLLISION_FREE",
       "title": "Collision-Free Parallel Planes Across 0\u00b0\u2013180\u00b0",
       "passed": true,
-      "details": "5x4 Sliceform (12 half-slots): min bay gap=16.0mm >> 0.35mm, min solid bridge above/below half-slot=6.10mm (>=4.5mm).",
+      "details": "5x4 Sliceform (19 half-slots): min bay gap=16.0mm >> 0.35mm, min solid bridge above/below half-slot=6.10mm (>=4.5mm).",
       "failures": []
     },
     {
@@ -79,7 +79,7 @@
       "check_id": "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
       "title": "MuJoCo 6-DOF Real Contact-Physics Tab-and-Slot Verification",
       "passed": true,
-      "details": "6-DOF Sliceform Contacts (ZERO <connect>): Base T-tab dz=+0.236mm @ 0.50N; Half-slot shear 87.1\u00b0->38.6\u00b0->84.1\u00b0; 2x2 Sliceform contact fold 90.0\u00b0->38.1\u00b0->87.1\u00b0 (max_ncon=12).",
+      "details": "6-DOF Sliceform Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.122mm @ 0.50N; Half-slot shear 87.1\u00b0->38.6\u00b0->84.1\u00b0; 2x2 Sliceform contact fold 90.0\u00b0->38.1\u00b0->87.1\u00b0 (max_ncon=12).",
       "failures": []
     }
   ]

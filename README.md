@@ -2,11 +2,11 @@
 
 > *“I was glad when they said to me, ‘Let us go to the house of the LORD!’”* — **Psalm 122:1 (NRSVue)**
 
-A **100% physically realizable, 100% glue-free (slide-together half-slots + locking T-tabs), true 360° volumetric 180° upright orthogonal Sliceform** architectural pop-up card of **The Third Temple**, verified by MuJoCo zero-gear full-card kinematics, real 6-DOF MuJoCo contact physics (`ZERO <connect>` pins), and an **11-check physical realizability validator**.
+A **100% physically realizable, 100% glue-free (zero-bend slide-together corbel half-slots + drop-in bayonet L-hooks), true 360° volumetric 180° upright orthogonal Sliceform** architectural pop-up card of **The Third Temple**, verified by MuJoCo zero-gear full-card kinematics, real 6-DOF MuJoCo contact physics (`ZERO <connect>` pins), and an **11-check physical realizability validator**.
 
-## Why the Diagonal-Spine Sliceform Method?
+## Why the Zero-Bend Diagonal-Spine Sliceform Method?
 
-* **Effortless Hand Assembly:** Only **9 flat, uncreased architectural slices** (`5` front-to-back `U`-slices + `4` perpendicular side colonnade `V`-slices) that slide straight together via **12 half-slots (`1.00 mm`)**, lock at the perimeter via **7 vertical T-tabs**, and anchor into **ONLY 4 base slots** on the A4 courtyard spread!
+* **Zero-Bend Gravity-Drop Hand Assembly:** Only **9 flat, uncreased architectural slices** (`5` front-to-back `U`-slices + `4` perpendicular side colonnade `V`-slices). **ALL 19/19 `U × V` intersections** are pure slide-together `1.00 mm` half-slots using raised limestone corbel buttresses (`z ≥ 10.5–12.0 mm > 2×ext`) so **zero vertical tabs need bending or folding** (7 of the 9 slices have zero tabs and zero folds!). Anchor base cradle `U1` & `V1` first into Sheet 1 via just **4 zero-curl drop-in Bayonet L-Hooks** (all 7 cradle slots face upward `↓` with 100% unbroken bottom rails!), slide the 7 free zero-tab slices together in your hands (`12` interior half-slots), and **drop the 7-slice Temple grid straight down** onto `U1 + V1` (`7` downward `↑` corbel slots) to positively lock the entire structure!
 * **True 90.000° Square 3D Temple at 180°:** Mounted at `β = 45°` to the vertical book spine (`X = 0`), every `U`-slice and `V`-slice stays strictly rectangular (`u_L · v ≡ 0`, `u_R · v ≡ 0`), opens to **exact `90.000°` square architectural corners** standing **dead vertical (`90.000°`)** at `180°`, and shears smoothly to **100% coplanar flat** inside the `148.5 × 210.0 mm` ISO A5 folded envelope at `0°` (`r_max = 140.0 mm ≤ 148.5 mm`, `Y ∈ [-83.4, +75.0] mm`).
 * **Outer Cover Options:** Sheet 2 includes 4 glue-free corner pocket slits — or you may optionally glue/tape/staple the outer perimeter border of Sheet 1 to Sheet 2 while keeping the entire 3D pop-up Temple 100% glue-free.
 
