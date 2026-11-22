@@ -175,19 +175,20 @@ def get_card_definition() -> CardDefinition:
 
     guide_steps = [
         ("STEP 1 — ANCHOR BASE PANELS U1 & V1 ONTO SHEET 1",
-         "Cut all 9 flat panels, 19 magenta half-slots (all labels sit outside the cut lines), and Sheet 1's 4 base slots."),
-        ("", "Score ONLY the 4 bottom fold lines on U1 & V1's locking tabs. On Sheet 1 (clean courtyard, no floor text):"),
-        ("", "  \u2022 Right-of-spine pair (15.8 mm) = U1-1 & U1-2  |  Left-of-spine pair (13.8 mm) = V1-1 & V1-2."),
-        ("", "Insert U1 & V1 into their slots, slide +5 mm away from the spine to lock, and fold tab feet flat underneath."),
+         "Cut all 9 flat panels, 19 magenta half-slots (all labels sit outside cut lines), Sheet 1's 4 base slots & 4 outer tabs."),
+        ("", "Score ONLY the dashed valley lines on U1, V1 & Sheet 1's 4 border tabs. On Sheet 1 (clean courtyard):"),
+        ("", "  \u2022 Right-of-spine slots (15.8 mm) = U1-1 & U1-2  |  Left-of-spine slots (13.8 mm) = V1-1 & V1-2."),
+        ("", "Mount U1 first: align shifted 5 mm toward the spine, drop straight in, slide +5 mm away & fold feet 90° flat under Sheet 1."),
+        ("", "Mount V1 next: align shifted 5 mm toward the spine, drop straight in, slide +5 mm away & fold feet 90° flat under Sheet 1."),
         ("STEP 2 — PRE-SLIDE THE 7 UPPER PANELS TOGETHER IN YOUR HANDS",
-         "Hold flat panels U2, U3, U4, U5 upright and slide V2, V3, V4 straight DOWN into the 12 interior half-slots (\u2193V/\u2191U)."),
+         "Hold flat panels U2, U3, U4, U5 upright and slide V2, V3, V4 straight DOWN one-by-one into the 12 interior half-slots (\u2193V/\u2191U)."),
         ("", "All 7 outer side notches (U2\u2013U5 \u2191V1 and V2\u2013V4 \u2191U1) face DOWNWARD with no extra tabs or folds needed."),
         ("STEP 3 — LOWER THE 7-PANEL TEMPLE ONTO U1 + V1 TO LOCK",
          "Lower the pre-assembled 7-panel Temple STRAIGHT DOWN onto U1 + V1 until all 7 outer half-slots seat flush."),
         ("", "Once seated, the interlocking frame keeps U1 and V1 securely locked in their base slots!"),
-        ("OUTER COVER SLEEVE (SHEET 2)",
-         "Fold Sheet 1's 4 outer border locking tabs 90° down, mountain-fold Sheet 2, insert all 4 tabs through"),
-        ("", "Sheet 2's 4 border slots, slide -4 mm to lock, and fold the 4 locking feet flat on the underside!"),
+        ("STEP 4 — LOCK OUTER COVER SLEEVE (SHEET 2)",
+         "Fold Sheet 1's 4 outer border tabs 90° down along their edge creases; mountain-crease Sheet 2 along its spine & unfold flat."),
+        ("", "Align Sheet 2 shifted 4 mm UP beneath Sheet 1, raise straight onto all 4 tabs, slide 4 mm DOWN & fold all 4 feet 90° flat!"),
     ]
 
     render_profile = RenderProfile(

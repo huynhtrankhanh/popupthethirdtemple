@@ -260,7 +260,7 @@ def _build_disc_half_boxes(
     return out
 
 
-def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]]]:
+def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]], Dict[str, List[Tuple[str, float]]]]:
     """Build real-collision full-card MJCF for `diagonal_sliceform_45` directly from `design_manifest.json`."""
     env = manifest["envelope"]
     kin = manifest["kinematics"]
@@ -464,11 +464,16 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
 """
     with open(xml_path, "w") as f:
         f.write(xml)
-    return xml, geom_to_part, fold_joints
+    return xml, geom_to_part, fold_joints, {}
 
 
-def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]]]:
-    """Build real-collision full-card MJCF for `deformable_cylinders_180` directly from `design_manifest.json`."""
+def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]], Dict[str, List[Tuple[str, float]]]]:
+    """Build real-collision full-card MJCF for `deformable_cylinders_180` directly from `design_manifest.json`.
+
+    Every cylinder band (`C1_L/R`, `C2_L/R`, `C3_L/R`) is modeled as an EXACT circle-chord hinged strip
+    with real carved chutes, horizontal lock channels, and vertical slit-locks (`contype="1" conaffinity="1"`),
+    starting FLAT (`curl = 0.0`, identical to printed Sheet 3!) and rolling continuously to `curl = 1.0`!
+    """
     env = manifest["envelope"]
     kin = manifest["kinematics"]
     t_pap = float(env["paper_thickness_mm"])
@@ -483,6 +488,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
 
     geom_to_part: Dict[str, str] = {}
     fold_joints: Dict[str, List[str]] = {}
+    curl_joints: Dict[str, List[Tuple[str, float]]] = {}
 
     def reg_geom(gname: str, part_id: str) -> str:
         geom_to_part[gname] = part_id
@@ -512,24 +518,26 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
     part_bodies: List[str] = []
     layer_colors = ["0.72 0.90 0.84 1", "0.96 0.90 0.76 1", "0.94 0.34 0.50 1"]
 
-    # 2. Cylinder Bands C1..C3 (L & R) with REAL chutes, channels, vertical slit-locks & bottom L-hooks!
+    # 2. Cylinder Bands C1..C3 (L & R) as EXACT circle-chord hinged strips with REAL chutes, channels, slit-locks & bottom L-hooks!
     for li, lay in enumerate(layers):
         code = lay["code"]
         R = float(lay["radius_mm"])
+        R_c = R + 0.5 * t_pap
         H = float(lay["height_mm"])
         z0 = float(lay["z_bottom_mm"])
         ov = float(lay["slit_overlap_mm"])
         L_band = float(lay["band_length_mm"])
+        s_mid = 0.5 * L_band
         col = layer_colors[li % len(layer_colors)]
         my_slits = [sk for sk in slit_locks if int(sk["layer_index"]) == int(lay["index"])]
+        slit_hw = 0.5 * float(my_slits[0]["slot_width_mm"]) if my_slits else 0.575
 
         for side, sgn in (("L", -1.0), ("R", +1.0)):
             bid = f"{code}_{side}"
             bp = part_map[bid]
             chute_slots = [s for s in bp.get("slots", []) if s.get("kind") == "open_top_bayonet_chute"]
 
-            # Build exact s-breakpoints for chutes, channels, and vertical slit-locks
-            s_breaks = {0.0, L_band}
+            s_breaks = {0.0, s_mid, L_band, ov + slit_hw, L_band - ov - slit_hw}
             slit_ranges = []
             for sk in my_slits:
                 sp = float(sk["s_mm"])
@@ -549,46 +557,29 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
                 chan_ranges.append((p0s, p1s, z_ch, ch_h))
                 s_breaks.update([p0s, p1s, sc - 0.5 * cw, sc + 0.5 * cw])
 
-            # Subdivide smoothly (~2.5 deg max arc step) for exact circular geometry
-            s_coarse = sorted(s_breaks)
-            max_arc = max(0.6, R * math.radians(2.8))
-            s_list = [s_coarse[0]]
-            for a, b in zip(s_coarse[:-1], s_coarse[1:]):
-                n_sub = max(1, int(math.ceil((b - a) / max_arc)))
-                for k in range(1, n_sub + 1):
-                    s_list.append(a + (b - a) * k / n_sub)
+            max_arc = max(0.8, R * math.radians(4.5))
 
-            g_lines = []
-            g_idx = 0
-            for sa, sb in zip(s_list[:-1], s_list[1:]):
-                if sb - sa < 1e-4:
-                    continue
-                sm = 0.5 * (sa + sb)
-                theta = (sm - ov) / R
-                # Inner face of main wall is at EXACT radius R -> center at R + 0.5*t_pap!
-                # At each 1.15 mm vertical slit-lock ([ov - hw, ov + hw] and [L-ov - hw, L-ov + hw]),
-                # L tucks cleanly inside (-0.42 mm -> inner face R-0.42 > R_disc=R-0.50, outer face R-0.07 < R)
-                # and R wraps cleanly outside (+0.45 mm -> inner face R+0.45 > R+0.35), giving >= 0.07 mm air gap everywhere!
-                slit_hw = 0.5 * float(my_slits[0]["slot_width_mm"]) if my_slits else 0.575
-                rad_shift = -0.42 if side == "L" else +0.45
-                if sm <= ov + slit_hw or sm >= L_band - ov - slit_hw:
-                    r_ctr = (R + 0.5 * t_pap) + rad_shift
-                else:
-                    r_ctr = R + 0.5 * t_pap
-                wx = sgn * r_ctr * math.sin(theta)
-                wy = origin_y - r_ctr * math.cos(theta)
-                # Outward normal angle in XY plane
-                nx, ny = sgn * math.sin(theta), -math.cos(theta)
-                yaw_deg = math.degrees(math.atan2(ny, nx))
-                seg_len = sb - sa
+            def _split_wing(pts_raw: List[float]) -> List[Tuple[float, float]]:
+                pts = sorted(pts_raw)
+                dense = [pts[0]]
+                for a, b in zip(pts[:-1], pts[1:]):
+                    n = max(1, int(math.ceil((b - a) / max_arc)))
+                    for k in range(1, n + 1):
+                        dense.append(a + (b - a) * k / n)
+                return [(a, b) for a, b in zip(dense[:-1], dense[1:]) if b - a > 1e-4]
 
+            pos_segs = _split_wing([s for s in s_breaks if s >= s_mid - 1e-6])
+            neg_segs = list(reversed(_split_wing([s for s in s_breaks if s <= s_mid + 1e-6])))
+
+            my_curls: List[Tuple[str, float]] = []
+            g_counter = [0]
+
+            def _seg_z_spans(sm: float) -> List[Tuple[float, float]]:
                 z_spans = [(0.0, H)]
-                # Apply vertical slit-lock cut
                 for s0_k, s1_k, z_mid_k, cdir_k in slit_ranges:
                     if s0_k <= sm <= s1_k:
                         z_spans = [(0.0, z_mid_k - 0.05)] if cdir_k == "down" else [(z_mid_k + 0.05, H)]
                         break
-                # Apply open-top bayonet chute or horizontal lock channel
                 in_chute = False
                 for c0, c1, z_ch, ch_h in chute_ranges:
                     if c0 <= sm <= c1:
@@ -600,19 +591,47 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
                         if c0 <= sm <= c1:
                             z_spans = [(0.0, z_ch - 0.5 * ch_h), (z_ch + 0.5 * ch_h, H)]
                             break
+                return [(za, zb) for (za, zb) in z_spans if zb - za >= 0.05]
 
-                for za, zb in z_spans:
-                    if zb - za < 0.05:
-                        continue
-                    gn = reg_geom(f"{bid}_s_{g_idx}", bid)
-                    g_idx += 1
-                    g_lines.append(
-                        f'      <geom name="{gn}" type="box" pos="{_mm(wx):.6f} {_mm(wy):.6f} {_mm(0.5*(za+zb)):.6f}" '
-                        f'euler="0 0 {yaw_deg:.3f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*seg_len):.6f} {_mm(0.5*(zb-za)):.6f}" '
+            def _build_col_wing(segs: List[Tuple[float, float]], direction: int, idx: int, prev_dphi: float, indent: str) -> str:
+                if idx >= len(segs):
+                    return ""
+                sa, sb = segs[idx]
+                sm = 0.5 * (sa + sb)
+                ds = sb - sa
+                dphi = ds / R
+                chord_mm = 2.0 * R_c * math.sin(0.5 * dphi)
+                hinge_rad = direction * sgn * (0.5 * (prev_dphi + dphi))
+                jnm = f"jcurl_{bid}_{'p' if direction > 0 else 'm'}_{idx}"
+                my_curls.append((jnm, hinge_rad))
+
+                rad_shift = -0.42 if side == "L" else +0.45
+                x_loc = (sgn * rad_shift) if (sm <= ov + slit_hw or sm >= L_band - ov - slit_hw) else 0.0
+                y_ctr = direction * 0.5 * chord_mm
+                glines = []
+                for za, zb in _seg_z_spans(sm):
+                    gn = reg_geom(f"{bid}_s_{g_counter[0]}", bid)
+                    g_counter[0] += 1
+                    glines.append(
+                        f'{indent}  <geom name="{gn}" type="box" pos="{_mm(x_loc):.6f} {_mm(y_ctr):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                        f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*chord_mm):.6f} {_mm(0.5*(zb-za)):.6f}" '
                         f'rgba="{col}" contype="1" conaffinity="1"/>'
                     )
+                y_piv = 0.0 if idx == 0 else direction * (2.0 * R_c * math.sin(0.5 * prev_dphi))
+                nxt = _build_col_wing(segs, direction, idx + 1, dphi, indent + "  ")
+                return f"""
+{indent}<body name="bc_{jnm}" pos="0 {_mm(y_piv):.6f} 0">
+{indent}  <joint name="{jnm}" type="hinge" axis="0 0 1" range="-180 180"/>
+{chr(10).join(glines)}{nxt}
+{indent}</body>"""
 
-            # Bottom L-hook at x = sgn*R, y = origin_y
+            wing_p = _build_col_wing(pos_segs, +1, 0, 0.0, "      ")
+            wing_m = _build_col_wing(neg_segs, -1, 0, 0.0, "      ")
+            curl_joints[bid] = my_curls
+
+            # Bottom L-hook at x = sgn*R, y = origin_y (local x = -sgn*0.5*t_pap relative to root at sgn*R_c)
+            tab_x_loc = -sgn * 0.5 * t_pap
+            g_lines = []
             tab_bodies = []
             for tb in bp.get("tabs", []):
                 tid = tb["id"]
@@ -623,7 +642,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
                 foot_h = max(1.2, depth - ngap - 0.15)
                 gn_n = reg_geom(f"neck_{tid}", bid)
                 g_lines.append(
-                    f'      <geom name="{gn_n}" type="box" pos="{_mm(sgn*R):.6f} {_mm(origin_y):.6f} {_mm(-0.5*(ngap - 0.15)):.6f}" '
+                    f'      <geom name="{gn_n}" type="box" pos="{_mm(tab_x_loc):.6f} 0 {_mm(-0.5*(ngap - 0.15)):.6f}" '
                     f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
                     f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
                 )
@@ -635,23 +654,23 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
                     fold_joints.setdefault(fid, []).append(jname)
                     ax_y = +1.0 if side == "L" else -1.0
                     tab_bodies.append(f"""
-      <body name="bf_{tid}" pos="{_mm(sgn*R):.6f} {_mm(origin_y):.6f} {_mm(-ngap):.6f}">
+      <body name="bf_{tid}" pos="{_mm(tab_x_loc):.6f} 0 {_mm(-ngap):.6f}">
         <joint name="{jname}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
         <geom name="{gn_f}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
       </body>""")
                 else:
                     g_lines.append(
-                        f'      <geom name="{gn_f}" type="box" pos="{_mm(sgn*R):.6f} {_mm(origin_y + 0.5*foot):.6f} {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
+                        f'      <geom name="{gn_f}" type="box" pos="{_mm(tab_x_loc):.6f} {_mm(0.5*foot):.6f} {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
                         f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" '
                         f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
                     )
 
             part_bodies.append(f"""
-    <body name="part_{bid}" pos="0 0 {_mm(z0):.6f}">
+    <body name="part_{bid}" pos="{_mm(sgn*R_c):.6f} {_mm(origin_y):.6f} {_mm(z0):.6f}">
       <joint name="jx_{bid}" type="slide" axis="1 0 0"/>
       <joint name="jy_{bid}" type="slide" axis="0 1 0"/>
       <joint name="jz_{bid}" type="slide" axis="0 0 1"/>
-{chr(10).join(g_lines)}{"".join(tab_bodies)}
+{chr(10).join(g_lines)}{"".join(tab_bodies)}{wing_p}{wing_m}
     </body>""")
 
         # 3. Circular Disc D_k with EXACT slot subtraction, protruding radial ears & permitted valley fold!
@@ -802,7 +821,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
 """
     with open(xml_path, "w") as f:
         f.write(xml)
-    return xml, geom_to_part, fold_joints
+    return xml, geom_to_part, fold_joints, curl_joints
 
 
 def verify_full_card_assembly_witness(
@@ -829,9 +848,9 @@ def verify_full_card_assembly_witness(
     permitted_folds = _collect_permitted_folds(manifest)
     xml_path = os.path.join(sim_dir, "full_card_assembly_witness.xml")
     if mech == "deformable_cylinders_180":
-        _, geom_to_part, fold_joints = _build_cylinder_full_mjcf(manifest, xml_path)
+        _, geom_to_part, fold_joints, curl_joints = _build_cylinder_full_mjcf(manifest, xml_path)
     else:
-        _, geom_to_part, fold_joints = _build_sliceform_full_mjcf(manifest, xml_path)
+        _, geom_to_part, fold_joints, curl_joints = _build_sliceform_full_mjcf(manifest, xml_path)
 
     model = mujoco.MjModel.from_xml_path(xml_path)
     data = mujoco.MjData(model)
@@ -853,12 +872,13 @@ def verify_full_card_assembly_witness(
     max_step_mm = min(0.12, float(aw.get("max_substep_translation_mm", 0.12)))
     max_rot_deg = min(0.50, float(aw.get("max_substep_rotation_deg", 0.50)))
 
-    # Track current pose of every part (unplaced parts parked cleanly far away at distinct Z levels!)
+    # Track current pose, fold angles & flat-to-arc curl of every part (cylinder bands start 100% FLAT = 0.0!)
     cur_poses: Dict[str, dict] = {}
     for idx, pid in enumerate(all_part_ids):
         park_z = -2.5 - 0.5 * idx if pid == "sheet2_outer_cover" else 2.5 + 0.5 * idx
         cur_poses[pid] = {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": park_z * 1000.0, "dtheta_deg": 0.0}
     cur_folds: Dict[str, float] = {fid: 0.0 for fid in fold_joints}
+    cur_curls: Dict[str, float] = {bid: 0.0 for bid in curl_joints}
 
     renderer = mujoco.Renderer(model, height=600, width=800) if renders_dir else None
     rp = manifest.get("render_profile", {})
@@ -880,7 +900,7 @@ def verify_full_card_assembly_witness(
     entered_parts: Set[str] = set()
     step_summaries: List[dict] = []
 
-    def _apply_state_and_forward(poses: Dict[str, dict], folds: Dict[str, float]):
+    def _apply_state_and_forward(poses: Dict[str, dict], folds: Dict[str, float], curls: Dict[str, float]):
         mujoco.mj_resetData(model, data)
         for pid_s, ps_s in poses.items():
             set_j(f"jx_{pid_s}", _mm(ps_s["dx_mm"]))
@@ -890,6 +910,10 @@ def verify_full_card_assembly_witness(
         for fid_s, ang_s in folds.items():
             for jn_s in fold_joints.get(fid_s, []):
                 set_j(jn_s, math.radians(ang_s))
+        for bid_s, hlist_s in curl_joints.items():
+            cf_s = curls.get(bid_s, 0.0)
+            for jnm_s, rad_full_s in hlist_s:
+                set_j(jnm_s, cf_s * rad_full_s)
         mujoco.mj_forward(model, data)
 
     def _part_z_bounds_mm(target_parts: Set[str]) -> Tuple[float, float]:
@@ -898,7 +922,6 @@ def verify_full_card_assembly_witness(
             if gid_to_part[gid] not in target_parts:
                 continue
             zc = float(data.geom_xpos[gid][2]) * 1000.0
-            # Exact box Z-half-extent in world coords via rotation matrix row 2
             R_g = data.geom_xmat[gid].reshape(3, 3)
             sz = model.geom_size[gid] * 1000.0
             hz = float(abs(R_g[2, 0]) * sz[0] + abs(R_g[2, 1]) * sz[1] + abs(R_g[2, 2]) * sz[2])
@@ -920,11 +943,21 @@ def verify_full_card_assembly_witness(
             t_pose = ph.get("to_pose", {})
             f_fold = ph.get("folds_from_deg", {})
             t_fold = ph.get("folds_to_deg", {})
+            f_curl = ph.get("curl_from", {})
+            t_curl = ph.get("curl_to", {})
 
-            # 1. Audit EVERY fold referenced in this phase against the manifest's permitted fold allowlist & continuity!
+            newly_entering = [pid for pid in f_pose.keys() if pid not in entered_parts]
+
+            # 1. Audit EVERY fold referenced in this phase against permitted fold allowlist, causal entry & continuity!
             for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
                 if fid not in permitted_folds:
                     unpermitted_folds.append(f"{step_id}.{ph_name}: unpermitted fold '{fid}'")
+                else:
+                    owner = permitted_folds[fid]["owner"]
+                    if owner not in entered_parts and owner not in newly_entering:
+                        causal_entry_errors.append(
+                            f"{step_id}.{ph_name}: folded '{fid}' on part '{owner}' before '{owner}' entered!"
+                        )
                 if fid in f_fold:
                     f_start = float(f_fold[fid])
                     if abs(f_start - cur_folds.get(fid, 0.0)) > 0.05:
@@ -932,8 +965,23 @@ def verify_full_card_assembly_witness(
                             f"{step_id}.{ph_name}: fold '{fid}' jumped discontinuously {cur_folds.get(fid, 0.0):.2f} -> {f_start:.2f} deg!"
                         )
 
+            # 1b. Audit strict C^0 flat-to-arc curl continuity (cylinder bands MUST start flat=0.0 and roll continuously!)
+            for bid in set(list(f_curl.keys()) + list(t_curl.keys())):
+                if bid in f_curl:
+                    c_start = float(f_curl[bid])
+                    if abs(c_start - cur_curls.get(bid, 0.0)) > 0.01:
+                        continuity_errors.append(
+                            f"{step_id}.{ph_name}: band '{bid}' curl teleported {cur_curls.get(bid, 0.0):.3f} -> {c_start:.3f}!"
+                        )
+            for pid in newly_entering:
+                if pid in curl_joints:
+                    c_entry = float(f_curl.get(pid, cur_curls.get(pid, 0.0)))
+                    if abs(c_entry) > 0.01:
+                        continuity_errors.append(
+                            f"{step_id}.{ph_name}: cylinder band '{pid}' entered pre-curved (curl={c_entry:.2f}) instead of flat (0.0)!"
+                        )
+
             # 2. Enforce strict C^0 pose continuity for already-entered parts & strict free-space causal entry for new parts!
-            newly_entering = [pid for pid in f_pose.keys() if pid not in entered_parts]
             for pid, p0 in f_pose.items():
                 if pid in entered_parts:
                     prev = cur_poses[pid]
@@ -949,10 +997,8 @@ def verify_full_card_assembly_witness(
                         )
 
             if newly_entering and entered_parts:
-                # Measure existing placed assembly Z-envelope BEFORE entering new parts
-                _apply_state_and_forward(cur_poses, cur_folds)
+                _apply_state_and_forward(cur_poses, cur_folds, cur_curls)
                 exist_zlo, exist_zhi = _part_z_bounds_mm(entered_parts)
-                # Temporarily place newly entering parts at their from_pose to check strict free-space entry clearance
                 probe_poses = dict(cur_poses)
                 for pid in newly_entering:
                     p0 = f_pose[pid]
@@ -962,10 +1008,9 @@ def verify_full_card_assembly_witness(
                         "dz_mm": float(p0.get("dz_mm", 0.0)),
                         "dtheta_deg": float(p0.get("dtheta_deg", 0.0)),
                     }
-                _apply_state_and_forward(probe_poses, cur_folds)
+                _apply_state_and_forward(probe_poses, cur_folds, cur_curls)
                 for pid in newly_entering:
                     nz_lo, nz_hi = _part_z_bounds_mm({pid})
-                    # Part must enter strictly outside existing assembly Z-bounds (above exist_zhi + 8mm OR below exist_zlo - 8mm)
                     clear_above = nz_lo >= exist_zhi + 8.0
                     clear_below = nz_hi <= exist_zlo - 8.0
                     if not (clear_above or clear_below):
@@ -975,9 +1020,10 @@ def verify_full_card_assembly_witness(
             for pid in newly_entering:
                 entered_parts.add(pid)
 
-            # Compute anti-tunneling substep count strictly <= max_step_mm and <= max_rot_deg
+            # Compute anti-tunneling substep count strictly <= max_step_mm, <= max_rot_deg & <= 0.01 curl
             max_disp = 0.0
             max_rot = 0.0
+            max_curl_delta = 0.0
             for pid in set(list(f_pose.keys()) + list(t_pose.keys())):
                 p0 = f_pose.get(pid, cur_poses[pid])
                 p1 = t_pose.get(pid, p0)
@@ -991,8 +1037,15 @@ def verify_full_card_assembly_witness(
                 max_rot = max(max_rot, dth)
             for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
                 max_rot = max(max_rot, abs(float(t_fold.get(fid, 0.0)) - float(f_fold.get(fid, 0.0))))
+            for bid in set(list(f_curl.keys()) + list(t_curl.keys())):
+                max_curl_delta = max(max_curl_delta, abs(float(t_curl.get(bid, cur_curls.get(bid, 0.0))) - float(f_curl.get(bid, cur_curls.get(bid, 0.0)))))
 
-            n_sub = max(2, int(math.ceil(max_disp / max_step_mm)), int(math.ceil(max_rot / max_rot_deg)))
+            n_sub = max(
+                2,
+                int(math.ceil(max_disp / max_step_mm)),
+                int(math.ceil(max_rot / max_rot_deg)),
+                int(math.ceil(max_curl_delta / 0.01)),
+            )
             if max_disp > 0.0:
                 max_observed_step_mm = max(max_observed_step_mm, max_disp / n_sub)
 
@@ -1009,17 +1062,12 @@ def verify_full_card_assembly_witness(
                     }
                 for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
                     cur_folds[fid] = (1.0 - a) * float(f_fold.get(fid, 0.0)) + a * float(t_fold.get(fid, 0.0))
+                for bid in set(list(f_curl.keys()) + list(t_curl.keys())):
+                    c0 = float(f_curl.get(bid, cur_curls.get(bid, 0.0)))
+                    c1 = float(t_curl.get(bid, c0))
+                    cur_curls[bid] = (1.0 - a) * c0 + a * c1
 
-                mujoco.mj_resetData(model, data)
-                for pid, ps in cur_poses.items():
-                    set_j(f"jx_{pid}", _mm(ps["dx_mm"]))
-                    set_j(f"jy_{pid}", _mm(ps["dy_mm"]))
-                    set_j(f"jz_{pid}", _mm(ps["dz_mm"]))
-                    set_j(f"jth_{pid}", math.radians(ps["dtheta_deg"]))
-                for fid, ang_deg in cur_folds.items():
-                    for jn in fold_joints.get(fid, []):
-                        set_j(jn, math.radians(ang_deg))
-                mujoco.mj_forward(model, data)
+                _apply_state_and_forward(cur_poses, cur_folds, cur_curls)
                 total_substeps += 1
                 step_sub += 1
 
@@ -1090,6 +1138,9 @@ def verify_full_card_assembly_witness(
                         final_pose_errors.append(
                             f"Tab fold '{fid}' not locked at {req_ang:.0f} deg at end of assembly: {cur_folds.get(fid, 0.0):.1f} deg"
                         )
+    for bid in curl_joints:
+        if abs(cur_curls.get(bid, 0.0) - 1.0) > 0.01:
+            final_pose_errors.append(f"Cylinder band '{bid}' not curled to 100% (1.0) at end of assembly: {cur_curls.get(bid, 0.0):.2f}")
 
     conn_n, conn_tot, disconnected_parts = _check_mechanical_connectivity(manifest)
     mech_connected_ok = (len(disconnected_parts) == 0 and conn_n == conn_tot)

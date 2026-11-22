@@ -122,18 +122,19 @@ def get_card_definition() -> CardDefinition:
 
     guide_steps = [
         ("STEP 1 — ANCHOR BASE PANELS U1 & V1 ONTO SHEET 1",
-         "Cut all 6 flat panels, 8 magenta half-slots (all callouts sit strictly outside cut lines), and Sheet 1's 4 base slots."),
-        ("", "Score ONLY the 4 bottom fold lines on U1 & V1's locking tabs. On Sheet 1 (clean celebration spread):"),
-        ("", "  \u2022 Right-of-spine pair (13.8 mm) = U1-1 & U1-2  |  Left-of-spine pair (13.8 mm) = V1-1 & V1-2."),
-        ("", "Insert U1 & V1 into their slots, slide +5 mm away from the spine to lock, and fold tab feet flat underneath."),
+         "Cut all 6 flat panels, 8 magenta half-slots (all callouts sit outside cut lines), Sheet 1's 4 base slots & 4 outer tabs."),
+        ("", "Score ONLY the dashed valley lines on U1, V1 & Sheet 1's 4 border tabs. On Sheet 1 (clean celebration spread):"),
+        ("", "  \u2022 Right-of-spine slots (13.8 mm) = U1-1 & U1-2  |  Left-of-spine slots (13.8 mm) = V1-1 & V1-2."),
+        ("", "Mount U1 first (align 5 mm toward spine, drop straight in, slide +5 mm away & fold feet 90° flat), then repeat for V1."),
         ("STEP 2 — SLIDE THE 4 UPPER CAKE & CANDLE PANELS TOGETHER",
-         "Hold U2 (Candle Piece A) & U3 upright and slide V2 (Candle Piece B) & V3 straight DOWN into the 4 interior half-slots."),
+         "Hold U2 (Candle Piece A) & U3 upright and slide V2 (Candle Piece B) & V3 straight DOWN one-by-one into the 4 half-slots."),
         ("", "The central U2 \u00d7 V2 interlock forms the full 3D Birthday Candle & Flame rising above the 3rd tier!"),
         ("STEP 3 — LOWER THE 4-PANEL CAKE & CANDLE ONTO U1 + V1",
          "Lower the pre-assembled 4-panel cake STRAIGHT DOWN onto U1 + V1 until all 4 outer half-slots (\u2191V1 / \u2191U1) seat flush."),
         ("", "Once seated, the interlocking frame keeps U1 and V1 securely locked in their base slots!"),
-        ("OUTER COVER SLEEVE (SHEET 2)",
-         "Fold Sheet 1's 4 outer border locking tabs 90° down, mountain-fold Sheet 2, drop tabs into Sheet 2's 4 border slots, slide -4 mm & fold feet flat!"),
+        ("STEP 4 — LOCK OUTER COVER SLEEVE (SHEET 2)",
+         "Fold Sheet 1's 4 outer border tabs 90° down along their edge creases; mountain-crease Sheet 2 along its spine & unfold flat."),
+        ("", "Align Sheet 2 shifted 4 mm UP beneath Sheet 1, raise straight onto all 4 tabs, slide 4 mm DOWN & fold all 4 feet 90° flat!"),
     ]
 
     render_profile = RenderProfile(

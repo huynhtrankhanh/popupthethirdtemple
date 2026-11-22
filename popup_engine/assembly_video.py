@@ -144,9 +144,9 @@ class _LiveCollisionGuard:
         mech = manifest.get("kinematics", {}).get("mechanism_type", "diagonal_sliceform_45")
         xml_path = os.path.join(sim_dir, "assembly_video_collision_check.xml")
         if mech == "deformable_cylinders_180":
-            _, self.geom_to_part, self.fold_joints = _build_cylinder_full_mjcf(manifest, xml_path)
+            _, self.geom_to_part, self.fold_joints, self.curl_joints = _build_cylinder_full_mjcf(manifest, xml_path)
         else:
-            _, self.geom_to_part, self.fold_joints = _build_sliceform_full_mjcf(manifest, xml_path)
+            _, self.geom_to_part, self.fold_joints, self.curl_joints = _build_sliceform_full_mjcf(manifest, xml_path)
         self.model = mujoco.MjModel.from_xml_path(xml_path)
         self.data = mujoco.MjData(self.model)
         self.gid_to_part: Dict[int, str] = {}
@@ -159,7 +159,13 @@ class _LiveCollisionGuard:
         self.max_ncon = 0
         self.max_pen_mm = 0.0
 
-    def assert_zero_collision(self, poses: Dict[str, dict], folds: Dict[str, float], context: str):
+    def assert_zero_collision(
+        self,
+        poses: Dict[str, dict],
+        folds: Dict[str, float],
+        context: str,
+        curls: Optional[Dict[str, float]] = None,
+    ):
         mujoco.mj_resetData(self.model, self.data)
         for pid, ps in poses.items():
             _set_joint(self.model, self.data, f"jx_{pid}", _mm(ps["dx_mm"]))
@@ -169,6 +175,11 @@ class _LiveCollisionGuard:
         for fid, ang_deg in folds.items():
             for jn in self.fold_joints.get(fid, []):
                 _set_joint(self.model, self.data, jn, math.radians(ang_deg))
+        if curls is not None:
+            for bid, hlist in self.curl_joints.items():
+                cf = curls.get(bid, 0.0)
+                for jnm, rad_full in hlist:
+                    _set_joint(self.model, self.data, jnm, cf * rad_full)
         mujoco.mj_forward(self.model, self.data)
         self.frames_checked += 1
 
@@ -1344,15 +1355,15 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
         park_z = -2.5 - 0.5 * idx if pid == "sheet2_outer_cover" else 2.5 + 0.5 * idx
         cur_poses[pid] = {"dx_mm": 0.0, "dy_mm": 0.0, "dz_mm": park_z * 1000.0, "dtheta_deg": 0.0}
     cur_folds: Dict[str, float] = {fid: 0.0 for fid in fold_joints}
-    cur_curls: Dict[str, float] = {bid: 1.0 for bid in drum_curl_hinges}
+    cur_curls: Dict[str, float] = {bid: 0.0 for bid in drum_curl_hinges}
 
     frames: List[np.ndarray] = []
     sb_panels: List[Tuple[str, np.ndarray]] = []
     cam_state = [0.0, _mm(origin_y), 0.025, 0.24, -68.0, -26.0]
 
     def apply_and_push(badge: str, cap: str, tgt_cam: List[float], ctx: str, sb_lbl: str = "", cam_blend: float = 0.35):
-        # 1. LIVE collision assertion against exact real-collision MuJoCo model!
-        guard.assert_zero_collision(cur_poses, cur_folds, ctx)
+        # 1. LIVE collision assertion against exact real-collision MuJoCo model (including live flat-to-arc curl!)
+        guard.assert_zero_collision(cur_poses, cur_folds, ctx, curls=cur_curls)
         # 2. Apply exact poses, permitted folds & developable drum curl fractions to textured render model!
         mujoco.mj_resetData(model, data)
         for pid, ps in cur_poses.items():
@@ -1364,7 +1375,7 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
             for jn in fold_joints.get(fid, []):
                 _set_joint(model, data, jn, math.radians(ang_deg))
         for bid, hlist in drum_curl_hinges.items():
-            cf = cur_curls.get(bid, 1.0)
+            cf = cur_curls.get(bid, 0.0)
             for jnm, rad_full in hlist:
                 _set_joint(model, data, jnm, cf * rad_full)
         mujoco.mj_forward(model, data)
@@ -1385,39 +1396,22 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
             t_pose = ph.get("to_pose", {})
             f_fold = ph.get("folds_from_deg", {})
             t_fold = ph.get("folds_to_deg", {})
+            f_curl = ph.get("curl_from", {})
+            t_curl = ph.get("curl_to", {})
 
-            # Continuous flat-to-curled rolling prelude in unobstructed free space for EVERY drum pair (C1, C2, C3)!
-            if ph_name == "vertical_slitlock_mate":
-                code_lbl = act[0].rsplit("_", 1)[0]
-                lay_z = next(float(l["z_bottom_mm"]) for l in layers if l["code"] == code_lbl)
-                for pid, p0 in f_pose.items():
-                    cur_poses[pid] = {
-                        "dx_mm": float(p0.get("dx_mm", 0.0)),
-                        "dy_mm": float(p0.get("dy_mm", 0.0)),
-                        "dz_mm": float(p0.get("dz_mm", 0.0)),
-                        "dtheta_deg": float(p0.get("dtheta_deg", 0.0)),
-                    }
-                tgt_curl = [0.0, _mm(origin_y), _mm(lay_z + 45.0), 0.28, -68.0, -24.0]
-                n_curl = 14 if code_lbl.startswith("C1") else 11
-                for ck in range(n_curl):
-                    cf = _ease(ck / (n_curl - 1.0))
-                    for pid in act:
-                        cur_curls[pid] = cf
-                    sb_c = "1. Roll Flat Strips into Drums" if (code_lbl.startswith("C1") and ck == 5) else ""
-                    apply_and_push(
-                        f"STEP {s_idx+1}A — ROLL {code_lbl}(L) & {code_lbl}(R) FROM FLAT CUTOUTS",
-                        f"Gently roll flat strips {code_lbl}(L) & {code_lbl}(R) into smooth 180° curves in free air ({int(cf*100)}% curved).",
-                        tgt_curl, f"{sid}.curl.{ck}", sb_lbl=sb_c,
-                    )
-                for pid in act:
-                    cur_curls[pid] = 1.0
-
-            # Select phase frame counts & camera framing
+            # Select phase frame counts & camera framing DIRECTLY from witness phases (zero hardcoded preludes!)
             if ph_name == "place_base":
                 n_fr = 7
                 tgt = [0.0, _mm(origin_y), 0.010, 0.24, -68.0, -28.0]
                 badge = "STEP 1 — PLACE BASE SHEET 1 (REAL OPEN SLOTS)"
                 cap = "Place Sheet 1 flat with its open base slots and 4 outer cover lock tabs."
+            elif ph_name == "curl_flat_to_arc":
+                code_lbl = act[0].rsplit("_", 1)[0]
+                lay_z = next(float(l["z_bottom_mm"]) for l in layers if l["code"] == code_lbl)
+                n_fr = 14 if code_lbl.startswith("C1") else 11
+                tgt = [0.0, _mm(origin_y), _mm(lay_z + 45.0), 0.28, -68.0, -24.0]
+                badge = f"STEP {s_idx+1}A — ROLL {code_lbl}(L) & {code_lbl}(R) FROM FLAT CUTOUTS"
+                cap = f"Gently roll flat strips {code_lbl}(L) & {code_lbl}(R) from 0% flat into smooth 180° arcs in free air!"
             elif ph_name == "vertical_slitlock_mate":
                 code_lbl = act[0].rsplit("_", 1)[0]
                 lay_z = next(float(l["z_bottom_mm"]) for l in layers if l["code"] == code_lbl)
@@ -1545,9 +1539,15 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
                     }
                 for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
                     cur_folds[fid] = _lerp(float(f_fold.get(fid, 0.0)), float(t_fold.get(fid, 0.0)), a)
+                for bid in set(list(f_curl.keys()) + list(t_curl.keys())):
+                    c0 = float(f_curl.get(bid, cur_curls.get(bid, 0.0)))
+                    c1 = float(t_curl.get(bid, c0))
+                    cur_curls[bid] = _lerp(c0, c1, a)
 
                 sb = ""
-                if "_C1_" in sid and ph_name == "fold_lock_feet" and k == n_fr - 2:
+                if "_C1_" in sid and ph_name == "curl_flat_to_arc" and k == 5:
+                    sb = "1. Roll Flat Strips into Drums"
+                elif "_C1_" in sid and ph_name == "fold_lock_feet" and k == n_fr - 2:
                     sb = "2. Underside: Fold C1 Base Feet"
                 elif "_D1_" in sid and ph_name == "twist_lock" and k == n_fr // 2:
                     sb = "3. Twist D1 into Open Chutes"

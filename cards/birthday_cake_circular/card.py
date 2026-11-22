@@ -140,17 +140,18 @@ def get_card_definition() -> CardDefinition:
     ]
 
     guide_steps = [
-        ("STEP 1 — CURL & LOCK THE 3 SMOOTH ROUND DRUMS (100% GLUE-FREE!)",
-         "Cut out bands C1(L/R), C2(L/R), C3(L/R), circular tops D1 & D2, and Central Spine Core + Flame F1."),
-        ("", "Gently roll each band pair into a curve and slide the magenta vertical end slits together (↓R into ↑L)"),
-        ("", "to form 3 smooth 360° round tiers: Ø 54 mm Base (C1), Ø 36 mm Upper Tier (C2), and Ø 14 mm Round Candle (C3)!"),
-        ("STEP 2 — VALLEY-SCORE TOPS D1 & D2 AND DROP-AND-TWIST LOCK (ZERO BENDING!)",
-         "Score the BLUE dashed VALLEY crease on D1 & D2. Insert C1 into Sheet 1 (+4 mm slide) and fold C1's bottom feet flat under Sheet 1."),
-        ("", "Drop D1 straight into C1's top L-chutes and twist +11° CCW to lock its flat rim ears; mount C2, drop-and-twist D2 (+16°), mount C3."),
-        ("", "Drop Core F1 straight down through C3, D2, D1 & Sheet 1, slide +4 mm to lock its notches onto D1 & D2 and key all tiers!"),
-        ("STEP 3 — LOCK INTO OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
-         "Fold Sheet 1's 4 border tabs 90° down, mountain-fold Sheet 2, insert tabs into Sheet 2's 4 border slots, slide -4 mm & fold feet flat."),
-        ("", "nests flat neatly inside the A5 covers and springs smoothly back into a 360° round cake when opened!"),
+        ("STEP 1 — ROLL & MOUNT BASE DRUM C1 + CIRCULAR TOP D1",
+         "Cut bands C1–C3 (L/R), circular tops D1 & D2, Core + Flame F1, Sheet 1's slots/tabs & Sheet 2's 4 border slots."),
+        ("", "Roll C1(L) & C1(R) gently into curves and slide C1(R) straight DOWN into C1(L)'s end slits (\u2193R into \u2191L) -> \u00d8 54 mm drum."),
+        ("", "Align C1 shifted 4 mm toward bottom of Sheet 1, drop straight in, slide +4 mm forward & fold C1's 2 feet 90° flat under Sheet 1."),
+        ("", "Score D1's BLUE valley crease, unfold flat, align -11° CW over C1's open top chutes, drop straight in & twist +11° CCW to lock!"),
+        ("STEP 2 — STACK TIER C2, TOP D2, CANDLE C3 & LOCK CORE F1",
+         "Roll & slit-lock C2 (\u00d8 36 mm); drop into D1 shifted -4 mm & slide +4 mm (flat keyed hooks, no fold). Pre-crease D2, drop -16° & twist +16°."),
+        ("", "Roll & slit-lock C3 (\u00d8 14 mm); drop into D2 shifted -4 mm & slide +4 mm (flat hooks)."),
+        ("", "Align Core F1 shifted -4 mm, drop straight DOWN through C3 -> D2 -> D1 -> Sheet 1, slide +4 mm to catch D1 & D2 & fold F1's foot 90° flat!"),
+        ("STEP 3 — LOCK OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
+         "Fold Sheet 1's 4 border tabs 90° down; mountain-crease Sheet 2 & unfold flat. Align Sheet 2 shifted 4 mm UP beneath Sheet 1,"),
+        ("", "raise straight onto all 4 tabs, slide 4 mm DOWN & fold all 4 feet 90° flat! Your card now folds flat and springs into a 360° cake!"),
     ]
 
     render_profile = RenderProfile(

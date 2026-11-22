@@ -301,14 +301,15 @@ def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, ta
         return
     is_flat = (tkind == "flat_keyed_l_hook")
     d_n = float(tab.get("notch_gap_mm", 1.0 if is_flat else 2.0))
-    yf = y1 + foot
+    # Foot extends UPWARD (-py = +Y_world) so Sheet 1's printed tabs match Sheet 2's printed border slots 1:1!
+    yf = y0 - foot
     pts = [
-        (x_hinge_mm, y0),
-        (x_hinge_mm + sgn * d_tot, y0),
-        (x_hinge_mm + sgn * d_tot, yf - 1.0),
-        (x_hinge_mm + sgn * (d_n + 0.8), yf),
-        (x_hinge_mm + sgn * d_n, y1),
         (x_hinge_mm, y1),
+        (x_hinge_mm + sgn * d_tot, y1),
+        (x_hinge_mm + sgn * d_tot, yf + 1.0),
+        (x_hinge_mm + sgn * (d_n + 0.8), yf),
+        (x_hinge_mm + sgn * d_n, y0),
+        (x_hinge_mm, y0),
     ]
     pts_px = [(_px(x), _px(y)) for x, y in pts]
     draw.polygon(pts_px, fill=COL_TAB_FILL)
@@ -324,7 +325,7 @@ def _draw_bayonet_l_hook_side_mm(draw, x_hinge_mm: float, y_center_mm: float, ta
     label = tab.get("label", tab["id"])
     f = _load_font(4.4, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
-    cy = y0 + 0.5 * (neck + 0.45 * foot)
+    cy = y1 - 0.5 * (neck + 0.45 * foot)
     cx = x_hinge_mm + sgn * (0.52 * d_tot)
     draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(cy) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
 
@@ -582,7 +583,7 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
             guide_hdr = (
                 "3-STEP ROUND POP-UP ASSEMBLY GUIDE (100% GLUE-FREE)"
                 if mech_type == "deformable_cylinders_180"
-                else "3-STEP POP-UP CARD ASSEMBLY GUIDE (100% GLUE-FREE)"
+                else "4-STEP POP-UP CARD ASSEMBLY GUIDE (100% GLUE-FREE)"
             )
             draw.text((gx0 + _px(6), gy0 + _px(5)), guide_hdr,
                       fill=COL_INK, font=_load_font(8.4, bold=True))

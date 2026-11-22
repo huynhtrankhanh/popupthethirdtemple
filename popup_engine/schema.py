@@ -800,13 +800,13 @@ def _build_sheet2_lock_witness_step(step_id: str) -> dict:
     lock_ids = [f"fold_S1_{t}_lock" for t in tags]
     return {
         "step_id": step_id,
-        "description": "Fold Sheet 1's 4 perimeter lock tabs 90 deg down at permitted edge creases, pre-crease Sheet 2, raise Sheet 2 onto tabs (dy=+4mm), slide -4mm to lock, and fold all 4 tab feet 90 deg flat underneath Sheet 2.",
-        "active_parts": ["sheet2_outer_cover"],
+        "description": "Fold Sheet 1's 4 perimeter lock tabs 90 deg down at permitted edge creases, bring in Sheet 2 below (dy=+4mm, dz=-24mm) and pre-crease its center mountain fold, raise Sheet 2 onto all 4 tabs, slide -4mm to lock, and fold all 4 tab feet 90 deg flat underneath Sheet 2.",
+        "active_parts": ["sheet1_base_spread", "sheet2_outer_cover"],
         "phases": [
             {
                 "phase": "fold_cover_tabs_down",
-                "from_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
-                "to_pose": {"sheet2_outer_cover": {"dx_mm": 0.0, "dy_mm": 4.0, "dz_mm": -24.0}},
+                "from_pose": {},
+                "to_pose": {},
                 "folds_from_deg": {fid: 0.0 for fid in down_ids},
                 "folds_to_deg": {fid: 90.0 for fid in down_ids},
             },
@@ -1021,9 +1021,24 @@ def build_cylinder_assembly_witness(
         foot_mm = float(pL["tabs"][0]["foot_width_mm"])
         c_folds = [t["fold_line_local_mm"]["id"] for p in (pL, pR) for t in p.get("tabs", []) if t.get("fold_line_local_mm")]
 
-        # 1. Vertical slit-lock mating: C_k_L enters strictly above existing assembly, then C_k_R enters strictly above C_k_L and slides straight DOWN!
+        # 1. Flat-to-arc rolling in unobstructed free space (0.0 flat -> 1.0 curved), then vertical slit-lock mating!
         z_stage = round(max(28.0, H + 8.0), 2)
         phases_drum = [
+            {
+                "phase": "curl_flat_to_arc",
+                "from_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage + H + 12.0},
+                },
+                "to_pose": {
+                    bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage + H + 12.0},
+                },
+                "curl_from": {bL: 0.0, bR: 0.0},
+                "curl_to": {bL: 1.0, bR: 1.0},
+                "folds_from_deg": {fid: 0.0 for fid in c_folds},
+                "folds_to_deg": {fid: 0.0 for fid in c_folds},
+            },
             {
                 "phase": "vertical_slitlock_mate",
                 "from_pose": {
@@ -1034,6 +1049,8 @@ def build_cylinder_assembly_witness(
                     bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
                     bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
                 },
+                "curl_from": {bL: 1.0, bR: 1.0},
+                "curl_to": {bL: 1.0, bR: 1.0},
                 "folds_from_deg": {fid: 0.0 for fid in c_folds},
                 "folds_to_deg": {fid: 0.0 for fid in c_folds},
             },
