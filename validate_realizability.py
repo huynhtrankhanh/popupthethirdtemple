@@ -286,18 +286,27 @@ def validate_manifest_dict(
             wing = float(tab["wing_width_mm"])
             sl_len = float(sl["length_mm"])
             depth = float(tab["depth_mm"])
-            if not (neck + 0.2 <= sl_len <= neck + 2.0):
-                f2.append(f"{p['id']}.{tab['id']}: neck {neck:.1f}mm incompatible with slot {sl_len:.1f}mm")
-            if wing < sl_len + 3.0:
-                f2.append(f"{p['id']}.{tab['id']}: T-wing {wing:.1f}mm < slot+3mm ({sl_len+3.0:.1f}mm) -> may pull out!")
+            tkind = tab.get("kind", "t_tab")
+            if tkind == "bayonet_l_hook":
+                # Zero-bend slide-in L-hook: slot length must fit total_span (= neck + foot) cleanly with zero wing curling!
+                foot = float(tab.get("foot_width_mm", wing - neck))
+                if not (wing + 0.3 <= sl_len <= wing + 2.0):
+                    f2.append(f"{p['id']}.{tab['id']}: bayonet hook span {wing:.1f}mm incompatible with drop-in slot {sl_len:.1f}mm")
+                if foot < 4.0:
+                    f2.append(f"{p['id']}.{tab['id']}: bayonet L-foot {foot:.1f}mm < 4.0mm -> insufficient slide-lock overlap!")
+            else:
+                if not (neck + 0.2 <= sl_len <= neck + 2.0):
+                    f2.append(f"{p['id']}.{tab['id']}: neck {neck:.1f}mm incompatible with slot {sl_len:.1f}mm")
+                if wing < sl_len + 3.0:
+                    f2.append(f"{p['id']}.{tab['id']}: T-wing {wing:.1f}mm < slot+3mm ({sl_len+3.0:.1f}mm) -> may pull out!")
             if depth < 5.0:
                 f2.append(f"{p['id']}.{tab['id']}: tab depth {depth:.1f}mm < 5.0mm -> insufficient retention")
             matched_tabs += 1
     record(
         "CHECK_02_TAB_SLOT_COMPATIBILITY",
-        "Locking T-Tab & Slot Mechanical Interlock",
+        "Locking Tab/Hook & Slot Mechanical Interlock",
         len(f2) == 0,
-        f"Verified {matched_tabs}/{total_tabs} locking T-tabs against {total_slots} precision slots (zero crease-straddling).",
+        f"Verified {matched_tabs}/{total_tabs} locking tabs/bayonet hooks against {total_slots} precision slots (zero crease-straddling).",
         f2,
     )
 
@@ -428,9 +437,16 @@ def validate_manifest_dict(
                 gamma += math.pi
             v_vec = np.array([0.0, math.cos(gamma), math.sin(gamma)])
             max_ortho_err = max(max_ortho_err, abs(float(np.dot(uL, v_vec))), abs(float(np.dot(uR, v_vec))))
-            # Check positive page clearance for all u >= 0, v >= 0 (uR . n_L >= 0)
+            # Check positive page clearance for all u >= 0, v >= 0 AND every raised corbel ear (u < 0 or v < 0)!
             n_L = np.array([math.cos(th / 2), 0.0, math.sin(th / 2)])
+            n_R = np.array([-math.cos(th / 2), 0.0, math.sin(th / 2)])
             min_page_clear = min(min_page_clear, float(np.dot(uR, n_L)), float(np.dot(v_vec, n_L)))
+            for ce in kin.get("corbel_ears", []):
+                ext = float(ce["corbel_ext_mm"])
+                zc = float(ce["corbel_z_min_mm"])
+                gp = float(ce["grid_pos_mm"])
+                P_ear = (-ext * uL + gp * uR + zc * v_vec) if ce["family"] == "U" else (gp * uL - ext * uR + zc * v_vec)
+                min_page_clear = min(min_page_clear, float(np.dot(P_ear, n_L)), float(np.dot(P_ear, n_R)))
             shear = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(uL, uR))))))
             dihedrals.append(180.0 - shear)  # 90.0° square open -> 180.0° flat collapsed (monotonic!)
         if max_ortho_err > 1e-6:
@@ -729,7 +745,7 @@ def validate_manifest_dict(
             f11.append(f"TEST D (Contact-Driven Lift, ZERO <connect>) FAILED: {td}")
         if "contact_driven_sliceform_test" in crep:
             c11_detail = (
-                f"6-DOF Sliceform Contacts (ZERO <connect>): Base T-tab dz={ta.get('vertical_displacement_mm',0):+.3f}mm @ 0.50N; "
+                f"6-DOF Sliceform Contacts (ZERO <connect>): Bayonet L-Hook dz={ta.get('vertical_displacement_mm',0):+.3f}mm @ 0.50N; "
                 f"Half-slot shear {tc.get('open_angle_deg',90):.1f}°->{tc.get('min_shear_deg',0):.1f}°->{tc.get('reopen_angle_deg',90):.1f}°; "
                 f"2x2 Sliceform contact fold {td.get('start_shear_deg',90):.1f}°->{td.get('folded_shear_deg',0):.1f}°->{td.get('reopened_shear_deg',90):.1f}° "
                 f"(max_ncon={td.get('max_active_contacts',0)})."

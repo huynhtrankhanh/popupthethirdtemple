@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1",
-  "design_name": "The Third Temple \u2014 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
+  "schema_version": "1.2",
+  "design_name": "The Third Temple \u2014 Zero-Bend 180\u00b0 Orthogonal Sliceform Pop-Up Card (Psalm 122:1 NRSVue)",
   "scripture": {
     "reference": "Psalm 122:1 (NRSVue)",
     "text": "I was glad when they said to me, \u2018Let us go to the house of the LORD!\u2019"
@@ -36,6 +36,78 @@
     ],
     "half_slot_intersections": [
       {
+        "id": "hslot_U1_V4",
+        "u_code": "U1_sanctuary",
+        "v_code": "V4_outer_east",
+        "u_mm": 96.0,
+        "v_mm": 0.0,
+        "h_u_mm": 50.0,
+        "h_v_mm": 48.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 12.0,
+        "z_mid_mm": 30.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
+        "u_solid_bridge_mm": 30.0,
+        "v_solid_bridge_mm": 18.0,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
+      },
+      {
+        "id": "hslot_U1_V2",
+        "u_code": "U1_sanctuary",
+        "v_code": "V2_inner_west",
+        "u_mm": 38.0,
+        "v_mm": 0.0,
+        "h_u_mm": 74.0,
+        "h_v_mm": 68.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 12.0,
+        "z_mid_mm": 40.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
+        "u_solid_bridge_mm": 40.0,
+        "v_solid_bridge_mm": 28.0,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
+      },
+      {
+        "id": "hslot_U1_V3",
+        "u_code": "U1_sanctuary",
+        "v_code": "V3_inner_east",
+        "u_mm": 66.0,
+        "v_mm": 0.0,
+        "h_u_mm": 74.0,
+        "h_v_mm": 68.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 12.0,
+        "z_mid_mm": 40.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
+        "u_solid_bridge_mm": 40.0,
+        "v_solid_bridge_mm": 28.0,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
+      },
+      {
+        "id": "hslot_U2_V1",
+        "u_code": "U2_porch",
+        "v_code": "V1_outer_west",
+        "u_mm": 0.0,
+        "v_mm": 18.0,
+        "h_u_mm": 45.2,
+        "h_v_mm": 44.0,
+        "z_bot_u_mm": 12.0,
+        "z_bot_v_mm": 0.0,
+        "z_mid_mm": 28.0,
+        "u_cut_dir": "up",
+        "v_cut_dir": "down",
+        "u_solid_bridge_mm": 17.2,
+        "v_solid_bridge_mm": 28.0,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
+      },
+      {
         "id": "hslot_U2_V4",
         "u_code": "U2_porch",
         "v_code": "V4_outer_east",
@@ -43,10 +115,15 @@
         "v_mm": 18.0,
         "h_u_mm": 45.2,
         "h_v_mm": 44.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 22.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 22.0,
         "v_solid_bridge_mm": 22.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U2_V2",
@@ -56,10 +133,15 @@
         "v_mm": 18.0,
         "h_u_mm": 51.83,
         "h_v_mm": 48.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 24.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 24.0,
         "v_solid_bridge_mm": 24.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U2_V3",
@@ -69,10 +151,33 @@
         "v_mm": 18.0,
         "h_u_mm": 51.83,
         "h_v_mm": 48.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 24.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 24.0,
         "v_solid_bridge_mm": 24.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
+      },
+      {
+        "id": "hslot_U3_V1",
+        "u_code": "U3_altar",
+        "v_code": "V1_outer_west",
+        "u_mm": 0.0,
+        "v_mm": 36.0,
+        "h_u_mm": 30.0,
+        "h_v_mm": 34.0,
+        "z_bot_u_mm": 12.0,
+        "z_bot_v_mm": 0.0,
+        "z_mid_mm": 21.0,
+        "u_cut_dir": "up",
+        "v_cut_dir": "down",
+        "u_solid_bridge_mm": 9.0,
+        "v_solid_bridge_mm": 21.0,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
       },
       {
         "id": "hslot_U3_V4",
@@ -82,10 +187,15 @@
         "v_mm": 36.0,
         "h_u_mm": 38.11,
         "h_v_mm": 34.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 17.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 17.0,
         "v_solid_bridge_mm": 17.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U3_V2",
@@ -95,10 +205,15 @@
         "v_mm": 36.0,
         "h_u_mm": 23.0,
         "h_v_mm": 28.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 11.5,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 11.5,
         "v_solid_bridge_mm": 16.5,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U3_V3",
@@ -108,10 +223,33 @@
         "v_mm": 36.0,
         "h_u_mm": 23.0,
         "h_v_mm": 28.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 11.5,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 11.5,
         "v_solid_bridge_mm": 16.5,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
+      },
+      {
+        "id": "hslot_U4_V1",
+        "u_code": "U4_east_gate",
+        "v_code": "V1_outer_west",
+        "u_mm": 0.0,
+        "v_mm": 54.0,
+        "h_u_mm": 33.6,
+        "h_v_mm": 33.6,
+        "z_bot_u_mm": 12.0,
+        "z_bot_v_mm": 0.0,
+        "z_mid_mm": 22.8,
+        "u_cut_dir": "up",
+        "v_cut_dir": "down",
+        "u_solid_bridge_mm": 10.8,
+        "v_solid_bridge_mm": 22.8,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
       },
       {
         "id": "hslot_U4_V4",
@@ -121,10 +259,15 @@
         "v_mm": 54.0,
         "h_u_mm": 33.6,
         "h_v_mm": 33.6,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 16.8,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 16.8,
         "v_solid_bridge_mm": 16.8,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U4_V2",
@@ -134,10 +277,15 @@
         "v_mm": 54.0,
         "h_u_mm": 46.0,
         "h_v_mm": 44.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 22.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 22.0,
         "v_solid_bridge_mm": 22.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U4_V3",
@@ -147,10 +295,33 @@
         "v_mm": 54.0,
         "h_u_mm": 46.0,
         "h_v_mm": 44.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 22.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 22.0,
         "v_solid_bridge_mm": 22.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
+      },
+      {
+        "id": "hslot_U5_V1",
+        "u_code": "U5_steps",
+        "v_code": "V1_outer_west",
+        "u_mm": 0.0,
+        "v_mm": 70.0,
+        "h_u_mm": 24.0,
+        "h_v_mm": 24.0,
+        "z_bot_u_mm": 10.5,
+        "z_bot_v_mm": 0.0,
+        "z_mid_mm": 17.25,
+        "u_cut_dir": "up",
+        "v_cut_dir": "down",
+        "u_solid_bridge_mm": 6.75,
+        "v_solid_bridge_mm": 17.25,
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": true
       },
       {
         "id": "hslot_U5_V4",
@@ -160,10 +331,15 @@
         "v_mm": 70.0,
         "h_u_mm": 24.0,
         "h_v_mm": 24.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 12.0,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 12.0,
         "v_solid_bridge_mm": 12.0,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U5_V2",
@@ -173,10 +349,15 @@
         "v_mm": 70.0,
         "h_u_mm": 12.2,
         "h_v_mm": 19.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 6.1,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 6.1,
         "v_solid_bridge_mm": 12.9,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
       },
       {
         "id": "hslot_U5_V3",
@@ -186,10 +367,66 @@
         "v_mm": 70.0,
         "h_u_mm": 12.2,
         "h_v_mm": 19.0,
+        "z_bot_u_mm": 0.0,
+        "z_bot_v_mm": 0.0,
         "z_mid_mm": 6.1,
+        "u_cut_dir": "down",
+        "v_cut_dir": "up",
         "u_solid_bridge_mm": 6.1,
         "v_solid_bridge_mm": 12.9,
-        "slot_width_mm": 1.0
+        "slot_width_mm": 1.0,
+        "is_corbel_joint": false
+      }
+    ],
+    "corbel_ears": [
+      {
+        "slice": "U2_porch",
+        "family": "U",
+        "corbel_ext_mm": 5.5,
+        "corbel_z_min_mm": 12.0,
+        "grid_pos_mm": 18.0
+      },
+      {
+        "slice": "U3_altar",
+        "family": "U",
+        "corbel_ext_mm": 5.5,
+        "corbel_z_min_mm": 12.0,
+        "grid_pos_mm": 36.0
+      },
+      {
+        "slice": "U4_east_gate",
+        "family": "U",
+        "corbel_ext_mm": 5.5,
+        "corbel_z_min_mm": 12.0,
+        "grid_pos_mm": 54.0
+      },
+      {
+        "slice": "U5_steps",
+        "family": "U",
+        "corbel_ext_mm": 5.0,
+        "corbel_z_min_mm": 10.5,
+        "grid_pos_mm": 70.0
+      },
+      {
+        "slice": "V4_outer_east",
+        "family": "V",
+        "corbel_ext_mm": 5.5,
+        "corbel_z_min_mm": 12.0,
+        "grid_pos_mm": 96.0
+      },
+      {
+        "slice": "V2_inner_west",
+        "family": "V",
+        "corbel_ext_mm": 5.5,
+        "corbel_z_min_mm": 12.0,
+        "grid_pos_mm": 38.0
+      },
+      {
+        "slice": "V3_inner_east",
+        "family": "V",
+        "corbel_ext_mm": 5.5,
+        "corbel_z_min_mm": 12.0,
+        "grid_pos_mm": 66.0
       }
     ],
     "open_angle_deg": 180.0,
@@ -208,7 +445,7 @@
   "parts": [
     {
       "id": "sheet1_base_spread",
-      "name": "Interior A4 Landscape Courtyard Spread (4 Base Slots for Sliceform Core)",
+      "name": "Interior A4 Landscape Courtyard Spread (4 Zero-Bend Bayonet Base Slots)",
       "sheet_num": 1,
       "sheet_size_mm": [
         297.0,
@@ -257,67 +494,67 @@
       "tabs": [],
       "slots": [
         {
-          "id": "slot_base_U1_1",
+          "id": "slot_base_hook_U1_1",
           "p0_mm": [
-            -11.738,
-            -36.262
+            -6.081,
+            -41.919
           ],
           "p1_mm": [
-            -19.375,
-            -28.625
+            -17.253,
+            -30.747
           ],
-          "length_mm": 10.8,
+          "length_mm": 15.8,
           "width_mm": 0.8,
-          "kind": "tab_lock"
+          "kind": "bayonet_slot"
         },
         {
-          "id": "slot_base_U1_2",
+          "id": "slot_base_hook_U1_2",
           "p0_mm": [
-            -54.164,
-            6.164
+            -48.508,
+            0.508
           ],
           "p1_mm": [
-            -61.801,
-            13.801
+            -59.68,
+            11.68
           ],
-          "length_mm": 10.8,
+          "length_mm": 15.8,
           "width_mm": 0.8,
-          "kind": "tab_lock"
+          "kind": "bayonet_slot"
         },
         {
-          "id": "slot_base_V1_1",
+          "id": "slot_base_hook_V1_1",
           "p0_mm": [
-            7.495,
-            -40.505
+            11.031,
+            -36.969
           ],
           "p1_mm": [
-            15.132,
-            -32.868
+            20.789,
+            -27.211
           ],
-          "length_mm": 10.8,
+          "length_mm": 13.8,
           "width_mm": 0.8,
-          "kind": "tab_lock"
+          "kind": "bayonet_slot"
         },
         {
-          "id": "slot_base_V1_2",
+          "id": "slot_base_hook_V1_2",
           "p0_mm": [
-            40.022,
-            -7.978
+            36.133,
+            -11.867
           ],
           "p1_mm": [
-            47.659,
-            -0.341
+            45.891,
+            -2.109
           ],
-          "length_mm": 10.8,
+          "length_mm": 13.8,
           "width_mm": 0.8,
-          "kind": "tab_lock"
+          "kind": "bayonet_slot"
         }
       ],
       "is_base_sheet": true
     },
     {
       "id": "sheet2_outer_cover_sleeve",
-      "name": "Outer Illuminated Cover Sleeve (Glue-Free Corner Pockets or Optional Border Bond)",
+      "name": "Outer Illuminated Cover Sleeve (Corner Pockets or Optional Perimeter Border Bond)",
       "sheet_num": 2,
       "sheet_size_mm": [
         297.0,
@@ -496,82 +733,43 @@
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_base_U1_1",
+          "id": "hook_U1_1",
+          "kind": "bayonet_l_hook",
           "edge_p0_mm": [
-            17.0,
+            14.0,
             0.0
           ],
           "edge_p1_mm": [
-            27.0,
+            24.0,
             0.0
           ],
           "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
+          "wing_width_mm": 15.0,
+          "foot_width_mm": 5.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_U1_1"
+          "target_slot_id": "slot_base_hook_U1_1"
         },
         {
-          "id": "tab_base_U1_2",
+          "id": "hook_U1_2",
+          "kind": "bayonet_l_hook",
           "edge_p0_mm": [
-            77.0,
+            74.0,
             0.0
           ],
           "edge_p1_mm": [
-            87.0,
+            84.0,
             0.0
           ],
           "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
+          "wing_width_mm": 15.0,
+          "foot_width_mm": 5.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_U1_2"
+          "target_slot_id": "slot_base_hook_U1_2"
         }
       ],
-      "slots": [
-        {
-          "id": "slot_vlock_V4_on_U1",
-          "p0_mm": [
-            96.0,
-            19.7
-          ],
-          "p1_mm": [
-            96.0,
-            28.3
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_vlock_V2_on_U1",
-          "p0_mm": [
-            38.0,
-            29.7
-          ],
-          "p1_mm": [
-            38.0,
-            38.3
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_vlock_V3_on_U1",
-          "p0_mm": [
-            66.0,
-            29.7
-          ],
-          "p1_mm": [
-            66.0,
-            38.3
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        }
-      ],
+      "slots": [],
       "is_base_sheet": false
     },
     {
@@ -583,9 +781,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        47.5,
+        49.5,
         124.0,
-        157.0,
+        159.0,
         182.0
       ],
       "outer_polygon_mm": [
@@ -624,6 +822,18 @@
         [
           0.0,
           45.2
+        ],
+        [
+          -5.5,
+          45.2
+        ],
+        [
+          -5.5,
+          12.0
+        ],
+        [
+          0.0,
+          12.0
         ]
       ],
       "interior_holes_mm": [
@@ -815,24 +1025,7 @@
         ]
       ],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_U2",
-          "edge_p0_mm": [
-            0.0,
-            18.0
-          ],
-          "edge_p1_mm": [
-            0.0,
-            26.0
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "V1_outer_west",
-          "target_slot_id": "slot_vlock_U2_on_V1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     },
@@ -845,9 +1038,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        47.5,
+        49.5,
         200.0,
-        157.0,
+        159.0,
         248.0
       ],
       "outer_polygon_mm": [
@@ -982,6 +1175,18 @@
         [
           0.0,
           30.0
+        ],
+        [
+          -5.5,
+          30.0
+        ],
+        [
+          -5.5,
+          12.0
+        ],
+        [
+          0.0,
+          12.0
         ]
       ],
       "interior_holes_mm": [
@@ -1111,24 +1316,7 @@
         ]
       ],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_U3",
-          "edge_p0_mm": [
-            0.0,
-            11.0
-          ],
-          "edge_p1_mm": [
-            0.0,
-            19.0
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "V1_outer_west",
-          "target_slot_id": "slot_vlock_U3_on_V1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     },
@@ -1141,9 +1329,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        47.5,
+        49.5,
         32.0,
-        157.0,
+        159.0,
         78.0
       ],
       "outer_polygon_mm": [
@@ -1214,6 +1402,18 @@
         [
           0.0,
           33.6
+        ],
+        [
+          -5.5,
+          33.6
+        ],
+        [
+          -5.5,
+          12.0
+        ],
+        [
+          0.0,
+          12.0
         ]
       ],
       "interior_holes_mm": [
@@ -1281,24 +1481,7 @@
         ]
       ],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_U4",
-          "edge_p0_mm": [
-            0.0,
-            12.5
-          ],
-          "edge_p1_mm": [
-            0.0,
-            20.5
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "V1_outer_west",
-          "target_slot_id": "slot_vlock_U4_on_V1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     },
@@ -1311,9 +1494,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        47.5,
+        50.0,
         96.0,
-        157.0,
+        159.0,
         120.0
       ],
       "outer_polygon_mm": [
@@ -1327,10 +1510,6 @@
         ],
         [
           104.0,
-          18.0
-        ],
-        [
-          102.0,
           24.0
         ],
         [
@@ -1386,34 +1565,25 @@
           24.0
         ],
         [
-          2.0,
+          0.0,
           24.0
         ],
         [
+          -5.0,
+          24.0
+        ],
+        [
+          -5.0,
+          10.5
+        ],
+        [
           0.0,
-          18.0
+          10.5
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_U5",
-          "edge_p0_mm": [
-            0.0,
-            5.5
-          ],
-          "edge_p1_mm": [
-            0.0,
-            13.5
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "V1_outer_west",
-          "target_slot_id": "slot_vlock_U5_on_V1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     },
@@ -1485,96 +1655,43 @@
       "fold_lines": [],
       "tabs": [
         {
-          "id": "tab_base_V1_1",
+          "id": "hook_V1_1",
+          "kind": "bayonet_l_hook",
           "edge_p0_mm": [
-            11.0,
-            0.0
-          ],
-          "edge_p1_mm": [
             21.0,
             0.0
           ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
+          "edge_p1_mm": [
+            29.0,
+            0.0
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "foot_width_mm": 5.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_V1_1"
+          "target_slot_id": "slot_base_hook_V1_1"
         },
         {
-          "id": "tab_base_V1_2",
+          "id": "hook_V1_2",
+          "kind": "bayonet_l_hook",
           "edge_p0_mm": [
-            57.0,
+            56.5,
             0.0
           ],
           "edge_p1_mm": [
-            67.0,
+            64.5,
             0.0
           ],
-          "neck_width_mm": 10.0,
-          "wing_width_mm": 16.0,
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 13.0,
+          "foot_width_mm": 5.0,
           "depth_mm": 6.5,
           "target_part_id": "sheet1_base_spread",
-          "target_slot_id": "slot_base_V1_2"
+          "target_slot_id": "slot_base_hook_V1_2"
         }
       ],
-      "slots": [
-        {
-          "id": "slot_vlock_U2_on_V1",
-          "p0_mm": [
-            18.0,
-            17.7
-          ],
-          "p1_mm": [
-            18.0,
-            26.3
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_vlock_U3_on_V1",
-          "p0_mm": [
-            36.0,
-            10.7
-          ],
-          "p1_mm": [
-            36.0,
-            19.3
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_vlock_U4_on_V1",
-          "p0_mm": [
-            54.0,
-            12.2
-          ],
-          "p1_mm": [
-            54.0,
-            20.8
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        },
-        {
-          "id": "slot_vlock_U5_on_V1",
-          "p0_mm": [
-            70.0,
-            5.2
-          ],
-          "p1_mm": [
-            70.0,
-            13.8
-          ],
-          "length_mm": 8.6,
-          "width_mm": 0.8,
-          "kind": "tab_lock"
-        }
-      ],
+      "slots": [],
       "is_base_sheet": false
     },
     {
@@ -1586,9 +1703,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        108.5,
+        110.5,
         146.0,
-        192.0,
+        194.0,
         194.0
       ],
       "outer_polygon_mm": [
@@ -1639,28 +1756,23 @@
         [
           0.0,
           48.0
+        ],
+        [
+          -5.5,
+          48.0
+        ],
+        [
+          -5.5,
+          12.0
+        ],
+        [
+          0.0,
+          12.0
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_V4",
-          "edge_p0_mm": [
-            0.0,
-            20.0
-          ],
-          "edge_p1_mm": [
-            0.0,
-            28.0
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "U1_sanctuary",
-          "target_slot_id": "slot_vlock_V4_on_U1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     },
@@ -1673,9 +1785,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        12.5,
+        14.5,
         32.0,
-        96.0,
+        98.0,
         100.0
       ],
       "outer_polygon_mm": [
@@ -1726,28 +1838,23 @@
         [
           0.0,
           68.0
+        ],
+        [
+          -5.5,
+          68.0
+        ],
+        [
+          -5.5,
+          12.0
+        ],
+        [
+          0.0,
+          12.0
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_V2",
-          "edge_p0_mm": [
-            0.0,
-            30.0
-          ],
-          "edge_p1_mm": [
-            0.0,
-            38.0
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "U1_sanctuary",
-          "target_slot_id": "slot_vlock_V2_on_U1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     },
@@ -1760,9 +1867,9 @@
         297.0
       ],
       "sheet_bbox_mm": [
-        108.5,
+        110.5,
         32.0,
-        192.0,
+        194.0,
         100.0
       ],
       "outer_polygon_mm": [
@@ -1813,28 +1920,23 @@
         [
           0.0,
           68.0
+        ],
+        [
+          -5.5,
+          68.0
+        ],
+        [
+          -5.5,
+          12.0
+        ],
+        [
+          0.0,
+          12.0
         ]
       ],
       "interior_holes_mm": [],
       "fold_lines": [],
-      "tabs": [
-        {
-          "id": "tab_vlock_V3",
-          "edge_p0_mm": [
-            0.0,
-            30.0
-          ],
-          "edge_p1_mm": [
-            0.0,
-            38.0
-          ],
-          "neck_width_mm": 8.0,
-          "wing_width_mm": 13.0,
-          "depth_mm": 5.5,
-          "target_part_id": "U1_sanctuary",
-          "target_slot_id": "slot_vlock_V3_on_U1"
-        }
-      ],
+      "tabs": [],
       "slots": [],
       "is_base_sheet": false
     }
