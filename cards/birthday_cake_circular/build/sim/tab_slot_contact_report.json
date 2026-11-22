@@ -50,8 +50,24 @@
       "passed": true
     },
     "test_g_nobend_mounting_witness": {
-      "archetypes_verified": 3,
+      "archetypes_verified": 4,
       "results": [
+        {
+          "sample_tab_id": "hook_S1_BL",
+          "kind": "bayonet_l_hook",
+          "neck_mm": 8.0,
+          "foot_mm": 4.0,
+          "notch_gap_mm": 2.2,
+          "drop_contacts": 0,
+          "drop_max_pen_mm": 0.0,
+          "slide_contacts": 0,
+          "slide_max_pen_mm": 0.0,
+          "fold_contacts": 0,
+          "fold_max_pen_mm": 0.0,
+          "post_mount_pullout_dz_mm": 1.6732,
+          "post_mount_reaction_N": 0.4729,
+          "passed": true
+        },
         {
           "sample_tab_id": "hook_C1_base_drum_L_bot",
           "kind": "bayonet_l_hook",
@@ -105,14 +121,21 @@
     },
     "test_i_full_card_assembly_witness": {
       "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
-      "total_substeps": 3727,
-      "max_substep_mm": 0.1199,
+      "total_substeps": 4627,
+      "max_substep_mm": 0.12,
       "total_solid_contacts": 0,
       "max_solid_penetration_mm": 0.0,
       "all_folds_permitted": true,
       "unpermitted_folds": [],
+      "continuous_ok": true,
+      "continuity_errors": [],
+      "causal_entry_ok": true,
+      "causal_entry_errors": [],
       "final_seated_ok": true,
       "final_pose_errors": [],
+      "mechanically_connected": true,
+      "connected_parts": 11,
+      "disconnected_parts": [],
       "parts_verified": 11,
       "total_parts": 11,
       "steps": [
@@ -125,7 +148,7 @@
         },
         {
           "step_id": "step_02_mount_C1_base_drum",
-          "substeps": 760,
+          "substeps": 895,
           "solid_contacts": 0,
           "max_penetration_mm": 0.0,
           "passed": true
@@ -139,7 +162,7 @@
         },
         {
           "step_id": "step_04_mount_C2_upper_drum",
-          "substeps": 521,
+          "substeps": 655,
           "solid_contacts": 0,
           "max_penetration_mm": 0.0,
           "passed": true
@@ -153,21 +176,21 @@
         },
         {
           "step_id": "step_06_mount_C3_candle_drum",
-          "substeps": 505,
+          "substeps": 639,
           "solid_contacts": 0,
           "max_penetration_mm": 0.0,
           "passed": true
         },
         {
           "step_id": "step_07_mount_F1_candle_flame",
-          "substeps": 751,
+          "substeps": 851,
           "solid_contacts": 0,
           "max_penetration_mm": 0.0,
           "passed": true
         },
         {
           "step_id": "step_08_mount_sheet2",
-          "substeps": 295,
+          "substeps": 692,
           "solid_contacts": 0,
           "max_penetration_mm": 0.0,
           "passed": true

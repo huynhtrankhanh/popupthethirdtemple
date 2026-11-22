@@ -1,6 +1,6 @@
 {
   "card_id": "birthday_cake_circular",
-  "mechanism": "180\u00b0 MuJoCo 4.0 <flexcomp> Disjoint-Z Mountain-Disc Deformable Cylinders (3 Elastic Shells, 6 Vertical Slit-Locks, 11 Bayonet L-Hooks)",
+  "mechanism": "180\u00b0 MuJoCo 4.0 <flexcomp> Disjoint-Z Mountain-Disc Deformable Cylinders (3 Elastic Shells, 6 Vertical Slit-Locks, 15 Bayonet L-Hooks)",
   "virtual_gears_used": 0,
   "trajectory": [
     {

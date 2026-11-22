@@ -1,8 +1,8 @@
-<mujoco model="birthday_cake_circular_explicit_assembly">
+<mujoco model="birthday_cake_circular_witness_assembly_video">
   <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
   <visual>
     <global offwidth="960" offheight="720" fovy="38"/>
-    <headlight ambient="0.42 0.40 0.38" diffuse="0.36 0.34 0.30" specular="0.08 0.08 0.08"/>
+    <headlight ambient="0.44 0.42 0.40" diffuse="0.38 0.36 0.32" specular="0.08 0.08 0.08"/>
     <rgba haze="0.06 0.08 0.14 1"/>
   </visual>
   <asset>
@@ -15,312 +15,995 @@
     <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
     <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
     <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_L.obj"/>
-    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_R.obj"/>
-    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_L.obj"/>
-    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_R.obj"/>
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_base_L.obj"/>
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_base_R.obj"/>
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_cover_L.obj"/>
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_cover_R.obj"/>
     <texture name="tex_C1_base_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_L.png"/>
     <material name="mat_C1_base_drum_L" texture="tex_C1_base_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_C1_base_drum_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_L.obj"/>
+    <mesh name="m_C1_base_drum_L_p0" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p0.obj"/>
+    <mesh name="m_C1_base_drum_L_p1" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p1.obj"/>
+    <mesh name="m_C1_base_drum_L_p2" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p2.obj"/>
+    <mesh name="m_C1_base_drum_L_p3" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p3.obj"/>
+    <mesh name="m_C1_base_drum_L_p4" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p4.obj"/>
+    <mesh name="m_C1_base_drum_L_p5" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p5.obj"/>
+    <mesh name="m_C1_base_drum_L_p6" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p6.obj"/>
+    <mesh name="m_C1_base_drum_L_p7" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p7.obj"/>
+    <mesh name="m_C1_base_drum_L_p8" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p8.obj"/>
+    <mesh name="m_C1_base_drum_L_p9" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p9.obj"/>
+    <mesh name="m_C1_base_drum_L_p10" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p10.obj"/>
+    <mesh name="m_C1_base_drum_L_p11" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p11.obj"/>
+    <mesh name="m_C1_base_drum_L_p12" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p12.obj"/>
+    <mesh name="m_C1_base_drum_L_p13" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p13.obj"/>
+    <mesh name="m_C1_base_drum_L_p14" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p14.obj"/>
+    <mesh name="m_C1_base_drum_L_p15" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p15.obj"/>
+    <mesh name="m_C1_base_drum_L_p16" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p16.obj"/>
+    <mesh name="m_C1_base_drum_L_p17" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p17.obj"/>
+    <mesh name="m_C1_base_drum_L_p18" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p18.obj"/>
+    <mesh name="m_C1_base_drum_L_p19" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p19.obj"/>
+    <mesh name="m_C1_base_drum_L_p20" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p20.obj"/>
+    <mesh name="m_C1_base_drum_L_p21" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p21.obj"/>
+    <mesh name="m_C1_base_drum_L_p22" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p22.obj"/>
+    <mesh name="m_C1_base_drum_L_p23" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p23.obj"/>
+    <mesh name="m_C1_base_drum_L_p24" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p24.obj"/>
+    <mesh name="m_C1_base_drum_L_p25" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p25.obj"/>
+    <mesh name="m_C1_base_drum_L_p26" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_L_p26.obj"/>
     <texture name="tex_C1_base_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_R.png"/>
     <material name="mat_C1_base_drum_R" texture="tex_C1_base_drum_R" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_C1_base_drum_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C1_base_drum_R.obj"/>
+    <mesh name="m_C1_base_drum_R_p0" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p0.obj"/>
+    <mesh name="m_C1_base_drum_R_p1" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p1.obj"/>
+    <mesh name="m_C1_base_drum_R_p2" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p2.obj"/>
+    <mesh name="m_C1_base_drum_R_p3" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p3.obj"/>
+    <mesh name="m_C1_base_drum_R_p4" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p4.obj"/>
+    <mesh name="m_C1_base_drum_R_p5" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p5.obj"/>
+    <mesh name="m_C1_base_drum_R_p6" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p6.obj"/>
+    <mesh name="m_C1_base_drum_R_p7" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p7.obj"/>
+    <mesh name="m_C1_base_drum_R_p8" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p8.obj"/>
+    <mesh name="m_C1_base_drum_R_p9" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p9.obj"/>
+    <mesh name="m_C1_base_drum_R_p10" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p10.obj"/>
+    <mesh name="m_C1_base_drum_R_p11" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p11.obj"/>
+    <mesh name="m_C1_base_drum_R_p12" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p12.obj"/>
+    <mesh name="m_C1_base_drum_R_p13" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p13.obj"/>
+    <mesh name="m_C1_base_drum_R_p14" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p14.obj"/>
+    <mesh name="m_C1_base_drum_R_p15" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p15.obj"/>
+    <mesh name="m_C1_base_drum_R_p16" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p16.obj"/>
+    <mesh name="m_C1_base_drum_R_p17" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p17.obj"/>
+    <mesh name="m_C1_base_drum_R_p18" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p18.obj"/>
+    <mesh name="m_C1_base_drum_R_p19" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p19.obj"/>
+    <mesh name="m_C1_base_drum_R_p20" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p20.obj"/>
+    <mesh name="m_C1_base_drum_R_p21" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p21.obj"/>
+    <mesh name="m_C1_base_drum_R_p22" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p22.obj"/>
+    <mesh name="m_C1_base_drum_R_p23" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p23.obj"/>
+    <mesh name="m_C1_base_drum_R_p24" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p24.obj"/>
+    <mesh name="m_C1_base_drum_R_p25" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p25.obj"/>
+    <mesh name="m_C1_base_drum_R_p26" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C1_base_drum_R_p26.obj"/>
     <texture name="tex_D1_base_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_D1_base_top.png"/>
     <material name="mat_D1_base_top" texture="tex_D1_base_top" specular="0.10" shininess="0.10" reflectance="0.0"/>
-    <mesh name="mesh_D1_base_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D1_base_top_L.obj"/>
-    <mesh name="mesh_D1_base_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D1_base_top_R.obj"/>
+    <mesh name="mesh_D1_base_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_disc_D1_base_top_L.obj"/>
+    <mesh name="mesh_D1_base_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_disc_D1_base_top_R.obj"/>
     <texture name="tex_C2_upper_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C2_upper_drum_L.png"/>
     <material name="mat_C2_upper_drum_L" texture="tex_C2_upper_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_C2_upper_drum_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C2_upper_drum_L.obj"/>
+    <mesh name="m_C2_upper_drum_L_p0" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p0.obj"/>
+    <mesh name="m_C2_upper_drum_L_p1" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p1.obj"/>
+    <mesh name="m_C2_upper_drum_L_p2" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p2.obj"/>
+    <mesh name="m_C2_upper_drum_L_p3" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p3.obj"/>
+    <mesh name="m_C2_upper_drum_L_p4" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p4.obj"/>
+    <mesh name="m_C2_upper_drum_L_p5" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p5.obj"/>
+    <mesh name="m_C2_upper_drum_L_p6" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p6.obj"/>
+    <mesh name="m_C2_upper_drum_L_p7" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p7.obj"/>
+    <mesh name="m_C2_upper_drum_L_p8" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p8.obj"/>
+    <mesh name="m_C2_upper_drum_L_p9" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p9.obj"/>
+    <mesh name="m_C2_upper_drum_L_p10" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p10.obj"/>
+    <mesh name="m_C2_upper_drum_L_p11" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p11.obj"/>
+    <mesh name="m_C2_upper_drum_L_p12" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p12.obj"/>
+    <mesh name="m_C2_upper_drum_L_p13" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p13.obj"/>
+    <mesh name="m_C2_upper_drum_L_p14" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p14.obj"/>
+    <mesh name="m_C2_upper_drum_L_p15" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p15.obj"/>
+    <mesh name="m_C2_upper_drum_L_p16" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p16.obj"/>
+    <mesh name="m_C2_upper_drum_L_p17" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p17.obj"/>
+    <mesh name="m_C2_upper_drum_L_p18" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p18.obj"/>
+    <mesh name="m_C2_upper_drum_L_p19" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p19.obj"/>
+    <mesh name="m_C2_upper_drum_L_p20" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p20.obj"/>
+    <mesh name="m_C2_upper_drum_L_p21" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p21.obj"/>
+    <mesh name="m_C2_upper_drum_L_p22" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p22.obj"/>
+    <mesh name="m_C2_upper_drum_L_p23" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p23.obj"/>
+    <mesh name="m_C2_upper_drum_L_p24" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p24.obj"/>
+    <mesh name="m_C2_upper_drum_L_p25" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p25.obj"/>
+    <mesh name="m_C2_upper_drum_L_p26" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p26.obj"/>
+    <mesh name="m_C2_upper_drum_L_p27" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_L_p27.obj"/>
     <texture name="tex_C2_upper_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C2_upper_drum_R.png"/>
     <material name="mat_C2_upper_drum_R" texture="tex_C2_upper_drum_R" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_C2_upper_drum_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C2_upper_drum_R.obj"/>
+    <mesh name="m_C2_upper_drum_R_p0" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p0.obj"/>
+    <mesh name="m_C2_upper_drum_R_p1" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p1.obj"/>
+    <mesh name="m_C2_upper_drum_R_p2" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p2.obj"/>
+    <mesh name="m_C2_upper_drum_R_p3" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p3.obj"/>
+    <mesh name="m_C2_upper_drum_R_p4" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p4.obj"/>
+    <mesh name="m_C2_upper_drum_R_p5" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p5.obj"/>
+    <mesh name="m_C2_upper_drum_R_p6" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p6.obj"/>
+    <mesh name="m_C2_upper_drum_R_p7" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p7.obj"/>
+    <mesh name="m_C2_upper_drum_R_p8" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p8.obj"/>
+    <mesh name="m_C2_upper_drum_R_p9" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p9.obj"/>
+    <mesh name="m_C2_upper_drum_R_p10" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p10.obj"/>
+    <mesh name="m_C2_upper_drum_R_p11" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p11.obj"/>
+    <mesh name="m_C2_upper_drum_R_p12" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p12.obj"/>
+    <mesh name="m_C2_upper_drum_R_p13" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p13.obj"/>
+    <mesh name="m_C2_upper_drum_R_p14" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p14.obj"/>
+    <mesh name="m_C2_upper_drum_R_p15" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p15.obj"/>
+    <mesh name="m_C2_upper_drum_R_p16" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p16.obj"/>
+    <mesh name="m_C2_upper_drum_R_p17" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p17.obj"/>
+    <mesh name="m_C2_upper_drum_R_p18" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p18.obj"/>
+    <mesh name="m_C2_upper_drum_R_p19" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p19.obj"/>
+    <mesh name="m_C2_upper_drum_R_p20" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p20.obj"/>
+    <mesh name="m_C2_upper_drum_R_p21" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p21.obj"/>
+    <mesh name="m_C2_upper_drum_R_p22" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p22.obj"/>
+    <mesh name="m_C2_upper_drum_R_p23" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p23.obj"/>
+    <mesh name="m_C2_upper_drum_R_p24" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p24.obj"/>
+    <mesh name="m_C2_upper_drum_R_p25" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p25.obj"/>
+    <mesh name="m_C2_upper_drum_R_p26" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p26.obj"/>
+    <mesh name="m_C2_upper_drum_R_p27" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C2_upper_drum_R_p27.obj"/>
     <texture name="tex_D2_upper_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_D2_upper_top.png"/>
     <material name="mat_D2_upper_top" texture="tex_D2_upper_top" specular="0.10" shininess="0.10" reflectance="0.0"/>
-    <mesh name="mesh_D2_upper_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D2_upper_top_L.obj"/>
-    <mesh name="mesh_D2_upper_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D2_upper_top_R.obj"/>
+    <mesh name="mesh_D2_upper_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_disc_D2_upper_top_L.obj"/>
+    <mesh name="mesh_D2_upper_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_disc_D2_upper_top_R.obj"/>
     <texture name="tex_C3_candle_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C3_candle_drum_L.png"/>
     <material name="mat_C3_candle_drum_L" texture="tex_C3_candle_drum_L" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_C3_candle_drum_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_L.obj"/>
+    <mesh name="m_C3_candle_drum_L_p0" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p0.obj"/>
+    <mesh name="m_C3_candle_drum_L_p1" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p1.obj"/>
+    <mesh name="m_C3_candle_drum_L_p2" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p2.obj"/>
+    <mesh name="m_C3_candle_drum_L_p3" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p3.obj"/>
+    <mesh name="m_C3_candle_drum_L_p4" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p4.obj"/>
+    <mesh name="m_C3_candle_drum_L_p5" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p5.obj"/>
+    <mesh name="m_C3_candle_drum_L_p6" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p6.obj"/>
+    <mesh name="m_C3_candle_drum_L_p7" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p7.obj"/>
+    <mesh name="m_C3_candle_drum_L_p8" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p8.obj"/>
+    <mesh name="m_C3_candle_drum_L_p9" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p9.obj"/>
+    <mesh name="m_C3_candle_drum_L_p10" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p10.obj"/>
+    <mesh name="m_C3_candle_drum_L_p11" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p11.obj"/>
+    <mesh name="m_C3_candle_drum_L_p12" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p12.obj"/>
+    <mesh name="m_C3_candle_drum_L_p13" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p13.obj"/>
+    <mesh name="m_C3_candle_drum_L_p14" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p14.obj"/>
+    <mesh name="m_C3_candle_drum_L_p15" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p15.obj"/>
+    <mesh name="m_C3_candle_drum_L_p16" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p16.obj"/>
+    <mesh name="m_C3_candle_drum_L_p17" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p17.obj"/>
+    <mesh name="m_C3_candle_drum_L_p18" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p18.obj"/>
+    <mesh name="m_C3_candle_drum_L_p19" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p19.obj"/>
+    <mesh name="m_C3_candle_drum_L_p20" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p20.obj"/>
+    <mesh name="m_C3_candle_drum_L_p21" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p21.obj"/>
+    <mesh name="m_C3_candle_drum_L_p22" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p22.obj"/>
+    <mesh name="m_C3_candle_drum_L_p23" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p23.obj"/>
+    <mesh name="m_C3_candle_drum_L_p24" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p24.obj"/>
+    <mesh name="m_C3_candle_drum_L_p25" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p25.obj"/>
+    <mesh name="m_C3_candle_drum_L_p26" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p26.obj"/>
+    <mesh name="m_C3_candle_drum_L_p27" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_L_p27.obj"/>
     <texture name="tex_C3_candle_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C3_candle_drum_R.png"/>
     <material name="mat_C3_candle_drum_R" texture="tex_C3_candle_drum_R" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_C3_candle_drum_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flex_C3_candle_drum_R.obj"/>
+    <mesh name="m_C3_candle_drum_R_p0" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p0.obj"/>
+    <mesh name="m_C3_candle_drum_R_p1" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p1.obj"/>
+    <mesh name="m_C3_candle_drum_R_p2" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p2.obj"/>
+    <mesh name="m_C3_candle_drum_R_p3" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p3.obj"/>
+    <mesh name="m_C3_candle_drum_R_p4" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p4.obj"/>
+    <mesh name="m_C3_candle_drum_R_p5" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p5.obj"/>
+    <mesh name="m_C3_candle_drum_R_p6" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p6.obj"/>
+    <mesh name="m_C3_candle_drum_R_p7" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p7.obj"/>
+    <mesh name="m_C3_candle_drum_R_p8" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p8.obj"/>
+    <mesh name="m_C3_candle_drum_R_p9" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p9.obj"/>
+    <mesh name="m_C3_candle_drum_R_p10" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p10.obj"/>
+    <mesh name="m_C3_candle_drum_R_p11" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p11.obj"/>
+    <mesh name="m_C3_candle_drum_R_p12" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p12.obj"/>
+    <mesh name="m_C3_candle_drum_R_p13" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p13.obj"/>
+    <mesh name="m_C3_candle_drum_R_p14" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p14.obj"/>
+    <mesh name="m_C3_candle_drum_R_p15" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p15.obj"/>
+    <mesh name="m_C3_candle_drum_R_p16" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p16.obj"/>
+    <mesh name="m_C3_candle_drum_R_p17" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p17.obj"/>
+    <mesh name="m_C3_candle_drum_R_p18" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p18.obj"/>
+    <mesh name="m_C3_candle_drum_R_p19" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p19.obj"/>
+    <mesh name="m_C3_candle_drum_R_p20" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p20.obj"/>
+    <mesh name="m_C3_candle_drum_R_p21" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p21.obj"/>
+    <mesh name="m_C3_candle_drum_R_p22" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p22.obj"/>
+    <mesh name="m_C3_candle_drum_R_p23" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p23.obj"/>
+    <mesh name="m_C3_candle_drum_R_p24" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p24.obj"/>
+    <mesh name="m_C3_candle_drum_R_p25" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p25.obj"/>
+    <mesh name="m_C3_candle_drum_R_p26" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p26.obj"/>
+    <mesh name="m_C3_candle_drum_R_p27" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/asm_m_C3_candle_drum_R_p27.obj"/>
     <texture name="tex_F1_candle_flame" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_F1_candle_flame.png"/>
     <material name="mat_F1_candle_flame" texture="tex_F1_candle_flame" emission="0.35" specular="0.05" shininess="0.05"/>
     <mesh name="mesh_F1_candle_flame" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flame_F1_candle_flame.obj"/>
   </asset>
   <worldbody>
-    <light pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>
-    <light pos="-0.25 -0.25 -0.35" dir="0.45 0.45 0.72" directional="true" diffuse="0.55 0.56 0.62" castshadow="false"/>
-    <body name="sheet1_root" pos="0 0 0">
+    <light pos="0.24 0.24 0.38" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>
+    <light pos="-0.22 -0.22 -0.32" dir="0.45 0.45 0.72" directional="true" diffuse="0.58 0.58 0.64" castshadow="false"/>
+    <body name="asm_sheet1_base_spread" pos="0 0 0">
+      <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
       <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0"/>
       <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
-      <geom name="s1slot_0" type="box" pos="0.000000 -0.002200 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_1" type="box" pos="-0.027000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_2" type="box" pos="0.027000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <body name="s1tab_hook_S1_BL" pos="-0.137000 -0.080000 0">
+        <joint name="jfold_fold_S1_BL_down" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_BL" type="box" pos="-0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_BL" pos="-0.002200 0 0">
+          <joint name="jfold_fold_S1_BL_lock" type="hinge" axis="0 -1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_BL" type="box" pos="-0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="s1tab_hook_S1_TL" pos="-0.137000 0.080000 0">
+        <joint name="jfold_fold_S1_TL_down" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_TL" type="box" pos="-0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_TL" pos="-0.002200 0 0">
+          <joint name="jfold_fold_S1_TL_lock" type="hinge" axis="0 -1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_TL" type="box" pos="-0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="s1tab_hook_S1_BR" pos="0.137000 -0.080000 0">
+        <joint name="jfold_fold_S1_BR_down" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_BR" type="box" pos="0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_BR" pos="0.002200 0 0">
+          <joint name="jfold_fold_S1_BR_lock" type="hinge" axis="0 1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_BR" type="box" pos="0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="s1tab_hook_S1_TR" pos="0.137000 0.080000 0">
+        <joint name="jfold_fold_S1_TR_down" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_TR" type="box" pos="0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_TR" pos="0.002200 0 0">
+          <joint name="jfold_fold_S1_TR_lock" type="hinge" axis="0 1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_TR" type="box" pos="0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
     </body>
-    <body name="sheet2_cover_asm" pos="0 0 -0.00105">
-      <joint name="jz_sheet2" type="slide" axis="0 0 1"/>
+    <body name="asm_sheet2_outer_cover" pos="0 0 0">
+      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
       <body name="s2_L" pos="0 0 0">
-        <joint name="j_s2_L" type="hinge" axis="0 1 0"/>
+        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
         <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0"/>
       </body>
       <body name="s2_R" pos="0 0 0">
-        <joint name="j_s2_R" type="hinge" axis="0 -1 0"/>
+        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
         <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0"/>
       </body>
     </body>
-
-    <body name="curl_C1_L" pos="-0.027000 0 0">
-      <joint name="jx_curl_C1_L" type="slide" axis="1 0 0"/>
-      <joint name="jy_curl_C1_L" type="slide" axis="0 1 0"/>
-      <joint name="jz_curl_C1_L" type="slide" axis="0 0 1"/>
-      <geom name="g_C1_L_c0" type="box" pos="0 0 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-      <geom name="g_C1_L_ct" type="box" pos="0 0 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-      <geom name="g_C1_L_tabn" type="box" pos="0 0 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_C1_L_tabf" type="box" pos="0 0.002000 -0.003250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-        <body name="b_j_C1_L_p_1" pos="0 0.003534 0">
-          <joint name="j_C1_L_p_1" type="hinge" axis="0 0 1"/>
-          <geom name="g_j_C1_L_p_1_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-          <geom name="g_j_C1_L_p_1_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-          <body name="b_j_C1_L_p_2" pos="0 0.007069 0">
-            <joint name="j_C1_L_p_2" type="hinge" axis="0 0 1"/>
-            <geom name="g_j_C1_L_p_2_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-            <geom name="g_j_C1_L_p_2_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-            <body name="b_j_C1_L_p_3" pos="0 0.007069 0">
-              <joint name="j_C1_L_p_3" type="hinge" axis="0 0 1"/>
-              <geom name="g_j_C1_L_p_3_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-              <geom name="g_j_C1_L_p_3_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-              <body name="b_j_C1_L_p_4" pos="0 0.007069 0">
-                <joint name="j_C1_L_p_4" type="hinge" axis="0 0 1"/>
-                <geom name="g_j_C1_L_p_4_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                <geom name="g_j_C1_L_p_4_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                <body name="b_j_C1_L_p_5" pos="0 0.007069 0">
-                  <joint name="j_C1_L_p_5" type="hinge" axis="0 0 1"/>
-                  <geom name="g_j_C1_L_p_5_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                  <geom name="g_j_C1_L_p_5_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                  <body name="b_j_C1_L_p_6" pos="0 0.007069 0">
-                    <joint name="j_C1_L_p_6" type="hinge" axis="0 0 1"/>
-                    <geom name="g_j_C1_L_p_6_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_L_p_6_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_L_p_6_slit" type="box" pos="0 0.005869 0.018375" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-                  </body>
-                </body>
-              </body>
-            </body>
-          </body>
-        </body>
-        <body name="b_j_C1_L_m_1" pos="0 -0.003534 0">
-          <joint name="j_C1_L_m_1" type="hinge" axis="0 0 1"/>
-          <geom name="g_j_C1_L_m_1_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-          <geom name="g_j_C1_L_m_1_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-          <body name="b_j_C1_L_m_2" pos="0 -0.007069 0">
-            <joint name="j_C1_L_m_2" type="hinge" axis="0 0 1"/>
-            <geom name="g_j_C1_L_m_2_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-            <geom name="g_j_C1_L_m_2_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-            <body name="b_j_C1_L_m_3" pos="0 -0.007069 0">
-              <joint name="j_C1_L_m_3" type="hinge" axis="0 0 1"/>
-              <geom name="g_j_C1_L_m_3_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-              <geom name="g_j_C1_L_m_3_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-              <body name="b_j_C1_L_m_4" pos="0 -0.007069 0">
-                <joint name="j_C1_L_m_4" type="hinge" axis="0 0 1"/>
-                <geom name="g_j_C1_L_m_4_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                <geom name="g_j_C1_L_m_4_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                <body name="b_j_C1_L_m_5" pos="0 -0.007069 0">
-                  <joint name="j_C1_L_m_5" type="hinge" axis="0 0 1"/>
-                  <geom name="g_j_C1_L_m_5_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                  <geom name="g_j_C1_L_m_5_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                  <body name="b_j_C1_L_m_6" pos="0 -0.007069 0">
-                    <joint name="j_C1_L_m_6" type="hinge" axis="0 0 1"/>
-                    <geom name="g_j_C1_L_m_6_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_L_m_6_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_L_m_6_slit" type="box" pos="0 -0.005869 0.018375" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-                  </body>
-                </body>
-              </body>
-            </body>
-          </body>
-        </body>
-    </body>
-    <body name="curl_C1_R" pos="0.027000 0 0">
-      <joint name="jx_curl_C1_R" type="slide" axis="1 0 0"/>
-      <joint name="jy_curl_C1_R" type="slide" axis="0 1 0"/>
-      <joint name="jz_curl_C1_R" type="slide" axis="0 0 1"/>
-      <geom name="g_C1_R_c0" type="box" pos="0 0 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-      <geom name="g_C1_R_ct" type="box" pos="0 0 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-      <geom name="g_C1_R_tabn" type="box" pos="0 0 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_C1_R_tabf" type="box" pos="0 0.002000 -0.003250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-        <body name="b_j_C1_R_p_1" pos="0 0.003534 0">
-          <joint name="j_C1_R_p_1" type="hinge" axis="0 0 1"/>
-          <geom name="g_j_C1_R_p_1_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-          <geom name="g_j_C1_R_p_1_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-          <body name="b_j_C1_R_p_2" pos="0 0.007069 0">
-            <joint name="j_C1_R_p_2" type="hinge" axis="0 0 1"/>
-            <geom name="g_j_C1_R_p_2_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-            <geom name="g_j_C1_R_p_2_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-            <body name="b_j_C1_R_p_3" pos="0 0.007069 0">
-              <joint name="j_C1_R_p_3" type="hinge" axis="0 0 1"/>
-              <geom name="g_j_C1_R_p_3_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-              <geom name="g_j_C1_R_p_3_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-              <body name="b_j_C1_R_p_4" pos="0 0.007069 0">
-                <joint name="j_C1_R_p_4" type="hinge" axis="0 0 1"/>
-                <geom name="g_j_C1_R_p_4_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                <geom name="g_j_C1_R_p_4_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                <body name="b_j_C1_R_p_5" pos="0 0.007069 0">
-                  <joint name="j_C1_R_p_5" type="hinge" axis="0 0 1"/>
-                  <geom name="g_j_C1_R_p_5_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                  <geom name="g_j_C1_R_p_5_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                  <body name="b_j_C1_R_p_6" pos="0 0.007069 0">
-                    <joint name="j_C1_R_p_6" type="hinge" axis="0 0 1"/>
-                    <geom name="g_j_C1_R_p_6_m" type="box" pos="0 0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_R_p_6_t" type="box" pos="0 0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_R_p_6_slit" type="box" pos="0 0.005869 0.006125" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-                  </body>
-                </body>
-              </body>
-            </body>
-          </body>
-        </body>
-        <body name="b_j_C1_R_m_1" pos="0 -0.003534 0">
-          <joint name="j_C1_R_m_1" type="hinge" axis="0 0 1"/>
-          <geom name="g_j_C1_R_m_1_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-          <geom name="g_j_C1_R_m_1_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-          <body name="b_j_C1_R_m_2" pos="0 -0.007069 0">
-            <joint name="j_C1_R_m_2" type="hinge" axis="0 0 1"/>
-            <geom name="g_j_C1_R_m_2_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-            <geom name="g_j_C1_R_m_2_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-            <body name="b_j_C1_R_m_3" pos="0 -0.007069 0">
-              <joint name="j_C1_R_m_3" type="hinge" axis="0 0 1"/>
-              <geom name="g_j_C1_R_m_3_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-              <geom name="g_j_C1_R_m_3_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-              <body name="b_j_C1_R_m_4" pos="0 -0.007069 0">
-                <joint name="j_C1_R_m_4" type="hinge" axis="0 0 1"/>
-                <geom name="g_j_C1_R_m_4_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                <geom name="g_j_C1_R_m_4_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                <body name="b_j_C1_R_m_5" pos="0 -0.007069 0">
-                  <joint name="j_C1_R_m_5" type="hinge" axis="0 0 1"/>
-                  <geom name="g_j_C1_R_m_5_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                  <geom name="g_j_C1_R_m_5_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                  <body name="b_j_C1_R_m_6" pos="0 -0.007069 0">
-                    <joint name="j_C1_R_m_6" type="hinge" axis="0 0 1"/>
-                    <geom name="g_j_C1_R_m_6_m" type="box" pos="0 -0.003534 0.009310" size="0.000175 0.003605 0.009310" rgba="0.77 0.93 0.88 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_R_m_6_t" type="box" pos="0 -0.003534 0.021560" size="0.000182 0.003605 0.002940" rgba="0.28 0.16 0.12 1" contype="0" conaffinity="0"/>
-                    <geom name="g_j_C1_R_m_6_slit" type="box" pos="0 -0.005869 0.006125" size="0.000262 0.000700 0.006125" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-                  </body>
-                </body>
-              </body>
-            </body>
-          </body>
-        </body>
-    </body>
-    <body name="asm_C1_base_drum_L" pos="0 0 0">
+    <body name="asm_C1_base_drum_L" pos="-0.027175 0.000000 0.000400">
       <joint name="jx_C1_base_drum_L" type="slide" axis="1 0 0"/>
       <joint name="jy_C1_base_drum_L" type="slide" axis="0 1 0"/>
       <joint name="jz_C1_base_drum_L" type="slide" axis="0 0 1"/>
-      <geom name="g_C1_base_drum_L" type="mesh" mesh="mesh_C1_base_drum_L" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
-      <geom name="g_rslot_C1_base_drum_L" type="box" pos="-0.027000 0.000000 0.019900" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C1_base_drum_L" type="box" pos="-0.027000 0.000000 -0.000100" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_C1_base_drum_L" pos="-0.027000 0.000000 -0.000600">
-        <joint name="j_fold_C1_base_drum_L_bot" type="hinge" axis="0 1 0" range="-95 95"/>
-        <geom name="g_foot_C1_base_drum_L" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_C1_base_drum_L_bot" type="box" pos="0.000175 0 -0.000425" size="0.000175 0.002000 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_C1_base_drum_L_bot" pos="0.000175 0 -0.001000">
+        <joint name="jfold_fold_hook_C1_base_drum_L_bot" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="g_foot_hook_C1_base_drum_L_bot" type="box" pos="0 0.002000 -0.002325" size="0.000175 0.004000 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      </body>
+      <body name="b_jcurl_C1_base_drum_L_p_0" pos="0 0.000000 0">
+        <joint name="jcurl_C1_base_drum_L_p_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C1_base_drum_L_p0" type="mesh" mesh="m_C1_base_drum_L_p0" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+        <geom name="g_m_C1_base_drum_L_p1" type="mesh" mesh="m_C1_base_drum_L_p1" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C1_base_drum_L_p_1" pos="0 0.002797 0">
+          <joint name="jcurl_C1_base_drum_L_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C1_base_drum_L_p2" type="mesh" mesh="m_C1_base_drum_L_p2" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C1_base_drum_L_p_2" pos="0 0.002415 0">
+            <joint name="jcurl_C1_base_drum_L_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C1_base_drum_L_p3" type="mesh" mesh="m_C1_base_drum_L_p3" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C1_base_drum_L_p_3" pos="0 0.002415 0">
+              <joint name="jcurl_C1_base_drum_L_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C1_base_drum_L_p4" type="mesh" mesh="m_C1_base_drum_L_p4" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C1_base_drum_L_p_4" pos="0 0.004305 0">
+                <joint name="jcurl_C1_base_drum_L_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C1_base_drum_L_p5" type="mesh" mesh="m_C1_base_drum_L_p5" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C1_base_drum_L_p_5" pos="0 0.004305 0">
+                  <joint name="jcurl_C1_base_drum_L_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C1_base_drum_L_p6" type="mesh" mesh="m_C1_base_drum_L_p6" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C1_base_drum_L_p_6" pos="0 0.004305 0">
+                    <joint name="jcurl_C1_base_drum_L_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C1_base_drum_L_p7" type="mesh" mesh="m_C1_base_drum_L_p7" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C1_base_drum_L_p_7" pos="0 0.004305 0">
+                      <joint name="jcurl_C1_base_drum_L_p_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C1_base_drum_L_p8" type="mesh" mesh="m_C1_base_drum_L_p8" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C1_base_drum_L_p_8" pos="0 0.004305 0">
+                        <joint name="jcurl_C1_base_drum_L_p_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C1_base_drum_L_p9" type="mesh" mesh="m_C1_base_drum_L_p9" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C1_base_drum_L_p_9" pos="0 0.004305 0">
+                          <joint name="jcurl_C1_base_drum_L_p_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C1_base_drum_L_p10" type="mesh" mesh="m_C1_base_drum_L_p10" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C1_base_drum_L_p_10" pos="0 0.004305 0">
+                            <joint name="jcurl_C1_base_drum_L_p_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C1_base_drum_L_p11" type="mesh" mesh="m_C1_base_drum_L_p11" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C1_base_drum_L_p_11" pos="0 0.004305 0">
+                              <joint name="jcurl_C1_base_drum_L_p_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C1_base_drum_L_p12" type="mesh" mesh="m_C1_base_drum_L_p12" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C1_base_drum_L_p_12" pos="0 0.001157 0">
+                                <joint name="jcurl_C1_base_drum_L_p_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C1_base_drum_L_p13" type="mesh" mesh="m_C1_base_drum_L_p13" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="b_jcurl_C1_base_drum_L_m_0" pos="0 0.000000 0">
+        <joint name="jcurl_C1_base_drum_L_m_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C1_base_drum_L_p14" type="mesh" mesh="m_C1_base_drum_L_p14" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+        <geom name="g_m_C1_base_drum_L_p15" type="mesh" mesh="m_C1_base_drum_L_p15" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C1_base_drum_L_m_1" pos="0 -0.002415 0">
+          <joint name="jcurl_C1_base_drum_L_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C1_base_drum_L_p16" type="mesh" mesh="m_C1_base_drum_L_p16" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C1_base_drum_L_m_2" pos="0 -0.004405 0">
+            <joint name="jcurl_C1_base_drum_L_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C1_base_drum_L_p17" type="mesh" mesh="m_C1_base_drum_L_p17" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C1_base_drum_L_m_3" pos="0 -0.004405 0">
+              <joint name="jcurl_C1_base_drum_L_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C1_base_drum_L_p18" type="mesh" mesh="m_C1_base_drum_L_p18" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C1_base_drum_L_m_4" pos="0 -0.004405 0">
+                <joint name="jcurl_C1_base_drum_L_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C1_base_drum_L_p19" type="mesh" mesh="m_C1_base_drum_L_p19" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C1_base_drum_L_m_5" pos="0 -0.004405 0">
+                  <joint name="jcurl_C1_base_drum_L_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C1_base_drum_L_p20" type="mesh" mesh="m_C1_base_drum_L_p20" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C1_base_drum_L_m_6" pos="0 -0.004405 0">
+                    <joint name="jcurl_C1_base_drum_L_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C1_base_drum_L_p21" type="mesh" mesh="m_C1_base_drum_L_p21" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C1_base_drum_L_m_7" pos="0 -0.004405 0">
+                      <joint name="jcurl_C1_base_drum_L_m_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C1_base_drum_L_p22" type="mesh" mesh="m_C1_base_drum_L_p22" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C1_base_drum_L_m_8" pos="0 -0.004405 0">
+                        <joint name="jcurl_C1_base_drum_L_m_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C1_base_drum_L_p23" type="mesh" mesh="m_C1_base_drum_L_p23" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C1_base_drum_L_m_9" pos="0 -0.004405 0">
+                          <joint name="jcurl_C1_base_drum_L_m_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C1_base_drum_L_p24" type="mesh" mesh="m_C1_base_drum_L_p24" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C1_base_drum_L_m_10" pos="0 -0.004405 0">
+                            <joint name="jcurl_C1_base_drum_L_m_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C1_base_drum_L_p25" type="mesh" mesh="m_C1_base_drum_L_p25" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C1_base_drum_L_m_11" pos="0 -0.001157 0">
+                              <joint name="jcurl_C1_base_drum_L_m_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C1_base_drum_L_p26" type="mesh" mesh="m_C1_base_drum_L_p26" material="mat_C1_base_drum_L" contype="0" conaffinity="0"/>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
       </body>
     </body>
-    <body name="asm_C1_base_drum_R" pos="0 0 0">
+    <body name="asm_C1_base_drum_R" pos="0.027175 0.000000 0.000400">
       <joint name="jx_C1_base_drum_R" type="slide" axis="1 0 0"/>
       <joint name="jy_C1_base_drum_R" type="slide" axis="0 1 0"/>
       <joint name="jz_C1_base_drum_R" type="slide" axis="0 0 1"/>
-      <geom name="g_C1_base_drum_R" type="mesh" mesh="mesh_C1_base_drum_R" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
-      <geom name="g_rslot_C1_base_drum_R" type="box" pos="0.027000 0.000000 0.019900" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C1_base_drum_R" type="box" pos="0.027000 0.000000 -0.000100" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_C1_base_drum_R" pos="0.027000 0.000000 -0.000600">
-        <joint name="j_fold_C1_base_drum_R_bot" type="hinge" axis="0 1 0" range="-95 95"/>
-        <geom name="g_foot_C1_base_drum_R" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_C1_base_drum_R_bot" type="box" pos="-0.000175 0 -0.000425" size="0.000175 0.002000 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_C1_base_drum_R_bot" pos="-0.000175 0 -0.001000">
+        <joint name="jfold_fold_hook_C1_base_drum_R_bot" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="g_foot_hook_C1_base_drum_R_bot" type="box" pos="0 0.002000 -0.002325" size="0.000175 0.004000 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      </body>
+      <body name="b_jcurl_C1_base_drum_R_p_0" pos="0 0.000000 0">
+        <joint name="jcurl_C1_base_drum_R_p_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C1_base_drum_R_p0" type="mesh" mesh="m_C1_base_drum_R_p0" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+        <geom name="g_m_C1_base_drum_R_p1" type="mesh" mesh="m_C1_base_drum_R_p1" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C1_base_drum_R_p_1" pos="0 0.002415 0">
+          <joint name="jcurl_C1_base_drum_R_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C1_base_drum_R_p2" type="mesh" mesh="m_C1_base_drum_R_p2" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C1_base_drum_R_p_2" pos="0 0.004405 0">
+            <joint name="jcurl_C1_base_drum_R_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C1_base_drum_R_p3" type="mesh" mesh="m_C1_base_drum_R_p3" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C1_base_drum_R_p_3" pos="0 0.004405 0">
+              <joint name="jcurl_C1_base_drum_R_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C1_base_drum_R_p4" type="mesh" mesh="m_C1_base_drum_R_p4" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C1_base_drum_R_p_4" pos="0 0.004405 0">
+                <joint name="jcurl_C1_base_drum_R_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C1_base_drum_R_p5" type="mesh" mesh="m_C1_base_drum_R_p5" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C1_base_drum_R_p_5" pos="0 0.004405 0">
+                  <joint name="jcurl_C1_base_drum_R_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C1_base_drum_R_p6" type="mesh" mesh="m_C1_base_drum_R_p6" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C1_base_drum_R_p_6" pos="0 0.004405 0">
+                    <joint name="jcurl_C1_base_drum_R_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C1_base_drum_R_p7" type="mesh" mesh="m_C1_base_drum_R_p7" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C1_base_drum_R_p_7" pos="0 0.004405 0">
+                      <joint name="jcurl_C1_base_drum_R_p_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C1_base_drum_R_p8" type="mesh" mesh="m_C1_base_drum_R_p8" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C1_base_drum_R_p_8" pos="0 0.004405 0">
+                        <joint name="jcurl_C1_base_drum_R_p_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C1_base_drum_R_p9" type="mesh" mesh="m_C1_base_drum_R_p9" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C1_base_drum_R_p_9" pos="0 0.004405 0">
+                          <joint name="jcurl_C1_base_drum_R_p_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C1_base_drum_R_p10" type="mesh" mesh="m_C1_base_drum_R_p10" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C1_base_drum_R_p_10" pos="0 0.004405 0">
+                            <joint name="jcurl_C1_base_drum_R_p_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C1_base_drum_R_p11" type="mesh" mesh="m_C1_base_drum_R_p11" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C1_base_drum_R_p_11" pos="0 0.001157 0">
+                              <joint name="jcurl_C1_base_drum_R_p_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C1_base_drum_R_p12" type="mesh" mesh="m_C1_base_drum_R_p12" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="b_jcurl_C1_base_drum_R_m_0" pos="0 0.000000 0">
+        <joint name="jcurl_C1_base_drum_R_m_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C1_base_drum_R_p13" type="mesh" mesh="m_C1_base_drum_R_p13" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+        <geom name="g_m_C1_base_drum_R_p14" type="mesh" mesh="m_C1_base_drum_R_p14" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C1_base_drum_R_m_1" pos="0 -0.002797 0">
+          <joint name="jcurl_C1_base_drum_R_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C1_base_drum_R_p15" type="mesh" mesh="m_C1_base_drum_R_p15" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C1_base_drum_R_m_2" pos="0 -0.002415 0">
+            <joint name="jcurl_C1_base_drum_R_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C1_base_drum_R_p16" type="mesh" mesh="m_C1_base_drum_R_p16" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C1_base_drum_R_m_3" pos="0 -0.002415 0">
+              <joint name="jcurl_C1_base_drum_R_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C1_base_drum_R_p17" type="mesh" mesh="m_C1_base_drum_R_p17" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C1_base_drum_R_m_4" pos="0 -0.004305 0">
+                <joint name="jcurl_C1_base_drum_R_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C1_base_drum_R_p18" type="mesh" mesh="m_C1_base_drum_R_p18" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C1_base_drum_R_m_5" pos="0 -0.004305 0">
+                  <joint name="jcurl_C1_base_drum_R_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C1_base_drum_R_p19" type="mesh" mesh="m_C1_base_drum_R_p19" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C1_base_drum_R_m_6" pos="0 -0.004305 0">
+                    <joint name="jcurl_C1_base_drum_R_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C1_base_drum_R_p20" type="mesh" mesh="m_C1_base_drum_R_p20" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C1_base_drum_R_m_7" pos="0 -0.004305 0">
+                      <joint name="jcurl_C1_base_drum_R_m_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C1_base_drum_R_p21" type="mesh" mesh="m_C1_base_drum_R_p21" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C1_base_drum_R_m_8" pos="0 -0.004305 0">
+                        <joint name="jcurl_C1_base_drum_R_m_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C1_base_drum_R_p22" type="mesh" mesh="m_C1_base_drum_R_p22" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C1_base_drum_R_m_9" pos="0 -0.004305 0">
+                          <joint name="jcurl_C1_base_drum_R_m_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C1_base_drum_R_p23" type="mesh" mesh="m_C1_base_drum_R_p23" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C1_base_drum_R_m_10" pos="0 -0.004305 0">
+                            <joint name="jcurl_C1_base_drum_R_m_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C1_base_drum_R_p24" type="mesh" mesh="m_C1_base_drum_R_p24" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C1_base_drum_R_m_11" pos="0 -0.004305 0">
+                              <joint name="jcurl_C1_base_drum_R_m_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C1_base_drum_R_p25" type="mesh" mesh="m_C1_base_drum_R_p25" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C1_base_drum_R_m_12" pos="0 -0.001157 0">
+                                <joint name="jcurl_C1_base_drum_R_m_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C1_base_drum_R_p26" type="mesh" mesh="m_C1_base_drum_R_p26" material="mat_C1_base_drum_R" contype="0" conaffinity="0"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
       </body>
     </body>
     <body name="asm_D1_base_top" pos="0 0.000000 0.019900">
+      <joint name="jx_D1_base_top" type="slide" axis="1 0 0"/>
       <joint name="jy_D1_base_top" type="slide" axis="0 1 0"/>
       <joint name="jz_D1_base_top" type="slide" axis="0 0 1"/>
-      <joint name="j_twist_D1_base_top" type="hinge" axis="0 0 1"/>
-      <geom name="g_crease_D1_base_top" type="box" pos="0 0 0.000250" size="0.000350 0.026500 0.000120" rgba="0.12 0.36 0.82 1" contype="0" conaffinity="0"/>
+      <joint name="jth_D1_base_top" type="hinge" axis="0 0 1" range="-180 180"/>
+      <geom name="g_crease_D1_base_top" type="box" pos="0 0 0.000220" size="0.000280 0.026000 0.000080" rgba="0.12 0.36 0.82 1" contype="0" conaffinity="0"/>
       <body name="b_D1_base_top_L" pos="0 0 0">
-        <joint name="j_vfold_D1_base_top_L" type="hinge" axis="0 1 0"/>
-        <geom name="g_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" pos="-0.027000 0 0" material="mat_D1_base_top" contype="0" conaffinity="0"/>
-        <geom name="g_rtab_D1_base_top_Lf" type="box" pos="-0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsL_D1_base_top_0" type="box" pos="-0.018000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+        <joint name="jfold_fold_D1_base_top_valley_L" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="g_D1_base_top_L" type="mesh" mesh="mesh_D1_base_top_L" material="mat_D1_base_top" contype="0" conaffinity="0"/>
+        <geom name="g_ear_D1_base_top_L" type="box" pos="-0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
       <body name="b_D1_base_top_R" pos="0 0 0">
-        <joint name="j_vfold_D1_base_top_R" type="hinge" axis="0 -1 0"/>
-        <geom name="g_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" pos="0.027000 0 0" material="mat_D1_base_top" contype="0" conaffinity="0"/>
-        <geom name="g_rtab_D1_base_top_Rf" type="box" pos="0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D1_base_top_0" type="box" pos="0.018000 -0.002000 0.000000" euler="0 0 90.00" size="0.004400 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D1_base_top_1" type="box" pos="0.000000 -0.002000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+        <joint name="jfold_fold_D1_base_top_valley_R" type="hinge" axis="0 -1 0" range="-95 95"/>
+        <geom name="g_D1_base_top_R" type="mesh" mesh="mesh_D1_base_top_R" material="mat_D1_base_top" contype="0" conaffinity="0"/>
+        <geom name="g_ear_D1_base_top_R" type="box" pos="0.028250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
     </body>
-    <body name="asm_C2_upper_drum_L" pos="0 0 0">
+    <body name="asm_C2_upper_drum_L" pos="-0.018175 0.000000 0.020250">
       <joint name="jx_C2_upper_drum_L" type="slide" axis="1 0 0"/>
       <joint name="jy_C2_upper_drum_L" type="slide" axis="0 1 0"/>
       <joint name="jz_C2_upper_drum_L" type="slide" axis="0 0 1"/>
-      <geom name="g_C2_upper_drum_L" type="mesh" mesh="mesh_C2_upper_drum_L" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
-      <geom name="g_rslot_C2_upper_drum_L" type="box" pos="-0.018000 0.000000 0.036250" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C2_upper_drum_L" type="box" pos="-0.018000 0.000000 0.019750" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_foot_C2_upper_drum_L" type="box" pos="-0.018000 0.002000 0.017000" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_C2_upper_drum_L_bot" type="box" pos="0.000175 0 -0.000425" size="0.000175 0.002000 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_hook_C2_upper_drum_L_bot" type="box" pos="0.000175 0.002000 -0.003325" size="0.000175 0.004000 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <body name="b_jcurl_C2_upper_drum_L_p_0" pos="0 0.000000 0">
+        <joint name="jcurl_C2_upper_drum_L_p_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C2_upper_drum_L_p0" type="mesh" mesh="m_C2_upper_drum_L_p0" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+        <geom name="g_m_C2_upper_drum_L_p1" type="mesh" mesh="m_C2_upper_drum_L_p1" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C2_upper_drum_L_p_1" pos="0 0.002845 0">
+          <joint name="jcurl_C2_upper_drum_L_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C2_upper_drum_L_p2" type="mesh" mesh="m_C2_upper_drum_L_p2" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C2_upper_drum_L_p_2" pos="0 0.002422 0">
+            <joint name="jcurl_C2_upper_drum_L_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C2_upper_drum_L_p3" type="mesh" mesh="m_C2_upper_drum_L_p3" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C2_upper_drum_L_p_3" pos="0 0.002422 0">
+              <joint name="jcurl_C2_upper_drum_L_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C2_upper_drum_L_p4" type="mesh" mesh="m_C2_upper_drum_L_p4" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C2_upper_drum_L_p_4" pos="0 0.002893 0">
+                <joint name="jcurl_C2_upper_drum_L_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C2_upper_drum_L_p5" type="mesh" mesh="m_C2_upper_drum_L_p5" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C2_upper_drum_L_p_5" pos="0 0.002893 0">
+                  <joint name="jcurl_C2_upper_drum_L_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C2_upper_drum_L_p6" type="mesh" mesh="m_C2_upper_drum_L_p6" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C2_upper_drum_L_p_6" pos="0 0.002893 0">
+                    <joint name="jcurl_C2_upper_drum_L_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C2_upper_drum_L_p7" type="mesh" mesh="m_C2_upper_drum_L_p7" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C2_upper_drum_L_p_7" pos="0 0.002893 0">
+                      <joint name="jcurl_C2_upper_drum_L_p_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C2_upper_drum_L_p8" type="mesh" mesh="m_C2_upper_drum_L_p8" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C2_upper_drum_L_p_8" pos="0 0.002893 0">
+                        <joint name="jcurl_C2_upper_drum_L_p_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C2_upper_drum_L_p9" type="mesh" mesh="m_C2_upper_drum_L_p9" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C2_upper_drum_L_p_9" pos="0 0.002893 0">
+                          <joint name="jcurl_C2_upper_drum_L_p_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C2_upper_drum_L_p10" type="mesh" mesh="m_C2_upper_drum_L_p10" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C2_upper_drum_L_p_10" pos="0 0.002893 0">
+                            <joint name="jcurl_C2_upper_drum_L_p_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C2_upper_drum_L_p11" type="mesh" mesh="m_C2_upper_drum_L_p11" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C2_upper_drum_L_p_11" pos="0 0.001161 0">
+                              <joint name="jcurl_C2_upper_drum_L_p_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C2_upper_drum_L_p12" type="mesh" mesh="m_C2_upper_drum_L_p12" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C2_upper_drum_L_p_12" pos="0 0.002233 0">
+                                <joint name="jcurl_C2_upper_drum_L_p_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C2_upper_drum_L_p13" type="mesh" mesh="m_C2_upper_drum_L_p13" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="b_jcurl_C2_upper_drum_L_m_0" pos="0 0.000000 0">
+        <joint name="jcurl_C2_upper_drum_L_m_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C2_upper_drum_L_p14" type="mesh" mesh="m_C2_upper_drum_L_p14" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+        <geom name="g_m_C2_upper_drum_L_p15" type="mesh" mesh="m_C2_upper_drum_L_p15" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C2_upper_drum_L_m_1" pos="0 -0.002422 0">
+          <joint name="jcurl_C2_upper_drum_L_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C2_upper_drum_L_p16" type="mesh" mesh="m_C2_upper_drum_L_p16" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C2_upper_drum_L_m_2" pos="0 -0.002836 0">
+            <joint name="jcurl_C2_upper_drum_L_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C2_upper_drum_L_p17" type="mesh" mesh="m_C2_upper_drum_L_p17" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C2_upper_drum_L_m_3" pos="0 -0.002836 0">
+              <joint name="jcurl_C2_upper_drum_L_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C2_upper_drum_L_p18" type="mesh" mesh="m_C2_upper_drum_L_p18" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C2_upper_drum_L_m_4" pos="0 -0.002836 0">
+                <joint name="jcurl_C2_upper_drum_L_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C2_upper_drum_L_p19" type="mesh" mesh="m_C2_upper_drum_L_p19" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C2_upper_drum_L_m_5" pos="0 -0.002836 0">
+                  <joint name="jcurl_C2_upper_drum_L_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C2_upper_drum_L_p20" type="mesh" mesh="m_C2_upper_drum_L_p20" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C2_upper_drum_L_m_6" pos="0 -0.002836 0">
+                    <joint name="jcurl_C2_upper_drum_L_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C2_upper_drum_L_p21" type="mesh" mesh="m_C2_upper_drum_L_p21" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C2_upper_drum_L_m_7" pos="0 -0.002836 0">
+                      <joint name="jcurl_C2_upper_drum_L_m_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C2_upper_drum_L_p22" type="mesh" mesh="m_C2_upper_drum_L_p22" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C2_upper_drum_L_m_8" pos="0 -0.002836 0">
+                        <joint name="jcurl_C2_upper_drum_L_m_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C2_upper_drum_L_p23" type="mesh" mesh="m_C2_upper_drum_L_p23" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C2_upper_drum_L_m_9" pos="0 -0.002836 0">
+                          <joint name="jcurl_C2_upper_drum_L_m_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C2_upper_drum_L_p24" type="mesh" mesh="m_C2_upper_drum_L_p24" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C2_upper_drum_L_m_10" pos="0 -0.002836 0">
+                            <joint name="jcurl_C2_upper_drum_L_m_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C2_upper_drum_L_p25" type="mesh" mesh="m_C2_upper_drum_L_p25" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C2_upper_drum_L_m_11" pos="0 -0.001161 0">
+                              <joint name="jcurl_C2_upper_drum_L_m_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C2_upper_drum_L_p26" type="mesh" mesh="m_C2_upper_drum_L_p26" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C2_upper_drum_L_m_12" pos="0 -0.002233 0">
+                                <joint name="jcurl_C2_upper_drum_L_m_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C2_upper_drum_L_p27" type="mesh" mesh="m_C2_upper_drum_L_p27" material="mat_C2_upper_drum_L" contype="0" conaffinity="0"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
     </body>
-    <body name="asm_C2_upper_drum_R" pos="0 0 0">
+    <body name="asm_C2_upper_drum_R" pos="0.018175 0.000000 0.020250">
       <joint name="jx_C2_upper_drum_R" type="slide" axis="1 0 0"/>
       <joint name="jy_C2_upper_drum_R" type="slide" axis="0 1 0"/>
       <joint name="jz_C2_upper_drum_R" type="slide" axis="0 0 1"/>
-      <geom name="g_C2_upper_drum_R" type="mesh" mesh="mesh_C2_upper_drum_R" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
-      <geom name="g_rslot_C2_upper_drum_R" type="box" pos="0.018000 0.000000 0.036250" size="0.000297 0.004400 0.000550" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C2_upper_drum_R" type="box" pos="0.018000 0.000000 0.019750" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_foot_C2_upper_drum_R" type="box" pos="0.018000 0.002000 0.017000" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_C2_upper_drum_R_bot" type="box" pos="-0.000175 0 -0.000425" size="0.000175 0.002000 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_hook_C2_upper_drum_R_bot" type="box" pos="-0.000175 0.002000 -0.003325" size="0.000175 0.004000 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <body name="b_jcurl_C2_upper_drum_R_p_0" pos="0 0.000000 0">
+        <joint name="jcurl_C2_upper_drum_R_p_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C2_upper_drum_R_p0" type="mesh" mesh="m_C2_upper_drum_R_p0" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+        <geom name="g_m_C2_upper_drum_R_p1" type="mesh" mesh="m_C2_upper_drum_R_p1" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C2_upper_drum_R_p_1" pos="0 0.002422 0">
+          <joint name="jcurl_C2_upper_drum_R_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C2_upper_drum_R_p2" type="mesh" mesh="m_C2_upper_drum_R_p2" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C2_upper_drum_R_p_2" pos="0 0.002836 0">
+            <joint name="jcurl_C2_upper_drum_R_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C2_upper_drum_R_p3" type="mesh" mesh="m_C2_upper_drum_R_p3" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C2_upper_drum_R_p_3" pos="0 0.002836 0">
+              <joint name="jcurl_C2_upper_drum_R_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C2_upper_drum_R_p4" type="mesh" mesh="m_C2_upper_drum_R_p4" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C2_upper_drum_R_p_4" pos="0 0.002836 0">
+                <joint name="jcurl_C2_upper_drum_R_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C2_upper_drum_R_p5" type="mesh" mesh="m_C2_upper_drum_R_p5" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C2_upper_drum_R_p_5" pos="0 0.002836 0">
+                  <joint name="jcurl_C2_upper_drum_R_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C2_upper_drum_R_p6" type="mesh" mesh="m_C2_upper_drum_R_p6" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C2_upper_drum_R_p_6" pos="0 0.002836 0">
+                    <joint name="jcurl_C2_upper_drum_R_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C2_upper_drum_R_p7" type="mesh" mesh="m_C2_upper_drum_R_p7" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C2_upper_drum_R_p_7" pos="0 0.002836 0">
+                      <joint name="jcurl_C2_upper_drum_R_p_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C2_upper_drum_R_p8" type="mesh" mesh="m_C2_upper_drum_R_p8" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C2_upper_drum_R_p_8" pos="0 0.002836 0">
+                        <joint name="jcurl_C2_upper_drum_R_p_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C2_upper_drum_R_p9" type="mesh" mesh="m_C2_upper_drum_R_p9" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C2_upper_drum_R_p_9" pos="0 0.002836 0">
+                          <joint name="jcurl_C2_upper_drum_R_p_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C2_upper_drum_R_p10" type="mesh" mesh="m_C2_upper_drum_R_p10" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C2_upper_drum_R_p_10" pos="0 0.002836 0">
+                            <joint name="jcurl_C2_upper_drum_R_p_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C2_upper_drum_R_p11" type="mesh" mesh="m_C2_upper_drum_R_p11" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C2_upper_drum_R_p_11" pos="0 0.001161 0">
+                              <joint name="jcurl_C2_upper_drum_R_p_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C2_upper_drum_R_p12" type="mesh" mesh="m_C2_upper_drum_R_p12" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C2_upper_drum_R_p_12" pos="0 0.002233 0">
+                                <joint name="jcurl_C2_upper_drum_R_p_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C2_upper_drum_R_p13" type="mesh" mesh="m_C2_upper_drum_R_p13" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="b_jcurl_C2_upper_drum_R_m_0" pos="0 0.000000 0">
+        <joint name="jcurl_C2_upper_drum_R_m_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C2_upper_drum_R_p14" type="mesh" mesh="m_C2_upper_drum_R_p14" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+        <geom name="g_m_C2_upper_drum_R_p15" type="mesh" mesh="m_C2_upper_drum_R_p15" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C2_upper_drum_R_m_1" pos="0 -0.002845 0">
+          <joint name="jcurl_C2_upper_drum_R_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C2_upper_drum_R_p16" type="mesh" mesh="m_C2_upper_drum_R_p16" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C2_upper_drum_R_m_2" pos="0 -0.002422 0">
+            <joint name="jcurl_C2_upper_drum_R_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C2_upper_drum_R_p17" type="mesh" mesh="m_C2_upper_drum_R_p17" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C2_upper_drum_R_m_3" pos="0 -0.002422 0">
+              <joint name="jcurl_C2_upper_drum_R_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C2_upper_drum_R_p18" type="mesh" mesh="m_C2_upper_drum_R_p18" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C2_upper_drum_R_m_4" pos="0 -0.002893 0">
+                <joint name="jcurl_C2_upper_drum_R_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C2_upper_drum_R_p19" type="mesh" mesh="m_C2_upper_drum_R_p19" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C2_upper_drum_R_m_5" pos="0 -0.002893 0">
+                  <joint name="jcurl_C2_upper_drum_R_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C2_upper_drum_R_p20" type="mesh" mesh="m_C2_upper_drum_R_p20" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C2_upper_drum_R_m_6" pos="0 -0.002893 0">
+                    <joint name="jcurl_C2_upper_drum_R_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C2_upper_drum_R_p21" type="mesh" mesh="m_C2_upper_drum_R_p21" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C2_upper_drum_R_m_7" pos="0 -0.002893 0">
+                      <joint name="jcurl_C2_upper_drum_R_m_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C2_upper_drum_R_p22" type="mesh" mesh="m_C2_upper_drum_R_p22" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C2_upper_drum_R_m_8" pos="0 -0.002893 0">
+                        <joint name="jcurl_C2_upper_drum_R_m_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C2_upper_drum_R_p23" type="mesh" mesh="m_C2_upper_drum_R_p23" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C2_upper_drum_R_m_9" pos="0 -0.002893 0">
+                          <joint name="jcurl_C2_upper_drum_R_m_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C2_upper_drum_R_p24" type="mesh" mesh="m_C2_upper_drum_R_p24" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C2_upper_drum_R_m_10" pos="0 -0.002893 0">
+                            <joint name="jcurl_C2_upper_drum_R_m_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C2_upper_drum_R_p25" type="mesh" mesh="m_C2_upper_drum_R_p25" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C2_upper_drum_R_m_11" pos="0 -0.001161 0">
+                              <joint name="jcurl_C2_upper_drum_R_m_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C2_upper_drum_R_p26" type="mesh" mesh="m_C2_upper_drum_R_p26" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C2_upper_drum_R_m_12" pos="0 -0.002233 0">
+                                <joint name="jcurl_C2_upper_drum_R_m_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C2_upper_drum_R_p27" type="mesh" mesh="m_C2_upper_drum_R_p27" material="mat_C2_upper_drum_R" contype="0" conaffinity="0"/>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
     </body>
     <body name="asm_D2_upper_top" pos="0 0.000000 0.036250">
+      <joint name="jx_D2_upper_top" type="slide" axis="1 0 0"/>
       <joint name="jy_D2_upper_top" type="slide" axis="0 1 0"/>
       <joint name="jz_D2_upper_top" type="slide" axis="0 0 1"/>
-      <joint name="j_twist_D2_upper_top" type="hinge" axis="0 0 1"/>
-      <geom name="g_crease_D2_upper_top" type="box" pos="0 0 0.000250" size="0.000350 0.017500 0.000120" rgba="0.12 0.36 0.82 1" contype="0" conaffinity="0"/>
+      <joint name="jth_D2_upper_top" type="hinge" axis="0 0 1" range="-180 180"/>
+      <geom name="g_crease_D2_upper_top" type="box" pos="0 0 0.000220" size="0.000280 0.017000 0.000080" rgba="0.12 0.36 0.82 1" contype="0" conaffinity="0"/>
       <body name="b_D2_upper_top_L" pos="0 0 0">
-        <joint name="j_vfold_D2_upper_top_L" type="hinge" axis="0 1 0"/>
-        <geom name="g_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" pos="-0.018000 0 0" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
-        <geom name="g_rtab_D2_upper_top_Lf" type="box" pos="-0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsL_D2_upper_top_0" type="box" pos="-0.007000 -0.002000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+        <joint name="jfold_fold_D2_upper_top_valley_L" type="hinge" axis="0 1 0" range="-95 95"/>
+        <geom name="g_D2_upper_top_L" type="mesh" mesh="mesh_D2_upper_top_L" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
+        <geom name="g_ear_D2_upper_top_L" type="box" pos="-0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
       <body name="b_D2_upper_top_R" pos="0 0 0">
-        <joint name="j_vfold_D2_upper_top_R" type="hinge" axis="0 -1 0"/>
-        <geom name="g_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" pos="0.018000 0 0" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
-        <geom name="g_rtab_D2_upper_top_Rf" type="box" pos="0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D2_upper_top_0" type="box" pos="0.007000 -0.002000 0.000000" euler="0 0 90.00" size="0.004150 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="dsR_D2_upper_top_1" type="box" pos="0.000000 -0.002000 0.000000" euler="0 0 90.00" size="0.004600 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+        <joint name="jfold_fold_D2_upper_top_valley_R" type="hinge" axis="0 -1 0" range="-95 95"/>
+        <geom name="g_D2_upper_top_R" type="mesh" mesh="mesh_D2_upper_top_R" material="mat_D2_upper_top" contype="0" conaffinity="0"/>
+        <geom name="g_ear_D2_upper_top_R" type="box" pos="0.019250 0 0" size="0.001750 0.002000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
     </body>
-    <body name="asm_C3_candle_drum_L" pos="0 0 0">
+    <body name="asm_C3_candle_drum_L" pos="-0.007175 0.000000 0.036600">
       <joint name="jx_C3_candle_drum_L" type="slide" axis="1 0 0"/>
       <joint name="jy_C3_candle_drum_L" type="slide" axis="0 1 0"/>
       <joint name="jz_C3_candle_drum_L" type="slide" axis="0 0 1"/>
-      <geom name="g_C3_candle_drum_L" type="mesh" mesh="mesh_C3_candle_drum_L" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C3_candle_drum_L" type="box" pos="-0.007000 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_foot_C3_candle_drum_L" type="box" pos="-0.007000 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_C3_candle_drum_L_bot" type="box" pos="0.000175 0 -0.000425" size="0.000175 0.001750 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_hook_C3_candle_drum_L_bot" type="box" pos="0.000175 0.002000 -0.003325" size="0.000175 0.003750 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <body name="b_jcurl_C3_candle_drum_L_p_0" pos="0 0.000000 0">
+        <joint name="jcurl_C3_candle_drum_L_p_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C3_candle_drum_L_p0" type="mesh" mesh="m_C3_candle_drum_L_p0" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C3_candle_drum_L_p_1" pos="0 0.001185 0">
+          <joint name="jcurl_C3_candle_drum_L_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C3_candle_drum_L_p1" type="mesh" mesh="m_C3_candle_drum_L_p1" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C3_candle_drum_L_p_2" pos="0 0.001185 0">
+            <joint name="jcurl_C3_candle_drum_L_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C3_candle_drum_L_p2" type="mesh" mesh="m_C3_candle_drum_L_p2" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C3_candle_drum_L_p_3" pos="0 0.001185 0">
+              <joint name="jcurl_C3_candle_drum_L_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C3_candle_drum_L_p3" type="mesh" mesh="m_C3_candle_drum_L_p3" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C3_candle_drum_L_p_4" pos="0 0.001185 0">
+                <joint name="jcurl_C3_candle_drum_L_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C3_candle_drum_L_p4" type="mesh" mesh="m_C3_candle_drum_L_p4" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C3_candle_drum_L_p_5" pos="0 0.001185 0">
+                  <joint name="jcurl_C3_candle_drum_L_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C3_candle_drum_L_p5" type="mesh" mesh="m_C3_candle_drum_L_p5" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C3_candle_drum_L_p_6" pos="0 0.001185 0">
+                    <joint name="jcurl_C3_candle_drum_L_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C3_candle_drum_L_p6" type="mesh" mesh="m_C3_candle_drum_L_p6" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C3_candle_drum_L_p_7" pos="0 0.001185 0">
+                      <joint name="jcurl_C3_candle_drum_L_p_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C3_candle_drum_L_p7" type="mesh" mesh="m_C3_candle_drum_L_p7" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C3_candle_drum_L_p_8" pos="0 0.001185 0">
+                        <joint name="jcurl_C3_candle_drum_L_p_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C3_candle_drum_L_p8" type="mesh" mesh="m_C3_candle_drum_L_p8" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C3_candle_drum_L_p_9" pos="0 0.001185 0">
+                          <joint name="jcurl_C3_candle_drum_L_p_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C3_candle_drum_L_p9" type="mesh" mesh="m_C3_candle_drum_L_p9" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C3_candle_drum_L_p_10" pos="0 0.001177 0">
+                            <joint name="jcurl_C3_candle_drum_L_p_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C3_candle_drum_L_p10" type="mesh" mesh="m_C3_candle_drum_L_p10" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C3_candle_drum_L_p_11" pos="0 0.001133 0">
+                              <joint name="jcurl_C3_candle_drum_L_p_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C3_candle_drum_L_p11" type="mesh" mesh="m_C3_candle_drum_L_p11" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C3_candle_drum_L_p_12" pos="0 0.001133 0">
+                                <joint name="jcurl_C3_candle_drum_L_p_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C3_candle_drum_L_p12" type="mesh" mesh="m_C3_candle_drum_L_p12" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                                <body name="b_jcurl_C3_candle_drum_L_p_13" pos="0 0.001133 0">
+                                  <joint name="jcurl_C3_candle_drum_L_p_13" type="hinge" axis="0 0 1"/>
+                                  <geom name="g_m_C3_candle_drum_L_p13" type="mesh" mesh="m_C3_candle_drum_L_p13" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="b_jcurl_C3_candle_drum_L_m_0" pos="0 0.000000 0">
+        <joint name="jcurl_C3_candle_drum_L_m_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C3_candle_drum_L_p14" type="mesh" mesh="m_C3_candle_drum_L_p14" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C3_candle_drum_L_m_1" pos="0 -0.001185 0">
+          <joint name="jcurl_C3_candle_drum_L_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C3_candle_drum_L_p15" type="mesh" mesh="m_C3_candle_drum_L_p15" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C3_candle_drum_L_m_2" pos="0 -0.001185 0">
+            <joint name="jcurl_C3_candle_drum_L_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C3_candle_drum_L_p16" type="mesh" mesh="m_C3_candle_drum_L_p16" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C3_candle_drum_L_m_3" pos="0 -0.001185 0">
+              <joint name="jcurl_C3_candle_drum_L_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C3_candle_drum_L_p17" type="mesh" mesh="m_C3_candle_drum_L_p17" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C3_candle_drum_L_m_4" pos="0 -0.001185 0">
+                <joint name="jcurl_C3_candle_drum_L_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C3_candle_drum_L_p18" type="mesh" mesh="m_C3_candle_drum_L_p18" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C3_candle_drum_L_m_5" pos="0 -0.001185 0">
+                  <joint name="jcurl_C3_candle_drum_L_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C3_candle_drum_L_p19" type="mesh" mesh="m_C3_candle_drum_L_p19" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C3_candle_drum_L_m_6" pos="0 -0.001185 0">
+                    <joint name="jcurl_C3_candle_drum_L_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C3_candle_drum_L_p20" type="mesh" mesh="m_C3_candle_drum_L_p20" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C3_candle_drum_L_m_7" pos="0 -0.001185 0">
+                      <joint name="jcurl_C3_candle_drum_L_m_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C3_candle_drum_L_p21" type="mesh" mesh="m_C3_candle_drum_L_p21" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C3_candle_drum_L_m_8" pos="0 -0.001185 0">
+                        <joint name="jcurl_C3_candle_drum_L_m_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C3_candle_drum_L_p22" type="mesh" mesh="m_C3_candle_drum_L_p22" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C3_candle_drum_L_m_9" pos="0 -0.001185 0">
+                          <joint name="jcurl_C3_candle_drum_L_m_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C3_candle_drum_L_p23" type="mesh" mesh="m_C3_candle_drum_L_p23" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C3_candle_drum_L_m_10" pos="0 -0.001177 0">
+                            <joint name="jcurl_C3_candle_drum_L_m_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C3_candle_drum_L_p24" type="mesh" mesh="m_C3_candle_drum_L_p24" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C3_candle_drum_L_m_11" pos="0 -0.001133 0">
+                              <joint name="jcurl_C3_candle_drum_L_m_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C3_candle_drum_L_p25" type="mesh" mesh="m_C3_candle_drum_L_p25" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C3_candle_drum_L_m_12" pos="0 -0.001133 0">
+                                <joint name="jcurl_C3_candle_drum_L_m_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C3_candle_drum_L_p26" type="mesh" mesh="m_C3_candle_drum_L_p26" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                                <body name="b_jcurl_C3_candle_drum_L_m_13" pos="0 -0.001133 0">
+                                  <joint name="jcurl_C3_candle_drum_L_m_13" type="hinge" axis="0 0 1"/>
+                                  <geom name="g_m_C3_candle_drum_L_p27" type="mesh" mesh="m_C3_candle_drum_L_p27" material="mat_C3_candle_drum_L" contype="0" conaffinity="0"/>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
     </body>
-    <body name="asm_C3_candle_drum_R" pos="0 0 0">
+    <body name="asm_C3_candle_drum_R" pos="0.007175 0.000000 0.036600">
       <joint name="jx_C3_candle_drum_R" type="slide" axis="1 0 0"/>
       <joint name="jy_C3_candle_drum_R" type="slide" axis="0 1 0"/>
       <joint name="jz_C3_candle_drum_R" type="slide" axis="0 0 1"/>
-      <geom name="g_C3_candle_drum_R" type="mesh" mesh="mesh_C3_candle_drum_R" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_C3_candle_drum_R" type="box" pos="0.007000 0.000000 0.036100" size="0.000175 0.001750 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <geom name="g_foot_C3_candle_drum_R" type="box" pos="0.007000 0.002000 0.033350" size="0.000175 0.003750 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_C3_candle_drum_R_bot" type="box" pos="-0.000175 0 -0.000425" size="0.000175 0.001750 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_foot_hook_C3_candle_drum_R_bot" type="box" pos="-0.000175 0.002000 -0.003325" size="0.000175 0.003750 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <body name="b_jcurl_C3_candle_drum_R_p_0" pos="0 0.000000 0">
+        <joint name="jcurl_C3_candle_drum_R_p_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C3_candle_drum_R_p0" type="mesh" mesh="m_C3_candle_drum_R_p0" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C3_candle_drum_R_p_1" pos="0 0.001185 0">
+          <joint name="jcurl_C3_candle_drum_R_p_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C3_candle_drum_R_p1" type="mesh" mesh="m_C3_candle_drum_R_p1" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C3_candle_drum_R_p_2" pos="0 0.001185 0">
+            <joint name="jcurl_C3_candle_drum_R_p_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C3_candle_drum_R_p2" type="mesh" mesh="m_C3_candle_drum_R_p2" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C3_candle_drum_R_p_3" pos="0 0.001185 0">
+              <joint name="jcurl_C3_candle_drum_R_p_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C3_candle_drum_R_p3" type="mesh" mesh="m_C3_candle_drum_R_p3" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C3_candle_drum_R_p_4" pos="0 0.001185 0">
+                <joint name="jcurl_C3_candle_drum_R_p_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C3_candle_drum_R_p4" type="mesh" mesh="m_C3_candle_drum_R_p4" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C3_candle_drum_R_p_5" pos="0 0.001185 0">
+                  <joint name="jcurl_C3_candle_drum_R_p_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C3_candle_drum_R_p5" type="mesh" mesh="m_C3_candle_drum_R_p5" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C3_candle_drum_R_p_6" pos="0 0.001185 0">
+                    <joint name="jcurl_C3_candle_drum_R_p_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C3_candle_drum_R_p6" type="mesh" mesh="m_C3_candle_drum_R_p6" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C3_candle_drum_R_p_7" pos="0 0.001185 0">
+                      <joint name="jcurl_C3_candle_drum_R_p_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C3_candle_drum_R_p7" type="mesh" mesh="m_C3_candle_drum_R_p7" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C3_candle_drum_R_p_8" pos="0 0.001185 0">
+                        <joint name="jcurl_C3_candle_drum_R_p_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C3_candle_drum_R_p8" type="mesh" mesh="m_C3_candle_drum_R_p8" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C3_candle_drum_R_p_9" pos="0 0.001185 0">
+                          <joint name="jcurl_C3_candle_drum_R_p_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C3_candle_drum_R_p9" type="mesh" mesh="m_C3_candle_drum_R_p9" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C3_candle_drum_R_p_10" pos="0 0.001177 0">
+                            <joint name="jcurl_C3_candle_drum_R_p_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C3_candle_drum_R_p10" type="mesh" mesh="m_C3_candle_drum_R_p10" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C3_candle_drum_R_p_11" pos="0 0.001133 0">
+                              <joint name="jcurl_C3_candle_drum_R_p_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C3_candle_drum_R_p11" type="mesh" mesh="m_C3_candle_drum_R_p11" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C3_candle_drum_R_p_12" pos="0 0.001133 0">
+                                <joint name="jcurl_C3_candle_drum_R_p_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C3_candle_drum_R_p12" type="mesh" mesh="m_C3_candle_drum_R_p12" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                                <body name="b_jcurl_C3_candle_drum_R_p_13" pos="0 0.001133 0">
+                                  <joint name="jcurl_C3_candle_drum_R_p_13" type="hinge" axis="0 0 1"/>
+                                  <geom name="g_m_C3_candle_drum_R_p13" type="mesh" mesh="m_C3_candle_drum_R_p13" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="b_jcurl_C3_candle_drum_R_m_0" pos="0 0.000000 0">
+        <joint name="jcurl_C3_candle_drum_R_m_0" type="hinge" axis="0 0 1"/>
+        <geom name="g_m_C3_candle_drum_R_p14" type="mesh" mesh="m_C3_candle_drum_R_p14" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+        <body name="b_jcurl_C3_candle_drum_R_m_1" pos="0 -0.001185 0">
+          <joint name="jcurl_C3_candle_drum_R_m_1" type="hinge" axis="0 0 1"/>
+          <geom name="g_m_C3_candle_drum_R_p15" type="mesh" mesh="m_C3_candle_drum_R_p15" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+          <body name="b_jcurl_C3_candle_drum_R_m_2" pos="0 -0.001185 0">
+            <joint name="jcurl_C3_candle_drum_R_m_2" type="hinge" axis="0 0 1"/>
+            <geom name="g_m_C3_candle_drum_R_p16" type="mesh" mesh="m_C3_candle_drum_R_p16" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+            <body name="b_jcurl_C3_candle_drum_R_m_3" pos="0 -0.001185 0">
+              <joint name="jcurl_C3_candle_drum_R_m_3" type="hinge" axis="0 0 1"/>
+              <geom name="g_m_C3_candle_drum_R_p17" type="mesh" mesh="m_C3_candle_drum_R_p17" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+              <body name="b_jcurl_C3_candle_drum_R_m_4" pos="0 -0.001185 0">
+                <joint name="jcurl_C3_candle_drum_R_m_4" type="hinge" axis="0 0 1"/>
+                <geom name="g_m_C3_candle_drum_R_p18" type="mesh" mesh="m_C3_candle_drum_R_p18" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                <body name="b_jcurl_C3_candle_drum_R_m_5" pos="0 -0.001185 0">
+                  <joint name="jcurl_C3_candle_drum_R_m_5" type="hinge" axis="0 0 1"/>
+                  <geom name="g_m_C3_candle_drum_R_p19" type="mesh" mesh="m_C3_candle_drum_R_p19" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                  <body name="b_jcurl_C3_candle_drum_R_m_6" pos="0 -0.001185 0">
+                    <joint name="jcurl_C3_candle_drum_R_m_6" type="hinge" axis="0 0 1"/>
+                    <geom name="g_m_C3_candle_drum_R_p20" type="mesh" mesh="m_C3_candle_drum_R_p20" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                    <body name="b_jcurl_C3_candle_drum_R_m_7" pos="0 -0.001185 0">
+                      <joint name="jcurl_C3_candle_drum_R_m_7" type="hinge" axis="0 0 1"/>
+                      <geom name="g_m_C3_candle_drum_R_p21" type="mesh" mesh="m_C3_candle_drum_R_p21" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                      <body name="b_jcurl_C3_candle_drum_R_m_8" pos="0 -0.001185 0">
+                        <joint name="jcurl_C3_candle_drum_R_m_8" type="hinge" axis="0 0 1"/>
+                        <geom name="g_m_C3_candle_drum_R_p22" type="mesh" mesh="m_C3_candle_drum_R_p22" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                        <body name="b_jcurl_C3_candle_drum_R_m_9" pos="0 -0.001185 0">
+                          <joint name="jcurl_C3_candle_drum_R_m_9" type="hinge" axis="0 0 1"/>
+                          <geom name="g_m_C3_candle_drum_R_p23" type="mesh" mesh="m_C3_candle_drum_R_p23" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                          <body name="b_jcurl_C3_candle_drum_R_m_10" pos="0 -0.001177 0">
+                            <joint name="jcurl_C3_candle_drum_R_m_10" type="hinge" axis="0 0 1"/>
+                            <geom name="g_m_C3_candle_drum_R_p24" type="mesh" mesh="m_C3_candle_drum_R_p24" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                            <body name="b_jcurl_C3_candle_drum_R_m_11" pos="0 -0.001133 0">
+                              <joint name="jcurl_C3_candle_drum_R_m_11" type="hinge" axis="0 0 1"/>
+                              <geom name="g_m_C3_candle_drum_R_p25" type="mesh" mesh="m_C3_candle_drum_R_p25" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                              <body name="b_jcurl_C3_candle_drum_R_m_12" pos="0 -0.001133 0">
+                                <joint name="jcurl_C3_candle_drum_R_m_12" type="hinge" axis="0 0 1"/>
+                                <geom name="g_m_C3_candle_drum_R_p26" type="mesh" mesh="m_C3_candle_drum_R_p26" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                                <body name="b_jcurl_C3_candle_drum_R_m_13" pos="0 -0.001133 0">
+                                  <joint name="jcurl_C3_candle_drum_R_m_13" type="hinge" axis="0 0 1"/>
+                                  <geom name="g_m_C3_candle_drum_R_p27" type="mesh" mesh="m_C3_candle_drum_R_p27" material="mat_C3_candle_drum_R" contype="0" conaffinity="0"/>
+                                </body>
+                              </body>
+                            </body>
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
     </body>
     <body name="asm_F1_candle_flame" pos="0 0.000000 0">
+      <joint name="jx_F1_candle_flame" type="slide" axis="1 0 0"/>
       <joint name="jy_F1_candle_flame" type="slide" axis="0 1 0"/>
       <joint name="jz_F1_candle_flame" type="slide" axis="0 0 1"/>
-      <geom name="g_core_low" type="box" pos="0 0.002000 0.020000" size="0.000175 0.004200 0.019800" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
-      <geom name="g_core_stem" type="box" pos="0 0.000100 0.048200" size="0.000175 0.002300 0.008400" rgba="0.96 0.92 0.80 1" contype="0" conaffinity="0"/>
-      <geom name="g_f1_nt_0" type="box" pos="0 0.004300 0.019900" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-      <geom name="g_f1_nt_1" type="box" pos="0 0.004300 0.036250" size="0.000280 0.001900 0.000600" rgba="0.72 0.08 0.48 1" contype="0" conaffinity="0"/>
-      <geom name="g_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.056600" material="mat_F1_candle_flame" contype="0" conaffinity="0"/>
-      <geom name="g_tabn_F1_candle_flame" type="box" pos="0 -0.000200 -0.000500" size="0.000175 0.002000 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_F1_candle_flame" pos="0 -0.000200 -0.001000">
-        <joint name="j_fold_F1_candle_flame_bot" type="hinge" axis="0 1 0" range="-95 95"/>
-        <geom name="g_foot_F1_candle_flame" type="box" pos="0 0.002000 -0.002250" size="0.000175 0.004000 0.002250" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c0" type="box" pos="0 0.000100 0.009817" size="0.000175 0.002300 0.009582" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c1" type="box" pos="0 0.000100 0.019900" size="0.000175 0.002300 0.000500" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c2" type="box" pos="0 0.000100 0.028075" size="0.000175 0.002300 0.007675" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c3" type="box" pos="0 0.000100 0.036250" size="0.000175 0.002300 0.000500" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c4" type="box" pos="0 0.000100 0.038275" size="0.000175 0.002300 0.001525" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c5" type="box" pos="0 0.004300 0.009817" size="0.000175 0.001900 0.009582" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c6" type="box" pos="0 0.004300 0.028075" size="0.000175 0.001900 0.007675" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_c7" type="box" pos="0 0.004300 0.038275" size="0.000175 0.001900 0.001525" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_stem" type="box" pos="0 0.000100 0.048450" size="0.000175 0.002300 0.008650" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>
+      <geom name="g_F1_candle_flame_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.056600" material="mat_F1_candle_flame" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_F1_candle_flame_bot" type="box" pos="0 -0.000200 -0.000307" size="0.000175 0.002000 0.000543" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_F1_candle_flame_bot" pos="0 -0.000200 -0.001000">
+        <joint name="jfold_fold_hook_F1_candle_flame_bot" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="g_foot_hook_F1_candle_flame_bot" type="box" pos="0 0.002000 -0.002325" size="0.000175 0.004000 0.002175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
     </body>
   </worldbody>

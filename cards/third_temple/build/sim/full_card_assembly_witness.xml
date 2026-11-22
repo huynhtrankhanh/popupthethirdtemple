@@ -7,10 +7,11 @@
   <asset><texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/></asset>
   <worldbody>
     <light pos="0.25 0.25 0.40" dir="-0.5 -0.5 -0.75" directional="true" diffuse="0.72 0.68 0.60" castshadow="true"/>
-    <body name="part_sheet1_base_spread" pos="0 -0.048000 0" euler="0 0 135">
+    <body name="part_sheet1_base_spread" pos="0 0 0">
       <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
       <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
       <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
+      <body name="sheet1_diag_plate" pos="0 -0.048000 0" euler="0 0 135">
       <geom name="s1_box_0" type="box" pos="-0.022738 -0.099950 0" size="0.022262 0.035050 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
       <geom name="s1_box_1" type="box" pos="-0.022738 -0.058000 0" size="0.022262 0.006900 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
       <geom name="s1_box_2" type="box" pos="-0.022738 -0.040250 0" size="0.022262 0.010850 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
@@ -56,6 +57,39 @@
       <geom name="s1_box_42" type="box" pos="0.109700 -0.008038 0" size="0.025300 0.007563 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
       <geom name="s1_box_43" type="box" pos="0.109700 -0.000000 0" size="0.025300 0.000475 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
       <geom name="s1_box_44" type="box" pos="0.109700 0.022738 0" size="0.025300 0.022262 0.000175" rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>
+      </body>
+    <body name="s1tab_hook_S1_BL" pos="-0.137000 -0.080000 0">
+      <joint name="jfold_fold_S1_BL_down" type="hinge" axis="0 -1 0" range="-100 100"/>
+      <geom name="neck_hook_S1_BL" type="box" pos="-0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="s1foot_hook_S1_BL" pos="-0.002200 0 0">
+        <joint name="jfold_fold_S1_BL_lock" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="foot_hook_S1_BL" type="box" pos="-0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
+    <body name="s1tab_hook_S1_TL" pos="-0.137000 0.080000 0">
+      <joint name="jfold_fold_S1_TL_down" type="hinge" axis="0 -1 0" range="-100 100"/>
+      <geom name="neck_hook_S1_TL" type="box" pos="-0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="s1foot_hook_S1_TL" pos="-0.002200 0 0">
+        <joint name="jfold_fold_S1_TL_lock" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="foot_hook_S1_TL" type="box" pos="-0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
+    <body name="s1tab_hook_S1_BR" pos="0.137000 -0.080000 0">
+      <joint name="jfold_fold_S1_BR_down" type="hinge" axis="0 1 0" range="-100 100"/>
+      <geom name="neck_hook_S1_BR" type="box" pos="0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="s1foot_hook_S1_BR" pos="0.002200 0 0">
+        <joint name="jfold_fold_S1_BR_lock" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="foot_hook_S1_BR" type="box" pos="0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
+    <body name="s1tab_hook_S1_TR" pos="0.137000 0.080000 0">
+      <joint name="jfold_fold_S1_TR_down" type="hinge" axis="0 1 0" range="-100 100"/>
+      <geom name="neck_hook_S1_TR" type="box" pos="0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+      <body name="s1foot_hook_S1_TR" pos="0.002200 0 0">
+        <joint name="jfold_fold_S1_TR_lock" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="foot_hook_S1_TR" type="box" pos="0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+      </body>
+    </body>
     </body>
     <body name="part_sheet2_outer_cover" pos="0 0 0">
       <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
@@ -63,11 +97,35 @@
       <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
       <body name="s2_L" pos="0 0 0">
         <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
-        <geom name="s2_cover_L" type="box" pos="-0.074275 0 0" size="0.074225 0.105000 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b0" type="box" pos="-0.142988 -0.096700 0" size="0.005513 0.008300 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b1" type="box" pos="-0.142988 -0.082000 0" size="0.005513 0.006400 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b2" type="box" pos="-0.142988 -0.002000 0" size="0.005513 0.073600 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b3" type="box" pos="-0.142988 0.078000 0" size="0.005513 0.006400 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b4" type="box" pos="-0.142988 0.094700 0" size="0.005513 0.010300 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b5" type="box" pos="-0.137000 -0.096700 0" size="0.000475 0.008300 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b6" type="box" pos="-0.137000 -0.002000 0" size="0.000475 0.073600 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b7" type="box" pos="-0.137000 0.094700 0" size="0.000475 0.010300 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b8" type="box" pos="-0.068288 -0.096700 0" size="0.068237 0.008300 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b9" type="box" pos="-0.068288 -0.082000 0" size="0.068237 0.006400 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b10" type="box" pos="-0.068288 -0.002000 0" size="0.068237 0.073600 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b11" type="box" pos="-0.068288 0.078000 0" size="0.068237 0.006400 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
+        <geom name="s2_L_b12" type="box" pos="-0.068288 0.094700 0" size="0.068237 0.010300 0.000175" rgba="0.16 0.24 0.44 1" contype="1" conaffinity="1"/>
       </body>
       <body name="s2_R" pos="0 0 0">
         <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
-        <geom name="s2_cover_R" type="box" pos="0.074275 0 0" size="0.074225 0.105000 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b0" type="box" pos="0.068288 -0.096700 0" size="0.068237 0.008300 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b1" type="box" pos="0.068288 -0.082000 0" size="0.068237 0.006400 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b2" type="box" pos="0.068288 -0.002000 0" size="0.068237 0.073600 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b3" type="box" pos="0.068288 0.078000 0" size="0.068237 0.006400 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b4" type="box" pos="0.068288 0.094700 0" size="0.068237 0.010300 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b5" type="box" pos="0.137000 -0.096700 0" size="0.000475 0.008300 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b6" type="box" pos="0.137000 -0.002000 0" size="0.000475 0.073600 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b7" type="box" pos="0.137000 0.094700 0" size="0.000475 0.010300 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b8" type="box" pos="0.142988 -0.096700 0" size="0.005513 0.008300 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b9" type="box" pos="0.142988 -0.082000 0" size="0.005513 0.006400 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b10" type="box" pos="0.142988 -0.002000 0" size="0.005513 0.073600 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b11" type="box" pos="0.142988 0.078000 0" size="0.005513 0.006400 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
+        <geom name="s2_R_b12" type="box" pos="0.142988 0.094700 0" size="0.005513 0.010300 0.000175" rgba="0.18 0.28 0.50 1" contype="1" conaffinity="1"/>
       </body>
     </body>
     <body name="part_U1_sanctuary" pos="0.000000 -0.048000 0.000175" euler="0 0 135">

@@ -13,11 +13,11 @@
     <body name="receiver_wall" pos="0 0 0">
       <geom name="recv_lip_lo" type="box" pos="0.000000 -0.007238 0" size="0.026000 0.006763 0.000175" rgba="0.86 0.78 0.64 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
       <geom name="recv_lip_hi" type="box" pos="0.000000 0.007238 0" size="0.026000 0.006763 0.000175" rgba="0.86 0.78 0.64 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="recv_cheek_L" type="box" pos="-0.017700 0.000000 0" size="0.008300 0.000475 0.000175" rgba="0.58 0.42 0.24 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="recv_cheek_R" type="box" pos="0.015200 0.000000 0" size="0.010800 0.000475 0.000175" rgba="0.58 0.42 0.24 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="recv_cheek_L" type="box" pos="-0.018200 0.000000 0" size="0.007800 0.000475 0.000175" rgba="0.58 0.42 0.24 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
+      <geom name="recv_cheek_R" type="box" pos="0.015700 0.000000 0" size="0.010300 0.000475 0.000175" rgba="0.58 0.42 0.24 1.0" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
     </body>
     <!-- Cross-block key (mocap): parked out of way during Phases 1 & 2, lowered into place before Phase 3 pull-out! -->
-    <body name="key_stop_mocap" mocap="true" pos="-0.009850 0 0.050">
+    <body name="key_stop_mocap" mocap="true" pos="-0.010850 0 0.050">
       <geom name="key_stop_geom" type="box" size="0.000250 0.006000 0.006000"
             rgba="0.22 0.58 0.62 0.60" contype="1" conaffinity="1" friction="0.20 0.005 0.0005"/>
     </body>
@@ -27,13 +27,13 @@
     </body>
     <body name="rigid_tab_panel" pos="0 0 0.000175">
       <freejoint name="witness_free"/>
-      <geom name="panel_wall" type="box" pos="0 0 0.010000" size="0.009500 0.000175 0.010000"
+      <geom name="panel_wall" type="box" pos="0 0 0.010000" size="0.010500 0.000175 0.010000"
             rgba="0.26 0.58 0.78 1.0" mass="0.0020" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
-      <geom name="flat_neck" type="box" pos="0 0 -0.000425" size="0.004000 0.000175 0.000425"
+      <geom name="flat_neck" type="box" pos="0 0 -0.000425" size="0.005000 0.000175 0.000425"
             rgba="0.90 0.62 0.24 1.0" mass="0.0003" contype="1" conaffinity="1" friction="0.28 0.005 0.0005"/>
       <body name="tab_foot_hinged" pos="0 0 -0.001000">
         <joint name="j_witness_fold" type="hinge" axis="1 0 0" range="-100 100" damping="0.0002"/>
-        <geom name="flat_foot" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675"
+        <geom name="flat_foot" type="box" pos="0.002500 0 -0.002825" size="0.007500 0.000175 0.002675"
               rgba="0.88 0.30 0.22 1.0" mass="0.0004" contype="1" conaffinity="1" friction="0.30 0.005 0.0005"/>
       </body>
     </body>

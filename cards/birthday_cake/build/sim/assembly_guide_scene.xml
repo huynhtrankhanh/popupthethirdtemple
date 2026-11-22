@@ -1,8 +1,8 @@
-<mujoco model="birthday_cake_explicit_assembly">
+<mujoco model="birthday_cake_witness_assembly_video">
   <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
   <visual>
     <global offwidth="960" offheight="720" fovy="38"/>
-    <headlight ambient="0.42 0.40 0.38" diffuse="0.36 0.34 0.30" specular="0.08 0.08 0.08"/>
+    <headlight ambient="0.44 0.42 0.40" diffuse="0.38 0.36 0.32" specular="0.08 0.08 0.08"/>
     <rgba haze="0.06 0.08 0.14 1"/>
   </visual>
   <asset>
@@ -15,103 +15,135 @@
     <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
     <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
     <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/base_page_L.obj"/>
-    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/base_page_R.obj"/>
-    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/base_cover_L.obj"/>
-    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/base_cover_R.obj"/>
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_base_L.obj"/>
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_base_R.obj"/>
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_cover_L.obj"/>
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_cover_R.obj"/>
     <texture name="tex_U1_cake_back" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U1_cake_back.png"/>
     <material name="mat_U1_cake_back" texture="tex_U1_cake_back" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U1_cake_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_U1_cake_back.obj"/>
+    <mesh name="mesh_U1_cake_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_U1_cake_back.obj"/>
     <texture name="tex_U2_cake_candle_main" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U2_cake_candle_main.png"/>
     <material name="mat_U2_cake_candle_main" texture="tex_U2_cake_candle_main" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U2_cake_candle_main" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_U2_cake_candle_main.obj"/>
+    <mesh name="mesh_U2_cake_candle_main" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_U2_cake_candle_main.obj"/>
     <texture name="tex_U3_cake_front" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U3_cake_front.png"/>
     <material name="mat_U3_cake_front" texture="tex_U3_cake_front" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U3_cake_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_U3_cake_front.obj"/>
+    <mesh name="mesh_U3_cake_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_U3_cake_front.obj"/>
     <texture name="tex_V1_cake_left" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V1_cake_left.png"/>
     <material name="mat_V1_cake_left" texture="tex_V1_cake_left" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V1_cake_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_V1_cake_left.obj"/>
+    <mesh name="mesh_V1_cake_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_V1_cake_left.obj"/>
     <texture name="tex_V2_cake_candle_cross" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V2_cake_candle_cross.png"/>
     <material name="mat_V2_cake_candle_cross" texture="tex_V2_cake_candle_cross" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V2_cake_candle_cross" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_V2_cake_candle_cross.obj"/>
+    <mesh name="mesh_V2_cake_candle_cross" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_V2_cake_candle_cross.obj"/>
     <texture name="tex_V3_cake_right" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V3_cake_right.png"/>
     <material name="mat_V3_cake_right" texture="tex_V3_cake_right" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V3_cake_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/slice_V3_cake_right.obj"/>
+    <mesh name="mesh_V3_cake_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_V3_cake_right.obj"/>
   </asset>
   <worldbody>
     <light pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>
-    <light pos="-0.25 -0.25 -0.35" dir="0.45 0.45 0.72" directional="true" diffuse="0.55 0.56 0.62" castshadow="false"/>
-    <body name="sheet1_root" pos="0 0 0">
+    <light pos="-0.25 -0.25 -0.35" dir="0.45 0.45 0.72" directional="true" diffuse="0.58 0.58 0.64" castshadow="false"/>
+    <body name="asm_sheet1_base_spread" pos="0 0 0">
+      <joint name="jx_sheet1_base_spread" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet1_base_spread" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet1_base_spread" type="slide" axis="0 0 1"/>
       <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0"/>
       <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0"/>
-      <geom name="s1slot_0" type="box" pos="-0.011667 -0.016333 0.000000" euler="0 0 135.00" size="0.006900 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_1" type="box" pos="-0.035002 0.007002 0.000000" euler="0 0 135.00" size="0.006900 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_2" type="box" pos="0.011667 -0.016333 0.000000" euler="0 0 45.00" size="0.006900 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
-      <geom name="s1slot_3" type="box" pos="0.035002 0.007002 0.000000" euler="0 0 45.00" size="0.006900 0.000550 0.000275" rgba="0.58 0.06 0.06 1" contype="0" conaffinity="0"/>
+      <body name="s1tab_hook_S1_BL" pos="-0.137000 -0.080000 0">
+        <joint name="jfold_fold_S1_BL_down" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_BL" type="box" pos="-0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_BL" pos="-0.002200 0 0">
+          <joint name="jfold_fold_S1_BL_lock" type="hinge" axis="0 -1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_BL" type="box" pos="-0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="s1tab_hook_S1_TL" pos="-0.137000 0.080000 0">
+        <joint name="jfold_fold_S1_TL_down" type="hinge" axis="0 -1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_TL" type="box" pos="-0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_TL" pos="-0.002200 0 0">
+          <joint name="jfold_fold_S1_TL_lock" type="hinge" axis="0 -1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_TL" type="box" pos="-0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="s1tab_hook_S1_BR" pos="0.137000 -0.080000 0">
+        <joint name="jfold_fold_S1_BR_down" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_BR" type="box" pos="0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_BR" pos="0.002200 0 0">
+          <joint name="jfold_fold_S1_BR_lock" type="hinge" axis="0 1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_BR" type="box" pos="0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+      <body name="s1tab_hook_S1_TR" pos="0.137000 0.080000 0">
+        <joint name="jfold_fold_S1_TR_down" type="hinge" axis="0 1 0" range="-100 100"/>
+        <geom name="g_neck_hook_S1_TR" type="box" pos="0.001150 0 0" size="0.000900 0.004000 0.000175" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+        <body name="s1foot_hook_S1_TR" pos="0.002200 0 0">
+          <joint name="jfold_fold_S1_TR_lock" type="hinge" axis="0 1 0" range="-100 100"/>
+          <geom name="g_foot_hook_S1_TR" type="box" pos="0.002225 0.002000 0" size="0.002075 0.006000 0.000175" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+        </body>
+      </body>
     </body>
-    <body name="sheet2_cover_asm" pos="0 0 -0.00105">
-      <joint name="jz_sheet2" type="slide" axis="0 0 1"/>
+    <body name="asm_sheet2_outer_cover" pos="0 0 0">
+      <joint name="jx_sheet2_outer_cover" type="slide" axis="1 0 0"/>
+      <joint name="jy_sheet2_outer_cover" type="slide" axis="0 1 0"/>
+      <joint name="jz_sheet2_outer_cover" type="slide" axis="0 0 1"/>
       <body name="s2_L" pos="0 0 0">
-        <joint name="j_s2_L" type="hinge" axis="0 1 0"/>
+        <joint name="jfold_cover_L" type="hinge" axis="0 1 0" range="-95 95"/>
         <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0"/>
       </body>
       <body name="s2_R" pos="0 0 0">
-        <joint name="j_s2_R" type="hinge" axis="0 -1 0"/>
+        <joint name="jfold_cover_R" type="hinge" axis="0 -1 0" range="-95 95"/>
         <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0"/>
       </body>
     </body>
-
-    <body name="asm_U1_cake_back" pos="0.000000 -0.028000 0" euler="0 0 135">
+    <body name="asm_U1_cake_back" pos="0.000000 -0.028000 0.000175" euler="0 0 135">
       <joint name="jx_U1_cake_back" type="slide" axis="1 0 0"/>
       <joint name="jy_U1_cake_back" type="slide" axis="0 1 0"/>
       <joint name="jz_U1_cake_back" type="slide" axis="0 0 1"/>
       <geom name="g_U1_cake_back" type="mesh" mesh="mesh_U1_cake_back" material="mat_U1_cake_back" contype="0" conaffinity="0"/>
-      <geom name="g_neck_hook_U1_1" type="box" pos="0.019000 0 -0.000500" size="0.004000 0.000175 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_hook_U1_1" pos="0.019000 0 -0.001000">
-        <joint name="j_fold_hook_U1_1" type="hinge" axis="1 0 0" range="-95 95"/>
-        <geom name="g_foot_hook_U1_1" type="box" pos="0.002500 0 -0.002750" size="0.006500 0.000175 0.002750" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_U1_1" type="box" pos="0.019000 0 -0.000425" size="0.004000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_U1_1" pos="0.019000 0 -0.001000">
+        <joint name="jfold_fold_hook_U1_1" type="hinge" axis="1 0 0" range="-100 100"/>
+        <geom name="g_foot_hook_U1_1" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
-      <geom name="g_neck_hook_U1_2" type="box" pos="0.052000 0 -0.000500" size="0.004000 0.000175 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_hook_U1_2" pos="0.052000 0 -0.001000">
-        <joint name="j_fold_hook_U1_2" type="hinge" axis="1 0 0" range="-95 95"/>
-        <geom name="g_foot_hook_U1_2" type="box" pos="0.002500 0 -0.002750" size="0.006500 0.000175 0.002750" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_U1_2" type="box" pos="0.052000 0 -0.000425" size="0.004000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_U1_2" pos="0.052000 0 -0.001000">
+        <joint name="jfold_fold_hook_U1_2" type="hinge" axis="1 0 0" range="-100 100"/>
+        <geom name="g_foot_hook_U1_2" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
     </body>
-    <body name="asm_U2_cake_candle_main" pos="0.026870 -0.001130 0" euler="0 0 135">
+    <body name="asm_U2_cake_candle_main" pos="0.026870 -0.001130 0.000175" euler="0 0 135">
       <joint name="jx_U2_cake_candle_main" type="slide" axis="1 0 0"/>
       <joint name="jy_U2_cake_candle_main" type="slide" axis="0 1 0"/>
       <joint name="jz_U2_cake_candle_main" type="slide" axis="0 0 1"/>
       <geom name="g_U2_cake_candle_main" type="mesh" mesh="mesh_U2_cake_candle_main" material="mat_U2_cake_candle_main" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_U3_cake_front" pos="0.048083 0.020083 0" euler="0 0 135">
+    <body name="asm_U3_cake_front" pos="0.048083 0.020083 0.000175" euler="0 0 135">
       <joint name="jx_U3_cake_front" type="slide" axis="1 0 0"/>
       <joint name="jy_U3_cake_front" type="slide" axis="0 1 0"/>
       <joint name="jz_U3_cake_front" type="slide" axis="0 0 1"/>
       <geom name="g_U3_cake_front" type="mesh" mesh="mesh_U3_cake_front" material="mat_U3_cake_front" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_V1_cake_left" pos="-0.000000 -0.028000 0" euler="0 0 45">
+    <body name="asm_V1_cake_left" pos="-0.000000 -0.028000 0.000175" euler="0 0 45">
       <joint name="jx_V1_cake_left" type="slide" axis="1 0 0"/>
       <joint name="jy_V1_cake_left" type="slide" axis="0 1 0"/>
       <joint name="jz_V1_cake_left" type="slide" axis="0 0 1"/>
       <geom name="g_V1_cake_left" type="mesh" mesh="mesh_V1_cake_left" material="mat_V1_cake_left" contype="0" conaffinity="0"/>
-      <geom name="g_neck_hook_V1_1" type="box" pos="0.019000 0 -0.000500" size="0.004000 0.000175 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_hook_V1_1" pos="0.019000 0 -0.001000">
-        <joint name="j_fold_hook_V1_1" type="hinge" axis="1 0 0" range="-95 95"/>
-        <geom name="g_foot_hook_V1_1" type="box" pos="0.002500 0 -0.002750" size="0.006500 0.000175 0.002750" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_V1_1" type="box" pos="0.019000 0 -0.000425" size="0.004000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_V1_1" pos="0.019000 0 -0.001000">
+        <joint name="jfold_fold_hook_V1_1" type="hinge" axis="-1 0 0" range="-100 100"/>
+        <geom name="g_foot_hook_V1_1" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
-      <geom name="g_neck_hook_V1_2" type="box" pos="0.052000 0 -0.000500" size="0.004000 0.000175 0.000500" rgba="0.88 0.56 0.22 1" contype="0" conaffinity="0"/>
-      <body name="b_foot_hook_V1_2" pos="0.052000 0 -0.001000">
-        <joint name="j_fold_hook_V1_2" type="hinge" axis="1 0 0" range="-95 95"/>
-        <geom name="g_foot_hook_V1_2" type="box" pos="0.002500 0 -0.002750" size="0.006500 0.000175 0.002750" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
+      <geom name="g_neck_hook_V1_2" type="box" pos="0.052000 0 -0.000425" size="0.004000 0.000175 0.000425" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <body name="bf_hook_V1_2" pos="0.052000 0 -0.001000">
+        <joint name="jfold_fold_hook_V1_2" type="hinge" axis="-1 0 0" range="-100 100"/>
+        <geom name="g_foot_hook_V1_2" type="box" pos="0.002500 0 -0.002825" size="0.006500 0.000175 0.002675" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
     </body>
-    <body name="asm_V2_cake_candle_cross" pos="-0.026870 -0.001130 0" euler="0 0 45">
+    <body name="asm_V2_cake_candle_cross" pos="-0.026870 -0.001130 0.000175" euler="0 0 45">
       <joint name="jx_V2_cake_candle_cross" type="slide" axis="1 0 0"/>
       <joint name="jy_V2_cake_candle_cross" type="slide" axis="0 1 0"/>
       <joint name="jz_V2_cake_candle_cross" type="slide" axis="0 0 1"/>
       <geom name="g_V2_cake_candle_cross" type="mesh" mesh="mesh_V2_cake_candle_cross" material="mat_V2_cake_candle_cross" contype="0" conaffinity="0"/>
     </body>
-    <body name="asm_V3_cake_right" pos="-0.048083 0.020083 0" euler="0 0 45">
+    <body name="asm_V3_cake_right" pos="-0.048083 0.020083 0.000175" euler="0 0 45">
       <joint name="jx_V3_cake_right" type="slide" axis="1 0 0"/>
       <joint name="jy_V3_cake_right" type="slide" axis="0 1 0"/>
       <joint name="jz_V3_cake_right" type="slide" axis="0 0 1"/>

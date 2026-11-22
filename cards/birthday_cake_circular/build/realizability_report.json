@@ -87,7 +87,7 @@
       "check_id": "CHECK_12_ASSEMBLY_SOLID_NONPENETRATION",
       "title": "Full-Card Assembly Zero Solid-Through-Solid Witness (Live Checker)",
       "passed": true,
-      "details": "Live checker MuJoCo solid-collision replay (4324 substeps <= 0.12mm): solid_contacts=0, max_pen=0.0000mm, continuous=True, causal_entry=True, connected=11/11, seated=True, permitted_folds_only=True.",
+      "details": "Live checker MuJoCo solid-collision replay (4627 substeps <= 0.12mm): solid_contacts=0, max_pen=0.0000mm, continuous=True, causal_entry=True, connected=11/11, seated=True, permitted_folds_only=True.",
       "failures": []
     }
   ]
