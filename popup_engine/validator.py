@@ -335,34 +335,44 @@ def validate_manifest_dict(
             f"exact 90.00° square open -> 0.00° coplanar collapsed, min_page_dot={min_page_clear:.4f} (>=0)."
         )
     elif mech_type == "deformable_cylinders_180":
-        cyl_layers = kin.get("cylinder_layers", [])
+        cyl_layers = sorted(kin.get("cylinder_layers", []), key=lambda l: l["index"])
         if not cyl_layers:
             f5.append("deformable_cylinders_180 requires at least 1 cylinder_layers entry.")
         min_page_clear = 1e9
         max_para_err = 0.0
         for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 12.0, 0.2]:
             q = math.radians(0.5 * (180.0 - th_deg))
-            # Exact parallel-layer parallelogram isometry: D_k stays strictly parallel to page_L/page_R (phi = 0 identically)
-            # Signed perpendicular distance from page_L (normal n_L = (+sin q, +cos q)) to ANY point P(r) on D_k_L:
-            # P(r) = (-r cos q, z_top + r sin q) => P(r) . n_L = z_top * cos q >= 0 for ALL r including disc overhang!
-            for lay in cyl_layers:
-                z_top = float(lay["z_bottom_mm"]) + float(lay["height_mm"])
-                R_d = max(float(lay["radius_mm"]), float(lay.get("disc_radius_mm", 0.0)))
-                d_rim = (-R_d * math.cos(q)) * math.sin(q) + (z_top + R_d * math.sin(q)) * math.cos(q)
-                min_page_clear = min(min_page_clear, d_rim)
-                # Verify parallelogram rib parallelism error == 0 and developable K=0 band arc length pi*R
-                L_arc = math.pi * float(lay["radius_mm"])
+            # Exact disjoint-Z mountain-disc stacking isometry:
+            # Layer 1 drum spans [R1 sin q, R1 sin q + H1]; Mountain disc D1 spans [R1 sin q + H1, 2 R1 sin q + H1];
+            # Each upper layer k sits strictly at/above previous mountain peak M_{k-1} -> ZERO disc-cylinder slicing!
+            z_cur = 0.0
+            for idx, lay in enumerate(cyl_layers):
+                R = float(lay["radius_mm"])
+                H = float(lay["height_mm"])
+                R_d = float(lay.get("disc_radius_mm", 0.0))
+                z_bot = R * math.sin(q) if idx == 0 else z_cur
+                z_top = z_bot + H
+                # Signed distance inward from page_L (normal n_L = (+sin q, +cos q)) at (-R cos q, z_bot):
+                d_bot = (-R * math.cos(q)) * math.sin(q) + z_bot * math.cos(q)
+                min_page_clear = min(min_page_clear, d_bot)
+                if R_d > 0.0:
+                    e = max(0.0, R_d - R)
+                    d_rim = (-(R + e) * math.cos(q)) * math.sin(q) + (z_top - e * math.sin(q)) * math.cos(q)
+                    min_page_clear = min(min_page_clear, d_rim)
+                    z_cur = z_top + R_d * math.sin(q)
+                else:
+                    z_cur = z_top
+                L_arc = math.pi * R
                 L_band = float(lay["band_length_mm"]) - 2.0 * float(lay["slit_overlap_mm"])
                 max_para_err = max(max_para_err, abs(L_band - L_arc))
-            # Monotonic card closing dihedral: 90° open (vertical walls perpendicular to page) -> 180° coplanar closed!
             dihedrals.append(90.0 + math.degrees(q))
         if max_para_err > 0.1:
             f5.append(f"Cylinder band arc-length mismatch: err={max_para_err:.3f}mm (> 0.1mm)")
         if min_page_clear < -1e-6:
-            f5.append(f"Overhanging circular disc dips below closing page: min_clear={min_page_clear:.4f}mm")
+            f5.append(f"Cylinder/disc dips below closing page: min_clear={min_page_clear:.4f}mm")
         f5_detail = (
-            f"180° Deformable Cylinders ({len(cyl_layers)} developable K=0 shells + parallel-layer discs): "
-            f"arc_err={max_para_err:.3f}mm, min_overhang_clear={min_page_clear:.3f}mm (>=0), exact 90°->180° fold."
+            f"180° Deformable Cylinders ({len(cyl_layers)} developable K=0 shells + disjoint-Z mountain discs): "
+            f"arc_err={max_para_err:.3f}mm, min_page_clear={min_page_clear:.3f}mm (>=0), exact 90°->180° fold."
         )
     else:
         f5.append(f"Unsupported mechanism_type '{mech_type}'")
@@ -440,9 +450,18 @@ def validate_manifest_dict(
                 f8.append(f"{slk['id']}: vertical slit-lock end margin {em:.2f}mm (< 4.5mm)")
             if float(slk["slot_width_mm"]) < t_paper + 0.10:
                 f8.append(f"{slk['id']}: slit-lock width {slk['slot_width_mm']:.2f}mm too tight for {t_paper}mm cardstock!")
-        record("CHECK_08_COLLISION_FREE", "Collision-Free Concentric Cylinders & Vertical Slit-Lock Bridges", len(f8) == 0,
+        ovl_txt = ""
+        if sim_report_path and os.path.exists(sim_report_path):
+            sim_rep = json.load(open(sim_report_path))
+            fv = sim_rep.get("folded_verification", {})
+            if "max_layer_interpenetration_mm" in fv:
+                max_ovl = float(fv["max_layer_interpenetration_mm"])
+                ovl_txt = f", max layer overlap={max_ovl:.2f}mm (<1.0mm)"
+                if max_ovl > 1.0:
+                    f8.append(f"MuJoCo inter-layer slicing/overlap {max_ovl:.2f}mm exceeds 1.0mm limit!")
+        record("CHECK_08_COLLISION_FREE", "Collision-Free Concentric Cylinders, Disjoint Stacking & Slit-Lock Bridges", len(f8) == 0,
                f"{len(cyl_layers)} Concentric Deformable Cylinders ({len(slit_list)} slit-locks): "
-               f"min radial/strut clearance={min_rad_clear:.1f}mm, min bridge={min_bridge:.1f}mm, end margin={min_end_margin:.1f}mm (>=4.5mm).", f8)
+               f"min radial clearance={min_rad_clear:.1f}mm, min bridge={min_bridge:.1f}mm, end margin={min_end_margin:.1f}mm{ovl_txt}.", f8)
     else:
         u_vs = sorted(kin.get("u_slice_v_mm", []))
         v_us = sorted(kin.get("v_slice_u_mm", []))
@@ -507,7 +526,13 @@ def validate_manifest_dict(
         s_max = float(sf.get("max_lat_mm", sf["max_y_mm"]))
         if s_min < lat_min_lim or s_max > lat_max_lim:
             f9.append(f"MuJoCo folded Y=[{s_min:.2f}, {s_max:.2f}] exceeds [{lat_min_lim}, {lat_max_lim}]mm!")
-        sim_txt = f" | MuJoCo: r_max={sf['max_r_from_spine_mm']:.2f}mm (margin {fv['r_margin_mm']:.2f}mm), Y=[{s_min:.1f}, {s_max:.1f}]mm (margin {fv['y_margin_mm']:.2f}mm)"
+        cov_txt = ""
+        if "min_cover_clearance_mm" in fv:
+            min_cov = float(fv["min_cover_clearance_mm"])
+            cov_txt = f", min_cover_clr={min_cov:+.2f}mm (>0)"
+            if min_cov < 0.0:
+                f9.append(f"MuJoCo piece penetrates outer card cover envelope: min_cover_clearance={min_cov:+.3f}mm (< 0.0mm)!")
+        sim_txt = f" | MuJoCo: r_max={sf['max_r_from_spine_mm']:.2f}mm (margin {fv['r_margin_mm']:.2f}mm), Y=[{s_min:.1f}, {s_max:.1f}]mm (margin {fv['y_margin_mm']:.2f}mm){cov_txt}"
     record("CHECK_09_FOLDED_A4_ENVELOPE", "Folded Envelope Containment (0° Closed)", len(f9) == 0,
            f"Envelope: r <= {r_lim:.1f}mm, Y in [{lat_min_lim:.1f}, {lat_max_lim:.1f}]mm{sim_txt}", f9)
 

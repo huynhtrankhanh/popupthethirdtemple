@@ -277,11 +277,14 @@ def _draw_circular_disc_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
     for i in range(len(pts_px)):
         draw.line([pts_px[i], pts_px[(i + 1) % len(pts_px)]], fill=COL_CUT, width=3)
 
-    # Center blue valley crease (X = 0)
+    # Center crease (X = 0: blue dashed valley OR green dash-dot mountain!)
     for fl in disc.get("fold_lines", []):
         p0 = (_px(cx + fl["p0_mm"][0]), _px(cy - fl["p0_mm"][1]))
         p1 = (_px(cx + fl["p1_mm"][0]), _px(cy - fl["p1_mm"][1]))
-        _draw_dashed_line(draw, p0, p1, COL_VALLEY, width=4, dash_mm=3.5, gap_mm=2.0)
+        if fl.get("kind") == "mountain":
+            _draw_dashdot_line(draw, p0, p1, COL_MOUNTAIN, width=4)
+        else:
+            _draw_dashed_line(draw, p0, p1, COL_VALLEY, width=4, dash_mm=3.5, gap_mm=2.0)
 
     # Precision vertical bayonet slots (ZERO text inside visible frosted disc!)
     for slt in disc.get("slots", []):
@@ -339,6 +342,14 @@ def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, 
             p1 = (sx0 + s_pos, sy0 + H - z_mid)
             _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
             _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + H + 3.4), f"\u2191C{slk['layer_index']}L", COL_HSLOT)
+
+    # Flame stem vertical locking slit (interlocks directly into C3's back vertical slit-lock!)
+    if band.get("part_kind") == "flame_topper":
+        s_mid = 0.5 * L
+        p0 = (sx0 + s_mid, sy0 + H)
+        p1 = (sx0 + s_mid, sy0 + H - 8.5)
+        _draw_oriented_slot_mm(draw, p0, p1, 1.00, COL_HSLOT)
+        _draw_outside_slot_label_mm(draw, p0, (sx0 + s_mid, sy0 + H + 3.4), "\u2191C3", COL_HSLOT)
 
     title_str = f"{band['short_label']} ({L:.0f}\u00d7{H:.0f}mm)"
     f_title = _load_font(6.2 if L < 35.0 else 7.0, bold=True)

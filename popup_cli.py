@@ -8,6 +8,7 @@ Commands:
   assets   <card_id|--all>   Generate 2D textures & double-sided 3D OBJ meshes
   render   <card_id|--all>   Run zero-gear MuJoCo simulation & 360° museum-studio render pipeline
   contacts <card_id|--all>   Run real 6-DOF MuJoCo contact-physics verification (ZERO <connect> pins)
+  stress   <card_id|--all>   Run 5-cycle thick-paper (0.55 mm / 400 gsm) fold/expand weakpoint stress test
   cutouts  <card_id|--all>   Generate 1:1 printable A4 sheets & multi-page PDF (outside-margin labels)
   validate <card_id|--all>   Run uniform 11-check physical realizability validator
 """
@@ -26,6 +27,7 @@ if ROOT_DIR not in sys.path:
 from popup_engine.schema import CardPaths, export_interchange_manifest
 from popup_engine.render_pipeline import run_render_pipeline
 from popup_engine.contact_physics import run_contact_physics_pipeline
+from popup_engine.stress_test import run_thick_paper_stress_test
 from popup_engine.cutout_pipeline import run_cutout_pipeline
 from popup_engine.validator import validate_card
 
@@ -62,7 +64,7 @@ def resolve_targets(card_arg: str, all_flag: bool) -> List[str]:
 
 def main():
     ap = argparse.ArgumentParser(description="Uniform Multi-Card Pop-Up Engineering CLI")
-    ap.add_argument("command", choices=["list", "build", "manifest", "assets", "render", "contacts", "cutouts", "validate"])
+    ap.add_argument("command", choices=["list", "build", "manifest", "assets", "render", "contacts", "stress", "cutouts", "validate"])
     ap.add_argument("card_id", nargs="?", default=None, help="Card identifier under cards/ (or omit with --all)")
     ap.add_argument("--all", action="store_true", help="Run command across every card in cards/")
     ap.add_argument("--no-video", action="store_true", help="Skip AV1 video rendering for faster iteration")
@@ -73,8 +75,11 @@ def main():
         print(f"Discovered {len(cards)} card plugin(s) in {CARDS_DIR}:")
         for cid in cards:
             cdef, _, _ = load_card_plugin(cid)
-            nu, nv = len(cdef.u_slices), len(cdef.v_slices)
-            print(f"  - {cid:18s} | {nu}x{nv} Sliceform | {cdef.design_name}")
+            if cdef.mechanism_type == "deformable_cylinders_180":
+                mech_lbl = f"{len(cdef.cylinder_layers)}-Layer Deformable"
+            else:
+                mech_lbl = f"{len(cdef.u_slices)}x{len(cdef.v_slices)} Sliceform"
+            print(f"  - {cid:24s} | {mech_lbl:20s} | {cdef.design_name}")
         return
 
     targets = resolve_targets(args.card_id, args.all)
@@ -98,6 +103,11 @@ def main():
         if args.command in ("contacts", "build"):
             crep = run_contact_physics_pipeline(paths, render_video=not args.no_video)
             if not crep["all_passed"]:
+                any_failed = True
+
+        if args.command in ("stress", "build"):
+            srep = run_thick_paper_stress_test(paths)
+            if not srep["numerically_stable"]:
                 any_failed = True
 
         if args.command in ("cutouts", "build"):

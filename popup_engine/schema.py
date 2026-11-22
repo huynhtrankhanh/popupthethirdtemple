@@ -615,22 +615,30 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
         parent_y = cy_base if idx == 0 else 0.0
         for side, sgn in [("L", -1.0), ("R", +1.0)]:
             band_id = f"{lay.code}_{side}"
-            # Bottom slot on parent surface for cylinder band
             bot_tab_id = f"hook_{band_id}_bot"
             bot_slot_id = f"slot_{band_id}_bot"
-            surface_slots[parent_id].append(make_vslot(
-                bot_slot_id, band_id, f"C{lay.index}{side}", sgn * lay.radius_mm, parent_y,
-                lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
-            ))
-            # Top slot on lay.disc_code for cylinder band (if capped by a circular disc)
+            if idx == 0:
+                # Layer 1 anchors directly to Sheet 1 at x = +-R1, y = origin_y
+                surface_slots[parent_id].append(make_vslot(
+                    bot_slot_id, band_id, f"C{lay.index}{side}", sgn * lay.radius_mm, parent_y,
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
+                ))
+            else:
+                # Upper layers (C2 on D1, C3 on D2) anchor beside the parent disc's mountain peak M_{idx-1}
+                # at their back vertical seam (x = +-3.5 mm >= 2.5 mm from mountain crease, y = -R_lay)!
+                surface_slots[parent_id].append(make_vslot(
+                    bot_slot_id, band_id, f"C{lay.index}{side}", sgn * 3.5, -lay.radius_mm,
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
+                ))
+            # Top slot on lay.disc_code for cylinder band (inward-folded hook set 4.5 mm inside flush rim so edge web >= 3.5 mm!)
             if lay.disc_code:
                 top_tab_id = f"hook_{band_id}_top"
                 top_slot_id = f"slot_{band_id}_top"
+                slot_x = max(4.5, lay.disc_radius_mm - 4.5)
                 surface_slots[lay.disc_code].append(make_vslot(
-                    top_slot_id, band_id, f"C{lay.index}{side}T", sgn * lay.radius_mm, 0.0,
+                    top_slot_id, band_id, f"C{lay.index}{side}T", sgn * slot_x, 0.0,
                     lay.band_hook_neck_mm, lay.band_hook_foot_mm, top_tab_id,
                 ))
-            # Stabilizer slots (bottom on parent, top on lay.disc_code)
             if lay.stabilizer_x_mm > 0.0 and lay.disc_code:
                 stab_id = f"S{lay.index}_{side}"
                 surface_slots[parent_id].append(make_vslot(
@@ -750,8 +758,10 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
 
         for side, origin_mm in [("L", lay.band_L_origin_mm), ("R", lay.band_R_origin_mm)]:
             band_id = f"{lay.code}_{side}"
+            # Layer 1 bottom hook is at band center (x = +-R1); upper layers' bottom hook is near back seam (s = slit_overlap + 4.5 mm)!
+            s_bot_hook = 0.5 * L_band if idx == 0 else min(0.5 * L_band, lay.slit_overlap_mm + 4.5 + 0.5 * lay.band_hook_neck_mm)
             tabs = [make_hook_tab(
-                f"hook_{band_id}_bot", f"C{lay.index}{side}\u2192", 0.5 * L_band, 0.0, "bottom",
+                f"hook_{band_id}_bot", f"C{lay.index}{side}\u2192", s_bot_hook, 0.0, "bottom",
                 lay.band_hook_neck_mm, lay.band_hook_foot_mm, lay.band_hook_depth_mm,
                 parent_id, f"slot_{band_id}_bot",
             )]
@@ -818,10 +828,10 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
                 "outer_polygon_mm": _circle_polygon_mm(R_d, n_pts=36),
                 "interior_holes_mm": [],
                 "fold_lines": [{
-                    "id": f"fold_{lay.disc_code}_valley",
+                    "id": f"fold_{lay.disc_code}_mountain",
                     "p0_mm": [0.0, -R_d],
                     "p1_mm": [0.0, +R_d],
-                    "kind": "valley",
+                    "kind": "mountain",
                     "min_solid_span_mm": round(2.0 * R_d - 6.0, 2),
                 }],
                 "tabs": [],
@@ -938,22 +948,30 @@ def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths
             "stem_height_mm": fl.stem_height_mm,
         }
 
-    # Exact analytical folded extents at q = 90° (closed flat!)
-    # Each drum k rises to z_top_folded = z_bottom + R_k + H_k; each disc k spans [z_top - R_disc, z_top + R_disc];
-    # each flattened drum spans Y in [cy_base - pi*R_k/2, cy_base + pi*R_k/2]
-    max_r = 0.0
+    # Exact analytical folded extents at q = 90° (closed flat — disjoint-Z mountain-disc stack!)
+    # Layer 1 drum: [R1, R1 + H1]; D1 mountain: [R1 + H1, 2*R1 + H1];
+    # Each upper layer k drum: [z_cur, z_cur + H_k]; D_k mountain: [z_cur + H_k, z_cur + H_k + R_k];
+    # Flame on top of last candle: [z_cur, z_cur + H_flame]
+    z_cur = 0.0
     min_y, max_y = 1e9, -1e9
-    for lay in layers:
-        z_drum_top = lay.z_bottom_mm + lay.radius_mm + lay.height_mm
-        max_r = max(max_r, z_drum_top)
-        if lay.disc_radius_mm > 0.0:
-            max_r = max(max_r, lay.z_bottom_mm + lay.height_mm + lay.disc_radius_mm)
-        half_flat_y = 0.5 * math.pi * lay.radius_mm
-        min_y = min(min_y, cy_base - half_flat_y, cy_base - lay.disc_radius_mm)
-        max_y = max(max_y, cy_base + half_flat_y, cy_base + lay.disc_radius_mm)
+    for idx, lay in enumerate(layers):
+        if idx == 0:
+            z_cur = lay.radius_mm + lay.height_mm
+            if lay.disc_radius_mm > 0.0:
+                z_cur += lay.disc_radius_mm
+            half_flat_y = 0.5 * math.pi * lay.radius_mm
+            min_y = min(min_y, cy_base - half_flat_y)
+            max_y = max(max_y, cy_base + half_flat_y)
+        else:
+            z_cur += lay.height_mm
+            if lay.disc_radius_mm > 0.0:
+                z_cur += lay.disc_radius_mm
+            # Anchored at back seam y = -R_lay -> expands forward to y = -R_lay + pi * R_lay
+            min_y = min(min_y, cy_base - lay.radius_mm)
+            max_y = max(max_y, cy_base + (math.pi - 1.0) * lay.radius_mm)
     if fl is not None:
-        top_lay = layers[-1]
-        max_r = max(max_r, top_lay.z_bottom_mm + top_lay.radius_mm + top_lay.height_mm + fl.height_mm)
+        z_cur += fl.height_mm
+    max_r = z_cur
     y_margin = min(env.half_h_mm + min_y, env.half_h_mm - max_y)
 
     rp = card.render_profile
