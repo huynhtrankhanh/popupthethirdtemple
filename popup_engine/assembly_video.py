@@ -1591,10 +1591,13 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
     return vid_path
 
 
-def run_assembly_video_for_card(paths: CardPaths) -> str:
+def run_assembly_video_pipeline(paths: CardPaths) -> str:
     """Card-agnostic entry point: reads ONLY `build/design_manifest.json` + textures in `build/processed/`."""
     manifest = load_interchange_manifest(paths.manifest_path)
     mech = manifest.get("kinematics", {}).get("mechanism_type", "diagonal_sliceform_45")
     if mech == "deformable_cylinders_180":
         return _run_cylinder_assembly_video(manifest, paths)
     return _run_sliceform_assembly_video(manifest, paths)
+
+
+run_assembly_video_for_card = run_assembly_video_pipeline
