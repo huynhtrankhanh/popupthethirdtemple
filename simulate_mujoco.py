@@ -118,8 +118,11 @@ def build_mjcf() -> str:
           </body>""")
 
     connect_lines = []
-    # 12 physical half-slot vertical interlock pins (2 points along each vertical slot axis: bottom & z_mid!)
+    # Interior 12 half-slot vertical interlock pins (U2..U5 x V2..V4); the 7 perimeter corbel half-slots
+    # (U1 x V2..V4 and V1 x U2..U5) are already modeled directly by the vertical hinge axes `j_V2..V4` and `j_U2..U5`!
     for hs in get_half_slot_intersections():
+        if hs["is_corbel_joint"]:
+            continue
         u_code = hs["u_code"]
         v_code = hs["v_code"]
         u_m = mm(hs["u_mm"])

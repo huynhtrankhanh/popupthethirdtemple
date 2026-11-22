@@ -4,14 +4,14 @@
   "trajectory": [
     {
       "target_angle_deg": 180.0,
-      "simulated_angle_deg": 180.078,
+      "simulated_angle_deg": 180.077,
       "max_r_from_spine_mm": 90.135,
       "min_y_mm": -48.124,
       "max_y_mm": 75.177,
       "min_lat_mm": -48.124,
       "max_lat_mm": 75.177,
       "max_z_mm": 73.984,
-      "max_constraint_err_mm": 0.03971
+      "max_constraint_err_mm": 0.03956
     },
     {
       "target_angle_deg": 150.0,
@@ -22,18 +22,18 @@
       "min_lat_mm": -60.657,
       "max_lat_mm": 75.152,
       "max_z_mm": 84.947,
-      "max_constraint_err_mm": 0.03788
+      "max_constraint_err_mm": 0.03773
     },
     {
       "target_angle_deg": 120.0,
-      "simulated_angle_deg": 120.066,
+      "simulated_angle_deg": 120.065,
       "max_r_from_spine_mm": 103.583,
       "min_y_mm": -70.514,
-      "max_y_mm": 75.133,
+      "max_y_mm": 75.132,
       "min_lat_mm": -70.514,
-      "max_lat_mm": 75.133,
+      "max_lat_mm": 75.132,
       "max_z_mm": 91.917,
-      "max_constraint_err_mm": 0.03373
+      "max_constraint_err_mm": 0.03359
     },
     {
       "target_angle_deg": 90.0,
@@ -43,41 +43,41 @@
       "max_y_mm": 75.108,
       "min_lat_mm": -77.027,
       "max_lat_mm": 75.108,
-      "max_z_mm": 106.686,
-      "max_constraint_err_mm": 0.02751
+      "max_z_mm": 106.763,
+      "max_constraint_err_mm": 0.02739
     },
     {
       "target_angle_deg": 60.0,
       "simulated_angle_deg": 60.038,
-      "max_r_from_spine_mm": 124.887,
+      "max_r_from_spine_mm": 125.279,
       "min_y_mm": -80.886,
       "max_y_mm": 75.083,
       "min_lat_mm": -80.886,
       "max_lat_mm": 75.083,
       "max_z_mm": 124.716,
-      "max_constraint_err_mm": 0.01949
+      "max_constraint_err_mm": 0.01941
     },
     {
       "target_angle_deg": 30.0,
       "simulated_angle_deg": 30.02,
-      "max_r_from_spine_mm": 136.168,
+      "max_r_from_spine_mm": 136.258,
       "min_y_mm": -82.877,
       "max_y_mm": 75.06,
       "min_lat_mm": -82.877,
       "max_lat_mm": 75.06,
       "max_z_mm": 136.123,
-      "max_constraint_err_mm": 0.01015
+      "max_constraint_err_mm": 0.01011
     },
     {
       "target_angle_deg": 10.0,
       "simulated_angle_deg": 10.007,
-      "max_r_from_spine_mm": 139.584,
+      "max_r_from_spine_mm": 139.592,
       "min_y_mm": -83.415,
       "max_y_mm": 75.044,
       "min_lat_mm": -83.415,
       "max_lat_mm": 75.044,
       "max_z_mm": 139.578,
-      "max_constraint_err_mm": 0.0035
+      "max_constraint_err_mm": 0.00348
     },
     {
       "target_angle_deg": 0.2,
