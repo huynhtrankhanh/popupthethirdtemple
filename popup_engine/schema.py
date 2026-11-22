@@ -1,0 +1,673 @@
+"""Common Interchange Format (`popup_card.v2`) & Generic Sliceform Kinematics for Multi-Card Pop-Up Engineering.
+
+Every card plugin in `cards/<card_id>/card.py` defines a declarative `CardDefinition` and compiles it via
+`export_interchange_manifest()` into a canonical, self-contained JSON document (`build/design_manifest.json`).
+
+All downstream uniform engine pipelines (`render_pipeline.py`, `contact_physics.py`, `cutout_pipeline.py`,
+`validator.py`) consume ONLY this interchange JSON + rendered 2D/3D build assets — zero card-specific
+hardcoding exists anywhere in `popup_engine/`.
+"""
+
+import json
+import math
+import os
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Tuple
+
+INTERCHANGE_SCHEMA_VERSION = "2.0"
+S2 = math.sqrt(2.0) / 2.0
+
+
+@dataclass
+class CardPaths:
+    """Standardized directory layout for every card under `cards/<card_id>/`."""
+    card_id: str
+    card_dir: str
+
+    @property
+    def raw_assets_dir(self) -> str:
+        return os.path.join(self.card_dir, "assets", "raw")
+
+    @property
+    def build_dir(self) -> str:
+        return os.path.join(self.card_dir, "build")
+
+    @property
+    def processed_dir(self) -> str:
+        return os.path.join(self.build_dir, "processed")
+
+    @property
+    def meshes_dir(self) -> str:
+        return os.path.join(self.build_dir, "meshes")
+
+    @property
+    def sim_dir(self) -> str:
+        return os.path.join(self.build_dir, "sim")
+
+    @property
+    def renders_dir(self) -> str:
+        return os.path.join(self.build_dir, "renders")
+
+    @property
+    def cutouts_dir(self) -> str:
+        return os.path.join(self.build_dir, "cutouts")
+
+    @property
+    def manifest_path(self) -> str:
+        return os.path.join(self.build_dir, "design_manifest.json")
+
+    @property
+    def mjcf_path(self) -> str:
+        return os.path.join(self.sim_dir, f"{self.card_id}_popup.xml")
+
+    @property
+    def sim_report_path(self) -> str:
+        return os.path.join(self.sim_dir, "mujoco_verification_report.json")
+
+    @property
+    def contact_report_path(self) -> str:
+        return os.path.join(self.sim_dir, "tab_slot_contact_report.json")
+
+    @property
+    def realizability_report_path(self) -> str:
+        return os.path.join(self.build_dir, "realizability_report.json")
+
+    def ensure_dirs(self):
+        for d in (self.build_dir, self.processed_dir, self.meshes_dir, self.sim_dir, self.renders_dir, self.cutouts_dir):
+            os.makedirs(d, exist_ok=True)
+
+
+@dataclass
+class EnvelopeSpec:
+    """Physical open & folded card envelope specification (defaults to ISO A4 open / ISO A5 folded)."""
+    open_w_mm: float = 297.0
+    open_h_mm: float = 210.0
+    sheet_portrait_w_mm: float = 210.0
+    sheet_portrait_h_mm: float = 297.0
+    paper_thickness_mm: float = 0.35
+    min_margin_mm: float = 5.0
+
+    @property
+    def half_w_mm(self) -> float:
+        return 0.5 * self.open_w_mm
+
+    @property
+    def half_h_mm(self) -> float:
+        return 0.5 * self.open_h_mm
+
+
+@dataclass
+class JoinerySpec:
+    """Uniform zero-bend sliceform joinery parameters (mm)."""
+    half_slot_w_mm: float = 1.00
+    base_slot_w_mm: float = 0.80
+    base_slot_clearance_mm: float = 0.80
+    hook_foot_w_mm: float = 5.0
+    hook_depth_mm: float = 6.5
+
+
+@dataclass
+class ArchHoleSpec:
+    """Clean cuttable interior archway in slice coordinates (s, z) mm where main body spans [0, length_mm]."""
+    s0: float
+    s1: float
+    z0: float
+    z1: float
+    arched_top: bool = True
+
+    def polygon(self, n_arc: int = 12) -> List[Tuple[float, float]]:
+        cs = 0.5 * (self.s0 + self.s1)
+        rs = 0.5 * (self.s1 - self.s0)
+        if not self.arched_top or (self.z1 - self.z0) <= rs + 1.5:
+            return [(self.s0, self.z0), (self.s1, self.z0), (self.s1, self.z1), (self.s0, self.z1)]
+        z_spring = self.z1 - min(rs, 0.42 * (self.z1 - self.z0))
+        rz = self.z1 - z_spring
+        pts = [(self.s0, self.z0), (self.s1, self.z0), (self.s1, z_spring)]
+        for k in range(1, n_arc):
+            ang = math.pi * k / n_arc
+            pts.append((cs + rs * math.cos(ang), z_spring + rz * math.sin(ang)))
+        pts.append((self.s0, z_spring))
+        return pts
+
+
+@dataclass
+class BayonetHookSpec:
+    """Zero-curl slide-in L-Hook base anchor on U1 or V1 (neck spans [s0, s1], foot extends +foot_width)."""
+    id: str
+    s_neck_start: float
+    neck_width: float
+    foot_width: float = 5.0
+    depth: float = 6.5
+    slot_clearance: float = 0.80
+
+    @property
+    def s_neck_end(self) -> float:
+        return self.s_neck_start + self.neck_width
+
+    @property
+    def total_span(self) -> float:
+        return self.neck_width + self.foot_width
+
+    @property
+    def slot_length(self) -> float:
+        return self.total_span + self.slot_clearance
+
+
+@dataclass
+class SliceSpec:
+    """One flat upright sliceform plate in Family U (along uL) or Family V (along uR)."""
+    family: str                    # "U" or "V"
+    index: int                     # 1..Nu for U, 1..Nv for V
+    code: str
+    name: str
+    short_label: str
+    grid_pos_mm: float             # v_pos for U-slices, u_pos for V-slices
+    length_mm: float               # Main span s in [0, length_mm]
+    max_height_mm: float
+    top_profile_sz: List[Tuple[float, float]]  # monotonic s from 0 -> length_mm
+    art_file: str = ""
+    plinth_add_mm: float = 0.0
+    corbel_ext_mm: float = 0.0     # Raised corbel ear extending to s = -corbel_ext_mm (for pure half-slots at s=0)
+    corbel_z_min_mm: float = 0.0   # Strictly >= 2 * corbel_ext_mm -> zero page dipping across 0°–180°
+    holes: List[ArchHoleSpec] = field(default_factory=list)
+    base_hooks: List[BayonetHookSpec] = field(default_factory=list)
+    sheet_num: int = 3
+    sheet_origin_mm: Tuple[float, float] = (20.0, 30.0)
+    mass_kg: float = 0.0020
+
+    @property
+    def s_min_mm(self) -> float:
+        return -self.corbel_ext_mm
+
+    @property
+    def full_width_mm(self) -> float:
+        return self.length_mm + self.corbel_ext_mm
+
+    def height_at(self, s: float) -> float:
+        pts = self.top_profile_sz
+        if s <= pts[0][0]:
+            return pts[0][1]
+        if s >= pts[-1][0]:
+            return pts[-1][1]
+        for i in range(len(pts) - 1):
+            s0, z0 = pts[i]
+            s1, z1 = pts[i + 1]
+            if s0 - 1e-6 <= s <= s1 + 1e-6:
+                if abs(s1 - s0) < 1e-6:
+                    return max(z0, z1)
+                return z0 + ((s - s0) / (s1 - s0)) * (z1 - z0)
+        return pts[-1][1]
+
+    def outer_polygon_sz(self) -> List[Tuple[float, float]]:
+        """Closed CCW polygon in (s, z) mm including raised corbel ear at s in [-corbel_ext_mm, 0] if present."""
+        pts = [(0.0, 0.0), (self.length_mm, 0.0)]
+        for s, z in reversed(self.top_profile_sz):
+            if abs(s - self.length_mm) < 1e-6 and abs(z) < 1e-6:
+                continue
+            pts.append((s, z))
+        if self.corbel_ext_mm > 0.0:
+            z_edge = self.top_profile_sz[0][1]
+            pts.append((-self.corbel_ext_mm, z_edge))
+            pts.append((-self.corbel_ext_mm, self.corbel_z_min_mm))
+            pts.append((0.0, self.corbel_z_min_mm))
+        clean = []
+        for p in pts:
+            if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-4:
+                clean.append(p)
+        return clean
+
+
+@dataclass
+class SheetMeta:
+    """Header title & filename metadata for one printable portrait cutout sheet (Sheet 3+)."""
+    sheet_num: int
+    filename: str
+    title: str
+    short_overview_label: str
+    include_assembly_guide: bool = False
+    guide_box_y0_mm: float = 124.0
+
+
+@dataclass
+class RenderProfile:
+    """Card-specific presentation camera defaults & banner metadata consumed by uniform render/cutout pipelines."""
+    banner_title: str
+    banner_subtitle: str
+    cutout_subtitle: str
+    pdf_filename: str
+    gif_filename: str
+    hero_lookat_m: Tuple[float, float, float] = (-0.010, 0.014, 0.028)
+    hero_distance_m: float = 0.31
+    corner_distance_m: float = 0.34
+    aerial_lookat_m: Tuple[float, float, float] = (0.0, 0.005, 0.008)
+    aerial_distance_m: float = 0.44
+    low_distance_m: float = 0.24
+    fold_lookat_m: Tuple[float, float, float] = (0.0, 0.008, 0.040)
+    fold_distance_m: float = 0.39
+    view_titles: Dict[str, str] = field(default_factory=lambda: {
+        "hero": "Square-On Front Hero (180° Open)",
+        "se34": "Classic 3/4 Corner Perspective",
+        "ne34": "East Side 3/4 Perspective",
+        "rear": "Rear 3/4 Perspective (360°)",
+        "aerial": "Aerial Plan: 90° Sliceform Grid & Spread",
+        "low": "Low Architectural Processional View",
+        "side": "Square-On Side Elevation",
+    })
+
+
+@dataclass
+class CardDefinition:
+    """Complete declarative specification of ONE pop-up card compiled to the Common Interchange Format."""
+    card_id: str
+    design_name: str
+    citation_ref: str
+    citation_lines: List[str]
+    origin_y_mm: float
+    beta_deg: float
+    u_slices: List[SliceSpec]
+    v_slices: List[SliceSpec]
+    sheets: List[SheetMeta]
+    render_profile: RenderProfile
+    envelope: EnvelopeSpec = field(default_factory=EnvelopeSpec)
+    joinery: JoinerySpec = field(default_factory=JoinerySpec)
+    assembly_guide_steps: List[Tuple[str, str]] = field(default_factory=list)
+
+    @property
+    def all_slices(self) -> List[SliceSpec]:
+        return self.u_slices + self.v_slices
+
+    @property
+    def citation_full(self) -> str:
+        return " ".join(self.citation_lines)
+
+
+def mirror_right_profile(half_xz: List[Tuple[float, float]], width: float) -> List[Tuple[float, float]]:
+    """Mirror a symmetric right-half profile (x from width/2 down to 0) across [0, width]."""
+    half = 0.5 * width
+    left = [(round(half - x, 3), round(z, 3)) for (x, z) in half_xz if z > 1e-6]
+    right = [(round(half + x, 3), round(z, 3)) for (x, z) in reversed(half_xz) if z > 1e-6]
+    clean = []
+    for p in left + right:
+        if not clean or math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-3:
+            clean.append(p)
+    return clean
+
+
+def solve_sliceform_kinematics(theta_deg: float):
+    """Exact closed-form 45° diagonal-spine orthogonal sliceform kinematics for theta in [0°, 180°]."""
+    th = math.radians(max(0.0, min(180.0, theta_deg)))
+    uL = (-S2 * math.sin(th / 2.0), S2, S2 * math.cos(th / 2.0))
+    uR = (+S2 * math.sin(th / 2.0), S2, S2 * math.cos(th / 2.0))
+    if abs(math.cos(th / 2.0)) < 1e-12:
+        gamma = math.pi / 2.0
+    else:
+        gamma = math.atan2(S2, -S2 * math.cos(th / 2.0))
+        if gamma < 0:
+            gamma += math.pi
+    v_up = (0.0, math.cos(gamma), math.sin(gamma))
+    dot_uv = max(-1.0, min(1.0, uL[0] * uR[0] + uL[1] * uR[1] + uL[2] * uR[2]))
+    return uL, uR, v_up, gamma, math.degrees(math.acos(dot_uv))
+
+
+def compute_half_slot_intersections(card: CardDefinition) -> List[dict]:
+    """Compute ALL (Nu*Nv - 1) gravity-drop zero-bend slide-together half-slot intersections.
+
+    UNOBSTRUCTED GRAVITY-DROP ASSEMBLY RULE:
+      - Base Cradle (U1 & V1): ALL half-slots face UPWARD (top-down ↓) leaving unbroken solid bottom rails.
+      - Free Grid (U2..Nu x V2..Nv): interior joints are U top-down (↓) x V bottom-up (↑);
+        ALL perimeter corbel ears (U2..Nu at V1, and V2..Nv at U1) face DOWNWARD (bottom-up ↑)!
+    """
+    joints = []
+    for us in card.u_slices:
+        for vs in card.v_slices:
+            if us.index == 1 and vs.index == 1:
+                continue  # Spine origin corner (0, 0) where U1 & V1 miter cleanly
+            u = vs.grid_pos_mm
+            v = us.grid_pos_mm
+            h_u = us.height_at(u)
+            h_v = vs.height_at(v)
+            h_min = min(h_u, h_v)
+
+            z_corb_u = us.corbel_z_min_mm if abs(u) < 1e-6 else 0.0
+            z_corb_v = vs.corbel_z_min_mm if abs(v) < 1e-6 else 0.0
+            z_floor = max(z_corb_u, z_corb_v)
+            z_mid = round(0.5 * (z_floor + h_min), 2)
+
+            if vs.index == 1:
+                u_cut_dir, v_cut_dir = "up", "down"
+                u_bridge = round(h_u - z_mid, 2)
+                v_bridge = round(z_mid - z_corb_v, 2)
+            else:
+                u_cut_dir, v_cut_dir = "down", "up"
+                u_bridge = round(z_mid - z_corb_u, 2)
+                v_bridge = round(h_v - z_mid, 2)
+
+            joints.append({
+                "id": f"hslot_U{us.index}_V{vs.index}",
+                "u_code": us.code,
+                "v_code": vs.code,
+                "u_index": us.index,
+                "v_index": vs.index,
+                "u_mm": u,
+                "v_mm": v,
+                "h_u_mm": round(h_u, 2),
+                "h_v_mm": round(h_v, 2),
+                "z_bot_u_mm": round(z_corb_u, 2),
+                "z_bot_v_mm": round(z_corb_v, 2),
+                "z_mid_mm": z_mid,
+                "u_cut_dir": u_cut_dir,
+                "v_cut_dir": v_cut_dir,
+                "u_solid_bridge_mm": u_bridge,
+                "v_solid_bridge_mm": v_bridge,
+                "slot_width_mm": card.joinery.half_slot_w_mm,
+                "is_corbel_joint": bool(abs(u) < 1e-6 or abs(v) < 1e-6),
+            })
+    return joints
+
+
+def analytical_folded_extents_mm(card: CardDefinition) -> Dict[str, float]:
+    """Compute analytical folded-flat (theta = 0°) radial & lateral extents inside the card envelope."""
+    max_r = 0.0
+    min_y, max_y = 1e9, -1e9
+    for sl in card.all_slices:
+        for s, z in sl.outer_polygon_sz():
+            u = s if sl.family == "U" else sl.grid_pos_mm
+            v = sl.grid_pos_mm if sl.family == "U" else s
+            r = S2 * (u + v + z)
+            y = card.origin_y_mm + S2 * (u + v - z)
+            max_r = max(max_r, r)
+            min_y = min(min_y, y)
+            max_y = max(max_y, y)
+    env = card.envelope
+    y_margin = min(env.half_h_mm + min_y, env.half_h_mm - max_y)
+    return {
+        "max_r_mm": round(max_r, 3),
+        "min_y_mm": round(min_y, 3),
+        "max_y_mm": round(max_y, 3),
+        "min_lat_mm": round(min_y, 3),
+        "max_lat_mm": round(max_y, 3),
+        "r_margin_mm": round(env.half_w_mm - max_r, 3),
+        "y_margin_mm": round(y_margin, 3),
+        "lat_margin_mm": round(y_margin, 3),
+    }
+
+
+def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
+    """Compile a `CardDefinition` into the canonical `popup_card.v2` Common Interchange JSON manifest."""
+    paths.ensure_dirs()
+    env = card.envelope
+    jn = card.joinery
+    uL0, uR0, _, _, _ = solve_sliceform_kinematics(180.0)
+
+    parts = []
+
+    # 1. Sheet 1: Landscape Base Spread with Bayonet Base Slots (for U1 on Left Page, V1 on Right Page)
+    u1 = card.u_slices[0]
+    v1 = card.v_slices[0]
+    base_slots = []
+    for sl, u_vec in [(u1, uL0), (v1, uR0)]:
+        for idx, hk in enumerate(sl.base_hooks, start=1):
+            s_sl0 = max(1.0, hk.s_neck_start - hk.foot_width - 0.5 * hk.slot_clearance)
+            s_sl1 = s_sl0 + hk.slot_length
+            p0 = [round(s_sl0 * u_vec[0], 3), round(card.origin_y_mm + s_sl0 * u_vec[1], 3)]
+            p1 = [round(s_sl1 * u_vec[0], 3), round(card.origin_y_mm + s_sl1 * u_vec[1], 3)]
+            base_slots.append({
+                "id": f"slot_base_{hk.id}",
+                "owner_slice_code": sl.code,
+                "label": f"{sl.family}{sl.index}-{idx}",
+                "p0_mm": p0,
+                "p1_mm": p1,
+                "width_mm": jn.base_slot_w_mm,
+                "length_mm": round(hk.slot_length, 3),
+                "receives_tab_id": hk.id,
+                "owner_part_id": sl.code,
+            })
+
+    parts.append({
+        "id": "sheet1_base_spread",
+        "name": "Sheet 1: Illuminated Courtyard Spread (Landscape Base)",
+        "short_label": "Sheet 1: Base Spread",
+        "family": "base",
+        "index": 1,
+        "sheet_num": 1,
+        "sheet_size_mm": [env.open_w_mm, env.open_h_mm],
+        "sheet_bbox_mm": [0.0, 0.0, env.open_w_mm, env.open_h_mm],
+        "outer_polygon_mm": [
+            [-env.half_w_mm, -env.half_h_mm], [env.half_w_mm, -env.half_h_mm],
+            [env.half_w_mm, env.half_h_mm], [-env.half_w_mm, env.half_h_mm],
+        ],
+        "interior_holes_mm": [],
+        "fold_lines": [{
+            "id": "fold_spine_center",
+            "p0_mm": [0.0, -env.half_h_mm],
+            "p1_mm": [0.0, env.half_h_mm],
+            "kind": "valley",
+            "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
+        }],
+        "tabs": [],
+        "slots": base_slots,
+        "is_base_sheet": True,
+        "assets": {
+            "spread_full_png": "processed/tex_spread_full.png",
+            "mj_spread_L_png": "processed/mj_spread_L.png",
+            "mj_spread_R_png": "processed/mj_spread_R.png",
+            "mesh_base_L_obj": "meshes/base_page_L.obj",
+            "mesh_base_R_obj": "meshes/base_page_R.obj",
+        },
+    })
+
+    # 2. Sheet 2: Outer Cover Sleeve with 4 Glue-Free Corner Pocket Slits
+    dx_in, dx_out = env.half_w_mm - 8.5, env.half_w_mm - 24.5
+    dy_in, dy_out = env.half_h_mm - 23.0, env.half_h_mm - 7.0
+    pocket_slots = [
+        {"id": "slot_cover_BL", "p0_mm": [-dx_in, -dy_in], "p1_mm": [-dx_out, -dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BL"},
+        {"id": "slot_cover_BR", "p0_mm": [dx_out, -dy_out], "p1_mm": [dx_in, -dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BR"},
+        {"id": "slot_cover_TL", "p0_mm": [-dx_in, dy_in], "p1_mm": [-dx_out, dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TL"},
+        {"id": "slot_cover_TR", "p0_mm": [dx_out, dy_out], "p1_mm": [dx_in, dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TR"},
+    ]
+    parts.append({
+        "id": "sheet2_outer_cover",
+        "name": "Sheet 2: Outer Cover Sleeve (4 Corner Pocket Slits)",
+        "short_label": "Sheet 2: Cover Sleeve",
+        "family": "cover",
+        "index": 2,
+        "sheet_num": 2,
+        "sheet_size_mm": [env.open_w_mm, env.open_h_mm],
+        "sheet_bbox_mm": [0.0, 0.0, env.open_w_mm, env.open_h_mm],
+        "outer_polygon_mm": [
+            [-env.half_w_mm, -env.half_h_mm], [env.half_w_mm, -env.half_h_mm],
+            [env.half_w_mm, env.half_h_mm], [-env.half_w_mm, env.half_h_mm],
+        ],
+        "interior_holes_mm": [],
+        "fold_lines": [{
+            "id": "fold_cover_spine",
+            "p0_mm": [0.0, -env.half_h_mm],
+            "p1_mm": [0.0, env.half_h_mm],
+            "kind": "mountain",
+            "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
+        }],
+        "tabs": [],
+        "slots": pocket_slots,
+        "is_base_sheet": True,
+        "assets": {
+            "front_cover_png": "processed/tex_front_cover.png",
+            "back_cover_png": "processed/tex_back_cover.png",
+            "mj_front_cover_png": "processed/mj_front_cover.png",
+            "mj_back_cover_png": "processed/mj_back_cover.png",
+            "mesh_cover_L_obj": "meshes/base_cover_L.obj",
+            "mesh_cover_R_obj": "meshes/base_cover_R.obj",
+        },
+    })
+
+    # 3. All Architectural Slices
+    half_slots = compute_half_slot_intersections(card)
+    corbel_checks = []
+    for sl in card.all_slices:
+        outer = [[round(s, 3), round(z, 3)] for (s, z) in sl.outer_polygon_sz()]
+        holes = [[[round(s, 3), round(z, 3)] for (s, z) in h.polygon()] for h in sl.holes]
+        tabs = []
+        for idx, hk in enumerate(sl.base_hooks, start=1):
+            tabs.append({
+                "id": hk.id,
+                "label": f"{sl.family}{sl.index}-{idx}\u2192",
+                "kind": "bayonet_l_hook",
+                "edge_p0_mm": [round(hk.s_neck_start, 3), 0.0],
+                "edge_p1_mm": [round(hk.s_neck_end, 3), 0.0],
+                "neck_width_mm": hk.neck_width,
+                "wing_width_mm": hk.total_span,
+                "foot_width_mm": hk.foot_width,
+                "depth_mm": hk.depth,
+                "slot_clearance_mm": hk.slot_clearance,
+                "target_part_id": "sheet1_base_spread",
+                "target_slot_id": f"slot_base_{hk.id}",
+            })
+
+        if sl.corbel_ext_mm > 0.0:
+            corbel_checks.append({
+                "slice": sl.code,
+                "family": sl.family,
+                "corbel_ext_mm": sl.corbel_ext_mm,
+                "corbel_z_min_mm": sl.corbel_z_min_mm,
+                "grid_pos_mm": sl.grid_pos_mm,
+            })
+
+        sx0, sy0 = sl.sheet_origin_mm
+        pad_bot = max((hk.depth for hk in sl.base_hooks), default=0.0)
+        bbox = [
+            round(sx0 - sl.corbel_ext_mm, 2),
+            round(sy0, 2),
+            round(sx0 + sl.length_mm, 2),
+            round(sy0 + sl.max_height_mm + pad_bot, 2),
+        ]
+        parts.append({
+            "id": sl.code,
+            "name": sl.name,
+            "short_label": sl.short_label,
+            "family": sl.family,
+            "index": sl.index,
+            "grid_pos_mm": sl.grid_pos_mm,
+            "length_mm": sl.length_mm,
+            "max_height_mm": sl.max_height_mm,
+            "corbel_ext_mm": sl.corbel_ext_mm,
+            "corbel_z_min_mm": sl.corbel_z_min_mm,
+            "mass_kg": sl.mass_kg,
+            "top_profile_sz_mm": [[round(s, 3), round(z, 3)] for (s, z) in sl.top_profile_sz],
+            "sheet_num": sl.sheet_num,
+            "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
+            "sheet_origin_mm": [round(sx0, 2), round(sy0, 2)],
+            "sheet_bbox_mm": bbox,
+            "outer_polygon_mm": outer,
+            "interior_holes_mm": holes,
+            "fold_lines": [],
+            "tabs": tabs,
+            "slots": [],
+            "is_base_sheet": False,
+            "assets": {
+                "cutout_png": f"processed/cutout_{sl.code}.png",
+                "mj_tex_png": f"processed/mj_{sl.code}.png",
+                "mesh_obj": f"meshes/slice_{sl.code}.obj",
+            },
+        })
+
+    rp = card.render_profile
+    manifest = {
+        "schema_version": INTERCHANGE_SCHEMA_VERSION,
+        "format": "popup_card.v2",
+        "card_id": card.card_id,
+        "design_name": card.design_name,
+        "citation": {
+            "reference": card.citation_ref,
+            "lines": card.citation_lines,
+            "text": card.citation_full,
+        },
+        "assembly_mode": "tab_and_slot_only",
+        "glue_joints": [],
+        "envelope": {
+            "open_w_mm": env.open_w_mm,
+            "open_h_mm": env.open_h_mm,
+            "sheet_portrait_w_mm": env.sheet_portrait_w_mm,
+            "sheet_portrait_h_mm": env.sheet_portrait_h_mm,
+            "folded_r_max_mm": env.half_w_mm,
+            "folded_y_min_mm": -env.half_h_mm,
+            "folded_y_max_mm": env.half_h_mm,
+            "folded_lat_min_mm": -env.half_h_mm,
+            "folded_lat_max_mm": env.half_h_mm,
+            "lateral_axis_name": "Y",
+            "paper_thickness_mm": env.paper_thickness_mm,
+            "min_margin_mm": env.min_margin_mm,
+        },
+        "joinery": {
+            "half_slot_w_mm": jn.half_slot_w_mm,
+            "base_slot_w_mm": jn.base_slot_w_mm,
+            "base_slot_clearance_mm": jn.base_slot_clearance_mm,
+            "hook_foot_w_mm": jn.hook_foot_w_mm,
+            "hook_depth_mm": jn.hook_depth_mm,
+        },
+        "kinematics": {
+            "mechanism_type": "diagonal_sliceform_45",
+            "beta_deg": card.beta_deg,
+            "origin_y_mm": card.origin_y_mm,
+            "u_count": len(card.u_slices),
+            "v_count": len(card.v_slices),
+            "u_slice_v_mm": [s.grid_pos_mm for s in card.u_slices],
+            "v_slice_u_mm": [s.grid_pos_mm for s in card.v_slices],
+            "half_slot_intersections": half_slots,
+            "corbel_ears": corbel_checks,
+            "open_angle_deg": 180.0,
+            "closed_angle_deg": 0.0,
+        },
+        "analytical_folded_extents_mm": analytical_folded_extents_mm(card),
+        "sheets": [
+            {
+                "sheet_num": sh.sheet_num,
+                "filename": sh.filename,
+                "title": sh.title,
+                "short_overview_label": sh.short_overview_label,
+                "include_assembly_guide": sh.include_assembly_guide,
+                "guide_box_y0_mm": sh.guide_box_y0_mm,
+            }
+            for sh in card.sheets
+        ],
+        "assembly_guide_steps": [[h, b] for (h, b) in card.assembly_guide_steps],
+        "render_profile": {
+            "banner_title": rp.banner_title,
+            "banner_subtitle": rp.banner_subtitle,
+            "cutout_subtitle": rp.cutout_subtitle,
+            "pdf_filename": rp.pdf_filename,
+            "gif_filename": rp.gif_filename,
+            "hero_lookat_m": list(rp.hero_lookat_m),
+            "hero_distance_m": rp.hero_distance_m,
+            "corner_distance_m": rp.corner_distance_m,
+            "aerial_lookat_m": list(rp.aerial_lookat_m),
+            "aerial_distance_m": rp.aerial_distance_m,
+            "low_distance_m": rp.low_distance_m,
+            "fold_lookat_m": list(rp.fold_lookat_m),
+            "fold_distance_m": rp.fold_distance_m,
+            "view_titles": rp.view_titles,
+        },
+        "parts": parts,
+    }
+    with open(paths.manifest_path, "w") as f:
+        json.dump(manifest, f, indent=2)
+    return manifest
+
+
+def load_interchange_manifest(manifest_path: str) -> dict:
+    with open(manifest_path, "r") as f:
+        return json.load(f)
+
+
+def slice_height_from_profile(profile_sz: List[List[float]], s: float) -> float:
+    """Evaluate slice top-edge height at coordinate s from serialized manifest `top_profile_sz_mm`."""
+    if s <= profile_sz[0][0]:
+        return float(profile_sz[0][1])
+    if s >= profile_sz[-1][0]:
+        return float(profile_sz[-1][1])
+    for i in range(len(profile_sz) - 1):
+        s0, z0 = profile_sz[i]
+        s1, z1 = profile_sz[i + 1]
+        if s0 - 1e-6 <= s <= s1 + 1e-6:
+            if abs(s1 - s0) < 1e-6:
+                return float(max(z0, z1))
+            return float(z0 + ((s - s0) / (s1 - s0)) * (z1 - z0))
+    return float(profile_sz[-1][1])
