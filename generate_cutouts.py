@@ -110,6 +110,24 @@ def draw_oriented_slot_mm(draw, p0_mm, p1_mm, width_mm: float, color=COL_SLOT, l
         draw.text((lx, ly), label, fill=color, font=f)
 
 
+def draw_outside_slot_label_mm(draw, mouth_mm, label_mm, label: str, color=COL_HSLOT):
+    """Draw a slot callout strictly in the white waste margin OUTSIDE the cut contour, with a fine waste-only leader."""
+    f = load_font(5.0, bold=True)
+    bb = draw.textbbox((0, 0), label, font=f)
+    tw, th = bb[2] - bb[0], bb[3] - bb[1]
+    lx, ly = px(label_mm[0]) - tw / 2, px(label_mm[1]) - th / 2
+    # Fine leader line exclusively in the discarded white margin (stops 0.6 mm short of the red cut boundary!)
+    mx, my = mouth_mm
+    dx, dy = label_mm[0] - mx, label_mm[1] - my
+    dist = math.hypot(dx, dy)
+    if dist > 1.8:
+        ux, uy = dx / dist, dy / dist
+        p_start = (px(mx + ux * 0.7), px(my + uy * 0.7))
+        p_end = (px(label_mm[0] - ux * 1.6), px(label_mm[1] - uy * 1.6))
+        draw_dashed_line(draw, p_start, p_end, color, width=2, dash_mm=1.1, gap_mm=0.9)
+    draw.text((lx, ly), label, fill=color, font=f)
+
+
 def draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, hk: BayonetHookSpec, label: str):
     """Draw a zero-bend slide-in Bayonet L-Hook below z=0 (neck [x0, x0+neck_w], foot extending +5.0 mm RIGHT!)."""
     x0 = x_neck0_mm
@@ -168,36 +186,27 @@ def draw_header_and_scale_bar(draw, W_px: int, H_px: int, sheet_num: int, title:
 
 
 def generate_sheet_01_base_spread() -> str:
-    """Sheet 1 (Landscape A4 297x210mm): Courtyard Spread with ONLY 4 Zero-Bend Bayonet Base Slots!"""
+    """Sheet 1 (Landscape A4 297x210mm): Clean Courtyard Spread with 4 Precision Bayonet Base Slots (ZERO visible slot labels!)."""
     W_px, H_px = int(round(px(A4_W))), int(round(px(A4_H)))
     base = Image.open(os.path.join(ASSETS_PROC, "tex_spread_full.png")).convert("RGB").resize((W_px, H_px), Image.Resampling.LANCZOS)
     draw = ImageDraw.Draw(base)
 
     draw.rectangle([1, 1, W_px - 2, H_px - 2], outline=COL_CUT, width=3)
-    draw_dashed_line(draw, (px(HALF_W), px(4)), (px(HALF_W), px(A4_H - 4)), COL_VALLEY, width=5, dash_mm=5.0, gap_mm=2.5)
+    draw_dashed_line(draw, (px(HALF_W), px(4)), (px(HALF_W), px(A4_H - 4)), COL_VALLEY, width=4, dash_mm=5.0, gap_mm=2.5)
 
     def card_to_sheet(cx, cy):
         return (HALF_W - cx, HALF_H + cy)
 
     uL, uR, _, _, _ = solve_sliceform_kinematics(180.0)
-    corners = [
-        card_to_sheet(0.0, ORIGIN_Y),
-        card_to_sheet(104.0 * uL[0], ORIGIN_Y + 104.0 * uL[1]),
-        card_to_sheet(104.0 * uL[0] + 78.0 * uR[0], ORIGIN_Y + 104.0 * uL[1] + 78.0 * uR[1]),
-        card_to_sheet(78.0 * uR[0], ORIGIN_Y + 78.0 * uR[1]),
-    ]
-    for i in range(4):
-        p0, p1 = corners[i], corners[(i + 1) % 4]
-        draw_dashed_line(draw, (px(p0[0]), px(p0[1])), (px(p1[0]), px(p1[1])), COL_GOLD, width=2, dash_mm=3.0, gap_mm=2.0)
 
-    # ONLY 4 ZERO-BEND BAYONET BASE SLOTS ON THE ENTIRE CARD!
-    for sl, u_vec, off in [(U_SLICES[0], uL, (+8.0, -4.5)), (V_SLICES[0], uR, (-8.0, -4.5))]:
-        for idx, hk in enumerate(sl.base_hooks, start=1):
+    # ONLY 4 ZERO-BEND BAYONET BASE SLOTS ON THE ENTIRE CARD (no text printed on visible courtyard tiles — see Sheet 5 key!)
+    for sl, u_vec in [(U_SLICES[0], uL), (V_SLICES[0], uR)]:
+        for hk in sl.base_hooks:
             s_sl0 = max(1.0, hk.s_neck_start - hk.foot_width - 0.5 * SLOT_CLEARANCE)
             s_sl1 = s_sl0 + hk.slot_length
             p0 = card_to_sheet(s_sl0 * u_vec[0], ORIGIN_Y + s_sl0 * u_vec[1])
             p1 = card_to_sheet(s_sl1 * u_vec[0], ORIGIN_Y + s_sl1 * u_vec[1])
-            draw_oriented_slot_mm(draw, p0, p1, SLOT_W, COL_SLOT, label=f"{sl.family}{sl.index}-{idx}", lbl_off_mm=off)
+            draw_oriented_slot_mm(draw, p0, p1, SLOT_W, COL_SLOT, label=None)
 
     out = os.path.join(CUTOUTS_DIR, "sheet_01_base_spread_slots_landscape.png")
     base.save(out, dpi=(DPI, DPI))
@@ -258,32 +267,49 @@ def draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: Slice
         bb = draw.textbbox((0, 0), "CUT", font=f_cut)
         draw.text((cpx - 0.5 * (bb[2] - bb[0]), cpy - 0.5 * (bb[3] - bb[1])), "CUT", fill=COL_CUT, font=f_cut)
 
-    # ALL 19 SLIDE-TOGETHER 1.00 mm HALF-SLOTS! (U1 & V1 cradle = all ↓; 7 perimeter corbels = all ↑!)
+    # ALL 19 SLIDE-TOGETHER 1.00 mm HALF-SLOTS!
+    # Cut slots inside the slice (removed when cut), with ALL text callouts placed strictly OUTSIDE in the white waste margin!
+    def clear_top_z(s_pos: float) -> float:
+        samples = [sl.height_at(max(0.0, min(sl.length_mm, s_pos + dx))) for dx in (-3.6, -2.0, 0.0, 2.0, 3.6)]
+        return max(samples)
+
     for hs in half_slots:
         if sl.code == hs["u_code"]:
+            s_pos = hs["u_mm"]
             if hs.get("u_cut_dir", "down") == "down":
-                p0 = (sx0 + hs["u_mm"], sy0 + sl.max_height_mm - hs["h_u_mm"])
-                p1 = (sx0 + hs["u_mm"], sy0 + sl.max_height_mm - hs["z_mid_mm"])
-                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT,
-                                      label=f"\u2193V{hs['v_code'][1]}", lbl_off_mm=(0, -4.5))
+                p0 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["h_u_mm"])
+                p1 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["z_mid_mm"])
+                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT, label=None)
+                z_lbl = clear_top_z(s_pos) + 2.6
+                draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + sl.max_height_mm - z_lbl),
+                                           f"\u2193V{hs['v_code'][1]}", COL_HSLOT)
             else:
-                p0 = (sx0 + hs["u_mm"], sy0 + sl.max_height_mm - hs["z_bot_u_mm"])
-                p1 = (sx0 + hs["u_mm"], sy0 + sl.max_height_mm - hs["z_mid_mm"])
-                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT,
-                                      label=f"\u2191V{hs['v_code'][1]}", lbl_off_mm=(0, +4.5))
+                p0 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["z_bot_u_mm"])
+                p1 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["z_mid_mm"])
+                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT, label=None)
+                # Raised corbel pocket (s < 0, z < corbel_z_min) is 100% white waste paper!
+                lbl_pos = (sx0 - 4.4, sy0 + sl.max_height_mm - (hs["z_bot_u_mm"] - 3.6))
+                draw_outside_slot_label_mm(draw, p0, lbl_pos, f"\u2191V{hs['v_code'][1]}", COL_HSLOT)
         elif sl.code == hs["v_code"]:
+            s_pos = hs["v_mm"]
             if hs.get("v_cut_dir", "up") == "up":
-                p0 = (sx0 + hs["v_mm"], sy0 + sl.max_height_mm - hs["z_bot_v_mm"])
-                p1 = (sx0 + hs["v_mm"], sy0 + sl.max_height_mm - hs["z_mid_mm"])
-                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT,
-                                      label=f"\u2191U{hs['u_code'][1]}", lbl_off_mm=(0, +4.5))
+                p0 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["z_bot_v_mm"])
+                p1 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["z_mid_mm"])
+                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT, label=None)
+                if hs["z_bot_v_mm"] > 0.0:
+                    lbl_pos = (sx0 - 4.4, sy0 + sl.max_height_mm - (hs["z_bot_v_mm"] - 3.6))
+                else:
+                    lbl_pos = (sx0 + s_pos, sy0 + sl.max_height_mm + 3.2)
+                draw_outside_slot_label_mm(draw, p0, lbl_pos, f"\u2191U{hs['u_code'][1]}", COL_HSLOT)
             else:
-                p0 = (sx0 + hs["v_mm"], sy0 + sl.max_height_mm - hs["h_v_mm"])
-                p1 = (sx0 + hs["v_mm"], sy0 + sl.max_height_mm - hs["z_mid_mm"])
-                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT,
-                                      label=f"\u2193U{hs['u_code'][1]}", lbl_off_mm=(0, -4.5))
+                p0 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["h_v_mm"])
+                p1 = (sx0 + s_pos, sy0 + sl.max_height_mm - hs["z_mid_mm"])
+                draw_oriented_slot_mm(draw, p0, p1, HALF_SLOT_W, COL_HSLOT, label=None)
+                z_lbl = clear_top_z(s_pos) + 2.6
+                draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + sl.max_height_mm - z_lbl),
+                                           f"\u2193U{hs['u_code'][1]}", COL_HSLOT)
 
-    draw.text((px(x_paste_mm), px(sy0 - 4.8)),
+    draw.text((px(x_paste_mm), px(sy0 - 7.8)),
               f"{sl.short_label}  ({sl.full_width_mm:.0f} \u00d7 {sl.max_height_mm:.0f} mm)"
               + ("  [FLAT — ZERO TABS!]" if not sl.base_hooks else "  [2 Bayonet L-Hooks]"),
               fill=COL_INK, font=load_font(7.2, bold=True))
@@ -315,12 +341,13 @@ def generate_slice_sheets() -> List[str]:
 
             steps = [
                 ("STEP 1 — ANCHOR BASE CRADLE U1 & V1 ONTO SHEET 1 (ZERO WING CURLING!)",
-                 "Cut all 9 flat slices, 19 magenta 1.0 mm half-slots, and Sheet 1's 4 base slots. Score ONLY the 4 bottom fold lines"),
-                ("", "on U1 & V1's Bayonet L-Hooks. Drop U1 & V1's flat L-hooks straight down into U1-1/U1-2 & V1-1/V1-2 (no curling!),"),
-                ("", "slide +5 mm away from the spine to lock under the lips, and fold hook feet flat underneath. All 7 cradle slots face UP (\u2193)!"),
+                 "Cut all 9 flat slices, 19 magenta 1.0 mm half-slots (all labels sit outside the cut lines!), and Sheet 1's 4 base slots."),
+                ("", "Score ONLY the 4 bottom fold lines on U1 & V1's Bayonet L-Hooks. On Sheet 1 (clean courtyard, no text printed on tiles):"),
+                ("", "  • Right-of-spine pair (15.8 mm) = U1-1 & U1-2  |  Left-of-spine pair (13.8 mm) = V1-1 & V1-2."),
+                ("", "Drop U1 & V1 flat into their slots, slide +5 mm away from the spine to lock, and fold hook feet flat underneath."),
                 ("STEP 2 — PRE-SLIDE THE 7 ZERO-TAB SLICES TOGETHER IN YOUR HANDS (10 SECONDS!)",
                  "Stand flat slices U2, U3, U4, U5 upright and lower V2, V3, V4 straight DOWN into the 12 interior half-slots (\u2193V/\u2191U)."),
-                ("", "Notice all 7 perimeter stone corbel ears (U2\u2013U5 \u2191V1 and V2\u2013V4 \u2191U1) face DOWNWARD with zero tabs and zero folds!"),
+                ("", "All 7 perimeter stone corbel ears (U2\u2013U5 \u2191V1 and V2\u2013V4 \u2191U1) face DOWNWARD with zero tabs and zero folds!"),
                 ("STEP 3 — GRAVITY-DROP THE 7-SLICE GRID ONTO U1 + V1 (LOCKS EVERYTHING!)",
                  "Lower the pre-slid 7-slice Temple grid STRAIGHT DOWN onto the U1 + V1 cradle until all 7 corbel half-slots seat flush."),
                 ("", "Once seated, the 19-slot egg-crate positively prevents both U1 and V1 from ever sliding back out of their bayonet slots!"),
@@ -328,14 +355,14 @@ def generate_slice_sheets() -> List[str]:
                  "Mountain-fold Sheet 2. Tuck Sheet 1's corners into the 4 corner pocket slits (100% glue-free), OR lightly"),
                 ("", "bond / staple Sheet 1 to Sheet 2 around the outer perimeter border to seal the 4 tucked hooks completely flat."),
             ]
-            y_cur = gy0 + px(15)
+            y_cur = gy0 + px(14)
             for hdr, body in steps:
                 if hdr:
-                    y_cur += px(3.8)
-                    draw.text((gx0 + px(6), y_cur), hdr, fill=(30, 56, 122), font=load_font(7.4, bold=True))
-                    y_cur += px(5.4)
-                draw.text((gx0 + px(8), y_cur), body, fill=COL_INK, font=load_font(6.8))
-                y_cur += px(5.4)
+                    y_cur += px(3.2)
+                    draw.text((gx0 + px(6), y_cur), hdr, fill=(30, 56, 122), font=load_font(7.3, bold=True))
+                    y_cur += px(5.0)
+                draw.text((gx0 + px(8), y_cur), body, fill=COL_INK, font=load_font(6.6))
+                y_cur += px(5.0)
 
         out = os.path.join(CUTOUTS_DIR, fname)
         sheet.save(out, dpi=(DPI, DPI))
