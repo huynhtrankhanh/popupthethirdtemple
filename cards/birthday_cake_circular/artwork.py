@@ -343,7 +343,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
         if idx < len(tiers) - 1:
             draw.line([(rcx - 110, yy + 200), (rcx + 110, yy + 200)], fill=(204, 222, 216), width=2)
     draw_centered_text(draw, rcx, ry1 - 150, "ISO A4 Open (297 \u00d7 210 mm)", load_serif_font(28, bold=True), teal)
-    draw_centered_text(draw, rcx, ry1 - 104, "Deformable Elastic Cylinders", load_serif_font(26, italic=True), gold_dark)
+    draw_centered_text(draw, rcx, ry1 - 104, "360\u00b0 Smooth Round 3D Pop-Up", load_serif_font(26, italic=True), gold_dark)
 
     # 2. EMERALD-TEAL & BURNISHED-GOLD PORTRAIT A5 COVERS
     cw, ch = half_W, H
@@ -379,7 +379,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(fcd, cw // 2, 470, "SMOOTH 360\u00b0 ROUND 2-LAYER CAKE EDITION", load_serif_font(38), (212, 226, 218))
     fcd.line([(cw // 2 - 360, 548), (cw // 2 + 360, 548)], fill=gold_bright, width=3)
     draw_centered_text(fcd, cw // 2, 1840, "\u201cCelebrate every bright circle around the sun!\u201d", load_serif_font(48, italic=True), cream_txt)
-    draw_centered_text(fcd, cw // 2, 1945, "180\u00b0 Deformable Round Cylinders", load_serif_font(42, bold=True), gold_txt)
+    draw_centered_text(fcd, cw // 2, 1945, "180\u00b0 Smooth Round 3D Pop-Up", load_serif_font(42, bold=True), gold_txt)
 
     bc = Image.fromarray(grad.copy())
     bcd = ImageDraw.Draw(bc)
@@ -390,7 +390,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(bcd, sx, sy - 76, "SMOOTH ROUND", load_serif_font(48, bold=True), gold_txt)
     draw_centered_text(bcd, sx, sy + 2, "BIRTHDAY CAKE", load_serif_font(44, bold=True), cream_txt)
     bcd.line([(sx - 150, sy + 82), (sx + 150, sy + 82)], fill=gold_bright, width=3)
-    draw_centered_text(bcd, sx, ch - 340, "360\u00b0 Elastic Cylinders  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
+    draw_centered_text(bcd, sx, ch - 340, "360\u00b0 Smooth Round Pop-Up  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
     draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  1:1 Printable Edition", load_serif_font(32, italic=True), (206, 224, 218))
 
     save_spread_and_cover_outputs(spread, fc, bc, paths, env)

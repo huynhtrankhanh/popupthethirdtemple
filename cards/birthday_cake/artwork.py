@@ -214,8 +214,8 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw.ellipse([lcx - 102, sy - 102, lcx + 102, sy + 102], outline=gold_bright, width=3)
     draw_centered_text(draw, lcx, sy - 46, "MAKE A", load_serif_font(34, bold=True), plum)
     draw_centered_text(draw, lcx, sy + 2, "WISH", load_serif_font(42, bold=True), rose)
-    draw_centered_text(draw, lcx, ly1 - 150, "180\u00b0 Zero-Bend Sliceform", load_serif_font(30, bold=True), plum)
-    draw_centered_text(draw, lcx, ly1 - 104, "100% Glue-Free Tab & Slot", load_serif_font(26, italic=True), ink)
+    draw_centered_text(draw, lcx, ly1 - 150, "180\u00b0 3D Pop-Up Card", load_serif_font(30, bold=True), plum)
+    draw_centered_text(draw, lcx, ly1 - 104, "100% Glue-Free Assembly", load_serif_font(26, italic=True), ink)
 
     # Right Cartouche: Celebration Cake Tiers Legend
     rx0, ry0 = int(round((env.half_w_mm + 76.0) * PX_PER_MM)), int(round((env.half_h_mm - 88.0) * PX_PER_MM))
@@ -240,7 +240,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
         if idx < len(tiers) - 1:
             draw.line([(rcx - 110, yy + 165), (rcx + 110, yy + 165)], fill=(224, 198, 174), width=2)
     draw_centered_text(draw, rcx, ry1 - 150, "ISO A4 Open (297 \u00d7 210 mm)", load_serif_font(28, bold=True), plum)
-    draw_centered_text(draw, rcx, ry1 - 104, "3 \u00d7 3 Interlocking Sliceform", load_serif_font(26, italic=True), gold_dark)
+    draw_centered_text(draw, rcx, ry1 - 104, "3-Tier 3D Celebration Cake", load_serif_font(26, italic=True), gold_dark)
 
     # 2. ROYAL PLUM & BURNISHED-GOLD PORTRAIT A5 COVERS
     cw, ch = half_W, H
@@ -278,7 +278,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(fcd, cw // 2, 470, "3-TIER POP-UP CAKE & CANDLE EDITION", load_serif_font(38), (222, 196, 148))
     fcd.line([(cw // 2 - 360, 548), (cw // 2 + 360, 548)], fill=gold_bright, width=3)
     draw_centered_text(fcd, cw // 2, 1840, "\u201cMake a wish and blow out the candle!\u201d", load_serif_font(52, italic=True), cream_txt)
-    draw_centered_text(fcd, cw // 2, 1945, "180\u00b0 Zero-Bend Orthogonal Sliceform", load_serif_font(42, bold=True), gold_txt)
+    draw_centered_text(fcd, cw // 2, 1945, "180\u00b0 3D Pop-Up Celebration Card", load_serif_font(42, bold=True), gold_txt)
 
     bc = Image.fromarray(grad.copy())
     bcd = ImageDraw.Draw(bc)
@@ -289,7 +289,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw_centered_text(bcd, sx, sy - 76, "BIRTHDAY", load_serif_font(56, bold=True), gold_txt)
     draw_centered_text(bcd, sx, sy + 2, "CAKE & CANDLE", load_serif_font(44, bold=True), cream_txt)
     bcd.line([(sx - 150, sy + 82), (sx + 150, sy + 82)], fill=gold_bright, width=3)
-    draw_centered_text(bcd, sx, ch - 340, "180\u00b0 Zero-Bend Sliceform  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
+    draw_centered_text(bcd, sx, ch - 340, "180\u00b0 3D Pop-Up Card  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
     draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  1:1 Printable Edition", load_serif_font(32, italic=True), (218, 192, 152))
 
     save_spread_and_cover_outputs(spread, fc, bc, paths, env)

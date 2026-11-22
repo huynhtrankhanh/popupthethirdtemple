@@ -151,7 +151,7 @@ def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: in
     draw.rectangle([_px(38), ly - _px(0.6), _px(46), ly + _px(0.6)], fill=COL_HSLOT)
     draw.text((_px(47.5), ly - _px(1.5)), f"HALF-SLOT ({half_slot_w_mm:.1f}mm Slide)", fill=COL_INK, font=f_l)
     draw.rectangle([_px(94), ly - _px(0.6), _px(102), ly + _px(0.6)], fill=COL_SLOT)
-    draw.text((_px(103.5), ly - _px(1.5)), "BAYONET BASE SLOT", fill=COL_INK, font=f_l)
+    draw.text((_px(103.5), ly - _px(1.5)), "BASE LOCK SLOT", fill=COL_INK, font=f_l)
     _draw_dashed_line(draw, (_px(143), ly), (_px(151), ly), COL_VALLEY, width=3)
     draw.text((_px(152.5), ly - _px(1.5)), "VALLEY FOLD", fill=COL_INK, font=f_l)
 
@@ -254,7 +254,7 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
                 _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + max_h - z_lbl), f"\u2193{u_lbl}", COL_HSLOT)
 
     n_hooks = len(sl.get("tabs", []))
-    badge = "  [FLAT — ZERO TABS!]" if n_hooks == 0 else f"  [{n_hooks} Bayonet L-Hooks]"
+    badge = "  [FLAT — NO TABS]" if n_hooks == 0 else f"  [{n_hooks} Locking Tabs]"
     title_str = f"{sl['short_label']}  ({full_w:.0f} \u00d7 {max_h:.0f} mm){badge}"
     f_title = _load_font(7.0, bold=True)
     bb_t = draw.textbbox((0, 0), title_str, font=f_title)
@@ -366,18 +366,25 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
     env = manifest["envelope"]
     rp = manifest["render_profile"]
 
-    # IP hygiene guard: ensure internal simulation tooling names never leak onto printable cutout artifacts
+    # IP hygiene guard: ensure internal simulation & engineering terminology never leaks onto printable cutout artifacts
+    forbidden_terms = (
+        "mujoco", "sliceform", "deformable", "flexcomp", "elastic",
+        "zero-bend", "bayonet", "egg-crate", "corbel", "orthogonal",
+    )
     printable_texts = [
         rp.get("banner_title", ""),
         rp.get("banner_subtitle", ""),
         rp.get("cutout_subtitle", ""),
         *[sm.get("title", "") for sm in manifest.get("sheets", [])],
         *[sm.get("short_overview_label", "") for sm in manifest.get("sheets", [])],
+        *[p.get("short_label", "") for p in manifest.get("parts", [])],
         *[txt for pair in manifest.get("assembly_guide_steps", []) for txt in pair],
     ]
     for txt in printable_texts:
-        if "mujoco" in str(txt).lower():
-            raise ValueError(f"Cutout IP hygiene violation: forbidden internal tooling name found in printable text: {txt!r}")
+        low = str(txt).lower()
+        for term in forbidden_terms:
+            if term in low:
+                raise ValueError(f"Cutout IP hygiene violation: forbidden term '{term}' found in printable text: {txt!r}")
     open_w, open_h = float(env["open_w_mm"]), float(env["open_h_mm"])
     half_w, half_h = 0.5 * open_w, 0.5 * open_h
     pw, ph = float(env["sheet_portrait_w_mm"]), float(env["sheet_portrait_h_mm"])
@@ -449,9 +456,9 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
             draw.rectangle([gx0, gy0, gx1, gy1], fill=(248, 244, 234), outline=COL_INK, width=3)
             draw.rectangle([gx0 + 6, gy0 + 6, gx1 - 6, gy1 - 6], outline=COL_GOLD, width=2)
             guide_hdr = (
-                "3-STEP ROUND DEFORMABLE CYLINDER ASSEMBLY GUIDE (100% GLUE-FREE!)"
+                "3-STEP ROUND POP-UP ASSEMBLY GUIDE (100% GLUE-FREE)"
                 if mech_type == "deformable_cylinders_180"
-                else "3-STEP ZERO-BEND SLICEFORM ASSEMBLY GUIDE (ZERO GLUE ON POP-UP!)"
+                else "3-STEP POP-UP CARD ASSEMBLY GUIDE (100% GLUE-FREE)"
             )
             draw.text((gx0 + _px(6), gy0 + _px(5)), guide_hdr,
                       fill=COL_INK, font=_load_font(8.4, bold=True))

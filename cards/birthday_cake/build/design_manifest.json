@@ -275,7 +275,7 @@
     {
       "sheet_num": 3,
       "filename": "sheet_03_slices_U1_U2_U3_V1_V3.png",
-      "title": "SLICES U1\u2013U3, V1 & V3 \u2014 Cake Tiers & Candle Blade A",
+      "title": "PANELS U1\u2013U3, V1 & V3 \u2014 Cake Tiers & Candle Piece A",
       "short_overview_label": "Sheet 3: U1-U3, V1, V3",
       "include_assembly_guide": false,
       "guide_box_y0_mm": 124.0
@@ -283,7 +283,7 @@
     {
       "sheet_num": 4,
       "filename": "sheet_04_slice_V2_candle_and_guide.png",
-      "title": "SLICE V2 \u2014 Pop-Up Candle Blade B & Assembly Guide",
+      "title": "PANEL V2 \u2014 Pop-Up Candle Piece B & Assembly Guide",
       "short_overview_label": "Sheet 4: V2 Candle & Guide",
       "include_assembly_guide": true,
       "guide_box_y0_mm": 138.0
@@ -291,12 +291,12 @@
   ],
   "assembly_guide_steps": [
     [
-      "STEP 1 \u2014 ANCHOR CAKE BASE CRADLE U1 & V1 ONTO SHEET 1 (ZERO WING CURLING!)",
-      "Cut all 6 flat slices, 8 magenta 1.0 mm half-slots (all callouts sit strictly outside cut lines!), and Sheet 1's 4 base slots."
+      "STEP 1 \u2014 ANCHOR BASE PANELS U1 & V1 ONTO SHEET 1",
+      "Cut all 6 flat panels, 8 magenta half-slots (all callouts sit strictly outside cut lines), and Sheet 1's 4 base slots."
     ],
     [
       "",
-      "Score ONLY the 4 bottom fold lines on U1 & V1's Bayonet L-Hooks. On Sheet 1 (clean celebration spread):"
+      "Score ONLY the 4 bottom fold lines on U1 & V1's locking tabs. On Sheet 1 (clean celebration spread):"
     ],
     [
       "",
@@ -304,33 +304,33 @@
     ],
     [
       "",
-      "Drop U1 & V1 flat into their slots, slide +5 mm away from the spine to lock, and fold hook feet flat underneath."
+      "Insert U1 & V1 into their slots, slide +5 mm away from the spine to lock, and fold tab feet flat underneath."
     ],
     [
-      "STEP 2 \u2014 SLIDE THE 4 UPPER CAKE & CANDLE SLICES TOGETHER (10 SECONDS!)",
-      "Stand U2 (Candle Blade A) & U3 upright and lower V2 (Candle Blade B) & V3 straight DOWN into the 4 interior half-slots."
-    ],
-    [
-      "",
-      "The central U2 \u00d7 V2 interlock forms the full 3D volumetric Birthday Candle & Flame rising above the 3rd tier!"
-    ],
-    [
-      "STEP 3 \u2014 GRAVITY-DROP THE 4-SLICE CAKE + CANDLE GRID ONTO U1 + V1",
-      "Lower the pre-slid 4-slice cake grid STRAIGHT DOWN onto U1 + V1 until all 4 corbel half-slots (\u2191V1 / \u2191U1) seat flush."
+      "STEP 2 \u2014 SLIDE THE 4 UPPER CAKE & CANDLE PANELS TOGETHER",
+      "Hold U2 (Candle Piece A) & U3 upright and slide V2 (Candle Piece B) & V3 straight DOWN into the 4 interior half-slots."
     ],
     [
       "",
-      "Once seated, the 8-slot sliceform positively locks U1 and V1 against sliding back out of their bayonet slots!"
+      "The central U2 \u00d7 V2 interlock forms the full 3D Birthday Candle & Flame rising above the 3rd tier!"
+    ],
+    [
+      "STEP 3 \u2014 LOWER THE 4-PANEL CAKE & CANDLE ONTO U1 + V1",
+      "Lower the pre-assembled 4-panel cake STRAIGHT DOWN onto U1 + V1 until all 4 outer half-slots (\u2191V1 / \u2191U1) seat flush."
+    ],
+    [
+      "",
+      "Once seated, the interlocking frame keeps U1 and V1 securely locked in their base slots!"
     ],
     [
       "OUTER COVER SLEEVE (SHEET 2)",
-      "Mountain-fold Sheet 2. Tuck Sheet 1's corners into the 4 corner pocket slits (100% glue-free), or staple/bond outer border."
+      "Mountain-fold Sheet 2. Tuck Sheet 1's corners into the 4 corner pocket slits (100% glue-free), or fasten outer border."
     ]
   ],
   "render_profile": {
-    "banner_title": "BIRTHDAY CAKE & POP-UP CANDLE  \u00b7  Zero-Bend 180\u00b0 3\u00d73 Sliceform",
+    "banner_title": "BIRTHDAY CAKE & POP-UP CANDLE  \u00b7  180\u00b0 3D Pop-Up Card",
     "banner_subtitle": "\u201cMake a Wish! Wishing you joy, light, and sweet celebrations!\u201d  \u2014  ISO A4 Pop-Up Edition",
-    "cutout_subtitle": "BIRTHDAY CAKE & POP-UP CANDLE  \u00b7  Zero-Bend 180\u00b0 3\u00d73 Sliceform  \u00b7  ISO A4",
+    "cutout_subtitle": "BIRTHDAY CAKE & POP-UP CANDLE  \u00b7  180\u00b0 3D Pop-Up Card  \u00b7  ISO A4",
     "pdf_filename": "Birthday_Cake_Popup_Card_A4_Print_Kit.pdf",
     "video_filename": "birthday_cake_popup_animation.mp4",
     "hero_lookat_m": [
@@ -358,7 +358,7 @@
       "se34": "Classic 3/4 Celebration Perspective",
       "ne34": "Side 3/4 Candle & Frosting View",
       "rear": "Rear 3/4 Cake Elevation (360\u00b0)",
-      "aerial": "Aerial Plan: 3\u00d73 Sliceform & Crossed Candle",
+      "aerial": "Aerial Plan: 3D Cake & Crossed Candle",
       "low": "Low Cake-Stand to Candle Flame View",
       "side": "Square-On Side Cake Elevation"
     }

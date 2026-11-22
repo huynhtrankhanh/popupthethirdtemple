@@ -209,7 +209,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw.ellipse([lcx - 102, sy - 102, lcx + 102, sy + 102], outline=gold_bright, width=3)
     draw_centered_text(draw, lcx, sy - 46, "MOUNT", load_serif_font(34, bold=True), navy)
     draw_centered_text(draw, lcx, sy + 2, "MORIAH", load_serif_font(36, bold=True), gold_dark)
-    draw_centered_text(draw, lcx, ly1 - 150, "180\u00b0 Orthogonal Sliceform", load_serif_font(30, bold=True), navy)
+    draw_centered_text(draw, lcx, ly1 - 150, "180\u00b0 3D Pop-Up Card", load_serif_font(30, bold=True), navy)
     draw_centered_text(draw, lcx, ly1 - 104, "100% Glue-Free Tab & Slot", load_serif_font(26, italic=True), ink_sepia)
 
     rx0, ry0 = int(round((env.half_w_mm + 76.0) * PX_PER_MM)), int(round((env.half_h_mm - 88.0) * PX_PER_MM))
@@ -219,7 +219,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     draw.rectangle([rx0 + 24, ry0 + 24, rx1 - 24, ry1 - 24], outline=gold_bright, width=2)
     rcx = 0.5 * (rx0 + rx1)
     draw_centered_text(draw, rcx, ry0 + 110, "THE THIRD TEMPLE", load_serif_font(48, bold=True), navy)
-    draw_centered_text(draw, rcx, ry0 + 180, "5 \u00d7 4 Interlocking Sliceform", load_serif_font(32, italic=True), gold_dark)
+    draw_centered_text(draw, rcx, ry0 + 180, "Architectural 3D Edition", load_serif_font(32, italic=True), gold_dark)
     draw.line([(rcx - 200, ry0 + 245), (rcx + 200, ry0 + 245)], fill=gold_bright, width=4)
     tiers_legend = [
         ("I. INNER SANCTUARY", "Heikhal & Golden Doors (U1)"),
@@ -227,7 +227,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
         ("III. HORNED ALTAR", "Mizbeach & Bronze Lavers (U3)"),
         ("IV. EAST GATE", "Sha'ar HaMizrah Archway (U4)"),
         ("V. PROCESSIONAL STEPS", "Pilgrim Balustrade & Urns (U5)"),
-        ("VI. COLONNADE WALLS", "4 Orthogonal Side Profiles (V1\u2013V4)"),
+        ("VI. COLONNADE WALLS", "East & West Courtyard Colonnades"),
     ]
     for idx, (h_txt, s_txt) in enumerate(tiers_legend):
         yy = ry0 + 320 + idx * 235
@@ -271,7 +271,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     gold_txt, cream_txt = (245, 220, 152), (252, 246, 232)
     draw_centered_text(fcd, cw // 2, 180, "THE THIRD", load_serif_font(112, bold=True), gold_txt)
     draw_centered_text(fcd, cw // 2, 310, "TEMPLE", load_serif_font(124, bold=True), gold_txt)
-    draw_centered_text(fcd, cw // 2, 480, "180\u00b0 ORTHOGONAL SLICEFORM EDITION", load_serif_font(38), (206, 186, 138))
+    draw_centered_text(fcd, cw // 2, 480, "180\u00b0 3D POP-UP EDITION", load_serif_font(38), (206, 186, 138))
     fcd.line([(cw // 2 - 360, 560), (cw // 2 + 360, 560)], fill=gold_bright, width=3)
     yb = ay0 + bh + 120
     draw_centered_text(fcd, cw // 2, yb, f"\u201c{card.citation_lines[0]}", load_serif_font(56, italic=True), cream_txt)
@@ -290,7 +290,7 @@ def _prepare_spread_and_covers(card: CardDefinition, paths: CardPaths):
     bcd.line([(sx - 150, sy + 42), (sx + 150, sy + 42)], fill=gold_bright, width=3)
     draw_centered_text(bcd, sx, sy + 72, "PSALM 122:1", load_serif_font(44, bold=True), cream_txt)
     draw_centered_text(bcd, sx, sy + 132, "NRSVue", load_serif_font(36, italic=True), (196, 178, 136))
-    draw_centered_text(bcd, sx, ch - 340, "180\u00b0 Orthogonal Sliceform  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
+    draw_centered_text(bcd, sx, ch - 340, "180\u00b0 3D Pop-Up Card  \u00b7  Glue-Free", load_serif_font(38, bold=True), gold_txt)
     draw_centered_text(bcd, sx, ch - 260, "ISO A4 Open (297\u00d7210 mm)  \u00b7  1:1 Printable Edition", load_serif_font(32, italic=True), (196, 178, 136))
 
     save_spread_and_cover_outputs(spread, fc, bc, paths, env)
