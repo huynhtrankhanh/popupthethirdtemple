@@ -10,14 +10,14 @@
       "check_id": "CHECK_01_ZERO_GLUE",
       "title": "100% Glue-Free Tab-and-Slot Assembly",
       "passed": true,
-      "details": "assembly_mode='tab_and_slot_only', total_tabs=4, total_slots=8, glue_joints=0",
+      "details": "assembly_mode='tab_and_slot_only', total_tabs=8, total_slots=8, glue_joints=0",
       "failures": []
     },
     {
       "check_id": "CHECK_02_TAB_SLOT_COMPATIBILITY",
       "title": "Locking Tab/Hook & Slot Mechanical Interlock",
       "passed": true,
-      "details": "Verified 4/4 locking tabs/bayonet hooks against 8 precision slots (zero crease-straddling & exact 3D registration).",
+      "details": "Verified 8/8 locking tabs/bayonet hooks against 8 precision slots (zero crease-straddling & exact 3D registration).",
       "failures": []
     },
     {
@@ -80,14 +80,14 @@
       "check_id": "CHECK_11_MUJOCO_TAB_SLOT_CONTACTS",
       "title": "MuJoCo 6-DOF Real Contact-Physics Verification",
       "passed": true,
-      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.123mm @ 0.50N; Half-slot shear 87.1\u00b0->37.9\u00b0->82.6\u00b0; 2x2 contact fold 90.0\u00b0->35.2\u00b0->86.2\u00b0 (max_ncon=13). No-Bend Witness=2 archetype(s) 0-contact drop+slide+fold PASS.",
+      "details": "6-DOF Contacts (ZERO <connect>): Bayonet L-Hook dz=+0.123mm @ 0.50N; Half-slot shear 87.1\u00b0->37.9\u00b0->82.6\u00b0; 2x2 contact fold 90.0\u00b0->35.2\u00b0->86.2\u00b0 (max_ncon=13). No-Bend Witness=3 archetype(s) 0-contact drop+slide+fold PASS.",
       "failures": []
     },
     {
       "check_id": "CHECK_12_ASSEMBLY_SOLID_NONPENETRATION",
       "title": "Full-Card Assembly Zero Solid-Through-Solid Witness (Live Checker)",
       "passed": true,
-      "details": "Live checker MuJoCo solid-collision replay (4072 substeps <= 0.12mm): solid_contacts=0, max_pen=0.0000mm, parts=11/11, seated=True, permitted_folds_only=True.",
+      "details": "Live checker MuJoCo solid-collision replay (5205 substeps <= 0.12mm): solid_contacts=0, max_pen=0.0000mm, continuous=True, causal_entry=True, connected=11/11, seated=True, permitted_folds_only=True.",
       "failures": []
     }
   ]

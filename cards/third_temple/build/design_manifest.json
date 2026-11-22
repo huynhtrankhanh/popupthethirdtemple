@@ -827,11 +827,11 @@
     ],
     [
       "OUTER COVER SLEEVE (SHEET 2)",
-      "Mountain-fold Sheet 2. Tuck Sheet 1's corners into the 4 corner pocket slits (100% glue-free), OR lightly"
+      "Fold Sheet 1's 4 outer border locking tabs 90\u00b0 down, mountain-fold Sheet 2, insert all 4 tabs through"
     ],
     [
       "",
-      "fasten Sheet 1 to Sheet 2 around the outer perimeter border to conceal the 4 tucked tabs completely flat."
+      "Sheet 2's 4 border slots, slide -4 mm to lock, and fold the 4 locking feet flat on the underside!"
     ]
   ],
   "render_profile": {
@@ -1002,7 +1002,7 @@
               "V1_outer_west": {
                 "dx_mm": -5.0,
                 "dy_mm": 0.0,
-                "dz_mm": 36.0
+                "dz_mm": 94.5
               }
             },
             "to_pose": {
@@ -1136,7 +1136,7 @@
       },
       {
         "step_id": "step_05_interlock_V4_outer_east",
-        "description": "Slide V4_outer_east straight DOWN into upper U-panels' half-slots (z=156.0->86.0mm, 0 contacts).",
+        "description": "Slide V4_outer_east straight DOWN into upper U-panels' half-slots (z=166.0->86.0mm, 0 contacts).",
         "active_parts": [
           "V4_outer_east"
         ],
@@ -1147,7 +1147,7 @@
               "V4_outer_east": {
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 156.0
+                "dz_mm": 166.0
               }
             },
             "to_pose": {
@@ -1164,7 +1164,7 @@
       },
       {
         "step_id": "step_05_interlock_V2_inner_west",
-        "description": "Slide V2_inner_west straight DOWN into upper U-panels' half-slots (z=156.0->86.0mm, 0 contacts).",
+        "description": "Slide V2_inner_west straight DOWN into upper U-panels' half-slots (z=166.0->86.0mm, 0 contacts).",
         "active_parts": [
           "V2_inner_west"
         ],
@@ -1175,7 +1175,7 @@
               "V2_inner_west": {
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 156.0
+                "dz_mm": 166.0
               }
             },
             "to_pose": {
@@ -1192,7 +1192,7 @@
       },
       {
         "step_id": "step_05_interlock_V3_inner_east",
-        "description": "Slide V3_inner_east straight DOWN into upper U-panels' half-slots (z=156.0->86.0mm, 0 contacts).",
+        "description": "Slide V3_inner_east straight DOWN into upper U-panels' half-slots (z=166.0->86.0mm, 0 contacts).",
         "active_parts": [
           "V3_inner_east"
         ],
@@ -1203,7 +1203,7 @@
               "V3_inner_east": {
                 "dx_mm": 0.0,
                 "dy_mm": 0.0,
-                "dz_mm": 156.0
+                "dz_mm": 166.0
               }
             },
             "to_pose": {
@@ -1314,24 +1314,53 @@
       },
       {
         "step_id": "step_07_mount_sheet2",
-        "description": "Pre-crease Sheet 2 along permitted mountain fold 'fold_cover_spine' and seat cleanly beneath folded L-hook feet.",
+        "description": "Fold Sheet 1's 4 perimeter lock tabs 90 deg down at permitted edge creases, pre-crease Sheet 2, raise Sheet 2 onto tabs (dy=+4mm), slide -4mm to lock, and fold all 4 tab feet 90 deg flat underneath Sheet 2.",
         "active_parts": [
           "sheet2_outer_cover"
         ],
         "phases": [
           {
-            "phase": "precrease_mountain_fold",
+            "phase": "fold_cover_tabs_down",
             "from_pose": {
               "sheet2_outer_cover": {
                 "dx_mm": 0.0,
-                "dy_mm": 0.0,
+                "dy_mm": 4.0,
                 "dz_mm": -24.0
               }
             },
             "to_pose": {
               "sheet2_outer_cover": {
                 "dx_mm": 0.0,
-                "dy_mm": 0.0,
+                "dy_mm": 4.0,
+                "dz_mm": -24.0
+              }
+            },
+            "folds_from_deg": {
+              "fold_S1_BL_down": 0.0,
+              "fold_S1_TL_down": 0.0,
+              "fold_S1_BR_down": 0.0,
+              "fold_S1_TR_down": 0.0
+            },
+            "folds_to_deg": {
+              "fold_S1_BL_down": 90.0,
+              "fold_S1_TL_down": 90.0,
+              "fold_S1_BR_down": 90.0,
+              "fold_S1_TR_down": 90.0
+            }
+          },
+          {
+            "phase": "precrease_mountain_fold",
+            "from_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 4.0,
+                "dz_mm": -24.0
+              }
+            },
+            "to_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 4.0,
                 "dz_mm": -24.0
               }
             },
@@ -1347,14 +1376,14 @@
             "from_pose": {
               "sheet2_outer_cover": {
                 "dx_mm": 0.0,
-                "dy_mm": 0.0,
+                "dy_mm": 4.0,
                 "dz_mm": -24.0
               }
             },
             "to_pose": {
               "sheet2_outer_cover": {
                 "dx_mm": 0.0,
-                "dy_mm": 0.0,
+                "dy_mm": 4.0,
                 "dz_mm": -24.0
               }
             },
@@ -1366,12 +1395,35 @@
             }
           },
           {
-            "phase": "seat_cover_sleeve",
+            "phase": "raise_cover_onto_tabs",
             "from_pose": {
               "sheet2_outer_cover": {
                 "dx_mm": 0.0,
-                "dy_mm": 0.0,
+                "dy_mm": 4.0,
                 "dz_mm": -24.0
+              }
+            },
+            "to_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 4.0,
+                "dz_mm": -1.55
+              }
+            },
+            "folds_from_deg": {
+              "fold_cover_spine": 0.0
+            },
+            "folds_to_deg": {
+              "fold_cover_spine": 0.0
+            }
+          },
+          {
+            "phase": "slide_lock_cover",
+            "from_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 4.0,
+                "dz_mm": -1.55
               }
             },
             "to_pose": {
@@ -1386,6 +1438,35 @@
             },
             "folds_to_deg": {
               "fold_cover_spine": 0.0
+            }
+          },
+          {
+            "phase": "fold_cover_lock_feet",
+            "from_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -1.55
+              }
+            },
+            "to_pose": {
+              "sheet2_outer_cover": {
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": -1.55
+              }
+            },
+            "folds_from_deg": {
+              "fold_S1_BL_lock": 0.0,
+              "fold_S1_TL_lock": 0.0,
+              "fold_S1_BR_lock": 0.0,
+              "fold_S1_TR_lock": 0.0
+            },
+            "folds_to_deg": {
+              "fold_S1_BL_lock": 90.0,
+              "fold_S1_TL_lock": 90.0,
+              "fold_S1_BR_lock": 90.0,
+              "fold_S1_TR_lock": 90.0
             }
           }
         ]
@@ -1412,20 +1493,20 @@
       ],
       "outer_polygon_mm": [
         [
-          -148.5,
-          -105.0
+          -137.0,
+          -100.0
         ],
         [
-          148.5,
-          -105.0
+          137.0,
+          -100.0
         ],
         [
-          148.5,
-          105.0
+          137.0,
+          100.0
         ],
         [
-          -148.5,
-          105.0
+          -137.0,
+          100.0
         ]
       ],
       "interior_holes_mm": [],
@@ -1434,17 +1515,418 @@
           "id": "fold_spine_center",
           "p0_mm": [
             0.0,
-            -105.0
+            -100.0
           ],
           "p1_mm": [
             0.0,
-            105.0
+            100.0
           ],
           "kind": "valley",
-          "min_solid_span_mm": 180.0
+          "min_solid_span_mm": 170.0
         }
       ],
-      "tabs": [],
+      "tabs": [
+        {
+          "id": "hook_S1_BL",
+          "label": "S1-BL\u2192",
+          "kind": "bayonet_l_hook",
+          "edge": "left",
+          "edge_p0_mm": [
+            -137.0,
+            -84.0
+          ],
+          "edge_p1_mm": [
+            -137.0,
+            -76.0
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 12.0,
+          "foot_width_mm": 4.0,
+          "depth_mm": 6.5,
+          "notch_gap_mm": 2.2,
+          "slot_clearance_mm": 0.8,
+          "target_part_id": "sheet2_outer_cover",
+          "target_slot_id": "slot_cover_BL",
+          "fold_line_edge_local_mm": {
+            "id": "fold_S1_BL_down",
+            "kind": "valley",
+            "p0_mm": [
+              -137.0,
+              -84.0
+            ],
+            "p1_mm": [
+              -137.0,
+              -76.0
+            ],
+            "max_angle_deg": 90.0
+          },
+          "fold_line_local_mm": {
+            "id": "fold_S1_BL_lock",
+            "kind": "valley",
+            "p0_mm": [
+              -139.2,
+              -84.0
+            ],
+            "p1_mm": [
+              -139.2,
+              -76.0
+            ],
+            "z_mm": -2.2,
+            "max_angle_deg": 90.0
+          },
+          "mounting_witness": {
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
+            "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
+            "requires_tab_fold_during_insert": true,
+            "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_S1_BL_down",
+              "fold_S1_BL_lock"
+            ],
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 2.2,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "sheet2_outer_cover",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_S1_BL_lock",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_S1_BL_lock' (0 contacts)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hook_S1_TL",
+          "label": "S1-TL\u2192",
+          "kind": "bayonet_l_hook",
+          "edge": "left",
+          "edge_p0_mm": [
+            -137.0,
+            76.0
+          ],
+          "edge_p1_mm": [
+            -137.0,
+            84.0
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 12.0,
+          "foot_width_mm": 4.0,
+          "depth_mm": 6.5,
+          "notch_gap_mm": 2.2,
+          "slot_clearance_mm": 0.8,
+          "target_part_id": "sheet2_outer_cover",
+          "target_slot_id": "slot_cover_TL",
+          "fold_line_edge_local_mm": {
+            "id": "fold_S1_TL_down",
+            "kind": "valley",
+            "p0_mm": [
+              -137.0,
+              76.0
+            ],
+            "p1_mm": [
+              -137.0,
+              84.0
+            ],
+            "max_angle_deg": 90.0
+          },
+          "fold_line_local_mm": {
+            "id": "fold_S1_TL_lock",
+            "kind": "valley",
+            "p0_mm": [
+              -139.2,
+              76.0
+            ],
+            "p1_mm": [
+              -139.2,
+              84.0
+            ],
+            "z_mm": -2.2,
+            "max_angle_deg": 90.0
+          },
+          "mounting_witness": {
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
+            "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
+            "requires_tab_fold_during_insert": true,
+            "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_S1_TL_down",
+              "fold_S1_TL_lock"
+            ],
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 2.2,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "sheet2_outer_cover",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_S1_TL_lock",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_S1_TL_lock' (0 contacts)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hook_S1_BR",
+          "label": "S1-BR\u2192",
+          "kind": "bayonet_l_hook",
+          "edge": "right",
+          "edge_p0_mm": [
+            137.0,
+            -84.0
+          ],
+          "edge_p1_mm": [
+            137.0,
+            -76.0
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 12.0,
+          "foot_width_mm": 4.0,
+          "depth_mm": 6.5,
+          "notch_gap_mm": 2.2,
+          "slot_clearance_mm": 0.8,
+          "target_part_id": "sheet2_outer_cover",
+          "target_slot_id": "slot_cover_BR",
+          "fold_line_edge_local_mm": {
+            "id": "fold_S1_BR_down",
+            "kind": "valley",
+            "p0_mm": [
+              137.0,
+              -84.0
+            ],
+            "p1_mm": [
+              137.0,
+              -76.0
+            ],
+            "max_angle_deg": 90.0
+          },
+          "fold_line_local_mm": {
+            "id": "fold_S1_BR_lock",
+            "kind": "valley",
+            "p0_mm": [
+              139.2,
+              -84.0
+            ],
+            "p1_mm": [
+              139.2,
+              -76.0
+            ],
+            "z_mm": -2.2,
+            "max_angle_deg": 90.0
+          },
+          "mounting_witness": {
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
+            "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
+            "requires_tab_fold_during_insert": true,
+            "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_S1_BR_down",
+              "fold_S1_BR_lock"
+            ],
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 2.2,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "sheet2_outer_cover",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_S1_BR_lock",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_S1_BR_lock' (0 contacts)"
+              }
+            ]
+          }
+        },
+        {
+          "id": "hook_S1_TR",
+          "label": "S1-TR\u2192",
+          "kind": "bayonet_l_hook",
+          "edge": "right",
+          "edge_p0_mm": [
+            137.0,
+            76.0
+          ],
+          "edge_p1_mm": [
+            137.0,
+            84.0
+          ],
+          "neck_width_mm": 8.0,
+          "wing_width_mm": 12.0,
+          "foot_width_mm": 4.0,
+          "depth_mm": 6.5,
+          "notch_gap_mm": 2.2,
+          "slot_clearance_mm": 0.8,
+          "target_part_id": "sheet2_outer_cover",
+          "target_slot_id": "slot_cover_TR",
+          "fold_line_edge_local_mm": {
+            "id": "fold_S1_TR_down",
+            "kind": "valley",
+            "p0_mm": [
+              137.0,
+              76.0
+            ],
+            "p1_mm": [
+              137.0,
+              84.0
+            ],
+            "max_angle_deg": 90.0
+          },
+          "fold_line_local_mm": {
+            "id": "fold_S1_TR_lock",
+            "kind": "valley",
+            "p0_mm": [
+              139.2,
+              76.0
+            ],
+            "p1_mm": [
+              139.2,
+              84.0
+            ],
+            "z_mm": -2.2,
+            "max_angle_deg": 90.0
+          },
+          "mounting_witness": {
+            "policy": "zero_bend_zero_penetration_drop_slide_fold",
+            "requires_bending_to_fit": false,
+            "allow_solid_penetration": false,
+            "requires_tab_fold_during_insert": true,
+            "requires_post_insert_fold": true,
+            "permitted_fold_ids_used": [
+              "fold_S1_TR_down",
+              "fold_S1_TR_lock"
+            ],
+            "drop_clearance_mm": 0.8,
+            "thickness_clearance_mm": 0.6,
+            "notch_gap_mm": 2.2,
+            "lock_axis_slide_mm": 4.0,
+            "cross_block_key": "sheet2_outer_cover",
+            "waypoints_local_mm": [
+              {
+                "phase": "approach",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 8.0,
+                "fold_deg": 0.0,
+                "note": "Align rigid, unbent tab directly over receiving slot opening"
+              },
+              {
+                "phase": "drop_in",
+                "dx_mm": -4.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight rigid-body drop through slot (0 contacts, 0 solid penetration, 0 bending)"
+              },
+              {
+                "phase": "slide_lock",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 0.0,
+                "note": "Straight +4.0 mm rigid slide to hook L-foot behind solid cardstock (0 solid penetration)"
+              },
+              {
+                "phase": "fold_lock_foot",
+                "dx_mm": 0.0,
+                "dy_mm": 0.0,
+                "dz_mm": 0.06,
+                "fold_deg": 90.0,
+                "fold_line_id": "fold_S1_TR_lock",
+                "note": "Fold L-foot 0->90 deg flat beneath receiver strictly along permitted crease 'fold_S1_TR_lock' (0 contacts)"
+              }
+            ]
+          }
+        }
+      ],
       "slots": [
         {
           "id": "slot_base_hook_U1_1",
@@ -1526,7 +2008,7 @@
     },
     {
       "id": "sheet2_outer_cover",
-      "name": "Sheet 2: Outer Cover Sleeve (4 Corner Pocket Slits)",
+      "name": "Sheet 2: Outer Cover Sleeve (4 Border Lock Slots)",
       "short_label": "Sheet 2: Cover Sleeve",
       "family": "cover",
       "index": 2,
@@ -1579,55 +2061,87 @@
       "slots": [
         {
           "id": "slot_cover_BL",
+          "kind": "cover_border_lock_slot",
+          "owner_part_id": "sheet1_base_spread",
+          "label": "S1-BL",
           "p0_mm": [
-            -140.0,
-            -82.0
+            -137.0,
+            -88.4
           ],
           "p1_mm": [
-            -124.0,
-            -98.0
+            -137.0,
+            -75.6
+          ],
+          "lock_center_mm": [
+            -137.0,
+            -80.0
           ],
           "width_mm": 0.95,
-          "receives_tab_id": "corner_BL"
-        },
-        {
-          "id": "slot_cover_BR",
-          "p0_mm": [
-            124.0,
-            -98.0
-          ],
-          "p1_mm": [
-            140.0,
-            -82.0
-          ],
-          "width_mm": 0.95,
-          "receives_tab_id": "corner_BR"
+          "length_mm": 12.8,
+          "receives_tab_id": "hook_S1_BL"
         },
         {
           "id": "slot_cover_TL",
+          "kind": "cover_border_lock_slot",
+          "owner_part_id": "sheet1_base_spread",
+          "label": "S1-TL",
           "p0_mm": [
-            -140.0,
-            82.0
+            -137.0,
+            71.6
           ],
           "p1_mm": [
-            -124.0,
-            98.0
+            -137.0,
+            84.4
+          ],
+          "lock_center_mm": [
+            -137.0,
+            80.0
           ],
           "width_mm": 0.95,
-          "receives_tab_id": "corner_TL"
+          "length_mm": 12.8,
+          "receives_tab_id": "hook_S1_TL"
+        },
+        {
+          "id": "slot_cover_BR",
+          "kind": "cover_border_lock_slot",
+          "owner_part_id": "sheet1_base_spread",
+          "label": "S1-BR",
+          "p0_mm": [
+            137.0,
+            -88.4
+          ],
+          "p1_mm": [
+            137.0,
+            -75.6
+          ],
+          "lock_center_mm": [
+            137.0,
+            -80.0
+          ],
+          "width_mm": 0.95,
+          "length_mm": 12.8,
+          "receives_tab_id": "hook_S1_BR"
         },
         {
           "id": "slot_cover_TR",
+          "kind": "cover_border_lock_slot",
+          "owner_part_id": "sheet1_base_spread",
+          "label": "S1-TR",
           "p0_mm": [
-            124.0,
-            98.0
+            137.0,
+            71.6
           ],
           "p1_mm": [
-            140.0,
-            82.0
+            137.0,
+            84.4
+          ],
+          "lock_center_mm": [
+            137.0,
+            80.0
           ],
           "width_mm": 0.95,
-          "receives_tab_id": "corner_TR"
+          "length_mm": 12.8,
+          "receives_tab_id": "hook_S1_TR"
         }
       ],
       "is_base_sheet": true,

@@ -853,6 +853,10 @@ def validate_manifest_dict(
         )
     if not ti.get("all_folds_permitted", False):
         f12.append(f"UNPERMITTED FOLDS USED (folding allowed ONLY at declared fold lines): {ti.get('unpermitted_folds')}")
+    if not ti.get("continuous_ok", False):
+        f12.append(f"DISCONTINUOUS / TELEPORTING ASSEMBLY: {ti.get('continuity_errors')}")
+    if not ti.get("causal_entry_ok", False):
+        f12.append(f"CAUSALLY INCONSISTENT ENTRY (part spawned inside existing assembly): {ti.get('causal_entry_errors')}")
     if not ti.get("final_seated_ok", False):
         f12.append(f"INCOMPLETE ASSEMBLY (parts/tabs not at final locked pose): {ti.get('final_pose_errors')}")
     if not ti.get("mechanically_connected", False):
@@ -870,6 +874,7 @@ def validate_manifest_dict(
     c12_detail = (
         f"Live checker MuJoCo solid-collision replay ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
         f"solid_contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm', 0):.4f}mm, "
+        f"continuous={ti.get('continuous_ok')}, causal_entry={ti.get('causal_entry_ok')}, "
         f"connected={ti.get('connected_parts')}/{ti.get('total_parts')}, seated={ti.get('final_seated_ok')}, "
         f"permitted_folds_only={ti.get('all_folds_permitted')}."
     )

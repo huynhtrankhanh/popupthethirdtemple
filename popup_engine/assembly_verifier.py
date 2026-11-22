@@ -873,9 +873,38 @@ def verify_full_card_assembly_witness(
     max_pen_mm = 0.0
     max_observed_step_mm = 0.0
     unpermitted_folds: List[str] = []
+    continuity_errors: List[str] = []
+    causal_entry_errors: List[str] = []
     collisions: List[dict] = []
     placed_parts: Set[str] = set()
+    entered_parts: Set[str] = set()
     step_summaries: List[dict] = []
+
+    def _apply_state_and_forward(poses: Dict[str, dict], folds: Dict[str, float]):
+        mujoco.mj_resetData(model, data)
+        for pid_s, ps_s in poses.items():
+            set_j(f"jx_{pid_s}", _mm(ps_s["dx_mm"]))
+            set_j(f"jy_{pid_s}", _mm(ps_s["dy_mm"]))
+            set_j(f"jz_{pid_s}", _mm(ps_s["dz_mm"]))
+            set_j(f"jth_{pid_s}", math.radians(ps_s["dtheta_deg"]))
+        for fid_s, ang_s in folds.items():
+            for jn_s in fold_joints.get(fid_s, []):
+                set_j(jn_s, math.radians(ang_s))
+        mujoco.mj_forward(model, data)
+
+    def _part_z_bounds_mm(target_parts: Set[str]) -> Tuple[float, float]:
+        z_lo, z_hi = 1e9, -1e9
+        for gid in range(model.ngeom):
+            if gid_to_part[gid] not in target_parts:
+                continue
+            zc = float(data.geom_xpos[gid][2]) * 1000.0
+            # Exact box Z-half-extent in world coords via rotation matrix row 2
+            R_g = data.geom_xmat[gid].reshape(3, 3)
+            sz = model.geom_size[gid] * 1000.0
+            hz = float(abs(R_g[2, 0]) * sz[0] + abs(R_g[2, 1]) * sz[1] + abs(R_g[2, 2]) * sz[2])
+            z_lo = min(z_lo, zc - hz)
+            z_hi = max(z_hi, zc + hz)
+        return z_lo, z_hi
 
     for s_idx, step in enumerate(aw["steps"]):
         step_id = step["step_id"]
@@ -892,10 +921,59 @@ def verify_full_card_assembly_witness(
             f_fold = ph.get("folds_from_deg", {})
             t_fold = ph.get("folds_to_deg", {})
 
-            # Audit EVERY fold referenced in this phase against the manifest's permitted fold allowlist!
+            # 1. Audit EVERY fold referenced in this phase against the manifest's permitted fold allowlist & continuity!
             for fid in set(list(f_fold.keys()) + list(t_fold.keys())):
                 if fid not in permitted_folds:
                     unpermitted_folds.append(f"{step_id}.{ph_name}: unpermitted fold '{fid}'")
+                if fid in f_fold:
+                    f_start = float(f_fold[fid])
+                    if abs(f_start - cur_folds.get(fid, 0.0)) > 0.05:
+                        continuity_errors.append(
+                            f"{step_id}.{ph_name}: fold '{fid}' jumped discontinuously {cur_folds.get(fid, 0.0):.2f} -> {f_start:.2f} deg!"
+                        )
+
+            # 2. Enforce strict C^0 pose continuity for already-entered parts & strict free-space causal entry for new parts!
+            newly_entering = [pid for pid in f_pose.keys() if pid not in entered_parts]
+            for pid, p0 in f_pose.items():
+                if pid in entered_parts:
+                    prev = cur_poses[pid]
+                    jump_mm = math.sqrt(
+                        (float(p0.get("dx_mm", 0.0)) - prev["dx_mm"]) ** 2
+                        + (float(p0.get("dy_mm", 0.0)) - prev["dy_mm"]) ** 2
+                        + (float(p0.get("dz_mm", 0.0)) - prev["dz_mm"]) ** 2
+                    )
+                    jump_deg = abs(float(p0.get("dtheta_deg", 0.0)) - prev["dtheta_deg"])
+                    if jump_mm > 0.01 or jump_deg > 0.05:
+                        continuity_errors.append(
+                            f"{step_id}.{ph_name}: part '{pid}' teleported {jump_mm:.3f}mm / {jump_deg:.2f}deg!"
+                        )
+
+            if newly_entering and entered_parts:
+                # Measure existing placed assembly Z-envelope BEFORE entering new parts
+                _apply_state_and_forward(cur_poses, cur_folds)
+                exist_zlo, exist_zhi = _part_z_bounds_mm(entered_parts)
+                # Temporarily place newly entering parts at their from_pose to check strict free-space entry clearance
+                probe_poses = dict(cur_poses)
+                for pid in newly_entering:
+                    p0 = f_pose[pid]
+                    probe_poses[pid] = {
+                        "dx_mm": float(p0.get("dx_mm", 0.0)),
+                        "dy_mm": float(p0.get("dy_mm", 0.0)),
+                        "dz_mm": float(p0.get("dz_mm", 0.0)),
+                        "dtheta_deg": float(p0.get("dtheta_deg", 0.0)),
+                    }
+                _apply_state_and_forward(probe_poses, cur_folds)
+                for pid in newly_entering:
+                    nz_lo, nz_hi = _part_z_bounds_mm({pid})
+                    # Part must enter strictly outside existing assembly Z-bounds (above exist_zhi + 8mm OR below exist_zlo - 8mm)
+                    clear_above = nz_lo >= exist_zhi + 8.0
+                    clear_below = nz_hi <= exist_zlo - 8.0
+                    if not (clear_above or clear_below):
+                        causal_entry_errors.append(
+                            f"{step_id}.{ph_name}: '{pid}' entered at z=[{nz_lo:.1f}, {nz_hi:.1f}]mm inside/too close to existing assembly z=[{exist_zlo:.1f}, {exist_zhi:.1f}]mm!"
+                        )
+            for pid in newly_entering:
+                entered_parts.add(pid)
 
             # Compute anti-tunneling substep count strictly <= max_step_mm and <= max_rot_deg
             max_disp = 0.0
@@ -1016,12 +1094,16 @@ def verify_full_card_assembly_witness(
     conn_n, conn_tot, disconnected_parts = _check_mechanical_connectivity(manifest)
     mech_connected_ok = (len(disconnected_parts) == 0 and conn_n == conn_tot)
     all_folds_ok = (len(unpermitted_folds) == 0)
+    continuous_ok = (len(continuity_errors) == 0)
+    causal_entry_ok = (len(causal_entry_errors) == 0)
     all_parts_ok = (len(placed_parts) == len(all_part_ids))
     final_seated_ok = (len(final_pose_errors) == 0)
     passed = bool(
         (total_solid_contacts == 0)
         and (max_pen_mm == 0.0)
         and all_folds_ok
+        and continuous_ok
+        and causal_entry_ok
         and all_parts_ok
         and final_seated_ok
         and mech_connected_ok
@@ -1075,6 +1157,10 @@ def verify_full_card_assembly_witness(
         "max_solid_penetration_mm": round(max_pen_mm, 4),
         "all_folds_permitted": all_folds_ok,
         "unpermitted_folds": unpermitted_folds,
+        "continuous_ok": continuous_ok,
+        "continuity_errors": continuity_errors,
+        "causal_entry_ok": causal_entry_ok,
+        "causal_entry_errors": causal_entry_errors,
         "final_seated_ok": final_seated_ok,
         "final_pose_errors": final_pose_errors,
         "mechanically_connected": mech_connected_ok,

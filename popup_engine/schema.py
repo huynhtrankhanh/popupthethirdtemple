@@ -861,8 +861,10 @@ def build_sliceform_assembly_witness(card: CardDefinition, parts: List[dict], ha
     v1_part = next(p for p in parts if p["id"] == v1.code)
     u1_folds = [t["fold_line_local_mm"]["id"] for t in u1_part.get("tabs", []) if t.get("fold_line_local_mm")]
     v1_folds = [t["fold_line_local_mm"]["id"] for t in v1_part.get("tabs", []) if t.get("fold_line_local_mm")]
+    z_entry_u1 = 36.0
+    z_entry_v1 = round(u1.max_height_mm + card.joinery.hook_depth_mm + 14.0, 2)
     z_lift = round(max(u1.max_height_mm, v1.max_height_mm) + 12.0, 2)
-    z_v_start = round(z_lift + max((u.max_height_mm for u in u_upper), default=50.0) + 12.0, 2)
+    z_v_start = round(z_lift + max([u.max_height_mm for u in u_upper] + [v.max_height_mm for v in v_upper], default=50.0) + 12.0, 2)
     z_seat = 0.06  # +0.06 mm above Sheet 1 top face (zero solid penetration)
 
     steps = [
@@ -884,7 +886,7 @@ def build_sliceform_assembly_witness(card: CardDefinition, parts: List[dict], ha
             "phases": [
                 {
                     "phase": "drop_in",
-                    "from_pose": {u1.code: {"dx_mm": -foot_u1, "dy_mm": 0.0, "dz_mm": 36.0}},
+                    "from_pose": {u1.code: {"dx_mm": -foot_u1, "dy_mm": 0.0, "dz_mm": z_entry_u1}},
                     "to_pose": {u1.code: {"dx_mm": -foot_u1, "dy_mm": 0.0, "dz_mm": z_seat}},
                     "folds_from_deg": {fid: 0.0 for fid in u1_folds},
                     "folds_to_deg": {fid: 0.0 for fid in u1_folds},
@@ -912,7 +914,7 @@ def build_sliceform_assembly_witness(card: CardDefinition, parts: List[dict], ha
             "phases": [
                 {
                     "phase": "drop_in",
-                    "from_pose": {v1.code: {"dx_mm": -foot_v1, "dy_mm": 0.0, "dz_mm": 36.0}},
+                    "from_pose": {v1.code: {"dx_mm": -foot_v1, "dy_mm": 0.0, "dz_mm": z_entry_v1}},
                     "to_pose": {v1.code: {"dx_mm": -foot_v1, "dy_mm": 0.0, "dz_mm": z_seat}},
                     "folds_from_deg": {fid: 0.0 for fid in v1_folds},
                     "folds_to_deg": {fid: 0.0 for fid in v1_folds},
@@ -1019,13 +1021,14 @@ def build_cylinder_assembly_witness(
         foot_mm = float(pL["tabs"][0]["foot_width_mm"])
         c_folds = [t["fold_line_local_mm"]["id"] for p in (pL, pR) for t in p.get("tabs", []) if t.get("fold_line_local_mm")]
 
-        # 1. Vertical slit-lock mating: R (cut UP from bottom) drops straight DOWN onto L (cut DOWN from top)!
+        # 1. Vertical slit-lock mating: C_k_L enters strictly above existing assembly, then C_k_R enters strictly above C_k_L and slides straight DOWN!
+        z_stage = round(max(28.0, H + 8.0), 2)
         phases_drum = [
             {
                 "phase": "vertical_slitlock_mate",
                 "from_pose": {
                     bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
-                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage + H + 8.0},
+                    bR: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage + H + 12.0},
                 },
                 "to_pose": {
                     bL: {"dx_mm": 0.0, "dy_mm": -foot_mm, "dz_mm": z_stage},
@@ -1137,7 +1140,7 @@ def build_cylinder_assembly_witness(
             "phases": [
                 {
                     "phase": "drop_in",
-                    "from_pose": {fc: {"dx_mm": 0.0, "dy_mm": -f_foot, "dz_mm": 64.0}},
+                    "from_pose": {fc: {"dx_mm": 0.0, "dy_mm": -f_foot, "dz_mm": 76.0}},
                     "to_pose": {fc: {"dx_mm": 0.0, "dy_mm": -f_foot, "dz_mm": 0.0}},
                     "folds_from_deg": {fid: 0.0 for fid in f_folds},
                     "folds_to_deg": {fid: 0.0 for fid in f_folds},
