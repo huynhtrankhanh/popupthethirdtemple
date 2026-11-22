@@ -7,6 +7,7 @@ Shared by ALL cards in `cards/<card_id>/artwork.py`:
   - Crisp double-sided UV-mapped 3D OBJ mesh generation for slices & base/cover sheets
 """
 
+import math
 import os
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
@@ -255,3 +256,143 @@ def save_spread_and_cover_outputs(
     write_box_quad_obj(os.path.join(paths.meshes_dir, "base_cover_R.obj"),
                        0.0, env.half_w_mm, -env.half_h_mm, env.half_h_mm, -2.2 * t, -1.1 * t, flip_u=True, flip_v=False)
     print(f"  [{paths.card_id}] Spread, covers & 4 base/cover OBJ meshes saved.")
+
+
+def build_half_cylinder_flex_obj(
+    obj_path: str,
+    radius_mm: float,
+    z_bottom_mm: float,
+    height_mm: float,
+    side: str,
+    y_center_mm: float = 0.0,
+    nu: int = 19,
+    nv: int = 5,
+):
+    """Build a smooth UV-mapped open half-cylinder mesh for MuJoCo 4.0 `<flexcomp type="mesh" dim="2">`.
+
+    `side='L'` spans angle `-pi/2` (Back, X=0, Y=yc-R) through `-pi` (Left, X=-R, Y=yc) to `-3pi/2` (Front, X=0, Y=yc+R).
+    `side='R'` spans angle `-pi/2` (Back, X=0, Y=yc-R) through `0` (Right, X=+R, Y=yc) to `+pi/2` (Front, X=0, Y=yc+R).
+    UV `v=0` maps bottom (`z=z_bottom`) and `v=1` maps top (`z=z_bottom+H`), matching MuJoCo's upright PNG convention.
+    """
+    R = radius_mm / 1000.0
+    z0 = z_bottom_mm / 1000.0
+    H = height_mm / 1000.0
+    yc = y_center_mm / 1000.0
+    thetas = np.linspace(-0.5 * math.pi, -1.5 * math.pi, nu) if side == "L" else np.linspace(-0.5 * math.pi, +0.5 * math.pi, nu)
+    zs = np.linspace(z0, z0 + H, nv)
+    verts, uvs = [], []
+    for j, z in enumerate(zs):
+        v = j / (nv - 1)
+        for i, th in enumerate(thetas):
+            u = i / (nu - 1)
+            verts.append((R * math.cos(th), yc + R * math.sin(th), z))
+            uvs.append((u, v))
+    faces = []
+    for j in range(nv - 1):
+        for i in range(nu - 1):
+            a = j * nu + i + 1
+            b = j * nu + (i + 1) + 1
+            c = (j + 1) * nu + (i + 1) + 1
+            d = (j + 1) * nu + i + 1
+            if side == "R":
+                faces.append((a, b, c)); faces.append((a, c, d))
+            else:
+                faces.append((a, c, b)); faces.append((a, d, c))
+    with open(obj_path, "w") as f:
+        for x, y, z in verts:
+            f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
+        for u, v in uvs:
+            f.write(f"vt {u:.5f} {v:.5f}\n")
+        for a, b, c in faces:
+            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
+    return len(verts), len(faces)
+
+
+def build_half_disc_obj(
+    obj_path: str,
+    disc_radius_mm: float,
+    side: str,
+    anchor_x_mm: float,
+    n_arc: int = 36,
+    paper_thick_mm: float = 0.35,
+):
+    """Build a crisp double-sided UV-mapped semicircular disc OBJ for horizontal cake layers (with overhang!)."""
+    R = disc_radius_mm / 1000.0
+    ax = anchor_x_mm / 1000.0
+    ht = (paper_thick_mm / 1000.0) * 0.5
+    angs = np.linspace(0.5 * math.pi, 1.5 * math.pi, n_arc) if side == "L" else np.linspace(-0.5 * math.pi, 0.5 * math.pi, n_arc)
+    verts, uvs = [], []
+    # Top (+ht)
+    verts.append((-ax, 0.0, +ht)); uvs.append((0.5, 0.5))
+    for a in angs:
+        wx, wy = R * math.cos(a), R * math.sin(a)
+        verts.append((wx - ax, wy, +ht))
+        uvs.append((0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)))
+    # Bottom (-ht)
+    base_b = len(verts)
+    verts.append((-ax, 0.0, -ht)); uvs.append((0.5, 0.5))
+    for a in angs:
+        wx, wy = R * math.cos(a), R * math.sin(a)
+        verts.append((wx - ax, wy, -ht))
+        uvs.append((0.5 + 0.5 * math.cos(a), 0.5 + 0.5 * math.sin(a)))
+    faces = []
+    for i in range(n_arc - 1):
+        faces.append((1, 2 + i, 2 + i + 1))
+        faces.append((base_b + 1, base_b + 2 + i + 1, base_b + 2 + i))
+        t0, t1 = 2 + i, 2 + i + 1
+        b0, b1 = base_b + 2 + i, base_b + 2 + i + 1
+        faces.append((t0, b0, b1)); faces.append((t0, b1, t1))
+    with open(obj_path, "w") as f:
+        for x, y, z in verts:
+            f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
+        for u, v in uvs:
+            f.write(f"vt {u:.5f} {v:.5f}\n")
+        for a, b, c in faces:
+            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
+    return len(verts), len(faces)
+
+
+def build_flame_obj(
+    obj_path: str,
+    width_mm: float = 10.0,
+    height_mm: float = 15.0,
+    paper_thick_mm: float = 0.35,
+):
+    """Build a crisp double-sided UV-mapped sculpted teardrop flame OBJ in the X=0 (Y-Z) plane."""
+    ht = (paper_thick_mm / 1000.0) * 0.5
+    half = [
+        (0.0, 0.0),
+        (0.32 * width_mm, 0.16 * height_mm),
+        (0.48 * width_mm, 0.40 * height_mm),
+        (0.42 * width_mm, 0.66 * height_mm),
+        (0.22 * width_mm, 0.86 * height_mm),
+        (0.0, height_mm),
+    ]
+    poly = half + [(-y, z) for (y, z) in reversed(half[1:-1])]
+    n = len(poly)
+    verts, uvs = [], []
+    cz = 0.42 * height_mm / 1000.0
+    verts.append((+ht, 0.0, cz)); uvs.append((0.5, 0.42))
+    for y, z in poly:
+        verts.append((+ht, y / 1000.0, z / 1000.0))
+        uvs.append((0.5 + y / width_mm, z / height_mm))
+    b0 = len(verts)
+    verts.append((-ht, 0.0, cz)); uvs.append((0.5, 0.42))
+    for y, z in poly:
+        verts.append((-ht, y / 1000.0, z / 1000.0))
+        uvs.append((0.5 + y / width_mm, z / height_mm))
+    faces = []
+    for i in range(n):
+        ni = (i + 1) % n
+        faces.append((1, 2 + i, 2 + ni))
+        faces.append((b0 + 1, b0 + 2 + ni, b0 + 2 + i))
+        faces.append((2 + i, b0 + 2 + i, b0 + 2 + ni))
+        faces.append((2 + i, b0 + 2 + ni, 2 + ni))
+    with open(obj_path, "w") as f:
+        for x, y, z in verts:
+            f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
+        for u, v in uvs:
+            f.write(f"vt {u:.5f} {v:.5f}\n")
+        for a, b, c in faces:
+            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
+    return len(verts), len(faces)

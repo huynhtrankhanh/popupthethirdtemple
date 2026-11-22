@@ -266,6 +266,60 @@ class RenderProfile:
 
 
 @dataclass
+class CylinderLayerSpec:
+    """One concentric deformable curved cylinder drum (+ optional overhanging circular top disc & hidden parallelogram stabilizer)."""
+    index: int
+    code: str
+    name: str
+    short_label: str
+    radius_mm: float
+    z_bottom_mm: float
+    height_mm: float
+    band_L_origin_mm: Tuple[float, float]
+    band_R_origin_mm: Tuple[float, float]
+    band_sheet_num: int = 3
+    slit_overlap_mm: float = 5.0
+    band_hook_neck_mm: float = 6.0
+    band_hook_foot_mm: float = 5.0
+    band_hook_depth_mm: float = 6.0
+    disc_code: Optional[str] = None
+    disc_name: str = ""
+    disc_short_label: str = ""
+    disc_radius_mm: float = 0.0
+    disc_sheet_num: int = 4
+    disc_center_mm: Tuple[float, float] = (62.0, 86.0)
+    stabilizer_x_mm: float = 0.0
+    stabilizer_width_mm: float = 16.0
+    stabilizer_hook_neck_mm: float = 4.5
+    stabilizer_hook_foot_mm: float = 4.5
+    stabilizer_sheet_num: int = 3
+    stab_L_origin_mm: Tuple[float, float] = (12.0, 232.0)
+    stab_R_origin_mm: Tuple[float, float] = (40.0, 232.0)
+    flex_nu: int = 19
+    flex_nv: int = 5
+    young_pa: float = 2.0e6
+    mass_kg: float = 0.0018
+
+    @property
+    def band_length_mm(self) -> float:
+        return round(math.pi * self.radius_mm + 2.0 * self.slit_overlap_mm, 2)
+
+
+@dataclass
+class FlameTopperSpec:
+    """Sculpted vertical teardrop flame & candle core topper mounted along X=0 inside the top round candle."""
+    code: str = "F1_candle_flame"
+    name: str = "F1: Sculpted Candle Flame & Core"
+    short_label: str = "F1: Candle Flame"
+    z_bottom_mm: float = 72.0
+    height_mm: float = 15.0
+    width_mm: float = 10.0
+    stem_height_mm: float = 24.0
+    sheet_num: int = 3
+    sheet_origin_mm: Tuple[float, float] = (146.0, 182.0)
+
+
+@dataclass
 class CardDefinition:
     """Complete declarative specification of ONE pop-up card compiled to the Common Interchange Format."""
     card_id: str
@@ -274,10 +328,13 @@ class CardDefinition:
     citation_lines: List[str]
     origin_y_mm: float
     beta_deg: float
-    u_slices: List[SliceSpec]
-    v_slices: List[SliceSpec]
     sheets: List[SheetMeta]
     render_profile: RenderProfile
+    u_slices: List[SliceSpec] = field(default_factory=list)
+    v_slices: List[SliceSpec] = field(default_factory=list)
+    mechanism_type: str = "diagonal_sliceform_45"
+    cylinder_layers: List[CylinderLayerSpec] = field(default_factory=list)
+    flame_topper: Optional[FlameTopperSpec] = None
     envelope: EnvelopeSpec = field(default_factory=EnvelopeSpec)
     joinery: JoinerySpec = field(default_factory=JoinerySpec)
     assembly_guide_steps: List[Tuple[str, str]] = field(default_factory=list)
@@ -472,9 +529,527 @@ def analytical_folded_extents_mm(card: CardDefinition) -> Dict[str, float]:
     }
 
 
+def _circle_polygon_mm(radius_mm: float, n_pts: int = 36) -> List[List[float]]:
+    return [
+        [round(radius_mm * math.cos(2.0 * math.pi * i / n_pts), 3),
+         round(radius_mm * math.sin(2.0 * math.pi * i / n_pts), 3)]
+        for i in range(n_pts)
+    ]
+
+
+def _flame_outer_polygon_mm(fl: FlameTopperSpec) -> List[List[float]]:
+    """Closed CCW polygon in (s, z) mm for the candle stem + sculpted teardrop flame (width_mm x (stem+flame))."""
+    cx = 0.5 * fl.width_mm
+    sh = fl.stem_height_mm
+    fh = fl.height_mm
+    sw = 2.8  # 5.6 mm wide stem fits inside R=6.5 mm candle cylinder with zero pinch
+    half_right = [
+        (sw, 0.0),
+        (sw, sh),
+        (0.32 * fl.width_mm, sh + 0.16 * fh),
+        (0.48 * fl.width_mm, sh + 0.40 * fh),
+        (0.42 * fl.width_mm, sh + 0.66 * fh),
+        (0.22 * fl.width_mm, sh + 0.86 * fh),
+        (0.0, sh + fh),
+    ]
+    pts = [(round(cx + x, 3), round(z, 3)) for (x, z) in half_right]
+    for (x, z) in reversed(half_right[:-1]):
+        pts.append((round(cx - x, 3), round(z, 3)))
+    return [[p[0], p[1]] for p in pts]
+
+
+def _export_deformable_cylinders_manifest(card: CardDefinition, paths: CardPaths) -> dict:
+    """Compile a `deformable_cylinders_180` CardDefinition into the canonical `popup_card.v2` manifest."""
+    env = card.envelope
+    jn = card.joinery
+    layers = sorted(card.cylinder_layers, key=lambda l: l.index)
+    fl = card.flame_topper
+    parts = []
+    slit_locks = []
+
+    def make_vslot(slot_id: str, owner_part: str, label: str, x_mm: float, y_center_mm: float,
+                   neck_mm: float, foot_mm: float, tab_id: str) -> dict:
+        sl_len = round(neck_mm + foot_mm + jn.base_slot_clearance_mm, 3)
+        return {
+            "id": slot_id,
+            "owner_slice_code": owner_part,
+            "owner_part_id": owner_part,
+            "label": label,
+            "p0_mm": [round(x_mm, 3), round(y_center_mm - 0.5 * sl_len, 3)],
+            "p1_mm": [round(x_mm, 3), round(y_center_mm + 0.5 * sl_len, 3)],
+            "width_mm": jn.base_slot_w_mm,
+            "length_mm": sl_len,
+            "receives_tab_id": tab_id,
+        }
+
+    def make_hook_tab(tab_id: str, label: str, s_mid: float, z_edge: float, edge: str,
+                      neck_mm: float, foot_mm: float, depth_mm: float,
+                      target_part_id: str, target_slot_id: str) -> dict:
+        s0 = round(s_mid - 0.5 * neck_mm, 3)
+        s1 = round(s_mid + 0.5 * neck_mm, 3)
+        return {
+            "id": tab_id,
+            "label": label,
+            "kind": "bayonet_l_hook",
+            "edge": edge,  # "bottom" or "top"
+            "edge_p0_mm": [s0, round(z_edge, 3)],
+            "edge_p1_mm": [s1, round(z_edge, 3)],
+            "neck_width_mm": neck_mm,
+            "wing_width_mm": round(neck_mm + foot_mm, 3),
+            "foot_width_mm": foot_mm,
+            "depth_mm": depth_mm,
+            "slot_clearance_mm": jn.base_slot_clearance_mm,
+            "target_part_id": target_part_id,
+            "target_slot_id": target_slot_id,
+        }
+
+    # Pre-build slot tables per receiver surface ("sheet1_base_spread", "D1_...", "D2_...")
+    surface_slots: Dict[str, List[dict]] = {"sheet1_base_spread": []}
+    for lay in layers:
+        if lay.disc_code:
+            surface_slots[lay.disc_code] = []
+
+    cy_base = card.origin_y_mm
+    for idx, lay in enumerate(layers):
+        parent_id = "sheet1_base_spread" if idx == 0 else layers[idx - 1].disc_code
+        parent_y = cy_base if idx == 0 else 0.0
+        for side, sgn in [("L", -1.0), ("R", +1.0)]:
+            band_id = f"{lay.code}_{side}"
+            # Bottom slot on parent surface for cylinder band
+            bot_tab_id = f"hook_{band_id}_bot"
+            bot_slot_id = f"slot_{band_id}_bot"
+            surface_slots[parent_id].append(make_vslot(
+                bot_slot_id, band_id, f"C{lay.index}{side}", sgn * lay.radius_mm, parent_y,
+                lay.band_hook_neck_mm, lay.band_hook_foot_mm, bot_tab_id,
+            ))
+            # Top slot on lay.disc_code for cylinder band (if capped by a circular disc)
+            if lay.disc_code:
+                top_tab_id = f"hook_{band_id}_top"
+                top_slot_id = f"slot_{band_id}_top"
+                surface_slots[lay.disc_code].append(make_vslot(
+                    top_slot_id, band_id, f"C{lay.index}{side}T", sgn * lay.radius_mm, 0.0,
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, top_tab_id,
+                ))
+            # Stabilizer slots (bottom on parent, top on lay.disc_code)
+            if lay.stabilizer_x_mm > 0.0 and lay.disc_code:
+                stab_id = f"S{lay.index}_{side}"
+                surface_slots[parent_id].append(make_vslot(
+                    f"slot_{stab_id}_bot", stab_id, f"S{lay.index}{side}", sgn * lay.stabilizer_x_mm, parent_y,
+                    lay.stabilizer_hook_neck_mm, lay.stabilizer_hook_foot_mm, f"hook_{stab_id}_bot",
+                ))
+                surface_slots[lay.disc_code].append(make_vslot(
+                    f"slot_{stab_id}_top", stab_id, f"S{lay.index}{side}T", sgn * lay.stabilizer_x_mm, 0.0,
+                    lay.stabilizer_hook_neck_mm, lay.stabilizer_hook_foot_mm, f"hook_{stab_id}_top",
+                ))
+
+    # 1. Sheet 1: Landscape Base Spread
+    parts.append({
+        "id": "sheet1_base_spread",
+        "name": "Sheet 1: Patisserie Circular Doily Spread (Landscape Base)",
+        "short_label": "Sheet 1: Base Spread",
+        "family": "base",
+        "part_kind": "base_sheet",
+        "index": 1,
+        "sheet_num": 1,
+        "sheet_size_mm": [env.open_w_mm, env.open_h_mm],
+        "sheet_bbox_mm": [0.0, 0.0, env.open_w_mm, env.open_h_mm],
+        "outer_polygon_mm": [
+            [-env.half_w_mm, -env.half_h_mm], [env.half_w_mm, -env.half_h_mm],
+            [env.half_w_mm, env.half_h_mm], [-env.half_w_mm, env.half_h_mm],
+        ],
+        "interior_holes_mm": [],
+        "fold_lines": [{
+            "id": "fold_spine_center",
+            "p0_mm": [0.0, -env.half_h_mm],
+            "p1_mm": [0.0, env.half_h_mm],
+            "kind": "valley",
+            "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
+        }],
+        "tabs": [],
+        "slots": surface_slots["sheet1_base_spread"],
+        "is_base_sheet": True,
+        "assets": {
+            "spread_full_png": "processed/tex_spread_full.png",
+            "mj_spread_L_png": "processed/mj_spread_L.png",
+            "mj_spread_R_png": "processed/mj_spread_R.png",
+            "mesh_base_L_obj": "meshes/base_page_L.obj",
+            "mesh_base_R_obj": "meshes/base_page_R.obj",
+        },
+    })
+
+    # 2. Sheet 2: Outer Cover Sleeve (4 Glue-Free Corner Pocket Slits)
+    dx_in, dx_out = env.half_w_mm - 8.5, env.half_w_mm - 24.5
+    dy_in, dy_out = env.half_h_mm - 23.0, env.half_h_mm - 7.0
+    pocket_slots = [
+        {"id": "slot_cover_BL", "kind": "cover_corner_pocket", "p0_mm": [-dx_in, -dy_in], "p1_mm": [-dx_out, -dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BL"},
+        {"id": "slot_cover_BR", "kind": "cover_corner_pocket", "p0_mm": [dx_out, -dy_out], "p1_mm": [dx_in, -dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_BR"},
+        {"id": "slot_cover_TL", "kind": "cover_corner_pocket", "p0_mm": [-dx_in, dy_in], "p1_mm": [-dx_out, dy_out], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TL"},
+        {"id": "slot_cover_TR", "kind": "cover_corner_pocket", "p0_mm": [dx_out, dy_out], "p1_mm": [dx_in, dy_in], "width_mm": jn.base_slot_w_mm, "receives_tab_id": "corner_TR"},
+    ]
+    parts.append({
+        "id": "sheet2_outer_cover",
+        "name": "Sheet 2: Outer Cover Sleeve (4 Corner Pocket Slits)",
+        "short_label": "Sheet 2: Cover Sleeve",
+        "family": "cover",
+        "part_kind": "cover_sheet",
+        "index": 2,
+        "sheet_num": 2,
+        "sheet_size_mm": [env.open_w_mm, env.open_h_mm],
+        "sheet_bbox_mm": [0.0, 0.0, env.open_w_mm, env.open_h_mm],
+        "outer_polygon_mm": [
+            [-env.half_w_mm, -env.half_h_mm], [env.half_w_mm, -env.half_h_mm],
+            [env.half_w_mm, env.half_h_mm], [-env.half_w_mm, env.half_h_mm],
+        ],
+        "interior_holes_mm": [],
+        "fold_lines": [{
+            "id": "fold_cover_spine",
+            "p0_mm": [0.0, -env.half_h_mm],
+            "p1_mm": [0.0, env.half_h_mm],
+            "kind": "mountain",
+            "min_solid_span_mm": round(env.open_h_mm - 30.0, 2),
+        }],
+        "tabs": [],
+        "slots": pocket_slots,
+        "is_base_sheet": True,
+        "assets": {
+            "front_cover_png": "processed/tex_front_cover.png",
+            "back_cover_png": "processed/tex_back_cover.png",
+            "mj_front_cover_png": "processed/mj_front_cover.png",
+            "mj_back_cover_png": "processed/mj_back_cover.png",
+            "mesh_cover_L_obj": "meshes/base_cover_L.obj",
+            "mesh_cover_R_obj": "meshes/base_cover_R.obj",
+        },
+    })
+
+    # 3. Cylinder Bands (L & R), Circular Top Discs, and Internal Parallelogram Stabilizers
+    cyl_kin = []
+    for idx, lay in enumerate(layers):
+        parent_id = "sheet1_base_spread" if idx == 0 else layers[idx - 1].disc_code
+        L_band = lay.band_length_mm
+        H_band = lay.height_mm
+        z_mid = round(0.5 * H_band, 2)
+        s_back = lay.slit_overlap_mm
+        s_front = round(L_band - lay.slit_overlap_mm, 2)
+
+        for seam_tag, s_pos in [("back", s_back), ("front", s_front)]:
+            slit_locks.append({
+                "id": f"slit_C{lay.index}_{seam_tag}",
+                "layer_index": lay.index,
+                "l_code": f"{lay.code}_L",
+                "r_code": f"{lay.code}_R",
+                "seam": seam_tag,
+                "s_mm": s_pos,
+                "height_mm": H_band,
+                "z_mid_mm": z_mid,
+                "l_cut_dir": "down",
+                "r_cut_dir": "up",
+                "solid_bridge_mm": z_mid,
+                "end_margin_mm": lay.slit_overlap_mm,
+                "slot_width_mm": jn.half_slot_w_mm,
+            })
+
+        for side, origin_mm in [("L", lay.band_L_origin_mm), ("R", lay.band_R_origin_mm)]:
+            band_id = f"{lay.code}_{side}"
+            tabs = [make_hook_tab(
+                f"hook_{band_id}_bot", f"C{lay.index}{side}\u2192", 0.5 * L_band, 0.0, "bottom",
+                lay.band_hook_neck_mm, lay.band_hook_foot_mm, lay.band_hook_depth_mm,
+                parent_id, f"slot_{band_id}_bot",
+            )]
+            pad_top = 0.0
+            if lay.disc_code:
+                tabs.append(make_hook_tab(
+                    f"hook_{band_id}_top", f"C{lay.index}{side}T", 0.5 * L_band, H_band, "top",
+                    lay.band_hook_neck_mm, lay.band_hook_foot_mm, lay.band_hook_depth_mm,
+                    lay.disc_code, f"slot_{band_id}_top",
+                ))
+                pad_top = lay.band_hook_depth_mm
+            sx0, sy0 = origin_mm
+            bbox = [
+                round(sx0, 2),
+                round(sy0 - pad_top, 2),
+                round(sx0 + L_band, 2),
+                round(sy0 + H_band + lay.band_hook_depth_mm, 2),
+            ]
+            parts.append({
+                "id": band_id,
+                "name": f"{lay.name} ({'Left' if side == 'L' else 'Right'} Curved Half-Drum)",
+                "short_label": f"{lay.short_label} ({side})",
+                "family": "cylinder_band",
+                "part_kind": "cylinder_band",
+                "layer_index": lay.index,
+                "side": side,
+                "length_mm": L_band,
+                "max_height_mm": H_band,
+                "s_start_mm": 0.0,
+                "s_end_mm": L_band,
+                "top_profile_sz_mm": [[0.0, H_band], [L_band, H_band]],
+                "sheet_num": lay.band_sheet_num,
+                "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
+                "sheet_origin_mm": [round(sx0, 2), round(sy0, 2)],
+                "sheet_bbox_mm": bbox,
+                "outer_polygon_mm": [[0.0, 0.0], [L_band, 0.0], [L_band, H_band], [0.0, H_band]],
+                "interior_holes_mm": [],
+                "fold_lines": [],
+                "tabs": tabs,
+                "slots": [],
+                "is_base_sheet": False,
+                "assets": {
+                    "cutout_png": f"processed/cutout_{band_id}.png",
+                    "mj_tex_png": f"processed/mj_{band_id}.png",
+                    "mesh_obj": f"meshes/flex_{band_id}.obj",
+                },
+            })
+
+        if lay.disc_code:
+            R_d = lay.disc_radius_mm
+            cx, cy = lay.disc_center_mm
+            parts.append({
+                "id": lay.disc_code,
+                "name": lay.disc_name,
+                "short_label": lay.disc_short_label,
+                "family": "circular_disc",
+                "part_kind": "circular_disc",
+                "layer_index": lay.index,
+                "radius_mm": R_d,
+                "sheet_num": lay.disc_sheet_num,
+                "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
+                "sheet_center_mm": [round(cx, 2), round(cy, 2)],
+                "sheet_bbox_mm": [round(cx - R_d, 2), round(cy - R_d, 2), round(cx + R_d, 2), round(cy + R_d, 2)],
+                "outer_polygon_mm": _circle_polygon_mm(R_d, n_pts=36),
+                "interior_holes_mm": [],
+                "fold_lines": [{
+                    "id": f"fold_{lay.disc_code}_valley",
+                    "p0_mm": [0.0, -R_d],
+                    "p1_mm": [0.0, +R_d],
+                    "kind": "valley",
+                    "min_solid_span_mm": round(2.0 * R_d - 6.0, 2),
+                }],
+                "tabs": [],
+                "slots": surface_slots[lay.disc_code],
+                "is_base_sheet": False,
+                "assets": {
+                    "cutout_png": f"processed/cutout_{lay.disc_code}.png",
+                    "mj_tex_png": f"processed/mj_{lay.disc_code}.png",
+                    "mesh_L_obj": f"meshes/disc_{lay.disc_code}_L.obj",
+                    "mesh_R_obj": f"meshes/disc_{lay.disc_code}_R.obj",
+                },
+            })
+
+        if lay.stabilizer_x_mm > 0.0 and lay.disc_code:
+            sw = lay.stabilizer_width_mm
+            for side, orig in [("L", lay.stab_L_origin_mm), ("R", lay.stab_R_origin_mm)]:
+                stab_id = f"S{lay.index}_{side}"
+                sx0, sy0 = orig
+                stabs = [
+                    make_hook_tab(
+                        f"hook_{stab_id}_bot", f"S{lay.index}{side}", 0.5 * sw, 0.0, "bottom",
+                        lay.stabilizer_hook_neck_mm, lay.stabilizer_hook_foot_mm, lay.band_hook_depth_mm,
+                        parent_id, f"slot_{stab_id}_bot",
+                    ),
+                    make_hook_tab(
+                        f"hook_{stab_id}_top", f"S{lay.index}{side}T", 0.5 * sw, H_band, "top",
+                        lay.stabilizer_hook_neck_mm, lay.stabilizer_hook_foot_mm, lay.band_hook_depth_mm,
+                        lay.disc_code, f"slot_{stab_id}_top",
+                    ),
+                ]
+                parts.append({
+                    "id": stab_id,
+                    "name": f"Layer {lay.index} Internal Parallelogram Stabilizer ({side})",
+                    "short_label": f"S{lay.index}{side}",
+                    "family": "stabilizer_pillar",
+                    "part_kind": "stabilizer_pillar",
+                    "layer_index": lay.index,
+                    "side": side,
+                    "length_mm": sw,
+                    "max_height_mm": H_band,
+                    "s_start_mm": 0.0,
+                    "s_end_mm": sw,
+                    "top_profile_sz_mm": [[0.0, H_band], [sw, H_band]],
+                    "sheet_num": lay.stabilizer_sheet_num,
+                    "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
+                    "sheet_origin_mm": [round(sx0, 2), round(sy0, 2)],
+                    "sheet_bbox_mm": [
+                        round(sx0, 2), round(sy0 - lay.band_hook_depth_mm, 2),
+                        round(sx0 + sw, 2), round(sy0 + H_band + lay.band_hook_depth_mm, 2),
+                    ],
+                    "outer_polygon_mm": [[0.0, 0.0], [sw, 0.0], [sw, H_band], [0.0, H_band]],
+                    "interior_holes_mm": [],
+                    "fold_lines": [],
+                    "tabs": stabs,
+                    "slots": [],
+                    "is_base_sheet": False,
+                    "assets": {"cutout_png": f"processed/cutout_{stab_id}.png"},
+                })
+
+        cyl_kin.append({
+            "index": lay.index,
+            "code": lay.code,
+            "radius_mm": lay.radius_mm,
+            "z_bottom_mm": lay.z_bottom_mm,
+            "height_mm": lay.height_mm,
+            "band_length_mm": L_band,
+            "slit_overlap_mm": lay.slit_overlap_mm,
+            "disc_code": lay.disc_code,
+            "disc_radius_mm": lay.disc_radius_mm,
+            "stabilizer_x_mm": lay.stabilizer_x_mm,
+            "stabilizer_width_mm": lay.stabilizer_width_mm,
+            "flex_nu": lay.flex_nu,
+            "flex_nv": lay.flex_nv,
+            "young_pa": lay.young_pa,
+            "mass_kg": lay.mass_kg,
+        })
+
+    # 4. Sculpted Flame Topper (mounted along X=0 inside top candle)
+    flame_kin = None
+    if fl is not None:
+        tot_h = fl.stem_height_mm + fl.height_mm
+        fx0, fy0 = fl.sheet_origin_mm
+        parts.append({
+            "id": fl.code,
+            "name": fl.name,
+            "short_label": fl.short_label,
+            "family": "flame_topper",
+            "part_kind": "flame_topper",
+            "length_mm": fl.width_mm,
+            "max_height_mm": tot_h,
+            "s_start_mm": 0.0,
+            "s_end_mm": fl.width_mm,
+            "sheet_num": fl.sheet_num,
+            "sheet_size_mm": [env.sheet_portrait_w_mm, env.sheet_portrait_h_mm],
+            "sheet_origin_mm": [round(fx0, 2), round(fy0, 2)],
+            "sheet_bbox_mm": [round(fx0, 2), round(fy0, 2), round(fx0 + fl.width_mm, 2), round(fy0 + tot_h, 2)],
+            "outer_polygon_mm": _flame_outer_polygon_mm(fl),
+            "interior_holes_mm": [],
+            "fold_lines": [],
+            "tabs": [],
+            "slots": [],
+            "is_base_sheet": False,
+            "assets": {
+                "cutout_png": f"processed/cutout_{fl.code}.png",
+                "mj_tex_png": f"processed/mj_{fl.code}.png",
+                "mesh_obj": f"meshes/flame_{fl.code}.obj",
+            },
+        })
+        flame_kin = {
+            "code": fl.code,
+            "z_bottom_mm": fl.z_bottom_mm,
+            "height_mm": fl.height_mm,
+            "width_mm": fl.width_mm,
+            "stem_height_mm": fl.stem_height_mm,
+        }
+
+    # Exact analytical folded extents at q = 90° (closed flat!)
+    # Each drum k rises to z_top_folded = z_bottom + R_k + H_k; each disc k spans [z_top - R_disc, z_top + R_disc];
+    # each flattened drum spans Y in [cy_base - pi*R_k/2, cy_base + pi*R_k/2]
+    max_r = 0.0
+    min_y, max_y = 1e9, -1e9
+    for lay in layers:
+        z_drum_top = lay.z_bottom_mm + lay.radius_mm + lay.height_mm
+        max_r = max(max_r, z_drum_top)
+        if lay.disc_radius_mm > 0.0:
+            max_r = max(max_r, lay.z_bottom_mm + lay.height_mm + lay.disc_radius_mm)
+        half_flat_y = 0.5 * math.pi * lay.radius_mm
+        min_y = min(min_y, cy_base - half_flat_y, cy_base - lay.disc_radius_mm)
+        max_y = max(max_y, cy_base + half_flat_y, cy_base + lay.disc_radius_mm)
+    if fl is not None:
+        top_lay = layers[-1]
+        max_r = max(max_r, top_lay.z_bottom_mm + top_lay.radius_mm + top_lay.height_mm + fl.height_mm)
+    y_margin = min(env.half_h_mm + min_y, env.half_h_mm - max_y)
+
+    rp = card.render_profile
+    manifest = {
+        "schema_version": INTERCHANGE_SCHEMA_VERSION,
+        "format": "popup_card.v2",
+        "card_id": card.card_id,
+        "design_name": card.design_name,
+        "citation": {
+            "reference": card.citation_ref,
+            "lines": card.citation_lines,
+            "text": card.citation_full,
+        },
+        "assembly_mode": "tab_and_slot_only",
+        "glue_joints": [],
+        "envelope": {
+            "open_w_mm": env.open_w_mm,
+            "open_h_mm": env.open_h_mm,
+            "sheet_portrait_w_mm": env.sheet_portrait_w_mm,
+            "sheet_portrait_h_mm": env.sheet_portrait_h_mm,
+            "folded_r_max_mm": env.half_w_mm,
+            "folded_y_min_mm": -env.half_h_mm,
+            "folded_y_max_mm": env.half_h_mm,
+            "folded_lat_min_mm": -env.half_h_mm,
+            "folded_lat_max_mm": env.half_h_mm,
+            "lateral_axis_name": "Y",
+            "paper_thickness_mm": env.paper_thickness_mm,
+            "min_margin_mm": env.min_margin_mm,
+        },
+        "joinery": {
+            "half_slot_w_mm": jn.half_slot_w_mm,
+            "base_slot_w_mm": jn.base_slot_w_mm,
+            "base_slot_clearance_mm": jn.base_slot_clearance_mm,
+            "hook_foot_w_mm": jn.hook_foot_w_mm,
+            "hook_depth_mm": jn.hook_depth_mm,
+        },
+        "kinematics": {
+            "mechanism_type": "deformable_cylinders_180",
+            "origin_y_mm": card.origin_y_mm,
+            "cylinder_layers": cyl_kin,
+            "flame_topper": flame_kin,
+            "slit_lock_joints": slit_locks,
+            "half_slot_intersections": [],
+            "open_angle_deg": 180.0,
+            "closed_angle_deg": 0.0,
+        },
+        "analytical_folded_extents_mm": {
+            "max_r_mm": round(max_r, 3),
+            "min_y_mm": round(min_y, 3),
+            "max_y_mm": round(max_y, 3),
+            "min_lat_mm": round(min_y, 3),
+            "max_lat_mm": round(max_y, 3),
+            "r_margin_mm": round(env.half_w_mm - max_r, 3),
+            "y_margin_mm": round(y_margin, 3),
+            "lat_margin_mm": round(y_margin, 3),
+        },
+        "sheets": [
+            {
+                "sheet_num": sh.sheet_num,
+                "filename": sh.filename,
+                "title": sh.title,
+                "short_overview_label": sh.short_overview_label,
+                "include_assembly_guide": sh.include_assembly_guide,
+                "guide_box_y0_mm": sh.guide_box_y0_mm,
+            }
+            for sh in card.sheets
+        ],
+        "assembly_guide_steps": [[h, b] for (h, b) in card.assembly_guide_steps],
+        "render_profile": {
+            "banner_title": rp.banner_title,
+            "banner_subtitle": rp.banner_subtitle,
+            "cutout_subtitle": rp.cutout_subtitle,
+            "pdf_filename": rp.pdf_filename,
+            "video_filename": rp.video_filename,
+            "hero_lookat_m": list(rp.hero_lookat_m),
+            "hero_distance_m": rp.hero_distance_m,
+            "corner_distance_m": rp.corner_distance_m,
+            "aerial_lookat_m": list(rp.aerial_lookat_m),
+            "aerial_distance_m": rp.aerial_distance_m,
+            "low_distance_m": rp.low_distance_m,
+            "fold_lookat_m": list(rp.fold_lookat_m),
+            "fold_distance_m": rp.fold_distance_m,
+            "view_titles": rp.view_titles,
+        },
+        "parts": parts,
+    }
+    with open(paths.manifest_path, "w") as f:
+        json.dump(manifest, f, indent=2)
+    return manifest
+
+
 def export_interchange_manifest(card: CardDefinition, paths: CardPaths) -> dict:
     """Compile a `CardDefinition` into the canonical `popup_card.v2` Common Interchange JSON manifest."""
     paths.ensure_dirs()
+    if card.mechanism_type == "deformable_cylinders_180":
+        return _export_deformable_cylinders_manifest(card, paths)
     env = card.envelope
     jn = card.joinery
     uL0, uR0, _, _, _ = solve_sliceform_kinematics(180.0)

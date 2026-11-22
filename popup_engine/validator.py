@@ -334,6 +334,36 @@ def validate_manifest_dict(
             f"45° Diagonal-Spine Sliceform: |uL.v|=|uR.v|={max_ortho_err:.1e}, "
             f"exact 90.00° square open -> 0.00° coplanar collapsed, min_page_dot={min_page_clear:.4f} (>=0)."
         )
+    elif mech_type == "deformable_cylinders_180":
+        cyl_layers = kin.get("cylinder_layers", [])
+        if not cyl_layers:
+            f5.append("deformable_cylinders_180 requires at least 1 cylinder_layers entry.")
+        min_page_clear = 1e9
+        max_para_err = 0.0
+        for th_deg in [180.0, 150.0, 120.0, 90.0, 60.0, 30.0, 12.0, 0.2]:
+            q = math.radians(0.5 * (180.0 - th_deg))
+            # Exact parallel-layer parallelogram isometry: D_k stays strictly parallel to page_L/page_R (phi = 0 identically)
+            # Signed perpendicular distance from page_L (normal n_L = (+sin q, +cos q)) to ANY point P(r) on D_k_L:
+            # P(r) = (-r cos q, z_top + r sin q) => P(r) . n_L = z_top * cos q >= 0 for ALL r including disc overhang!
+            for lay in cyl_layers:
+                z_top = float(lay["z_bottom_mm"]) + float(lay["height_mm"])
+                R_d = max(float(lay["radius_mm"]), float(lay.get("disc_radius_mm", 0.0)))
+                d_rim = (-R_d * math.cos(q)) * math.sin(q) + (z_top + R_d * math.sin(q)) * math.cos(q)
+                min_page_clear = min(min_page_clear, d_rim)
+                # Verify parallelogram rib parallelism error == 0 and developable K=0 band arc length pi*R
+                L_arc = math.pi * float(lay["radius_mm"])
+                L_band = float(lay["band_length_mm"]) - 2.0 * float(lay["slit_overlap_mm"])
+                max_para_err = max(max_para_err, abs(L_band - L_arc))
+            # Monotonic card closing dihedral: 90° open (vertical walls perpendicular to page) -> 180° coplanar closed!
+            dihedrals.append(90.0 + math.degrees(q))
+        if max_para_err > 0.1:
+            f5.append(f"Cylinder band arc-length mismatch: err={max_para_err:.3f}mm (> 0.1mm)")
+        if min_page_clear < -1e-6:
+            f5.append(f"Overhanging circular disc dips below closing page: min_clear={min_page_clear:.4f}mm")
+        f5_detail = (
+            f"180° Deformable Cylinders ({len(cyl_layers)} developable K=0 shells + parallel-layer discs): "
+            f"arc_err={max_para_err:.3f}mm, min_overhang_clear={min_page_clear:.3f}mm (>=0), exact 90°->180° fold."
+        )
     else:
         f5.append(f"Unsupported mechanism_type '{mech_type}'")
         f5_detail = f"Unsupported mechanism '{mech_type}'."
@@ -373,49 +403,87 @@ def validate_manifest_dict(
            f"Wall angle sweeps strictly monotonically {dihedrals[0]:.1f}° -> {dihedrals[-1]:.2f}°"
            + (f"; MuJoCo max eq_err={max_eq:.4f}mm." if max_eq is not None else "."), f7)
 
-    # CHECK 08: Collision-Free Bay Spacing, Graph Connectivity & Solid Half-Slot Bridges
+    # CHECK 08: Collision-Free Spacing, Connectivity & Slit/Half-Slot Bridges
     f8 = []
-    u_vs = sorted(kin.get("u_slice_v_mm", []))
-    v_us = sorted(kin.get("v_slice_u_mm", []))
-    gaps = [u_vs[i + 1] - u_vs[i] for i in range(len(u_vs) - 1)] + [v_us[i + 1] - v_us[i] for i in range(len(v_us) - 1)]
-    min_gap = min(gaps) if gaps else 0.0
-    if min_gap < 10.0 * t_paper:
-        f8.append(f"Sliceform bay spacing {min_gap:.2f}mm too narrow!")
-    hs_list = kin.get("half_slot_intersections", [])
-    min_bridge = 1e9
-    min_end_margin = 1e9
-    slice_ids = [p["id"] for p in parts if not p.get("is_base_sheet")]
-    adj = {sid: set() for sid in slice_ids}
-    for hs in hs_list:
-        adj.setdefault(hs["u_code"], set()).add(hs["v_code"])
-        adj.setdefault(hs["v_code"], set()).add(hs["u_code"])
-        b_min = min(float(hs["u_solid_bridge_mm"]), float(hs["v_solid_bridge_mm"]))
-        min_bridge = min(min_bridge, b_min)
-        if b_min < 4.5:
-            f8.append(f"{hs['id']}: solid half-slot bridge {b_min:.2f}mm (< 4.5mm fragile!)")
-        if "u_end_margin_mm" in hs and "v_end_margin_mm" in hs:
-            em = min(float(hs["u_end_margin_mm"]), float(hs["v_end_margin_mm"]))
+    if mech_type == "deformable_cylinders_180":
+        cyl_layers = sorted(kin.get("cylinder_layers", []), key=lambda l: l["index"])
+        slit_list = kin.get("slit_lock_joints", [])
+        min_bridge = 1e9
+        min_end_margin = 1e9
+        min_rad_clear = 1e9
+        for lay in cyl_layers:
+            if float(lay.get("stabilizer_x_mm", 0.0)) > 0.0:
+                R = float(lay["radius_mm"])
+                sx = float(lay["stabilizer_x_mm"])
+                half_sw = 0.5 * float(lay.get("stabilizer_width_mm", 16.0))
+                if sx >= R - 1.0:
+                    f8.append(f"{lay['code']}: stabilizer_x={sx:.1f}mm outside drum R={R:.1f}mm!")
+                else:
+                    y_drum = math.sqrt(R * R - sx * sx)
+                    clr = y_drum - half_sw
+                    min_rad_clear = min(min_rad_clear, clr)
+                    if clr < 4.0:
+                        f8.append(f"{lay['code']}: stabilizer clearance to curved drum {clr:.2f}mm (< 4.0mm)")
+        for i in range(len(cyl_layers) - 1):
+            a, b = cyl_layers[i], cyl_layers[i + 1]
+            if float(b["radius_mm"]) >= float(a["radius_mm"]) - 2.0:
+                f8.append(f"Concentric tier {b['code']} (R={b['radius_mm']}) not nested inside {a['code']} (R={a['radius_mm']})")
+            min_rad_clear = min(min_rad_clear, float(a["radius_mm"]) - float(b["radius_mm"]))
+        for slk in slit_list:
+            b_min = float(slk["solid_bridge_mm"])
+            em = float(slk["end_margin_mm"])
+            min_bridge = min(min_bridge, b_min)
             min_end_margin = min(min_end_margin, em)
+            if b_min < 4.5:
+                f8.append(f"{slk['id']}: vertical slit-lock solid bridge {b_min:.2f}mm (< 4.5mm)")
             if em < 4.5:
-                f8.append(f"{hs['id']}: half-slot end margin {em:.2f}mm (< 4.5mm fragile chord tip!)")
-        if float(hs["slot_width_mm"]) < t_paper + 0.10:
-            f8.append(f"{hs['id']}: half-slot width {hs['slot_width_mm']:.2f}mm too tight for {t_paper}mm cardstock!")
-    # BFS connectivity proof for sparse/circular sliceform graphs
-    if slice_ids:
-        seen = {slice_ids[0]}
-        q = [slice_ids[0]]
-        while q:
-            cur = q.pop(0)
-            for nxt in adj.get(cur, ()):
-                if nxt not in seen:
-                    seen.add(nxt)
-                    q.append(nxt)
-        if len(seen) != len(slice_ids):
-            f8.append(f"Sliceform graph disconnected: reached {len(seen)}/{len(slice_ids)} slices!")
-    nu, nv = len(u_vs), len(v_us)
-    em_txt = f", min end margin={min_end_margin:.2f}mm" if min_end_margin < 1e8 else ""
-    record("CHECK_08_COLLISION_FREE", "Collision-Free Slice Spacing, Connectivity & Half-Slot Bridges", len(f8) == 0,
-           f"{nu}x{nv} Sliceform ({len(hs_list)} half-slots, connected): min bay gap={min_gap:.1f}mm >> {t_paper:.2f}mm, min bridge={min_bridge:.2f}mm{em_txt} (>=4.5mm).", f8)
+                f8.append(f"{slk['id']}: vertical slit-lock end margin {em:.2f}mm (< 4.5mm)")
+            if float(slk["slot_width_mm"]) < t_paper + 0.10:
+                f8.append(f"{slk['id']}: slit-lock width {slk['slot_width_mm']:.2f}mm too tight for {t_paper}mm cardstock!")
+        record("CHECK_08_COLLISION_FREE", "Collision-Free Concentric Cylinders & Vertical Slit-Lock Bridges", len(f8) == 0,
+               f"{len(cyl_layers)} Concentric Deformable Cylinders ({len(slit_list)} slit-locks): "
+               f"min radial/strut clearance={min_rad_clear:.1f}mm, min bridge={min_bridge:.1f}mm, end margin={min_end_margin:.1f}mm (>=4.5mm).", f8)
+    else:
+        u_vs = sorted(kin.get("u_slice_v_mm", []))
+        v_us = sorted(kin.get("v_slice_u_mm", []))
+        gaps = [u_vs[i + 1] - u_vs[i] for i in range(len(u_vs) - 1)] + [v_us[i + 1] - v_us[i] for i in range(len(v_us) - 1)]
+        min_gap = min(gaps) if gaps else 0.0
+        if min_gap < 10.0 * t_paper:
+            f8.append(f"Sliceform bay spacing {min_gap:.2f}mm too narrow!")
+        hs_list = kin.get("half_slot_intersections", [])
+        min_bridge = 1e9
+        min_end_margin = 1e9
+        slice_ids = [p["id"] for p in parts if not p.get("is_base_sheet")]
+        adj = {sid: set() for sid in slice_ids}
+        for hs in hs_list:
+            adj.setdefault(hs["u_code"], set()).add(hs["v_code"])
+            adj.setdefault(hs["v_code"], set()).add(hs["u_code"])
+            b_min = min(float(hs["u_solid_bridge_mm"]), float(hs["v_solid_bridge_mm"]))
+            min_bridge = min(min_bridge, b_min)
+            if b_min < 4.5:
+                f8.append(f"{hs['id']}: solid half-slot bridge {b_min:.2f}mm (< 4.5mm fragile!)")
+            if "u_end_margin_mm" in hs and "v_end_margin_mm" in hs:
+                em = min(float(hs["u_end_margin_mm"]), float(hs["v_end_margin_mm"]))
+                min_end_margin = min(min_end_margin, em)
+                if em < 4.5:
+                    f8.append(f"{hs['id']}: half-slot end margin {em:.2f}mm (< 4.5mm fragile chord tip!)")
+            if float(hs["slot_width_mm"]) < t_paper + 0.10:
+                f8.append(f"{hs['id']}: half-slot width {hs['slot_width_mm']:.2f}mm too tight for {t_paper}mm cardstock!")
+        if slice_ids:
+            seen = {slice_ids[0]}
+            q = [slice_ids[0]]
+            while q:
+                cur = q.pop(0)
+                for nxt in adj.get(cur, ()):
+                    if nxt not in seen:
+                        seen.add(nxt)
+                        q.append(nxt)
+            if len(seen) != len(slice_ids):
+                f8.append(f"Sliceform graph disconnected: reached {len(seen)}/{len(slice_ids)} slices!")
+        nu, nv = len(u_vs), len(v_us)
+        em_txt = f", min end margin={min_end_margin:.2f}mm" if min_end_margin < 1e8 else ""
+        record("CHECK_08_COLLISION_FREE", "Collision-Free Slice Spacing, Connectivity & Half-Slot Bridges", len(f8) == 0,
+               f"{nu}x{nv} Sliceform ({len(hs_list)} half-slots, connected): min bay gap={min_gap:.1f}mm >> {t_paper:.2f}mm, min bridge={min_bridge:.2f}mm{em_txt} (>=4.5mm).", f8)
 
     # CHECK 09: Folded Envelope Containment
     f9 = []

@@ -108,18 +108,19 @@ def _draw_outside_slot_label_mm(draw, mouth_mm, label_mm, label: str, color=COL_
     draw.text((lx, ly), label, fill=color, font=f)
 
 
-def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dict):
+def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dict, upward: bool = False):
     x0 = x_neck0_mm
     x1 = x0 + float(tab["neck_width_mm"])
     xf = x1 + float(tab["foot_width_mm"])
     d_n = 2.0
     d_tot = float(tab["depth_mm"])
+    sgn = -1.0 if upward else +1.0
     pts = [
         (x0, y_hinge_mm),
-        (x0, y_hinge_mm + d_tot),
-        (xf - 1.0, y_hinge_mm + d_tot),
-        (xf, y_hinge_mm + d_n + 0.8),
-        (x1, y_hinge_mm + d_n),
+        (x0, y_hinge_mm + sgn * d_tot),
+        (xf - 1.0, y_hinge_mm + sgn * d_tot),
+        (xf, y_hinge_mm + sgn * (d_n + 0.8)),
+        (x1, y_hinge_mm + sgn * d_n),
         (x1, y_hinge_mm),
     ]
     pts_px = [(_px(x), _px(y)) for x, y in pts]
@@ -128,10 +129,10 @@ def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dic
         draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     _draw_dashed_line(draw, pts_px[0], pts_px[-1], COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1)
     label = tab.get("label", tab["id"])
-    f = _load_font(5.0, bold=True)
+    f = _load_font(4.8, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
     cx = x0 + 0.5 * (float(tab["neck_width_mm"]) + 0.5 * float(tab["foot_width_mm"]))
-    draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(y_hinge_mm + 4.2) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
+    draw.text((_px(cx) - 0.5 * (bb[2] - bb[0]), _px(y_hinge_mm + sgn * 4.0) - 0.5 * (bb[3] - bb[1])), label, fill=COL_INK, font=f)
 
 
 def _draw_header_and_scale_bar(draw, W_px: int, sheet_num: int, total_sheets: int, title: str, subtitle: str):
@@ -187,11 +188,18 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
         draw.line([outer_px[i], outer_px[(i + 1) % len(outer_px)]], fill=COL_CUT, width=3)
 
     y_bot = sy0 + max_h
+    has_top_tab = False
     for tab in sl.get("tabs", []):
         s0 = float(tab["edge_p0_mm"][0])
         s1 = float(tab["edge_p1_mm"][0])
-        draw.line([(_px(sx0 + s0), _px(y_bot)), (_px(sx0 + s1), _px(y_bot))], fill=COL_TAB_FILL, width=5)
-        _draw_bayonet_l_hook_mm(draw, sx0 + s0, y_bot, tab)
+        is_top = (tab.get("edge", "bottom") == "top")
+        if is_top:
+            has_top_tab = True
+            draw.line([(_px(sx0 + s0), _px(sy0)), (_px(sx0 + s1), _px(sy0))], fill=COL_TAB_FILL, width=5)
+            _draw_bayonet_l_hook_mm(draw, sx0 + s0, sy0, tab, upward=True)
+        else:
+            draw.line([(_px(sx0 + s0), _px(y_bot)), (_px(sx0 + s1), _px(y_bot))], fill=COL_TAB_FILL, width=5)
+            _draw_bayonet_l_hook_mm(draw, sx0 + s0, y_bot, tab, upward=False)
 
     f_cut = _load_font(5.5, bold=True)
     for hpoly in sl.get("interior_holes_mm", []):
@@ -248,10 +256,96 @@ def _draw_slice_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, sl: dict
     n_hooks = len(sl.get("tabs", []))
     badge = "  [FLAT — ZERO TABS!]" if n_hooks == 0 else f"  [{n_hooks} Bayonet L-Hooks]"
     title_str = f"{sl['short_label']}  ({full_w:.0f} \u00d7 {max_h:.0f} mm){badge}"
-    f_title = _load_font(7.2, bold=True)
+    f_title = _load_font(7.0, bold=True)
     bb_t = draw.textbbox((0, 0), title_str, font=f_title)
     tx = min(_px(x_paste_mm), sheet.width - _px(10.0) - (bb_t[2] - bb_t[0]))
-    draw.text((max(_px(10.0), tx), _px(sy0 - 7.8)), title_str, fill=COL_INK, font=f_title)
+    title_y_mm = sy0 - (11.5 if has_top_tab else 7.8)
+    draw.text((max(_px(10.0), tx), _px(title_y_mm)), title_str, fill=COL_INK, font=f_title)
+
+
+def _draw_circular_disc_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, disc: dict, paths: CardPaths):
+    """Draw a true circular overhanging cake top disc with center valley crease & precision bayonet slots (ZERO text on visible top!)."""
+    cx, cy = disc["sheet_center_mm"]
+    R = float(disc["radius_mm"])
+    d_px = int(round(_px(2.0 * R)))
+    art_path = os.path.join(paths.build_dir, disc["assets"]["cutout_png"])
+    art = Image.open(art_path).convert("RGBA").resize((d_px, d_px), Image.Resampling.LANCZOS)
+    sheet.paste(art, (int(round(_px(cx - R))), int(round(_px(cy - R)))), art)
+
+    # Outer red circular cut line
+    pts_px = [(_px(cx + x), _px(cy - y)) for (x, y) in disc["outer_polygon_mm"]]
+    for i in range(len(pts_px)):
+        draw.line([pts_px[i], pts_px[(i + 1) % len(pts_px)]], fill=COL_CUT, width=3)
+
+    # Center blue valley crease (X = 0)
+    for fl in disc.get("fold_lines", []):
+        p0 = (_px(cx + fl["p0_mm"][0]), _px(cy - fl["p0_mm"][1]))
+        p1 = (_px(cx + fl["p1_mm"][0]), _px(cy - fl["p1_mm"][1]))
+        _draw_dashed_line(draw, p0, p1, COL_VALLEY, width=4, dash_mm=3.5, gap_mm=2.0)
+
+    # Precision vertical bayonet slots (ZERO text inside visible frosted disc!)
+    for slt in disc.get("slots", []):
+        p0 = (cx + slt["p0_mm"][0], cy - slt["p0_mm"][1])
+        p1 = (cx + slt["p1_mm"][0], cy - slt["p1_mm"][1])
+        _draw_oriented_slot_mm(draw, p0, p1, float(slt["width_mm"]), COL_SLOT)
+
+    title_str = f"{disc['short_label']}  (\u00d8 {2.0*R:.0f} mm True Circle  |  {len(disc.get('slots', []))} Slots)"
+    f_title = _load_font(7.0, bold=True)
+    bb_t = draw.textbbox((0, 0), title_str, font=f_title)
+    tx = max(_px(10.0), min(_px(cx) - 0.5 * (bb_t[2] - bb_t[0]), sheet.width - _px(10.0) - (bb_t[2] - bb_t[0])))
+    draw.text((tx, _px(cy - R - 7.5)), title_str, fill=COL_INK, font=f_title)
+
+
+def _draw_cylinder_band_on_sheet(sheet: Image.Image, draw: ImageDraw.ImageDraw, band: dict, slit_locks: List[dict], paths: CardPaths):
+    """Draw a flat curved cylinder drum band, stabilizer pillar, or sculpted flame topper with zero text inside cut contours."""
+    sx0, sy0 = band["sheet_origin_mm"]
+    L = float(band["length_mm"])
+    H = float(band["max_height_mm"])
+    art_path = os.path.join(paths.build_dir, band["assets"]["cutout_png"])
+    art = Image.open(art_path).convert("RGBA").resize((int(round(_px(L))), int(round(_px(H)))), Image.Resampling.LANCZOS)
+    sheet.paste(art, (int(round(_px(sx0))), int(round(_px(sy0)))), art)
+
+    def pt(s_mm, z_mm):
+        return (_px(sx0 + s_mm), _px(sy0 + H - z_mm))
+
+    outer_px = [pt(s, z) for (s, z) in band["outer_polygon_mm"]]
+    for i in range(len(outer_px)):
+        draw.line([outer_px[i], outer_px[(i + 1) % len(outer_px)]], fill=COL_CUT, width=3)
+
+    has_top_tab = False
+    for tab in band.get("tabs", []):
+        s0 = float(tab["edge_p0_mm"][0])
+        s1 = float(tab["edge_p1_mm"][0])
+        if tab.get("edge", "bottom") == "top":
+            has_top_tab = True
+            draw.line([(_px(sx0 + s0), _px(sy0)), (_px(sx0 + s1), _px(sy0))], fill=COL_TAB_FILL, width=5)
+            _draw_bayonet_l_hook_mm(draw, sx0 + s0, sy0, tab, upward=True)
+        else:
+            draw.line([(_px(sx0 + s0), _px(sy0 + H)), (_px(sx0 + s1), _px(sy0 + H))], fill=COL_TAB_FILL, width=5)
+            _draw_bayonet_l_hook_mm(draw, sx0 + s0, sy0 + H, tab, upward=False)
+
+    # Vertical drum slit-locks (callouts strictly OUTSIDE cut contours!)
+    for slk in slit_locks:
+        sw = float(slk["slot_width_mm"])
+        s_pos = float(slk["s_mm"])
+        z_mid = float(slk["z_mid_mm"])
+        if band["id"] == slk["l_code"]:
+            p0 = (sx0 + s_pos, sy0)
+            p1 = (sx0 + s_pos, sy0 + H - z_mid)
+            _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
+            _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 - 3.2), f"\u2193C{slk['layer_index']}R", COL_HSLOT)
+        elif band["id"] == slk["r_code"]:
+            p0 = (sx0 + s_pos, sy0 + H)
+            p1 = (sx0 + s_pos, sy0 + H - z_mid)
+            _draw_oriented_slot_mm(draw, p0, p1, sw, COL_HSLOT)
+            _draw_outside_slot_label_mm(draw, p0, (sx0 + s_pos, sy0 + H + 3.4), f"\u2191C{slk['layer_index']}L", COL_HSLOT)
+
+    title_str = f"{band['short_label']} ({L:.0f}\u00d7{H:.0f}mm)"
+    f_title = _load_font(6.2 if L < 35.0 else 7.0, bold=True)
+    bb_t = draw.textbbox((0, 0), title_str, font=f_title)
+    tx = max(_px(10.0), min(_px(sx0), sheet.width - _px(10.0) - (bb_t[2] - bb_t[0])))
+    title_y_mm = sy0 - (10.5 if has_top_tab else 6.8)
+    draw.text((tx, _px(title_y_mm)), title_str, fill=COL_INK, font=f_title)
 
 
 def run_cutout_pipeline(paths: CardPaths) -> List[str]:
@@ -268,7 +362,9 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
     s1_part = part_map["sheet1_base_spread"]
     s2_part = part_map["sheet2_outer_cover"]
     slice_parts = [p for p in manifest["parts"] if not p.get("is_base_sheet")]
-    half_slots = manifest["kinematics"]["half_slot_intersections"]
+    half_slots = manifest["kinematics"].get("half_slot_intersections", [])
+    slit_locks = manifest["kinematics"].get("slit_lock_joints", [])
+    mech_type = manifest["kinematics"].get("mechanism_type", "diagonal_sliceform_45")
 
     # Sheet 1: Clean Base Spread with ONLY precision base slots (ZERO floor text labels!)
     W_px, H_px = int(round(_px(open_w))), int(round(_px(open_h)))
@@ -314,15 +410,26 @@ def run_cutout_pipeline(paths: CardPaths) -> List[str]:
         _draw_header_and_scale_bar(draw, PW_px, snum, total_sheets, sm["title"], rp["cutout_subtitle"])
         for sl in slice_parts:
             if int(sl["sheet_num"]) == snum:
-                _draw_slice_on_sheet(sheet, draw, sl, half_slots, paths)
+                pkind = sl.get("part_kind", "slice")
+                if pkind == "circular_disc":
+                    _draw_circular_disc_on_sheet(sheet, draw, sl, paths)
+                elif pkind in ("cylinder_band", "stabilizer_pillar", "flame_topper"):
+                    _draw_cylinder_band_on_sheet(sheet, draw, sl, slit_locks, paths)
+                else:
+                    _draw_slice_on_sheet(sheet, draw, sl, half_slots, paths)
 
         if sm.get("include_assembly_guide") and manifest.get("assembly_guide_steps"):
             gy0_mm = float(sm.get("guide_box_y0_mm", 124.0))
             gx0, gy0, gx1, gy1 = _px(14), _px(gy0_mm), _px(196), _px(266)
             draw.rectangle([gx0, gy0, gx1, gy1], fill=(248, 244, 234), outline=COL_INK, width=3)
             draw.rectangle([gx0 + 6, gy0 + 6, gx1 - 6, gy1 - 6], outline=COL_GOLD, width=2)
-            draw.text((gx0 + _px(6), gy0 + _px(5)), "3-STEP ZERO-BEND SLICEFORM ASSEMBLY GUIDE (ZERO GLUE ON POP-UP!)",
-                      fill=COL_INK, font=_load_font(8.6, bold=True))
+            guide_hdr = (
+                "3-STEP ROUND DEFORMABLE CYLINDER ASSEMBLY GUIDE (100% GLUE-FREE!)"
+                if mech_type == "deformable_cylinders_180"
+                else "3-STEP ZERO-BEND SLICEFORM ASSEMBLY GUIDE (ZERO GLUE ON POP-UP!)"
+            )
+            draw.text((gx0 + _px(6), gy0 + _px(5)), guide_hdr,
+                      fill=COL_INK, font=_load_font(8.4, bold=True))
             y_cur = gy0 + _px(14)
             for hdr, body in manifest["assembly_guide_steps"]:
                 if hdr:
