@@ -192,15 +192,16 @@ def _draw_bayonet_l_hook_mm(draw, x_neck0_mm: float, y_hinge_mm: float, tab: dic
     ]
     pts_px = [(_px(x), _px(y)) for x, y in pts]
     draw.polygon(pts_px, fill=COL_TAB_FILL)
-    for i in range(len(pts_px) - 1):
-        draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     if not is_flat:
+        # Draw valley crease strictly INSIDE the tab neck (0.3 mm inset from cut edges) BEFORE red cut outline!
         _draw_dashed_line(
             draw,
-            (_px(x0), _px(y_hinge_mm + sgn * d_n)),
-            (_px(x1), _px(y_hinge_mm + sgn * d_n)),
+            (_px(x0 + 0.35), _px(y_hinge_mm + sgn * d_n)),
+            (_px(x1 - 0.35), _px(y_hinge_mm + sgn * d_n)),
             COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1,
         )
+    for i in range(len(pts_px) - 1):
+        draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     label = tab.get("label", tab["id"])
     f = _load_font(4.8, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
@@ -300,15 +301,15 @@ def _draw_bayonet_l_hook_side_mm(
 
     pts_px = [(_px(x), _px(y)) for x, y in pts]
     draw.polygon(pts_px, fill=COL_TAB_FILL)
-    for i in range(len(pts_px) - 1):
-        draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     if not is_flat:
         _draw_dashed_line(
             draw,
-            (_px(x_hinge_mm + sgn * d_n), _px(y0)),
-            (_px(x_hinge_mm + sgn * d_n), _px(y1)),
+            (_px(x_hinge_mm + sgn * d_n), _px(y0 + 0.35)),
+            (_px(x_hinge_mm + sgn * d_n), _px(y1 - 0.35)),
             COL_VALLEY, width=3, dash_mm=1.8, gap_mm=1.1,
         )
+    for i in range(len(pts_px) - 1):
+        draw.line([pts_px[i], pts_px[i + 1]], fill=COL_CUT, width=3)
     label = tab.get("label", tab["id"])
     f = _load_font(4.4, bold=True)
     bb = draw.textbbox((0, 0), label, font=f)
@@ -505,6 +506,20 @@ def _draw_circular_disc_on_sheet(
     sheet.paste(art, (int(round(_px(cx - R))), int(round(_px(cy - R)))), art)
     _paste_bled_back_art(back_sheet, art, cx - R, cy - R, bleed_mm=1.6)
 
+    # Center valley/mountain crease drawn slightly inset (0.5 mm) BEFORE outer red cut outline so cut loop is 100% unbroken!
+    for fl in disc.get("fold_lines", []):
+        x0_f, y0_f = float(fl["p0_mm"][0]), float(fl["p0_mm"][1])
+        x1_f, y1_f = float(fl["p1_mm"][0]), float(fl["p1_mm"][1])
+        L_f = max(1e-6, math.hypot(x1_f - x0_f, y1_f - y0_f))
+        inset_f = min(0.6, 0.05 * L_f)
+        ux_f, uy_f = (x1_f - x0_f) / L_f, (y1_f - y0_f) / L_f
+        p0 = (_px(cx + x0_f + ux_f * inset_f), _px(cy - (y0_f + uy_f * inset_f)))
+        p1 = (_px(cx + x1_f - ux_f * inset_f), _px(cy - (y1_f - uy_f * inset_f)))
+        if fl.get("kind") == "mountain":
+            _draw_dashdot_line(draw, p0, p1, COL_MOUNTAIN, width=4)
+        else:
+            _draw_dashed_line(draw, p0, p1, COL_VALLEY, width=4, dash_mm=3.5, gap_mm=2.0)
+
     pts_px = [(_px(cx + x), _px(cy - y)) for (x, y) in disc["outer_polygon_mm"]]
     for i in range(len(pts_px)):
         draw.line([pts_px[i], pts_px[(i + 1) % len(pts_px)]], fill=COL_CUT, width=3)
@@ -517,14 +532,6 @@ def _draw_circular_disc_on_sheet(
         draw.line([(_px(x_h), _px(y_mid - 0.5 * neck)), (_px(x_h), _px(y_mid + 0.5 * neck))], fill=COL_TAB_FILL, width=5)
         _draw_bayonet_l_hook_side_mm(draw, x_h, y_mid, tab, leftward=(edge == "left"), back_bleed=False)
         _draw_bayonet_l_hook_side_mm(back_draw, x_h, y_mid, tab, leftward=(edge == "left"), back_bleed=True)
-
-    for fl in disc.get("fold_lines", []):
-        p0 = (_px(cx + fl["p0_mm"][0]), _px(cy - fl["p0_mm"][1]))
-        p1 = (_px(cx + fl["p1_mm"][0]), _px(cy - fl["p1_mm"][1]))
-        if fl.get("kind") == "mountain":
-            _draw_dashdot_line(draw, p0, p1, COL_MOUNTAIN, width=4)
-        else:
-            _draw_dashed_line(draw, p0, p1, COL_VALLEY, width=4, dash_mm=3.5, gap_mm=2.0)
 
     for slt in disc.get("slots", []):
         p0 = (cx + slt["p0_mm"][0], cy - slt["p0_mm"][1])
