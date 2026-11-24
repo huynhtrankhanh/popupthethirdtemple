@@ -22,7 +22,14 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from popup_engine.schema import slice_height_from_profile
+from popup_engine.pdf_extractor import (
+    extract_all_pdf_cutouts,
+    extract_band_pdf_segments,
+    mask_to_merged_boxes_mm,
+    rotate_mask_45_uv,
+    slice_mask_region,
+)
+from popup_engine.schema import CardPaths, slice_height_from_profile
 
 
 def _mm(v: float) -> float:
@@ -90,8 +97,14 @@ def _check_mechanical_connectivity(manifest: dict) -> Tuple[int, int, List[str]]
     return len(seen), len(all_ids), disconnected
 
 
-def _build_sheet1_cover_tabs_xml(s1_part: dict, t_pap: float, reg_geom, fold_joints: Dict[str, List[str]]) -> str:
-    """Build Sheet 1's 4 dual-hinged perimeter lock tabs in world XY (fold_down -> Sheet 2 slot -> fold_lock)."""
+def _build_sheet1_cover_tabs_xml(
+    s1_part: dict,
+    t_pap: float,
+    reg_geom,
+    fold_joints: Dict[str, List[str]],
+    s1_pdf: Optional[dict] = None,
+) -> str:
+    """Build Sheet 1's 4 dual-hinged perimeter lock tabs in world XY (directly from actual PDF mask when available!)."""
     blocks = []
     for tb in s1_part.get("tabs", []):
         tid = tb["id"]
@@ -104,23 +117,60 @@ def _build_sheet1_cover_tabs_xml(s1_part: dict, t_pap: float, reg_geom, fold_joi
         foot = float(tb["foot_width_mm"])
         depth = float(tb["depth_mm"])
         ngap = float(tb.get("notch_gap_mm", 2.20))
-        neck_len = max(0.5, ngap - 0.40)
-        foot_len = max(1.5, depth - ngap - 0.15)
         f_down = tb["fold_line_edge_local_mm"]["id"]
         f_lock = tb["fold_line_local_mm"]["id"]
         j_down = f"jfold_{f_down}"
         j_lock = f"jfold_{f_lock}"
         fold_joints.setdefault(f_down, []).append(j_down)
         fold_joints.setdefault(f_lock, []).append(j_lock)
-        gn_n = reg_geom(f"neck_{tid}", "sheet1_base_spread")
-        gn_f = reg_geom(f"foot_{tid}", "sheet1_base_spread")
+
+        neck_geoms = []
+        foot_geoms = []
+        if s1_pdf is not None:
+            msk = s1_pdf["solid_mask_world"]
+            x0, y0 = s1_pdf["x0_mm"], s1_pdf["y0_mm"]
+            px_x, px_y = s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"]
+            # Actual PDF neck region between edge crease (x_e) and lock crease (x_e + sgn*ngap)
+            nx_lo = min(x_e + sgn * 0.22, x_e + sgn * (ngap - 0.18))
+            nx_hi = max(x_e + sgn * 0.22, x_e + sgn * (ngap - 0.18))
+            n_msk = slice_mask_region(msk, x0, y0, px_x, px_y, True, nx_lo, nx_hi, y_c - 14.0, y_c + 14.0)
+            for bi, (xa, xb, ya, yb) in enumerate(mask_to_merged_boxes_mm(n_msk, x0, y0, px_x, px_y, y_axis_down=True, slope_tol_px=2)):
+                gn = reg_geom(f"neck_{tid}_{bi}", "sheet1_base_spread")
+                neck_geoms.append(
+                    f'      <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)-x_e):.6f} {_mm(0.5*(ya+yb)-y_c):.6f} 0" '
+                    f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+                )
+            # Actual PDF foot region strictly beyond lock crease (x_e + sgn*(ngap + 0.18))!
+            fx_lo = min(x_e + sgn * (ngap + 0.18), x_e + sgn * (depth + 2.0))
+            fx_hi = max(x_e + sgn * (ngap + 0.18), x_e + sgn * (depth + 2.0))
+            f_msk = slice_mask_region(msk, x0, y0, px_x, px_y, True, fx_lo, fx_hi, y_c - 14.0, y_c + 14.0)
+            for bi, (xa, xb, ya, yb) in enumerate(mask_to_merged_boxes_mm(f_msk, x0, y0, px_x, px_y, y_axis_down=True, slope_tol_px=2)):
+                gn = reg_geom(f"foot_{tid}_{bi}", "sheet1_base_spread")
+                foot_geoms.append(
+                    f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)-(x_e+sgn*ngap)):.6f} {_mm(0.5*(ya+yb)-y_c):.6f} 0" '
+                    f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                )
+        else:
+            neck_len = max(0.5, ngap - 0.40)
+            foot_len = max(1.5, depth - ngap - 0.15)
+            gn_n = reg_geom(f"neck_{tid}", "sheet1_base_spread")
+            gn_f = reg_geom(f"foot_{tid}", "sheet1_base_spread")
+            neck_geoms.append(
+                f'      <geom name="{gn_n}" type="box" pos="{_mm(sgn * (0.25 + 0.5 * neck_len)):.6f} 0 0" '
+                f'size="{_mm(0.5 * neck_len):.6f} {_mm(0.5 * neck):.6f} {_mm(0.5 * t_pap):.6f}" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+            )
+            foot_geoms.append(
+                f'        <geom name="{gn_f}" type="box" pos="{_mm(sgn * (0.15 + 0.5 * foot_len)):.6f} {_mm(0.5 * foot):.6f} 0" '
+                f'size="{_mm(0.5 * foot_len):.6f} {_mm(0.5 * (neck + foot)):.6f} {_mm(0.5 * t_pap):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+            )
+
         blocks.append(f"""
     <body name="s1tab_{tid}" pos="{_mm(x_e):.6f} {_mm(y_c):.6f} 0">
       <joint name="{j_down}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
-      <geom name="{gn_n}" type="box" pos="{_mm(sgn * (0.25 + 0.5 * neck_len)):.6f} 0 0" size="{_mm(0.5 * neck_len):.6f} {_mm(0.5 * neck):.6f} {_mm(0.5 * t_pap):.6f}" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>
+{chr(10).join(neck_geoms)}
       <body name="s1foot_{tid}" pos="{_mm(sgn * ngap):.6f} 0 0">
         <joint name="{j_lock}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
-        <geom name="{gn_f}" type="box" pos="{_mm(sgn * (0.15 + 0.5 * foot_len)):.6f} {_mm(0.5 * foot):.6f} 0" size="{_mm(0.5 * foot_len):.6f} {_mm(0.5 * (neck + foot)):.6f} {_mm(0.5 * t_pap):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+{chr(10).join(foot_geoms)}
       </body>
     </body>""")
     return "".join(blocks)
@@ -135,23 +185,32 @@ def _build_sheet2_slotted_cover_xml(
     col_R: str,
     reg_geom,
     fold_joints: Dict[str, List[str]],
+    s2_pdf: Optional[dict] = None,
 ) -> str:
-    """Build Sheet 2 Outer Cover Sleeve with EXACT subtraction of its 4 border lock slots."""
+    """Build Sheet 2 Outer Cover Sleeve with EXACT border lock slots (directly from actual PDF mask when available!)."""
     fold_joints["fold_cover_spine"] = ["jfold_cover_L", "jfold_cover_R"]
-    holes_L: List[Tuple[float, float, float, float]] = []
-    holes_R: List[Tuple[float, float, float, float]] = []
-    for sl in s2_part.get("slots", []):
-        sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
-        sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
-        sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
-        sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
-        if 0.5 * (sx0 + sx1) < 0.0:
-            holes_L.append((sx0, sx1, sy0, sy1))
-        else:
-            holes_R.append((sx0, sx1, sy0, sy1))
-
-    boxes_L = _subtract_rects_grid(-half_w, -0.05, -half_h, +half_h, holes_L)
-    boxes_R = _subtract_rects_grid(+0.05, +half_w, -half_h, +half_h, holes_R)
+    if s2_pdf is not None:
+        msk = s2_pdf["solid_mask_world"]
+        x0, y0 = s2_pdf["x0_mm"], s2_pdf["y0_mm"]
+        px_x, px_y = s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"]
+        mL = slice_mask_region(msk, x0, y0, px_x, px_y, True, -half_w - 1.0, -0.08, -half_h - 1.0, +half_h + 1.0)
+        mR = slice_mask_region(msk, x0, y0, px_x, px_y, True, +0.08, +half_w + 1.0, -half_h - 1.0, +half_h + 1.0)
+        boxes_L = mask_to_merged_boxes_mm(mL, x0, y0, px_x, px_y, y_axis_down=True, slope_tol_px=2)
+        boxes_R = mask_to_merged_boxes_mm(mR, x0, y0, px_x, px_y, y_axis_down=True, slope_tol_px=2)
+    else:
+        holes_L: List[Tuple[float, float, float, float]] = []
+        holes_R: List[Tuple[float, float, float, float]] = []
+        for sl in s2_part.get("slots", []):
+            sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
+            sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
+            sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+            sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+            if 0.5 * (sx0 + sx1) < 0.0:
+                holes_L.append((sx0, sx1, sy0, sy1))
+            else:
+                holes_R.append((sx0, sx1, sy0, sy1))
+        boxes_L = _subtract_rects_grid(-half_w, -0.05, -half_h, +half_h, holes_L)
+        boxes_R = _subtract_rects_grid(+0.05, +half_w, -half_h, +half_h, holes_R)
     gL = []
     for bi, (xa, xb, ya, yb) in enumerate(boxes_L):
         gn = reg_geom(f"s2_L_b{bi}", "sheet2_outer_cover")
@@ -260,8 +319,12 @@ def _build_disc_half_boxes(
     return out
 
 
-def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]], Dict[str, List[Tuple[str, float]]]]:
-    """Build real-collision full-card MJCF for `diagonal_sliceform_45` directly from `design_manifest.json`."""
+def _build_sliceform_full_mjcf(
+    manifest: dict,
+    xml_path: str,
+    pdf_data: Optional[dict] = None,
+) -> Tuple[str, Dict[str, str], Dict[str, List[str]], Dict[str, List[Tuple[str, float]]]]:
+    """Build real-collision full-card MJCF for `diagonal_sliceform_45` directly from ACTUAL 2-sided PDF cutouts!"""
     env = manifest["envelope"]
     kin = manifest["kinematics"]
     t_pap = float(env["paper_thickness_mm"])
@@ -283,22 +346,23 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
         geom_to_part[gname] = part_id
         return gname
 
-    # 1. Sheet 1 in exact 45-deg (u, v) frame centered at (0, origin_y) with euler="0 0 135":
-    #    Local +X = (-s2, +s2) = +u_dir; Local +Y = (-s2, -s2) = -v_dir!
-    s1_holes: List[Tuple[float, float, float, float]] = []
-    for sl in s1_part.get("slots", []):
-        p0 = np.array([float(sl["p0_mm"][0]), float(sl["p0_mm"][1]) - origin_y])
-        p1 = np.array([float(sl["p1_mm"][0]), float(sl["p1_mm"][1]) - origin_y])
-        u0, v0 = float(np.dot(p0, u_dir)), -float(np.dot(p0, v_dir))
-        u1, v1 = float(np.dot(p1, u_dir)), -float(np.dot(p1, v_dir))
-        hw = 0.5 * float(sl["width_mm"])
-        if abs(v1 - v0) < abs(u1 - u0):
-            s1_holes.append((min(u0, u1), max(u0, u1), 0.5 * (v0 + v1) - hw, 0.5 * (v0 + v1) + hw))
-        else:
-            s1_holes.append((0.5 * (u0 + u1) - hw, 0.5 * (u0 + u1) + hw, min(v0, v1), max(v0, v1)))
-
-    # Cover the active card footprint [-135, 135] x [-135, 45] in local (+u, -v) around all slots & walls
-    s1_boxes = _subtract_rects_grid(-45.0, 135.0, -135.0, 45.0, s1_holes)
+    # 1. Sheet 1 in exact 45-deg (+u, -v) frame centered at (0, origin_y) with euler="0 0 135":
+    if pdf_data is not None:
+        uv_msk, u0_m, v0_m, rx_u, ry_v = rotate_mask_45_uv(pdf_data["parts"]["sheet1_base_spread"], origin_y)
+        s1_boxes = mask_to_merged_boxes_mm(uv_msk, u0_m, v0_m, rx_u, ry_v, y_axis_down=True, slope_tol_px=2)
+    else:
+        s1_holes: List[Tuple[float, float, float, float]] = []
+        for sl in s1_part.get("slots", []):
+            p0 = np.array([float(sl["p0_mm"][0]), float(sl["p0_mm"][1]) - origin_y])
+            p1 = np.array([float(sl["p1_mm"][0]), float(sl["p1_mm"][1]) - origin_y])
+            u0, v0 = float(np.dot(p0, u_dir)), -float(np.dot(p0, v_dir))
+            u1, v1 = float(np.dot(p1, u_dir)), -float(np.dot(p1, v_dir))
+            hw = 0.5 * float(sl["width_mm"])
+            if abs(v1 - v0) < abs(u1 - u0):
+                s1_holes.append((min(u0, u1), max(u0, u1), 0.5 * (v0 + v1) - hw, 0.5 * (v0 + v1) + hw))
+            else:
+                s1_holes.append((0.5 * (u0 + u1) - hw, 0.5 * (u0 + u1) + hw, min(v0, v1), max(v0, v1)))
+        s1_boxes = _subtract_rects_grid(-45.0, 135.0, -135.0, 45.0, s1_holes)
     s1_geom_lines = []
     for bi, (ua, ub, va, vb) in enumerate(s1_boxes):
         gn = reg_geom(f"s1_box_{bi}", "sheet1_base_spread")
@@ -308,7 +372,7 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
             f'rgba="0.88 0.82 0.68 1" contype="1" conaffinity="1"/>'
         )
 
-    # 2. All Sliceform Plates (U1..Un, V1..Vm) with EXACT half-slots, corbel cuts & permitted-fold L-hooks!
+    # 2. All Sliceform Plates (U1..Un, V1..Vm) directly from ACTUAL PDF cut masks!
     slice_bodies = []
     for sl in slices:
         pid = sl["id"]
@@ -321,112 +385,177 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
             hx, hy, euler = _mm(gp * u_dir[0]), _mm(origin_y + gp * u_dir[1]), "0 0 45"
             col = "0.26 0.44 0.78 1" if sl["index"] == 1 else "0.34 0.54 0.84 1"
 
-        s_start = float(sl.get("s_start_mm", 0.0))
-        s_end = float(sl["s_end_mm"])
-        corb_ext = float(sl.get("corbel_ext_mm", 0.0))
-        corb_z = float(sl.get("corbel_z_min_mm", 0.0))
-        s_min = s_start - corb_ext
-        prof = sl["top_profile_sz_mm"]
-
-        # Gather all half-slots belonging to this slice
-        my_hs = []
-        for hs in half_slots:
-            if hs["u_code"] == pid:
-                my_hs.append((float(hs["u_mm"]), float(hs["slot_width_mm"]), float(hs["z_mid_mm"]),
-                              hs["u_cut_dir"], float(hs.get("z_bot_cut_u_mm", hs["z_bot_u_mm"]))))
-            elif hs["v_code"] == pid:
-                my_hs.append((float(hs["v_mm"]), float(hs["slot_width_mm"]), float(hs["z_mid_mm"]),
-                              hs["v_cut_dir"], float(hs.get("z_bot_cut_v_mm", hs["z_bot_v_mm"]))))
-
-        s_pts = {s_min, s_start, s_end}
-        for ps, _ in prof:
-            if s_min <= ps <= s_end:
-                s_pts.add(float(ps))
-        for s_hs, sw, _, _, _ in my_hs:
-            for sv in (s_hs - 0.5 * sw, s_hs + 0.5 * sw):
-                if s_min <= sv <= s_end:
-                    s_pts.add(sv)
-        s_sorted = sorted(s_pts)
-
         g_lines = []
-        g_idx = 0
-        for sa, sb in zip(s_sorted[:-1], s_sorted[1:]):
-            if sb - sa < 1e-4:
-                continue
-            sm = 0.5 * (sa + sb)
-            z_lo = corb_z if sm < s_start else 0.0
-            if sm < s_start:
-                z_hi = float(prof[0][1])
-            else:
-                z_hi = min(slice_height_from_profile(prof, sa), slice_height_from_profile(prof, sb))
-
-            # Check if strip falls inside a half-slot
-            hit_hs = None
-            for hs_entry in my_hs:
-                if abs(sm - hs_entry[0]) <= 0.5 * hs_entry[1] + 1e-6:
-                    hit_hs = hs_entry
-                    break
-            if hit_hs is not None:
-                _, _, z_mid, cut_dir, z_bot_cut = hit_hs
-                if cut_dir == "down":
-                    z_hi = min(z_hi, z_mid - 0.05)
-                else:
-                    z_lo = max(z_lo, z_mid + 0.05)
-                    # Note: if z_bot_cut > z_lo (e.g. a bug where corbel slot didn't cut to z=0), add lower solid stub!
-                    if z_bot_cut > (corb_z if sm < s_start else 0.0) + 0.05:
-                        z_stub0 = corb_z if sm < s_start else 0.0
-                        gn_st = reg_geom(f"{pid}_stub_{g_idx}", pid)
-                        g_idx += 1
-                        g_lines.append(
-                            f'      <geom name="{gn_st}" type="box" pos="{_mm(sm):.6f} 0 {_mm(0.5*(z_stub0+z_bot_cut)):.6f}" '
-                            f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(z_bot_cut-z_stub0)):.6f}" '
-                            f'rgba="{col}" contype="1" conaffinity="1"/>'
-                        )
-            if z_hi - z_lo > 0.05:
-                gn = reg_geom(f"{pid}_w_{g_idx}", pid)
-                g_idx += 1
-                g_lines.append(
-                    f'      <geom name="{gn}" type="box" pos="{_mm(sm):.6f} 0 {_mm(0.5*(z_lo+z_hi)):.6f}" '
-                    f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(z_hi-z_lo)):.6f}" '
-                    f'rgba="{col}" contype="1" conaffinity="1"/>'
-                )
-
-        # Tabs (L-hooks with permitted underside fold hinge strictly at z = -ngap!)
         tab_bodies = []
-        for tb in sl.get("tabs", []):
-            tid = tb["id"]
-            s0 = float(tb["edge_p0_mm"][0])
-            s1 = float(tb["edge_p1_mm"][0])
-            s_mid = 0.5 * (s0 + s1)
-            neck = float(tb["neck_width_mm"])
-            foot = float(tb["foot_width_mm"])
-            depth = float(tb["depth_mm"])
-            ngap = float(tb.get("notch_gap_mm", 1.0))
-            foot_h = max(1.2, depth - ngap - 0.15)
-            gn_n = reg_geom(f"neck_{tid}", pid)
-            g_lines.append(
-                f'      <geom name="{gn_n}" type="box" pos="{_mm(s_mid):.6f} 0 {_mm(-0.5*(ngap - 0.15)):.6f}" '
-                f'size="{_mm(0.5*neck):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
-                f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
-            )
-            tfl = tb.get("fold_line_local_mm")
-            gn_f = reg_geom(f"foot_{tid}", pid)
-            if tfl and tfl.get("id"):
-                fid = tfl["id"]
-                jname = f"jfold_{fid}"
-                fold_joints.setdefault(fid, []).append(jname)
-                sign_f = +1.0 if fam == "U" else -1.0
-                tab_bodies.append(f"""
+        g_idx = 0
+
+        if pdf_data is not None:
+            p_pdf = pdf_data["parts"][pid]
+            msk = p_pdf["solid_mask"]
+            x0, y0 = p_pdf["x_col0_mm"], p_pdf["y_row0_mm"]
+            px_x, px_y = p_pdf["px_per_mm_x"], p_pdf["px_per_mm_y"]
+            tabs = sl.get("tabs", [])
+            if tabs:
+                ngap = float(tabs[0].get("notch_gap_mm", 1.0))
+                # Main wall + tab necks (strictly above fold crease z >= -ngap + 0.18, and wall z >= 0.02 above base face)
+                body_m = slice_mask_region(msk, x0, y0, px_x, px_y, False, -1000.0, 1000.0, -ngap + 0.18, 1000.0)
+                for sa, sb, za, zb in mask_to_merged_boxes_mm(body_m, x0, y0, px_x, px_y, y_axis_down=False, slope_tol_px=3):
+                    gn = reg_geom(f"{pid}_pdf_{g_idx}", pid)
+                    g_idx += 1
+                    g_lines.append(
+                        f'      <geom name="{gn}" type="box" pos="{_mm(0.5*(sa+sb)):.6f} 0 {_mm(0.5*(za+zb)):.6f}" '
+                        f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(zb-za)):.6f}" '
+                        f'rgba="{col}" contype="1" conaffinity="1"/>'
+                    )
+                for tb in tabs:
+                    tid = tb["id"]
+                    s0_t = float(tb["edge_p0_mm"][0])
+                    s1_t = float(tb["edge_p1_mm"][0])
+                    s_mid = 0.5 * (s0_t + s1_t)
+                    neck = float(tb["neck_width_mm"])
+                    foot = float(tb["foot_width_mm"])
+                    t_ngap = float(tb.get("notch_gap_mm", 1.0))
+                    # Extract ACTUAL PDF tab foot strictly below permitted crease (z <= -t_ngap - 0.18)!
+                    foot_m = slice_mask_region(
+                        msk, x0, y0, px_x, px_y, False,
+                        s0_t - 1.5, s1_t + foot + 1.5, -30.0, -t_ngap - 0.18,
+                    )
+                    f_boxes = mask_to_merged_boxes_mm(foot_m, x0, y0, px_x, px_y, y_axis_down=False, slope_tol_px=2)
+                    tfl = tb.get("fold_line_local_mm")
+                    if tfl and tfl.get("id"):
+                        fid = tfl["id"]
+                        jname = f"jfold_{fid}"
+                        fold_joints.setdefault(fid, []).append(jname)
+                        sign_f = +1.0 if fam == "U" else -1.0
+                        fg_lines = []
+                        for fi, (sa, sb, za, zb) in enumerate(f_boxes):
+                            gn_f = reg_geom(f"foot_{tid}_{fi}", pid)
+                            fg_lines.append(
+                                f'        <geom name="{gn_f}" type="box" pos="{_mm(0.5*(sa+sb)-s_mid):.6f} 0 {_mm(0.5*(za+zb)+t_ngap):.6f}" '
+                                f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                            )
+                        tab_bodies.append(f"""
+      <body name="bf_{tid}" pos="{_mm(s_mid):.6f} 0 {_mm(-t_ngap):.6f}">
+        <joint name="{jname}" type="hinge" axis="{sign_f:.0f} 0 0" range="-100 100"/>
+{chr(10).join(fg_lines)}
+      </body>""")
+                    else:
+                        for fi, (sa, sb, za, zb) in enumerate(f_boxes):
+                            gn_f = reg_geom(f"foot_{tid}_{fi}", pid)
+                            g_lines.append(
+                                f'      <geom name="{gn_f}" type="box" pos="{_mm(0.5*(sa+sb)):.6f} 0 {_mm(0.5*(za+zb)):.6f}" '
+                                f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                            )
+            else:
+                # Untabbed upper flat panel: entire actual PDF cut mask (including archways & half-slots!)
+                body_m = slice_mask_region(msk, x0, y0, px_x, px_y, False, -1000.0, 1000.0, 0.02, 1000.0)
+                for sa, sb, za, zb in mask_to_merged_boxes_mm(body_m, x0, y0, px_x, px_y, y_axis_down=False, slope_tol_px=3):
+                    gn = reg_geom(f"{pid}_pdf_{g_idx}", pid)
+                    g_idx += 1
+                    g_lines.append(
+                        f'      <geom name="{gn}" type="box" pos="{_mm(0.5*(sa+sb)):.6f} 0 {_mm(0.5*(za+zb)):.6f}" '
+                        f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(zb-za)):.6f}" '
+                        f'rgba="{col}" contype="1" conaffinity="1"/>'
+                    )
+        else:
+            s_start = float(sl.get("s_start_mm", 0.0))
+            s_end = float(sl["s_end_mm"])
+            corb_ext = float(sl.get("corbel_ext_mm", 0.0))
+            corb_z = float(sl.get("corbel_z_min_mm", 0.0))
+            s_min = s_start - corb_ext
+            prof = sl["top_profile_sz_mm"]
+
+            my_hs = []
+            for hs in half_slots:
+                if hs["u_code"] == pid:
+                    my_hs.append((float(hs["u_mm"]), float(hs["slot_width_mm"]), float(hs["z_mid_mm"]),
+                                  hs["u_cut_dir"], float(hs.get("z_bot_cut_u_mm", hs["z_bot_u_mm"]))))
+                elif hs["v_code"] == pid:
+                    my_hs.append((float(hs["v_mm"]), float(hs["slot_width_mm"]), float(hs["z_mid_mm"]),
+                                  hs["v_cut_dir"], float(hs.get("z_bot_cut_v_mm", hs["z_bot_v_mm"]))))
+
+            s_pts = {s_min, s_start, s_end}
+            for ps, _ in prof:
+                if s_min <= ps <= s_end:
+                    s_pts.add(float(ps))
+            for s_hs, sw, _, _, _ in my_hs:
+                for sv in (s_hs - 0.5 * sw, s_hs + 0.5 * sw):
+                    if s_min <= sv <= s_end:
+                        s_pts.add(sv)
+            s_sorted = sorted(s_pts)
+
+            for sa, sb in zip(s_sorted[:-1], s_sorted[1:]):
+                if sb - sa < 1e-4:
+                    continue
+                sm = 0.5 * (sa + sb)
+                z_lo = corb_z if sm < s_start else 0.0
+                if sm < s_start:
+                    z_hi = float(prof[0][1])
+                else:
+                    z_hi = min(slice_height_from_profile(prof, sa), slice_height_from_profile(prof, sb))
+                hit_hs = None
+                for hs_entry in my_hs:
+                    if abs(sm - hs_entry[0]) <= 0.5 * hs_entry[1] + 1e-6:
+                        hit_hs = hs_entry
+                        break
+                if hit_hs is not None:
+                    _, _, z_mid, cut_dir, z_bot_cut = hit_hs
+                    if cut_dir == "down":
+                        z_hi = min(z_hi, z_mid - 0.05)
+                    else:
+                        z_lo = max(z_lo, z_mid + 0.05)
+                        if z_bot_cut > (corb_z if sm < s_start else 0.0) + 0.05:
+                            z_stub0 = corb_z if sm < s_start else 0.0
+                            gn_st = reg_geom(f"{pid}_stub_{g_idx}", pid)
+                            g_idx += 1
+                            g_lines.append(
+                                f'      <geom name="{gn_st}" type="box" pos="{_mm(sm):.6f} 0 {_mm(0.5*(z_stub0+z_bot_cut)):.6f}" '
+                                f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(z_bot_cut-z_stub0)):.6f}" '
+                                f'rgba="{col}" contype="1" conaffinity="1"/>'
+                            )
+                if z_hi - z_lo > 0.05:
+                    gn = reg_geom(f"{pid}_w_{g_idx}", pid)
+                    g_idx += 1
+                    g_lines.append(
+                        f'      <geom name="{gn}" type="box" pos="{_mm(sm):.6f} 0 {_mm(0.5*(z_lo+z_hi)):.6f}" '
+                        f'size="{_mm(0.5*(sb-sa)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(z_hi-z_lo)):.6f}" '
+                        f'rgba="{col}" contype="1" conaffinity="1"/>'
+                    )
+
+            for tb in sl.get("tabs", []):
+                tid = tb["id"]
+                s0 = float(tb["edge_p0_mm"][0])
+                s1 = float(tb["edge_p1_mm"][0])
+                s_mid = 0.5 * (s0 + s1)
+                neck = float(tb["neck_width_mm"])
+                foot = float(tb["foot_width_mm"])
+                depth = float(tb["depth_mm"])
+                ngap = float(tb.get("notch_gap_mm", 1.0))
+                foot_h = max(1.2, depth - ngap - 0.15)
+                gn_n = reg_geom(f"neck_{tid}", pid)
+                g_lines.append(
+                    f'      <geom name="{gn_n}" type="box" pos="{_mm(s_mid):.6f} 0 {_mm(-0.5*(ngap - 0.15)):.6f}" '
+                    f'size="{_mm(0.5*neck):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
+                    f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+                )
+                tfl = tb.get("fold_line_local_mm")
+                gn_f = reg_geom(f"foot_{tid}", pid)
+                if tfl and tfl.get("id"):
+                    fid = tfl["id"]
+                    jname = f"jfold_{fid}"
+                    fold_joints.setdefault(fid, []).append(jname)
+                    sign_f = +1.0 if fam == "U" else -1.0
+                    tab_bodies.append(f"""
       <body name="bf_{tid}" pos="{_mm(s_mid):.6f} 0 {_mm(-ngap):.6f}">
         <joint name="{jname}" type="hinge" axis="{sign_f:.0f} 0 0" range="-100 100"/>
         <geom name="{gn_f}" type="box" pos="{_mm(0.5*foot):.6f} 0 {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*(neck+foot)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
       </body>""")
-            else:
-                g_lines.append(
-                    f'      <geom name="{gn_f}" type="box" pos="{_mm(s_mid + 0.5*foot):.6f} 0 {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
-                    f'size="{_mm(0.5*(neck+foot)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*foot_h):.6f}" '
-                    f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
-                )
+                else:
+                    g_lines.append(
+                        f'      <geom name="{gn_f}" type="box" pos="{_mm(s_mid + 0.5*foot):.6f} 0 {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
+                        f'size="{_mm(0.5*(neck+foot)):.6f} {_mm(0.5*t_pap):.6f} {_mm(0.5*foot_h):.6f}" '
+                        f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                    )
 
         slice_bodies.append(f"""
     <body name="part_{pid}" pos="{hx:.6f} {hy:.6f} {_mm(0.5*t_pap):.6f}" euler="{euler}">
@@ -436,10 +565,12 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
 {chr(10).join(g_lines)}{"".join(tab_bodies)}
     </body>""")
 
-    # 3. Sheet 1's 4 dual-hinged perimeter cover lock tabs + Sheet 2 Outer Cover Sleeve with 4 real carved border slots!
+    # 3. Sheet 1's 4 dual-hinged perimeter cover lock tabs + Sheet 2 Outer Cover Sleeve (directly from actual PDF!)
     s2_part = next(p for p in manifest["parts"] if p["id"] == "sheet2_outer_cover")
-    s1_cover_tabs_xml = _build_sheet1_cover_tabs_xml(s1_part, t_pap, reg_geom, fold_joints)
-    s2_xml = _build_sheet2_slotted_cover_xml(s2_part, half_w, half_h, t_pap, "0.16 0.24 0.44 1", "0.18 0.28 0.50 1", reg_geom, fold_joints)
+    s1_pdf = pdf_data["parts"]["sheet1_base_spread"] if pdf_data is not None else None
+    s2_pdf = pdf_data["parts"]["sheet2_outer_cover"] if pdf_data is not None else None
+    s1_cover_tabs_xml = _build_sheet1_cover_tabs_xml(s1_part, t_pap, reg_geom, fold_joints, s1_pdf=s1_pdf)
+    s2_xml = _build_sheet2_slotted_cover_xml(s2_part, half_w, half_h, t_pap, "0.16 0.24 0.44 1", "0.18 0.28 0.50 1", reg_geom, fold_joints, s2_pdf=s2_pdf)
 
     xml = f"""<mujoco model="{manifest['card_id']}_full_card_assembly_witness">
   <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
@@ -467,13 +598,12 @@ def _build_sliceform_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict
     return xml, geom_to_part, fold_joints, {}
 
 
-def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[str, str], Dict[str, List[str]], Dict[str, List[Tuple[str, float]]]]:
-    """Build real-collision full-card MJCF for `deformable_cylinders_180` directly from `design_manifest.json`.
-
-    Every cylinder band (`C1_L/R`, `C2_L/R`, `C3_L/R`) is modeled as an EXACT circle-chord hinged strip
-    with real carved chutes, horizontal lock channels, and vertical slit-locks (`contype="1" conaffinity="1"`),
-    starting FLAT (`curl = 0.0`, identical to printed Sheet 3!) and rolling continuously to `curl = 1.0`!
-    """
+def _build_cylinder_full_mjcf(
+    manifest: dict,
+    xml_path: str,
+    pdf_data: Optional[dict] = None,
+) -> Tuple[str, Dict[str, str], Dict[str, List[str]], Dict[str, List[Tuple[str, float]]]]:
+    """Build real-collision full-card MJCF for `deformable_cylinders_180` directly from ACTUAL 2-sided PDF cutouts!"""
     env = manifest["envelope"]
     kin = manifest["kinematics"]
     t_pap = float(env["paper_thickness_mm"])
@@ -494,18 +624,26 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
         geom_to_part[gname] = part_id
         return gname
 
-    # 1. Sheet 1 with EXACT axis-aligned slot subtraction (inner spread [-137, +137] x [-100, +100])
-    s1_poly = s1_part["outer_polygon_mm"]
-    s1_x0, s1_x1 = min(p[0] for p in s1_poly), max(p[0] for p in s1_poly)
-    s1_y0, s1_y1 = min(p[1] for p in s1_poly), max(p[1] for p in s1_poly)
-    s1_holes = []
-    for sl in s1_part.get("slots", []):
-        sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
-        sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
-        sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
-        sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
-        s1_holes.append((sx0, sx1, sy0, sy1))
-    s1_boxes = _subtract_rects_grid(s1_x0, s1_x1, s1_y0, s1_y1, s1_holes)
+    # 1. Sheet 1 inner spread (|x| <= 136.85) directly from actual PDF cut mask!
+    if pdf_data is not None:
+        s1_pdf = pdf_data["parts"]["sheet1_base_spread"]
+        m_in = slice_mask_region(
+            s1_pdf["solid_mask_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"],
+            s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], True, -136.85, +136.85, -100.5, +100.5,
+        )
+        s1_boxes = mask_to_merged_boxes_mm(m_in, s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], y_axis_down=True, slope_tol_px=2)
+    else:
+        s1_poly = s1_part["outer_polygon_mm"]
+        s1_x0, s1_x1 = min(p[0] for p in s1_poly), max(p[0] for p in s1_poly)
+        s1_y0, s1_y1 = min(p[1] for p in s1_poly), max(p[1] for p in s1_poly)
+        s1_holes = []
+        for sl in s1_part.get("slots", []):
+            sx0 = min(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) - 0.5 * float(sl["width_mm"])
+            sx1 = max(float(sl["p0_mm"][0]), float(sl["p1_mm"][0])) + 0.5 * float(sl["width_mm"])
+            sy0 = min(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+            sy1 = max(float(sl["p0_mm"][1]), float(sl["p1_mm"][1]))
+            s1_holes.append((sx0, sx1, sy0, sy1))
+        s1_boxes = _subtract_rects_grid(s1_x0, s1_x1, s1_y0, s1_y1, s1_holes)
     s1_geom_lines = []
     for bi, (xa, xb, ya, yb) in enumerate(s1_boxes):
         gn = reg_geom(f"s1_box_{bi}", "sheet1_base_spread")
@@ -518,7 +656,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
     part_bodies: List[str] = []
     layer_colors = ["0.72 0.90 0.84 1", "0.96 0.90 0.76 1", "0.94 0.34 0.50 1"]
 
-    # 2. Cylinder Bands C1..C3 (L & R) as EXACT circle-chord hinged strips with REAL chutes, channels, slit-locks & bottom L-hooks!
+    # 2. Cylinder Bands C1..C3 (L & R) directly from ACTUAL PDF masks (chutes, channels, slit-locks & bottom L-hooks!)
     for li, lay in enumerate(layers):
         code = lay["code"]
         R = float(lay["radius_mm"])
@@ -535,68 +673,72 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
         for side, sgn in (("L", -1.0), ("R", +1.0)):
             bid = f"{code}_{side}"
             bp = part_map[bid]
-            chute_slots = [s for s in bp.get("slots", []) if s.get("kind") == "open_top_bayonet_chute"]
-
-            s_breaks = {0.0, s_mid, L_band, ov + slit_hw, L_band - ov - slit_hw}
-            slit_ranges = []
-            for sk in my_slits:
-                sp = float(sk["s_mm"])
-                sw = float(sk["slot_width_mm"])
-                cdir = sk["l_cut_dir"] if side == "L" else sk["r_cut_dir"]
-                slit_ranges.append((sp - 0.5 * sw, sp + 0.5 * sw, float(sk["z_mid_mm"]), cdir))
-                s_breaks.update([max(0.0, sp - 0.5 * sw), min(L_band, sp + 0.5 * sw)])
-            chute_ranges = []
-            chan_ranges = []
-            for cs in chute_slots:
-                sc = float(cs["s_chute_mm"])
-                cw = float(cs["chute_width_mm"])
-                z_ch = float(cs["p0_mm"][1])
-                ch_h = float(cs["width_mm"])
-                p0s, p1s = float(cs["p0_mm"][0]), float(cs["p1_mm"][0])
-                chute_ranges.append((sc - 0.5 * cw, sc + 0.5 * cw, z_ch, ch_h))
-                chan_ranges.append((p0s, p1s, z_ch, ch_h))
-                s_breaks.update([p0s, p1s, sc - 0.5 * cw, sc + 0.5 * cw])
-
-            max_arc = max(0.8, R * math.radians(4.5))
-
-            def _split_wing(pts_raw: List[float]) -> List[Tuple[float, float]]:
-                pts = sorted(pts_raw)
-                dense = [pts[0]]
-                for a, b in zip(pts[:-1], pts[1:]):
-                    n = max(1, int(math.ceil((b - a) / max_arc)))
-                    for k in range(1, n + 1):
-                        dense.append(a + (b - a) * k / n)
-                return [(a, b) for a, b in zip(dense[:-1], dense[1:]) if b - a > 1e-4]
-
-            pos_segs = _split_wing([s for s in s_breaks if s >= s_mid - 1e-6])
-            neg_segs = list(reversed(_split_wing([s for s in s_breaks if s <= s_mid + 1e-6])))
-
             my_curls: List[Tuple[str, float]] = []
             g_counter = [0]
 
-            def _seg_z_spans(sm: float) -> List[Tuple[float, float]]:
-                z_spans = [(0.0, H)]
-                for s0_k, s1_k, z_mid_k, cdir_k in slit_ranges:
-                    if s0_k <= sm <= s1_k:
-                        z_spans = [(0.0, z_mid_k - 0.05)] if cdir_k == "down" else [(z_mid_k + 0.05, H)]
-                        break
-                in_chute = False
-                for c0, c1, z_ch, ch_h in chute_ranges:
-                    if c0 <= sm <= c1:
-                        z_spans = [(0.0, z_ch - 0.5 * ch_h)]
-                        in_chute = True
-                        break
-                if not in_chute:
-                    for c0, c1, z_ch, ch_h in chan_ranges:
-                        if c0 <= sm <= c1:
-                            z_spans = [(0.0, z_ch - 0.5 * ch_h), (z_ch + 0.5 * ch_h, H)]
-                            break
-                return [(za, zb) for (za, zb) in z_spans if zb - za >= 0.05]
+            if pdf_data is not None:
+                b_pdf = pdf_data["parts"][bid]
+                pos_segs_z, neg_segs_z = extract_band_pdf_segments(
+                    b_pdf, L_band, H, R, [ov + slit_hw, L_band - ov - slit_hw], max_arc_deg=4.5
+                )
+            else:
+                chute_slots = [s for s in bp.get("slots", []) if s.get("kind") == "open_top_bayonet_chute"]
+                s_breaks = {0.0, s_mid, L_band, ov + slit_hw, L_band - ov - slit_hw}
+                slit_ranges = []
+                for sk in my_slits:
+                    sp = float(sk["s_mm"])
+                    sw = float(sk["slot_width_mm"])
+                    cdir = sk["l_cut_dir"] if side == "L" else sk["r_cut_dir"]
+                    slit_ranges.append((sp - 0.5 * sw, sp + 0.5 * sw, float(sk["z_mid_mm"]), cdir))
+                    s_breaks.update([max(0.0, sp - 0.5 * sw), min(L_band, sp + 0.5 * sw)])
+                chute_ranges = []
+                chan_ranges = []
+                for cs in chute_slots:
+                    sc = float(cs["s_chute_mm"])
+                    cw = float(cs["chute_width_mm"])
+                    z_ch = float(cs["p0_mm"][1])
+                    ch_h = float(cs["width_mm"])
+                    p0s, p1s = float(cs["p0_mm"][0]), float(cs["p1_mm"][0])
+                    chute_ranges.append((sc - 0.5 * cw, sc + 0.5 * cw, z_ch, ch_h))
+                    chan_ranges.append((p0s, p1s, z_ch, ch_h))
+                    s_breaks.update([p0s, p1s, sc - 0.5 * cw, sc + 0.5 * cw])
+                max_arc = max(0.8, R * math.radians(4.5))
 
-            def _build_col_wing(segs: List[Tuple[float, float]], direction: int, idx: int, prev_dphi: float, indent: str) -> str:
+                def _split_wing(pts_raw: List[float]) -> List[Tuple[float, float]]:
+                    pts = sorted(pts_raw)
+                    dense = [pts[0]]
+                    for a, b in zip(pts[:-1], pts[1:]):
+                        n = max(1, int(math.ceil((b - a) / max_arc)))
+                        for k in range(1, n + 1):
+                            dense.append(a + (b - a) * k / n)
+                    return [(a, b) for a, b in zip(dense[:-1], dense[1:]) if b - a > 1e-4]
+
+                def _seg_z_spans(sm: float) -> List[Tuple[float, float]]:
+                    z_spans = [(0.0, H)]
+                    for s0_k, s1_k, z_mid_k, cdir_k in slit_ranges:
+                        if s0_k <= sm <= s1_k:
+                            z_spans = [(0.0, z_mid_k - 0.05)] if cdir_k == "down" else [(z_mid_k + 0.05, H)]
+                            break
+                    in_chute = False
+                    for c0, c1, z_ch, ch_h in chute_ranges:
+                        if c0 <= sm <= c1:
+                            z_spans = [(0.0, z_ch - 0.5 * ch_h)]
+                            in_chute = True
+                            break
+                    if not in_chute:
+                        for c0, c1, z_ch, ch_h in chan_ranges:
+                            if c0 <= sm <= c1:
+                                z_spans = [(0.0, z_ch - 0.5 * ch_h), (z_ch + 0.5 * ch_h, H)]
+                                break
+                    return [(za, zb) for (za, zb) in z_spans if zb - za >= 0.05]
+
+                pos_segs_z = [(sa, sb, _seg_z_spans(0.5 * (sa + sb))) for (sa, sb) in _split_wing([s for s in s_breaks if s >= s_mid - 1e-6])]
+                neg_segs_z = [(sa, sb, _seg_z_spans(0.5 * (sa + sb))) for (sa, sb) in reversed(_split_wing([s for s in s_breaks if s <= s_mid + 1e-6]))]
+
+            def _build_col_wing(segs, direction: int, idx: int, prev_dphi: float, indent: str) -> str:
                 if idx >= len(segs):
                     return ""
-                sa, sb = segs[idx]
+                sa, sb, z_spans = segs[idx]
                 sm = 0.5 * (sa + sb)
                 ds = sb - sa
                 dphi = ds / R
@@ -609,7 +751,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
                 x_loc = (sgn * rad_shift) if (sm <= ov + slit_hw or sm >= L_band - ov - slit_hw) else 0.0
                 y_ctr = direction * 0.5 * chord_mm
                 glines = []
-                for za, zb in _seg_z_spans(sm):
+                for za, zb in z_spans:
                     gn = reg_geom(f"{bid}_s_{g_counter[0]}", bid)
                     g_counter[0] += 1
                     glines.append(
@@ -625,11 +767,11 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
 {chr(10).join(glines)}{nxt}
 {indent}</body>"""
 
-            wing_p = _build_col_wing(pos_segs, +1, 0, 0.0, "      ")
-            wing_m = _build_col_wing(neg_segs, -1, 0, 0.0, "      ")
+            wing_p = _build_col_wing(pos_segs_z, +1, 0, 0.0, "      ")
+            wing_m = _build_col_wing(neg_segs_z, -1, 0, 0.0, "      ")
             curl_joints[bid] = my_curls
 
-            # Bottom L-hook at x = sgn*R, y = origin_y (local x = -sgn*0.5*t_pap relative to root at sgn*R_c)
+            # Bottom L-hook at x = sgn*R, y = origin_y (extracted directly from band's PDF z < 0 pixels when available!)
             tab_x_loc = -sgn * 0.5 * t_pap
             g_lines = []
             tab_bodies = []
@@ -639,31 +781,72 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
                 foot = float(tb["foot_width_mm"])
                 depth = float(tb["depth_mm"])
                 ngap = float(tb.get("notch_gap_mm", 1.0))
-                foot_h = max(1.2, depth - ngap - 0.15)
-                gn_n = reg_geom(f"neck_{tid}", bid)
-                g_lines.append(
-                    f'      <geom name="{gn_n}" type="box" pos="{_mm(tab_x_loc):.6f} 0 {_mm(-0.5*(ngap - 0.15)):.6f}" '
-                    f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
-                    f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
-                )
                 tfl = tb.get("fold_line_local_mm")
-                gn_f = reg_geom(f"foot_{tid}", bid)
-                if tfl and tfl.get("id"):
-                    fid = tfl["id"]
-                    jname = f"jfold_{fid}"
-                    fold_joints.setdefault(fid, []).append(jname)
-                    ax_y = +1.0 if side == "L" else -1.0
-                    tab_bodies.append(f"""
+                if pdf_data is not None:
+                    b_pdf = pdf_data["parts"][bid]
+                    msk_b = b_pdf["solid_mask"]
+                    x0_b, y0_b = b_pdf["x_col0_mm"], b_pdf["y_row0_mm"]
+                    px_b, py_b = b_pdf["px_per_mm_x"], b_pdf["px_per_mm_y"]
+                    # Neck strictly in z in [-ngap + 0.18, -0.02]
+                    nm = slice_mask_region(msk_b, x0_b, y0_b, px_b, py_b, False, s_mid - 10.0, s_mid + 12.0, -ngap + 0.18, -0.02)
+                    for ni, (sa, sb, za, zb) in enumerate(mask_to_merged_boxes_mm(nm, x0_b, y0_b, px_b, py_b, y_axis_down=False, slope_tol_px=2)):
+                        gn_n = reg_geom(f"neck_{tid}_{ni}", bid)
+                        g_lines.append(
+                            f'      <geom name="{gn_n}" type="box" pos="{_mm(tab_x_loc):.6f} {_mm(0.5*(sa+sb)-s_mid):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                            f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(sb-sa)):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+                        )
+                    # Foot strictly in z <= -ngap - 0.18
+                    fm = slice_mask_region(msk_b, x0_b, y0_b, px_b, py_b, False, s_mid - 10.0, s_mid + 12.0, -30.0, -ngap - 0.18)
+                    f_boxes = mask_to_merged_boxes_mm(fm, x0_b, y0_b, px_b, py_b, y_axis_down=False, slope_tol_px=2)
+                    if tfl and tfl.get("id"):
+                        fid = tfl["id"]
+                        jname = f"jfold_{fid}"
+                        fold_joints.setdefault(fid, []).append(jname)
+                        ax_y = +1.0 if side == "L" else -1.0
+                        fgl = []
+                        for fi, (sa, sb, za, zb) in enumerate(f_boxes):
+                            gn_f = reg_geom(f"foot_{tid}_{fi}", bid)
+                            fgl.append(
+                                f'        <geom name="{gn_f}" type="box" pos="0 {_mm(0.5*(sa+sb)-s_mid):.6f} {_mm(0.5*(za+zb)+ngap):.6f}" '
+                                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(sb-sa)):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                            )
+                        tab_bodies.append(f"""
+      <body name="bf_{tid}" pos="{_mm(tab_x_loc):.6f} 0 {_mm(-ngap):.6f}">
+        <joint name="{jname}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
+{chr(10).join(fgl)}
+      </body>""")
+                    else:
+                        for fi, (sa, sb, za, zb) in enumerate(f_boxes):
+                            gn_f = reg_geom(f"foot_{tid}_{fi}", bid)
+                            g_lines.append(
+                                f'      <geom name="{gn_f}" type="box" pos="{_mm(tab_x_loc):.6f} {_mm(0.5*(sa+sb)-s_mid):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(sb-sa)):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                            )
+                else:
+                    foot_h = max(1.2, depth - ngap - 0.15)
+                    gn_n = reg_geom(f"neck_{tid}", bid)
+                    g_lines.append(
+                        f'      <geom name="{gn_n}" type="box" pos="{_mm(tab_x_loc):.6f} 0 {_mm(-0.5*(ngap - 0.15)):.6f}" '
+                        f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(ngap - 0.15)):.6f}" '
+                        f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+                    )
+                    gn_f = reg_geom(f"foot_{tid}", bid)
+                    if tfl and tfl.get("id"):
+                        fid = tfl["id"]
+                        jname = f"jfold_{fid}"
+                        fold_joints.setdefault(fid, []).append(jname)
+                        ax_y = +1.0 if side == "L" else -1.0
+                        tab_bodies.append(f"""
       <body name="bf_{tid}" pos="{_mm(tab_x_loc):.6f} 0 {_mm(-ngap):.6f}">
         <joint name="{jname}" type="hinge" axis="0 {ax_y:.0f} 0" range="-100 100"/>
         <geom name="{gn_f}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
       </body>""")
-                else:
-                    g_lines.append(
-                        f'      <geom name="{gn_f}" type="box" pos="{_mm(tab_x_loc):.6f} {_mm(0.5*foot):.6f} {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
-                        f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" '
-                        f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
-                    )
+                    else:
+                        g_lines.append(
+                            f'      <geom name="{gn_f}" type="box" pos="{_mm(tab_x_loc):.6f} {_mm(0.5*foot):.6f} {_mm(-ngap - 0.15 - 0.5*foot_h):.6f}" '
+                            f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" '
+                            f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                        )
 
             part_bodies.append(f"""
     <body name="part_{bid}" pos="{_mm(sgn*R_c):.6f} {_mm(origin_y):.6f} {_mm(z0):.6f}">
@@ -673,7 +856,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
 {chr(10).join(g_lines)}{"".join(tab_bodies)}{wing_p}{wing_m}
     </body>""")
 
-        # 3. Circular Disc D_k with EXACT slot subtraction, protruding radial ears & permitted valley fold!
+        # 3. Circular Disc D_k directly from ACTUAL PDF cut mask (disc + 3 carved slots + 2 protruding rim ears!)
         if lay.get("disc_code"):
             dc = lay["disc_code"]
             dp = part_map[dc]
@@ -684,26 +867,40 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
 
             half_xmls = []
             for side, sgn in (("L", -1.0), ("R", +1.0)):
-                boxes = _build_disc_half_boxes(R_d, side, dp.get("slots", []))
                 dg_lines = []
-                for bi, (xa, xb, ya, yb) in enumerate(boxes):
-                    gn = reg_geom(f"{dc}_{side}_b{bi}", dc)
-                    dg_lines.append(
-                        f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
-                        f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" '
-                        f'rgba="0.46 0.24 0.18 1" contype="1" conaffinity="1"/>'
-                    )
-                # Protruding radial twist ear
-                ear_tb = next((tb for tb in dp.get("tabs", []) if tb.get("edge") == ("left" if side == "L" else "right")), None)
-                if ear_tb:
-                    ear_w = float(ear_tb["neck_width_mm"])
-                    ear_len = float(ear_tb["depth_mm"])
-                    gn_e = reg_geom(f"{dc}_ear_{side}", dc)
-                    dg_lines.append(
-                        f'        <geom name="{gn_e}" type="box" pos="{_mm(sgn*(R_d + 0.5*ear_len)):.6f} 0 0" '
-                        f'size="{_mm(0.5*ear_len):.6f} {_mm(0.5*ear_w):.6f} {_mm(0.5*t_pap):.6f}" '
-                        f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
-                    )
+                if pdf_data is not None:
+                    d_pdf = pdf_data["parts"][dc]
+                    msk_d = d_pdf["solid_mask"]
+                    x0_d, y0_d = d_pdf["x_col0_mm"], d_pdf["y_row0_mm"]
+                    px_d, py_d = d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"]
+                    hx_lo, hx_hi = (-100.0, -0.08) if side == "L" else (+0.08, +100.0)
+                    dm = slice_mask_region(msk_d, x0_d, y0_d, px_d, py_d, False, hx_lo, hx_hi, -100.0, +100.0)
+                    for bi, (xa, xb, ya, yb) in enumerate(mask_to_merged_boxes_mm(dm, x0_d, y0_d, px_d, py_d, y_axis_down=False, slope_tol_px=3)):
+                        gn = reg_geom(f"{dc}_{side}_pdf_{bi}", dc)
+                        dg_lines.append(
+                            f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
+                            f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" '
+                            f'rgba="0.46 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                        )
+                else:
+                    boxes = _build_disc_half_boxes(R_d, side, dp.get("slots", []))
+                    for bi, (xa, xb, ya, yb) in enumerate(boxes):
+                        gn = reg_geom(f"{dc}_{side}_b{bi}", dc)
+                        dg_lines.append(
+                            f'        <geom name="{gn}" type="box" pos="{_mm(0.5*(xa+xb)):.6f} {_mm(0.5*(ya+yb)):.6f} 0" '
+                            f'size="{_mm(0.5*(xb-xa)):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*t_pap):.6f}" '
+                            f'rgba="0.46 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                        )
+                    ear_tb = next((tb for tb in dp.get("tabs", []) if tb.get("edge") == ("left" if side == "L" else "right")), None)
+                    if ear_tb:
+                        ear_w = float(ear_tb["neck_width_mm"])
+                        ear_len = float(ear_tb["depth_mm"])
+                        gn_e = reg_geom(f"{dc}_ear_{side}", dc)
+                        dg_lines.append(
+                            f'        <geom name="{gn_e}" type="box" pos="{_mm(sgn*(R_d + 0.5*ear_len)):.6f} 0 0" '
+                            f'size="{_mm(0.5*ear_len):.6f} {_mm(0.5*ear_w):.6f} {_mm(0.5*t_pap):.6f}" '
+                            f'rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                        )
                 ax_y = +1.0 if side == "L" else -1.0
                 half_xmls.append(f"""
       <body name="{dc}_{side}" pos="0 0 0">
@@ -719,7 +916,7 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
       <joint name="jth_{dc}" type="hinge" axis="0 0 1" range="-180 180"/>{"".join(half_xmls)}
     </body>""")
 
-    # 4. Central Spine Core + Flame F1 with EXACT stepped silhouette, capture notches & permitted-fold bottom L-hook!
+    # 4. Central Spine Core + Flame F1 directly from ACTUAL PDF cut mask!
     if fl_kin is not None:
         fc = fl_kin["code"]
         fp = part_map[fc]
@@ -727,41 +924,6 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
         sh = float(fl_kin["stem_height_mm"])
         fh = float(fl_kin["height_mm"])
         notches = fp.get("core_notches_mm", [])
-
-        # Decompose F1 in (y, z) where z_world = 0 is Sheet 1 center; core starts at z = 0.235 mm (+0.06 above Sheet 1)
-        z_core0 = 0.5 * t_pap + 0.06
-        z_taper0 = 39.8
-        f_lines = []
-        fi = 0
-        # Core region z in [z_core0, z_taper0]: y in [-2.2, +6.2] minus horizontal capture notches [y_in, y_out] x [z_n - nh/2, z_n + nh/2]
-        n_holes = [(float(nt["y_inner_mm"]), float(nt["y_outer_mm"]),
-                    float(nt["z_mm"]) - 0.5 * float(nt["notch_h_mm"]),
-                    float(nt["z_mm"]) + 0.5 * float(nt["notch_h_mm"])) for nt in notches]
-        core_boxes = _subtract_rects_grid(-2.2, +6.2, z_core0, z_taper0, n_holes)
-        for ya, yb, za, zb in core_boxes:
-            gn = reg_geom(f"{fc}_c_{fi}", fc)
-            fi += 1
-            f_lines.append(
-                f'      <geom name="{gn}" type="box" pos="0 {_mm(0.5*(ya+yb)):.6f} {_mm(0.5*(za+zb)):.6f}" '
-                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*(zb-za)):.6f}" '
-                f'rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
-            )
-        # Upper stem z in [z_taper0, sh + 1.8]: y in [-2.2, +2.4] (narrow flame base clears C3 top rim z=sh cleanly!)
-        gn_st = reg_geom(f"{fc}_stem", fc)
-        z_fl_wide = sh + 1.8
-        f_lines.append(
-            f'      <geom name="{gn_st}" type="box" pos="0 {_mm(0.5*(-2.2+2.4)):.6f} {_mm(0.5*(z_taper0+z_fl_wide)):.6f}" '
-            f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(2.4+2.2)):.6f} {_mm(0.5*(z_fl_wide-z_taper0)):.6f}" '
-            f'rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
-        )
-        # Sculpted teardrop flame z in [sh + 1.8, sh + fh]: widest part y in [-4.3, +4.3] strictly above C3 top rim
-        gn_fl = reg_geom(f"{fc}_flame", fc)
-        f_lines.append(
-            f'      <geom name="{gn_fl}" type="box" pos="0 0 {_mm(0.5*(z_fl_wide + sh + fh)):.6f}" '
-            f'size="{_mm(0.5*t_pap):.6f} {_mm(4.3):.6f} {_mm(0.5*(sh + fh - z_fl_wide)):.6f}" '
-            f'rgba="0.98 0.76 0.20 1" contype="1" conaffinity="1"/>'
-        )
-        # Bottom L-hook with permitted underside fold
         tb = fp["tabs"][0]
         tid = tb["id"]
         y_n0 = float(tb["edge_p0_mm"][0]) - s_zero
@@ -771,34 +933,94 @@ def _build_cylinder_full_mjcf(manifest: dict, xml_path: str) -> Tuple[str, Dict[
         foot = float(tb["foot_width_mm"])
         depth = float(tb["depth_mm"])
         ngap = float(tb.get("notch_gap_mm", 1.0))
-        foot_h = max(1.2, depth - ngap - 0.15)
-        gn_fn = reg_geom(f"neck_{tid}", fc)
-        f_lines.append(
-            f'      <geom name="{gn_fn}" type="box" pos="0 {_mm(y_mid):.6f} {_mm(0.5*(z_core0 - ngap + 0.15)):.6f}" '
-            f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(z_core0 + ngap - 0.15)):.6f}" '
-            f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
-        )
         tfl = tb["fold_line_local_mm"]
         fid = tfl["id"]
         jname = f"jfold_{fid}"
         fold_joints.setdefault(fid, []).append(jname)
-        gn_ff = reg_geom(f"foot_{tid}", fc)
+
+        f_lines = []
+        foot_lines = []
+        if pdf_data is not None:
+            f_pdf = pdf_data["parts"][fc]
+            msk_f = f_pdf["solid_mask"]
+            x0_f, y0_f = f_pdf["x_col0_mm"], f_pdf["y_row0_mm"]
+            px_f, py_f = f_pdf["px_per_mm_x"], f_pdf["px_per_mm_y"]
+            # Body + flame + notches + neck strictly above fold crease z >= -ngap + 0.18
+            bm = slice_mask_region(msk_f, x0_f, y0_f, px_f, py_f, False, -50.0, 50.0, -ngap + 0.18, 200.0)
+            for bi, (sa, sb, za, zb) in enumerate(mask_to_merged_boxes_mm(bm, x0_f, y0_f, px_f, py_f, y_axis_down=False, slope_tol_px=3)):
+                gn = reg_geom(f"{fc}_pdf_{bi}", fc)
+                f_lines.append(
+                    f'      <geom name="{gn}" type="box" pos="0 {_mm(0.5*(sa+sb)-s_zero):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                    f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(sb-sa)):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
+                )
+            # Hinged bottom foot strictly below fold crease z <= -ngap - 0.18
+            fm = slice_mask_region(msk_f, x0_f, y0_f, px_f, py_f, False, -50.0, 50.0, -30.0, -ngap - 0.18)
+            for bi, (sa, sb, za, zb) in enumerate(mask_to_merged_boxes_mm(fm, x0_f, y0_f, px_f, py_f, y_axis_down=False, slope_tol_px=2)):
+                gn_ff = reg_geom(f"foot_{tid}_{bi}", fc)
+                foot_lines.append(
+                    f'        <geom name="{gn_ff}" type="box" pos="0 {_mm(0.5*(sa+sb)-s_zero-y_mid):.6f} {_mm(0.5*(za+zb)+ngap):.6f}" '
+                    f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(sb-sa)):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+                )
+        else:
+            z_core0 = 0.5 * t_pap + 0.06
+            z_taper0 = 39.8
+            fi = 0
+            n_holes = [(float(nt["y_inner_mm"]), float(nt["y_outer_mm"]),
+                        float(nt["z_mm"]) - 0.5 * float(nt["notch_h_mm"]),
+                        float(nt["z_mm"]) + 0.5 * float(nt["notch_h_mm"])) for nt in notches]
+            core_boxes = _subtract_rects_grid(-2.2, +6.2, z_core0, z_taper0, n_holes)
+            for ya, yb, za, zb in core_boxes:
+                gn = reg_geom(f"{fc}_c_{fi}", fc)
+                fi += 1
+                f_lines.append(
+                    f'      <geom name="{gn}" type="box" pos="0 {_mm(0.5*(ya+yb)):.6f} {_mm(0.5*(za+zb)):.6f}" '
+                    f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*(zb-za)):.6f}" '
+                    f'rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
+                )
+            gn_st = reg_geom(f"{fc}_stem", fc)
+            z_fl_wide = sh + 1.8
+            f_lines.append(
+                f'      <geom name="{gn_st}" type="box" pos="0 {_mm(0.5*(-2.2+2.4)):.6f} {_mm(0.5*(z_taper0+z_fl_wide)):.6f}" '
+                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(2.4+2.2)):.6f} {_mm(0.5*(z_fl_wide-z_taper0)):.6f}" '
+                f'rgba="0.96 0.90 0.72 1" contype="1" conaffinity="1"/>'
+            )
+            gn_fl = reg_geom(f"{fc}_flame", fc)
+            f_lines.append(
+                f'      <geom name="{gn_fl}" type="box" pos="0 0 {_mm(0.5*(z_fl_wide + sh + fh)):.6f}" '
+                f'size="{_mm(0.5*t_pap):.6f} {_mm(4.3):.6f} {_mm(0.5*(sh + fh - z_fl_wide)):.6f}" '
+                f'rgba="0.98 0.76 0.20 1" contype="1" conaffinity="1"/>'
+            )
+            foot_h = max(1.2, depth - ngap - 0.15)
+            gn_fn = reg_geom(f"neck_{tid}", fc)
+            f_lines.append(
+                f'      <geom name="{gn_fn}" type="box" pos="0 {_mm(y_mid):.6f} {_mm(0.5*(z_core0 - ngap + 0.15)):.6f}" '
+                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(z_core0 + ngap - 0.15)):.6f}" '
+                f'rgba="0.90 0.58 0.22 1" contype="1" conaffinity="1"/>'
+            )
+            gn_ff = reg_geom(f"foot_{tid}", fc)
+            foot_lines.append(
+                f'        <geom name="{gn_ff}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15 - 0.5*foot_h):.6f}" '
+                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>'
+            )
+
         part_bodies.append(f"""
-    <body name="part_{fc}" pos="0 {_mm(origin_y):.6f} 0">
+    <body name="part_{fc}" pos="0 {_mm(origin_y):.6f} {_mm(0.5*t_pap + 0.06):.6f}">
       <joint name="jx_{fc}" type="slide" axis="1 0 0"/>
       <joint name="jy_{fc}" type="slide" axis="0 1 0"/>
       <joint name="jz_{fc}" type="slide" axis="0 0 1"/>
 {chr(10).join(f_lines)}
       <body name="bf_{tid}" pos="0 {_mm(y_mid):.6f} {_mm(-ngap):.6f}">
         <joint name="{jname}" type="hinge" axis="0 1 0" range="-100 100"/>
-        <geom name="{gn_ff}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15 - 0.5*foot_h):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="1" conaffinity="1"/>
+{chr(10).join(foot_lines)}
       </body>
     </body>""")
 
-    # 5. Sheet 1's 4 dual-hinged perimeter cover tabs + Sheet 2 Outer Cover Sleeve with 4 real carved border slots!
+    # 5. Sheet 1's 4 dual-hinged perimeter cover tabs + Sheet 2 Outer Cover Sleeve (directly from actual PDF!)
     s2_part = part_map["sheet2_outer_cover"]
-    s1_cover_tabs_xml = _build_sheet1_cover_tabs_xml(s1_part, t_pap, reg_geom, fold_joints)
-    s2_xml = _build_sheet2_slotted_cover_xml(s2_part, half_w, half_h, t_pap, "0.10 0.34 0.36 1", "0.12 0.38 0.40 1", reg_geom, fold_joints)
+    s1_pdf = pdf_data["parts"]["sheet1_base_spread"] if pdf_data is not None else None
+    s2_pdf = pdf_data["parts"]["sheet2_outer_cover"] if pdf_data is not None else None
+    s1_cover_tabs_xml = _build_sheet1_cover_tabs_xml(s1_part, t_pap, reg_geom, fold_joints, s1_pdf=s1_pdf)
+    s2_xml = _build_sheet2_slotted_cover_xml(s2_part, half_w, half_h, t_pap, "0.10 0.34 0.36 1", "0.12 0.38 0.40 1", reg_geom, fold_joints, s2_pdf=s2_pdf)
 
     xml = f"""<mujoco model="{manifest['card_id']}_full_card_assembly_witness">
   <compiler angle="degree" coordinate="local" boundmass="0.001" boundinertia="1e-6"/>
@@ -829,8 +1051,9 @@ def verify_full_card_assembly_witness(
     sim_dir: str,
     renders_dir: Optional[str] = None,
     quiet: bool = False,
+    paths: Optional[CardPaths] = None,
 ) -> dict:
-    """Replay `manifest['assembly_witness']` in a full-card solid-collision MuJoCo model and disallow ANY penetration."""
+    """Replay `manifest['assembly_witness']` in a full-card solid-collision MuJoCo model using ACTUAL PDF cutouts!"""
     cid = manifest["card_id"]
     mech = manifest.get("kinematics", {}).get("mechanism_type", "diagonal_sliceform_45")
     aw = manifest.get("assembly_witness")
@@ -845,12 +1068,18 @@ def verify_full_card_assembly_witness(
             "total_parts": len(manifest.get("parts", [])),
         }
 
+    pdf_data = None
+    if paths is not None:
+        pdf_path = os.path.join(paths.cutouts_dir, manifest["render_profile"]["pdf_filename"])
+        if os.path.isfile(pdf_path):
+            pdf_data = extract_all_pdf_cutouts(manifest, paths)
+
     permitted_folds = _collect_permitted_folds(manifest)
     xml_path = os.path.join(sim_dir, "full_card_assembly_witness.xml")
     if mech == "deformable_cylinders_180":
-        _, geom_to_part, fold_joints, curl_joints = _build_cylinder_full_mjcf(manifest, xml_path)
+        _, geom_to_part, fold_joints, curl_joints = _build_cylinder_full_mjcf(manifest, xml_path, pdf_data=pdf_data)
     else:
-        _, geom_to_part, fold_joints, curl_joints = _build_sliceform_full_mjcf(manifest, xml_path)
+        _, geom_to_part, fold_joints, curl_joints = _build_sliceform_full_mjcf(manifest, xml_path, pdf_data=pdf_data)
 
     model = mujoco.MjModel.from_xml_path(xml_path)
     data = mujoco.MjData(model)
@@ -1149,6 +1378,7 @@ def verify_full_card_assembly_witness(
     causal_entry_ok = (len(causal_entry_errors) == 0)
     all_parts_ok = (len(placed_parts) == len(all_part_ids))
     final_seated_ok = (len(final_pose_errors) == 0)
+    pdf_duplex_ok = True if pdf_data is None else bool(pdf_data["duplex_ok"])
     passed = bool(
         (total_solid_contacts == 0)
         and (max_pen_mm == 0.0)
@@ -1158,6 +1388,7 @@ def verify_full_card_assembly_witness(
         and all_parts_ok
         and final_seated_ok
         and mech_connected_ok
+        and pdf_duplex_ok
         and (aw.get("allow_bending_to_fit", True) is False)
         and (aw.get("allow_solid_penetration", True) is False)
     )
@@ -1202,6 +1433,11 @@ def verify_full_card_assembly_witness(
 
     return {
         "policy": aw.get("policy", ""),
+        "geometry_source": "actual_pdf_300dpi" if pdf_data is not None else "manifest_fallback",
+        "pdf_duplex_ok": pdf_duplex_ok,
+        "pdf_pages": int(pdf_data["n_pages"]) if pdf_data is not None else 0,
+        "pdf_min_back_coverage_pct": float(pdf_data["min_back_coverage_pct"]) if pdf_data is not None else 0.0,
+        "pdf_duplex_errors": list(pdf_data["duplex_errors"]) if pdf_data is not None else [],
         "total_substeps": total_substeps,
         "max_substep_mm": round(max_observed_step_mm, 4),
         "total_solid_contacts": total_solid_contacts,

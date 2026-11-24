@@ -479,10 +479,126 @@ def rotate_mask_45_uv(
 
     cols = np.round((WX - x0) * px_x).astype(np.int32)
     rows = np.round((WY - y0) * px_y).astype(np.int32)
-    valid = (cols >= 0) & (cols < W) & (rows >= 0) & (rows < H)
+    # Exclude Sheet 1's outer perimeter tabs (|x_w| > 136.85) which live on their own dual-hinged bodies!
+    valid = (cols >= 0) & (cols < W) & (rows >= 0) & (rows < H) & (np.abs(WX) <= 136.85)
     uv_mask = np.zeros((nv, nu), dtype=bool)
     uv_mask[valid] = s1_mask[rows[valid], cols[valid]]
     return uv_mask, u_min, v_min, res, res
+
+
+def slice_mask_region(
+    mask: np.ndarray,
+    x_col0_mm: float,
+    y_row0_mm: float,
+    px_per_mm_x: float,
+    px_per_mm_y: float,
+    y_axis_down: bool,
+    x_min: float,
+    x_max: float,
+    y_min: float,
+    y_max: float,
+) -> np.ndarray:
+    """Return a copy of `mask` keeping ONLY pixels whose mm center lies inside `[x_min, x_max] x [y_min, y_max]`."""
+    H, W = mask.shape
+    xs = x_col0_mm + (np.arange(W) + 0.5) / px_per_mm_x
+    if y_axis_down:
+        ys = y_row0_mm + (np.arange(H) + 0.5) / px_per_mm_y
+    else:
+        ys = y_row0_mm - (np.arange(H) + 0.5) / px_per_mm_y
+    col_ok = (xs >= x_min) & (xs <= x_max)
+    row_ok = (ys >= y_min) & (ys <= y_max)
+    out = np.zeros_like(mask, dtype=bool)
+    out[np.ix_(row_ok, col_ok)] = mask[np.ix_(row_ok, col_ok)]
+    return out
+
+
+def extract_band_pdf_segments(
+    band_pdf: dict,
+    L_band: float,
+    H_mm: float,
+    R_mm: float,
+    extra_s_breaks: List[float],
+    max_arc_deg: float = 4.5,
+) -> Tuple[List[Tuple[float, float, List[Tuple[float, float]]]], List[Tuple[float, float, List[Tuple[float, float]]]]]:
+    """Detect all chute/channel/slit-lock s-breakpoints & vertical (za, zb) solid spans DIRECTLY from the band's PDF mask!"""
+    msk = band_pdf["solid_mask"]
+    H_px, W_px = msk.shape
+    x0 = band_pdf["x_col0_mm"]
+    y0 = band_pdf["y_row0_mm"]
+    px_x = band_pdf["px_per_mm_x"]
+    px_y = band_pdf["px_per_mm_y"]
+    s_mid = 0.5 * L_band
+
+    xs = x0 + (np.arange(W_px) + 0.5) / px_x
+    zs = y0 - (np.arange(H_px) + 0.5) / px_y
+    z_ok = (zs >= 0.05) & (zs <= H_mm - 0.05)
+    c_ok = (xs >= 0.0) & (xs <= L_band)
+    sub = msk[np.ix_(z_ok, c_ok)]
+    zs_sub = zs[z_ok]
+    xs_sub = xs[c_ok]
+
+    # Detect exact column transitions in the PDF mask (chutes, horizontal channels, vertical slit-locks!)
+    s_breaks = {0.0, s_mid, L_band}
+    for sb in extra_s_breaks:
+        if 0.0 < sb < L_band:
+            s_breaks.add(float(sb))
+    if sub.shape[1] > 2:
+        col_diff = np.abs(np.diff(sub.astype(np.int8), axis=1)).sum(axis=0)
+        trans_cols = np.where(col_diff >= 3)[0]
+        # Cluster nearby transition columns (1-2px antialias) to crisp breakpoints
+        prev_c = -10
+        for tc in trans_cols:
+            if tc - prev_c > 2:
+                s_breaks.add(float(xs_sub[tc]))
+            prev_c = int(tc)
+
+    max_arc = max(0.8, R_mm * math.radians(max_arc_deg))
+
+    def _split_wing(pts_raw: List[float]) -> List[Tuple[float, float]]:
+        pts = sorted(pts_raw)
+        # Merge breakpoints closer than 0.20 mm so tiny 1px slivers don't create degenerate boxes
+        merged = [pts[0]]
+        for p in pts[1:]:
+            if p - merged[-1] >= 0.20 or abs(p - L_band) < 1e-4 or abs(p - s_mid) < 1e-4:
+                merged.append(p)
+        dense = [merged[0]]
+        for a, b in zip(merged[:-1], merged[1:]):
+            n = max(1, int(math.ceil((b - a) / max_arc)))
+            for k in range(1, n + 1):
+                dense.append(a + (b - a) * k / n)
+        return [(a, b) for a, b in zip(dense[:-1], dense[1:]) if b - a >= 0.12]
+
+    def _z_spans_for_seg(sa: float, sb: float) -> List[Tuple[float, float]]:
+        cmask = (xs_sub >= sa + 0.05) & (xs_sub <= sb - 0.05)
+        if not cmask.any():
+            cmask = (xs_sub >= sa) & (xs_sub <= sb)
+        if not cmask.any():
+            return []
+        # Majority vote across segment columns (>= 50% solid) preserves exact chutes/channels/slits straight from PDF!
+        col_frac = sub[:, cmask].mean(axis=1) >= 0.5
+        if not col_frac.any():
+            return []
+        # zs_sub is descending (top row = high z -> bottom row = low z)
+        padded = np.empty(len(col_frac) + 2, dtype=np.int8)
+        padded[0] = 0
+        padded[-1] = 0
+        padded[1:-1] = col_frac
+        diff = np.diff(padded)
+        starts = np.where(diff == 1)[0]
+        ends = np.where(diff == -1)[0]
+        spans = []
+        for r0, r1 in zip(starts, ends):
+            zb = float(zs_sub[r0])
+            za = float(zs_sub[r1 - 1])
+            if zb - za >= 0.12:
+                spans.append((max(0.0, za), min(H_mm, zb)))
+        return spans
+
+    pos_raw = _split_wing([s for s in s_breaks if s >= s_mid - 1e-6])
+    neg_raw = list(reversed(_split_wing([s for s in s_breaks if s <= s_mid + 1e-6])))
+    pos_out = [(sa, sb, _z_spans_for_seg(sa, sb)) for (sa, sb) in pos_raw]
+    neg_out = [(sa, sb, _z_spans_for_seg(sa, sb)) for (sa, sb) in neg_raw]
+    return pos_out, neg_out
 
 
 def write_pdf_double_sided_obj(
@@ -549,7 +665,26 @@ def write_pdf_double_sided_obj(
 
     verts: List[Tuple[float, float, float]] = []
     uvs: List[Tuple[float, float]] = []
-    faces: List[Tuple[int, int, int]] = []
+    faces: List[Tuple[int, int, int, int]] = []  # (a, b, c, vn_idx)
+
+    if plane == "XZ":
+        vns = [
+            (0.0, +1.0, 0.0),   # 1: +Y front
+            (0.0, -1.0, 0.0),   # 2: -Y back
+            (-1.0, 0.0, 0.0),   # 3: -X edge
+            (+1.0, 0.0, 0.0),   # 4: +X edge
+            (0.0, 0.0, -1.0),   # 5: -Z edge
+            (0.0, 0.0, +1.0),   # 6: +Z edge
+        ]
+    else:
+        vns = [
+            (0.0, 0.0, +1.0),   # 1: +Z top
+            (0.0, 0.0, -1.0),   # 2: -Z bottom
+            (0.0, -1.0, 0.0),   # 3: -Y edge
+            (+1.0, 0.0, 0.0),   # 4: +X edge
+            (0.0, +1.0, 0.0),   # 5: +Y edge
+            (-1.0, 0.0, 0.0),   # 6: -X edge
+        ]
 
     for xa, xb, ya, yb in boxes:
         x0, x1 = xa / 1000.0, xb / 1000.0
@@ -575,21 +710,21 @@ def write_pdf_double_sided_obj(
         b0, b1, b2, b3 = base + 4, base + 5, base + 6, base + 7
         if plane == "XZ":
             faces.extend([
-                (f0, f3, f2), (f0, f2, f1),
-                (b0, b1, b2), (b0, b2, b3),
-                (b0, b3, f3), (b0, f3, f0),
-                (f1, f2, b2), (f1, b2, b1),
-                (b0, f0, f1), (b0, f1, b1),
-                (f3, b3, b2), (f3, b2, f2),
+                (f0, f3, f2, 1), (f0, f2, f1, 1),
+                (b0, b1, b2, 2), (b0, b2, b3, 2),
+                (b0, b3, f3, 3), (b0, f3, f0, 3),
+                (f1, f2, b2, 4), (f1, b2, b1, 4),
+                (b0, f0, f1, 5), (b0, f1, b1, 5),
+                (f3, b3, b2, 6), (f3, b2, f2, 6),
             ])
         else:
             faces.extend([
-                (f0, f1, f2), (f0, f2, f3),
-                (b0, b2, b1), (b0, b3, b2),
-                (f0, b0, b1), (f0, b1, f1),
-                (f1, b1, b2), (f1, b2, f2),
-                (f2, b2, b3), (f2, b3, f3),
-                (f3, b3, b0), (f3, b0, f0),
+                (f0, f1, f2, 1), (f0, f2, f3, 1),
+                (b0, b2, b1, 2), (b0, b3, b2, 2),
+                (f0, b0, b1, 3), (f0, b1, f1, 3),
+                (f1, b1, b2, 4), (f1, b2, f2, 4),
+                (f2, b2, b3, 5), (f2, b3, f3, 5),
+                (f3, b3, b0, 6), (f3, b0, f0, 6),
             ])
 
     with open(obj_path, "w") as f:
@@ -597,6 +732,8 @@ def write_pdf_double_sided_obj(
             f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
         for u, v in uvs:
             f.write(f"vt {u:.5f} {v:.5f}\n")
-        for a, b, c in faces:
-            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
+        for nx, ny, nz in vns:
+            f.write(f"vn {nx:.1f} {ny:.1f} {nz:.1f}\n")
+        for a, b, c, n in faces:
+            f.write(f"f {a}/{a}/{n} {b}/{b}/{n} {c}/{c}/{n}\n")
     return len(boxes)

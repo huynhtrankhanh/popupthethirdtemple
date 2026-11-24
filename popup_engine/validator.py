@@ -149,8 +149,9 @@ def validate_manifest_dict(
     mjcf_path: Optional[str] = None,
     sim_report_path: Optional[str] = None,
     contact_report_path: Optional[str] = None,
+    card_paths: Optional[CardPaths] = None,
 ) -> dict:
-    """Run all 11 uniform physical realizability checks on a parsed interchange manifest."""
+    """Run all 12 uniform physical realizability checks on a parsed interchange manifest (using actual 2-sided PDF when present)."""
     results = []
     env = manifest["envelope"]
     parts = manifest["parts"]
@@ -836,16 +837,18 @@ def validate_manifest_dict(
     record("CHECK_11_MUJOCO_TAB_SLOT_CONTACTS", "MuJoCo 6-DOF Real Contact-Physics Verification", len(f11) == 0, c11_detail, f11)
 
     # CHECK 12: Full-Card Assembly Solid-Non-Penetration Witness — EXECUTED LIVE DIRECTLY IN THE CHECKER!
-    # Never trusts a cached JSON report alone: compiles & replays the exact `manifest` in real-collision MuJoCo
-    # so any moving-through-solids, unpermitted fold, or unseated part fails standalone `validator.py` immediately!
+    # Extracts ACTUAL 2-sided cutout shapes directly from the generated PDF (when `card_paths` is available) and
+    # replays `manifest["assembly_witness"]` in real-collision MuJoCo (zero moving-through-solids, zero unpermitted folds!).
     f12 = []
     with tempfile.TemporaryDirectory(prefix="physreal_check12_") as tmp_sim_dir:
-        ti = verify_full_card_assembly_witness(manifest, tmp_sim_dir, renders_dir=None, quiet=True)
+        ti = verify_full_card_assembly_witness(manifest, tmp_sim_dir, renders_dir=None, quiet=True, paths=card_paths)
     if not ti.get("passed", False):
         f12.append(
             f"LIVE CHECKER SOLID-COLLISION REPLAY FAILED: contacts={ti.get('total_solid_contacts')}, "
             f"max_pen={ti.get('max_solid_penetration_mm')}mm, sample={ti.get('sample_collisions', [])[:2]}"
         )
+    if ti.get("geometry_source") == "actual_pdf_300dpi" and not ti.get("pdf_duplex_ok", False):
+        f12.append(f"2-SIDED DUPLEX PDF DEFECT: {ti.get('pdf_duplex_errors')}")
     if int(ti.get("total_solid_contacts", 1)) != 0 or float(ti.get("max_solid_penetration_mm", 1.0)) > 0.0:
         f12.append(
             f"MOVING THROUGH SOLIDS DISALLOWED: {ti.get('total_solid_contacts')} inter-part solid contact(s), "
@@ -871,14 +874,19 @@ def validate_manifest_dict(
         ti_rep = crep.get("single_joint_tests", {}).get("test_i_full_card_assembly_witness")
         if not ti_rep or not ti_rep.get("passed", False):
             f12.append("Saved contact report TEST I missing or failed.")
+    src_lbl = (
+        f"ACTUAL 2-SIDED PDF ({ti.get('pdf_pages', 0)}p, back_cov>={ti.get('pdf_min_back_coverage_pct', 0):.1f}%)"
+        if ti.get("geometry_source") == "actual_pdf_300dpi"
+        else "manifest"
+    )
     c12_detail = (
-        f"Live checker MuJoCo solid-collision replay ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
+        f"Live checker MuJoCo replay [{src_lbl}] ({ti.get('total_substeps', 0)} substeps <= {ti.get('max_substep_mm', 0):.2f}mm): "
         f"solid_contacts={ti.get('total_solid_contacts')}, max_pen={ti.get('max_solid_penetration_mm', 0):.4f}mm, "
         f"continuous={ti.get('continuous_ok')}, causal_entry={ti.get('causal_entry_ok')}, "
         f"connected={ti.get('connected_parts')}/{ti.get('total_parts')}, seated={ti.get('final_seated_ok')}, "
         f"permitted_folds_only={ti.get('all_folds_permitted')}."
     )
-    record("CHECK_12_ASSEMBLY_SOLID_NONPENETRATION", "Full-Card Assembly Zero Solid-Through-Solid Witness (Live Checker)", len(f12) == 0, c12_detail, f12)
+    record("CHECK_12_ASSEMBLY_SOLID_NONPENETRATION", "Full-Card Assembly Zero Solid-Through-Solid Witness (Live PDF Checker)", len(f12) == 0, c12_detail, f12)
 
     all_passed = all(r["passed"] for r in results)
     return {
@@ -900,6 +908,7 @@ def validate_card(paths: CardPaths, verbose: bool = True) -> dict:
         mjcf_path=paths.mjcf_path,
         sim_report_path=paths.sim_report_path,
         contact_report_path=paths.contact_report_path,
+        card_paths=paths,
     )
     with open(paths.realizability_report_path, "w") as f:
         json.dump(report, f, indent=2)

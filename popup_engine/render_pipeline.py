@@ -17,6 +17,7 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from popup_engine.pdf_extractor import extract_all_pdf_cutouts, slice_mask_region, write_pdf_double_sided_obj
 from popup_engine.schema import CardPaths, load_interchange_manifest, solve_sliceform_kinematics
 from popup_engine.video import encode_av1_video
 
@@ -49,23 +50,59 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
     proc_dir = paths.processed_dir
     mesh_dir = paths.meshes_dir
 
-    asset_lines = [
-        '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
-        '    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>',
-        '    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>',
-        f'    <texture name="tex_spread_L" type="2d" file="{proc_dir}/mj_spread_L.png"/>',
-        f'    <texture name="tex_spread_R" type="2d" file="{proc_dir}/mj_spread_R.png"/>',
-        f'    <texture name="tex_front_cover" type="2d" file="{proc_dir}/mj_front_cover.png"/>',
-        f'    <texture name="tex_back_cover" type="2d" file="{proc_dir}/mj_back_cover.png"/>',
-        '    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
-        '    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
-        f'    <mesh name="mesh_base_L" file="{mesh_dir}/base_page_L.obj"/>',
-        f'    <mesh name="mesh_base_R" file="{mesh_dir}/base_page_R.obj"/>',
-        f'    <mesh name="mesh_cover_L" file="{mesh_dir}/base_cover_L.obj"/>',
-        f'    <mesh name="mesh_cover_R" file="{mesh_dir}/base_cover_R.obj"/>',
-    ]
+    pdf_path = os.path.join(paths.cutouts_dir, manifest["render_profile"]["pdf_filename"])
+    pdf_data = extract_all_pdf_cutouts(manifest, paths) if os.path.isfile(pdf_path) else None
+
+    if pdf_data is not None:
+        s1_pdf = pdf_data["parts"]["sheet1_base_spread"]
+        s2_pdf = pdf_data["parts"]["sheet2_outer_cover"]
+        s1_atlas = os.path.join(mesh_dir, "sim_pdf_base_atlas.png")
+        s2_atlas = os.path.join(mesh_dir, "sim_pdf_cover_atlas.png")
+        s1_L = os.path.join(mesh_dir, "sim_pdf_base_L.obj")
+        s1_R = os.path.join(mesh_dir, "sim_pdf_base_R.obj")
+        s2_L = os.path.join(mesh_dir, "sim_pdf_cover_L.obj")
+        s2_R = os.path.join(mesh_dir, "sim_pdf_cover_R.obj")
+        m1L = slice_mask_region(s1_pdf["solid_mask_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], True, -136.85, -0.05, -110.0, +110.0)
+        m1R = slice_mask_region(s1_pdf["solid_mask_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], True, +0.05, +136.85, -110.0, +110.0)
+        m2L = slice_mask_region(s2_pdf["solid_mask_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], True, -half_w - 0.5, -0.05, -110.0, +110.0)
+        m2R = slice_mask_region(s2_pdf["solid_mask_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], True, +0.05, +half_w + 0.5, -110.0, +110.0)
+        write_pdf_double_sided_obj(s1_L, s1_atlas, m1L, s1_pdf["front_rgb_world"], s1_pdf["back_rgb_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        write_pdf_double_sided_obj(s1_R, s1_atlas, m1R, s1_pdf["front_rgb_world"], s1_pdf["back_rgb_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        write_pdf_double_sided_obj(s2_L, s2_atlas, m2L, s2_pdf["back_rgb_world"], s2_pdf["front_rgb_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        write_pdf_double_sided_obj(s2_R, s2_atlas, m2R, s2_pdf["back_rgb_world"], s2_pdf["front_rgb_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        asset_lines = [
+            '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
+            '    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>',
+            '    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>',
+            f'    <texture name="tex_spread_pdf" type="2d" file="{s1_atlas}"/>',
+            f'    <texture name="tex_cover_pdf" type="2d" file="{s2_atlas}"/>',
+            '    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            '    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            f'    <mesh name="mesh_base_L" file="{s1_L}"/>',
+            f'    <mesh name="mesh_base_R" file="{s1_R}"/>',
+            f'    <mesh name="mesh_cover_L" file="{s2_L}"/>',
+            f'    <mesh name="mesh_cover_R" file="{s2_R}"/>',
+        ]
+    else:
+        asset_lines = [
+            '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
+            '    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>',
+            '    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>',
+            f'    <texture name="tex_spread_L" type="2d" file="{proc_dir}/mj_spread_L.png"/>',
+            f'    <texture name="tex_spread_R" type="2d" file="{proc_dir}/mj_spread_R.png"/>',
+            f'    <texture name="tex_front_cover" type="2d" file="{proc_dir}/mj_front_cover.png"/>',
+            f'    <texture name="tex_back_cover" type="2d" file="{proc_dir}/mj_back_cover.png"/>',
+            '    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            '    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            f'    <mesh name="mesh_base_L" file="{mesh_dir}/base_page_L.obj"/>',
+            f'    <mesh name="mesh_base_R" file="{mesh_dir}/base_page_R.obj"/>',
+            f'    <mesh name="mesh_cover_L" file="{mesh_dir}/base_cover_L.obj"/>',
+            f'    <mesh name="mesh_cover_R" file="{mesh_dir}/base_cover_R.obj"/>',
+        ]
 
     flex_lines = []
     connect_lines = []
@@ -85,9 +122,22 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
 
         # Bitmask contact isolation: page=1, drums=2, D1=4, D2=8 -> C2 physically rests on D1 (1|4=5), C3 physically rests on D2 (1|8=9)!
         flex_conaff = 1 if lay_i == 0 else (1 | (1 << (lay_i + 1)))
+        L_band = float(lay["band_length_mm"])
         for side in ("L", "R"):
             bid = f"{code}_{side}"
-            asset_lines.append(f'    <texture name="tex_{bid}" type="2d" file="{proc_dir}/mj_{bid}.png"/>')
+            if pdf_data is not None and bid in pdf_data["parts"]:
+                bp_pdf = pdf_data["parts"][bid]
+                rgb_b = bp_pdf["front_rgb"]
+                Hb_px, Wb_px = rgb_b.shape[:2]
+                c0 = max(0, min(Wb_px - 1, int(round((0.0 - bp_pdf["x_col0_mm"]) * bp_pdf["px_per_mm_x"]))))
+                c1 = max(c0 + 2, min(Wb_px, int(round((L_band - bp_pdf["x_col0_mm"]) * bp_pdf["px_per_mm_x"]))))
+                r0 = max(0, min(Hb_px - 1, int(round((bp_pdf["y_row0_mm"] - H) * bp_pdf["px_per_mm_y"]))))
+                r1 = max(r0 + 2, min(Hb_px, int(round((bp_pdf["y_row0_mm"] - 0.0) * bp_pdf["px_per_mm_y"]))))
+                tex_p = os.path.join(mesh_dir, f"sim_pdf_tex_{bid}.png")
+                Image.fromarray(rgb_b[r0:r1, c0:c1]).save(tex_p)
+                asset_lines.append(f'    <texture name="tex_{bid}" type="2d" file="{tex_p}"/>')
+            else:
+                asset_lines.append(f'    <texture name="tex_{bid}" type="2d" file="{proc_dir}/mj_{bid}.png"/>')
             asset_lines.append(f'    <material name="mat_{bid}" texture="tex_{bid}" specular="0.08" shininess="0.08" reflectance="0.0"/>')
             flex_lines.append(
                 f'    <flexcomp name="fc_{bid}" type="mesh" file="{mesh_dir}/flex_{bid}.obj" dim="2" '
@@ -113,10 +163,24 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
 
         if lay.get("disc_code"):
             dc = lay["disc_code"]
-            asset_lines.append(f'    <texture name="tex_{dc}" type="2d" file="{proc_dir}/mj_{dc}.png"/>')
-            asset_lines.append(f'    <material name="mat_{dc}" texture="tex_{dc}" specular="0.10" shininess="0.10" reflectance="0.0"/>')
-            asset_lines.append(f'    <mesh name="mesh_{dc}_L" file="{mesh_dir}/disc_{dc}_L.obj"/>')
-            asset_lines.append(f'    <mesh name="mesh_{dc}_R" file="{mesh_dir}/disc_{dc}_R.obj"/>')
+            if pdf_data is not None:
+                d_pdf = pdf_data["parts"][dc]
+                d_atlas = os.path.join(mesh_dir, f"sim_pdf_atlas_{dc}.png")
+                dL_obj = os.path.join(mesh_dir, f"sim_pdf_disc_{dc}_L.obj")
+                dR_obj = os.path.join(mesh_dir, f"sim_pdf_disc_{dc}_R.obj")
+                dmL = slice_mask_region(d_pdf["solid_mask"], d_pdf["x_col0_mm"], d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], False, -100.0, -0.05, -100.0, +100.0)
+                dmR = slice_mask_region(d_pdf["solid_mask"], d_pdf["x_col0_mm"], d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], False, +0.05, +100.0, -100.0, +100.0)
+                write_pdf_double_sided_obj(dL_obj, d_atlas, dmL, d_pdf["front_rgb"], d_pdf["back_rgb"], d_pdf["x_col0_mm"] + R, d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=False, slope_tol_px=3)
+                write_pdf_double_sided_obj(dR_obj, d_atlas, dmR, d_pdf["front_rgb"], d_pdf["back_rgb"], d_pdf["x_col0_mm"] - R, d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=False, slope_tol_px=3)
+                asset_lines.append(f'    <texture name="tex_{dc}" type="2d" file="{d_atlas}"/>')
+                asset_lines.append(f'    <material name="mat_{dc}" texture="tex_{dc}" specular="0.10" shininess="0.10" reflectance="0.0"/>')
+                asset_lines.append(f'    <mesh name="mesh_{dc}_L" file="{dL_obj}"/>')
+                asset_lines.append(f'    <mesh name="mesh_{dc}_R" file="{dR_obj}"/>')
+            else:
+                asset_lines.append(f'    <texture name="tex_{dc}" type="2d" file="{proc_dir}/mj_{dc}.png"/>')
+                asset_lines.append(f'    <material name="mat_{dc}" texture="tex_{dc}" specular="0.10" shininess="0.10" reflectance="0.0"/>')
+                asset_lines.append(f'    <mesh name="mesh_{dc}_L" file="{mesh_dir}/disc_{dc}_L.obj"/>')
+                asset_lines.append(f'    <mesh name="mesh_{dc}_R" file="{mesh_dir}/disc_{dc}_R.obj"/>')
             span_y = min(0.016, 0.58 * _mm(R))
             for y_off in (-span_y, +span_y):
                 connect_lines.append(
@@ -138,16 +202,39 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
         top_z0 = float(top_lay["z_bottom_mm"])
         top_nu = int(top_lay["flex_nu"])
         top_nv = int(top_lay["flex_nv"])
-        asset_lines.append(f'    <texture name="tex_{fc}" type="2d" file="{proc_dir}/mj_{fc}.png"/>')
-        asset_lines.append(f'    <material name="mat_{fc}" texture="tex_{fc}" emission="0.35" specular="0.05" shininess="0.05"/>')
-        asset_lines.append(f'    <mesh name="mesh_{fc}" file="{mesh_dir}/flame_{fc}.obj"/>')
+        fl_euler = ""
+        if pdf_data is not None and fc in pdf_data["parts"]:
+            f_pdf = pdf_data["parts"][fc]
+            s_zero = 0.5 * float(fl["width_mm"])
+            z_fl_base = top_z0 + top_H
+            f_atlas = os.path.join(mesh_dir, f"sim_pdf_atlas_{fc}.png")
+            f_obj = os.path.join(mesh_dir, f"sim_pdf_flame_{fc}.obj")
+            fm = slice_mask_region(
+                f_pdf["solid_mask"], f_pdf["x_col0_mm"], f_pdf["y_row0_mm"],
+                f_pdf["px_per_mm_x"], f_pdf["px_per_mm_y"], False,
+                -50.0, 50.0, z_fl_base, 200.0,
+            )
+            write_pdf_double_sided_obj(
+                f_obj, f_atlas, fm, f_pdf["front_rgb"], f_pdf["back_rgb"],
+                f_pdf["x_col0_mm"] - s_zero, f_pdf["y_row0_mm"] - z_fl_base,
+                f_pdf["px_per_mm_x"], f_pdf["px_per_mm_y"], t_paper,
+                plane="XZ", y_axis_down=False, slope_tol_px=3,
+            )
+            asset_lines.append(f'    <texture name="tex_{fc}" type="2d" file="{f_atlas}"/>')
+            asset_lines.append(f'    <material name="mat_{fc}" texture="tex_{fc}" emission="0.35" specular="0.05" shininess="0.05"/>')
+            asset_lines.append(f'    <mesh name="mesh_{fc}" file="{f_obj}"/>')
+            fl_euler = ' euler="0 0 90"'
+        else:
+            asset_lines.append(f'    <texture name="tex_{fc}" type="2d" file="{proc_dir}/mj_{fc}.png"/>')
+            asset_lines.append(f'    <material name="mat_{fc}" texture="tex_{fc}" emission="0.35" specular="0.05" shininess="0.05"/>')
+            asset_lines.append(f'    <mesh name="mesh_{fc}" file="{mesh_dir}/flame_{fc}.obj"/>')
         stage_bodies.append(f"""
     <body name="flame_stage" pos="0 {_mm(origin_y):.5f} {_mm(top_z0):.5f}">
       <joint name="j_flame_z" type="slide" axis="0 0 1" range="-0.005 0.14" damping="0.0005"/>
       <joint name="j_flame_y" type="slide" axis="0 1 0" range="-0.025 0.025" damping="0.0005"/>
       <inertial pos="0 0 {_mm(0.5*top_H):.5f}" mass="0.0002" diaginertia="1e-6 1e-6 1e-6"/>
       <geom name="g_flame_stem" type="box" pos="0 {_mm(-top_R + 1.2):.5f} {_mm(0.5*top_H):.5f}" size="0.00018 0.0012 {_mm(0.5*top_H):.5f}" rgba="0.96 0.94 0.88 1" mass="0.00010" contype="0" conaffinity="0"/>
-      <geom name="geom_{fc}" type="mesh" mesh="mesh_{fc}" pos="0 0 {_mm(top_H):.5f}" material="mat_{fc}" mass="0.00012" contype="0" conaffinity="0"/>
+      <geom name="geom_{fc}" type="mesh" mesh="mesh_{fc}" pos="0 0 {_mm(top_H):.5f}"{fl_euler} material="mat_{fc}" mass="0.00012" contype="0" conaffinity="0"/>
     </body>""")
         for j in (0, top_nv // 2, top_nv - 1):
             k_back = j * top_nu + 0
@@ -197,6 +284,9 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
     chain_L = build_chain_xml(0, "L", "        ")
     chain_R = build_chain_xml(0, "R", "        ")
 
+    z_base_pos = f' pos="0 0 {_mm(-0.5 * t_paper):.6f}"' if pdf_data is not None else ""
+    z_cov_pos = f' pos="0 0 {_mm(-1.65 * t_paper):.6f}"' if pdf_data is not None else ""
+
     xml = f"""<mujoco model="{card_id}_deformable_cylinders_180_popup">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.001" gravity="0 0 -1.0" integrator="discrete" solver="Newton" iterations="100" tolerance="1e-9"/>
@@ -224,16 +314,16 @@ def _build_deformable_cylinders_mjcf(manifest: dict, paths: CardPaths) -> str:
     <body name="card_spine_root" pos="0 0 0">
       <body name="page_L" pos="0 0 0">
         <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-2 91" damping="0.05"/>
-        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0" mass="0.03"/>
-        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
+        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L"{z_base_pos} material="mat_spread_L" contype="0" conaffinity="0" mass="0.03"/>
+        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L"{z_cov_pos} material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
         <!-- 4mm thick invisible backing collision slab strictly below z=0.0000 prevents any tunneling out the back cover! -->
         <geom name="col_page_L" type="box" pos="{_mm(-0.5*half_w):.6f} 0 -0.00200" size="{_mm(0.5*half_w):.6f} {_mm(half_h):.6f} 0.0020" rgba="0 0 0 0" contype="1" conaffinity="2" friction="0.02 0.005 0.0005"/>{chain_L}
       </body>
 
       <body name="page_R" pos="0 0 0">
         <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-2 91" damping="0.05"/>
-        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0" mass="0.03"/>
-        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
+        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R"{z_base_pos} material="mat_spread_R" contype="0" conaffinity="0" mass="0.03"/>
+        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R"{z_cov_pos} material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
         <geom name="col_page_R" type="box" pos="{_mm(+0.5*half_w):.6f} 0 -0.00200" size="{_mm(0.5*half_w):.6f} {_mm(half_h):.6f} 0.0020" rgba="0 0 0 0" contype="1" conaffinity="2" friction="0.02 0.005 0.0005"/>{chain_R}
       </body>
     </body>
@@ -596,33 +686,82 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
     kin = manifest["kinematics"]
     origin_y = float(kin["origin_y_mm"])
     card_id = manifest["card_id"]
+    env = manifest["envelope"]
+    half_w = 0.5 * float(env["open_w_mm"])
+    t_paper = float(env["paper_thickness_mm"])
 
     proc_dir = paths.processed_dir
     mesh_dir = paths.meshes_dir
 
-    asset_lines = [
-        '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
-        '    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>',
-        '    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>',
-        f'    <texture name="tex_spread_L" type="2d" file="{proc_dir}/mj_spread_L.png"/>',
-        f'    <texture name="tex_spread_R" type="2d" file="{proc_dir}/mj_spread_R.png"/>',
-        f'    <texture name="tex_front_cover" type="2d" file="{proc_dir}/mj_front_cover.png"/>',
-        f'    <texture name="tex_back_cover" type="2d" file="{proc_dir}/mj_back_cover.png"/>',
-        '    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
-        '    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
-        f'    <mesh name="mesh_base_L" file="{mesh_dir}/base_page_L.obj"/>',
-        f'    <mesh name="mesh_base_R" file="{mesh_dir}/base_page_R.obj"/>',
-        f'    <mesh name="mesh_cover_L" file="{mesh_dir}/base_cover_L.obj"/>',
-        f'    <mesh name="mesh_cover_R" file="{mesh_dir}/base_cover_R.obj"/>',
-    ]
+    pdf_path = os.path.join(paths.cutouts_dir, manifest["render_profile"]["pdf_filename"])
+    pdf_data = extract_all_pdf_cutouts(manifest, paths) if os.path.isfile(pdf_path) else None
+
+    if pdf_data is not None:
+        s1_pdf = pdf_data["parts"]["sheet1_base_spread"]
+        s2_pdf = pdf_data["parts"]["sheet2_outer_cover"]
+        s1_atlas = os.path.join(mesh_dir, "sim_pdf_base_atlas.png")
+        s2_atlas = os.path.join(mesh_dir, "sim_pdf_cover_atlas.png")
+        s1_L = os.path.join(mesh_dir, "sim_pdf_base_L.obj")
+        s1_R = os.path.join(mesh_dir, "sim_pdf_base_R.obj")
+        s2_L = os.path.join(mesh_dir, "sim_pdf_cover_L.obj")
+        s2_R = os.path.join(mesh_dir, "sim_pdf_cover_R.obj")
+        m1L = slice_mask_region(s1_pdf["solid_mask_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], True, -136.85, -0.05, -110.0, +110.0)
+        m1R = slice_mask_region(s1_pdf["solid_mask_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], True, +0.05, +136.85, -110.0, +110.0)
+        m2L = slice_mask_region(s2_pdf["solid_mask_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], True, -half_w - 0.5, -0.05, -110.0, +110.0)
+        m2R = slice_mask_region(s2_pdf["solid_mask_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], True, +0.05, +half_w + 0.5, -110.0, +110.0)
+        write_pdf_double_sided_obj(s1_L, s1_atlas, m1L, s1_pdf["front_rgb_world"], s1_pdf["back_rgb_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        write_pdf_double_sided_obj(s1_R, s1_atlas, m1R, s1_pdf["front_rgb_world"], s1_pdf["back_rgb_world"], s1_pdf["x0_mm"], s1_pdf["y0_mm"], s1_pdf["px_per_mm_x"], s1_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        write_pdf_double_sided_obj(s2_L, s2_atlas, m2L, s2_pdf["back_rgb_world"], s2_pdf["front_rgb_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        write_pdf_double_sided_obj(s2_R, s2_atlas, m2R, s2_pdf["back_rgb_world"], s2_pdf["front_rgb_world"], s2_pdf["x0_mm"], s2_pdf["y0_mm"], s2_pdf["px_per_mm_x"], s2_pdf["px_per_mm_y"], t_paper, plane="XY", y_axis_down=True, slope_tol_px=2)
+        asset_lines = [
+            '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
+            '    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>',
+            '    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>',
+            f'    <texture name="tex_spread_pdf" type="2d" file="{s1_atlas}"/>',
+            f'    <texture name="tex_cover_pdf" type="2d" file="{s2_atlas}"/>',
+            '    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            '    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            f'    <mesh name="mesh_base_L" file="{s1_L}"/>',
+            f'    <mesh name="mesh_base_R" file="{s1_R}"/>',
+            f'    <mesh name="mesh_cover_L" file="{s2_L}"/>',
+            f'    <mesh name="mesh_cover_R" file="{s2_R}"/>',
+        ]
+    else:
+        asset_lines = [
+            '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
+            '    <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512"/>',
+            '    <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15"/>',
+            f'    <texture name="tex_spread_L" type="2d" file="{proc_dir}/mj_spread_L.png"/>',
+            f'    <texture name="tex_spread_R" type="2d" file="{proc_dir}/mj_spread_R.png"/>',
+            f'    <texture name="tex_front_cover" type="2d" file="{proc_dir}/mj_front_cover.png"/>',
+            f'    <texture name="tex_back_cover" type="2d" file="{proc_dir}/mj_back_cover.png"/>',
+            '    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+            '    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            '    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+            f'    <mesh name="mesh_base_L" file="{mesh_dir}/base_page_L.obj"/>',
+            f'    <mesh name="mesh_base_R" file="{mesh_dir}/base_page_R.obj"/>',
+            f'    <mesh name="mesh_cover_L" file="{mesh_dir}/base_cover_L.obj"/>',
+            f'    <mesh name="mesh_cover_R" file="{mesh_dir}/base_cover_R.obj"/>',
+        ]
 
     for sl in all_slices:
         cid = sl["id"]
-        asset_lines.append(f'    <texture name="tex_{cid}" type="2d" file="{proc_dir}/mj_{cid}.png"/>')
-        asset_lines.append(f'    <material name="mat_{cid}" texture="tex_{cid}" specular="0.05" shininess="0.05" reflectance="0.0"/>')
-        asset_lines.append(f'    <mesh name="mesh_{cid}" file="{mesh_dir}/slice_{cid}.obj"/>')
+        if pdf_data is not None:
+            p_pdf = pdf_data["parts"][cid]
+            sl_obj = os.path.join(mesh_dir, f"sim_pdf_slice_{cid}.obj")
+            sl_atlas = os.path.join(mesh_dir, f"sim_pdf_atlas_{cid}.png")
+            wm = slice_mask_region(p_pdf["solid_mask"], p_pdf["x_col0_mm"], p_pdf["y_row0_mm"], p_pdf["px_per_mm_x"], p_pdf["px_per_mm_y"], False, -1000.0, 1000.0, 0.0, 1000.0)
+            write_pdf_double_sided_obj(sl_obj, sl_atlas, wm, p_pdf["front_rgb"], p_pdf["back_rgb"], p_pdf["x_col0_mm"], p_pdf["y_row0_mm"], p_pdf["px_per_mm_x"], p_pdf["px_per_mm_y"], t_paper, plane="XZ", y_axis_down=False, slope_tol_px=3)
+            asset_lines.append(f'    <texture name="tex_{cid}" type="2d" file="{sl_atlas}"/>')
+            asset_lines.append(f'    <material name="mat_{cid}" texture="tex_{cid}" specular="0.05" shininess="0.05" reflectance="0.0"/>')
+            asset_lines.append(f'    <mesh name="mesh_{cid}" file="{sl_obj}"/>')
+        else:
+            asset_lines.append(f'    <texture name="tex_{cid}" type="2d" file="{proc_dir}/mj_{cid}.png"/>')
+            asset_lines.append(f'    <material name="mat_{cid}" texture="tex_{cid}" specular="0.05" shininess="0.05" reflectance="0.0"/>')
+            asset_lines.append(f'    <mesh name="mesh_{cid}" file="{mesh_dir}/slice_{cid}.obj"/>')
 
     # Build a GENERAL BFS Kinematic Spanning Tree over the sliceform intersection graph!
     # Works for BOTH dense rectangular grids (Third Temple 5x4, Square Cake 3x3) AND sparse circular-chord grids (5x5 Circular Cake)!
@@ -687,6 +826,9 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
             f'anchor="{_mm(u_rel):.6f} 0 {zm_m:.6f}" solref="0.003 1" solimp="0.99 0.999 0.0001"/>'
         )
 
+    z_base_pos = f' pos="0 0 {_mm(-0.5 * t_paper):.6f}"' if pdf_data is not None else ""
+    z_cov_pos = f' pos="0 0 {_mm(-1.65 * t_paper):.6f}"' if pdf_data is not None else ""
+
     xml = f"""<mujoco model="{card_id}_sliceform_180_popup">
   <compiler angle="degree" coordinate="local"/>
   <option timestep="0.002" gravity="0 0 -1.0" integrator="implicitfast" solver="Newton" iterations="120" tolerance="1e-10"/>
@@ -711,8 +853,8 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
     <body name="card_spine_root" pos="0 0 0">
       <body name="page_L" pos="0 0 0">
         <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-2 91" damping="0.04"/>
-        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0" mass="0.03"/>
-        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
+        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L"{z_base_pos} material="mat_spread_L" contype="0" conaffinity="0" mass="0.03"/>
+        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L"{z_cov_pos} material="mat_back_cover" contype="0" conaffinity="0" mass="0.01"/>
 
         <body name="body_{u1['id']}" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 135">
           <joint name="j_{u1['id']}" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>
@@ -722,8 +864,8 @@ def build_mjcf_from_manifest(manifest: dict, paths: CardPaths) -> str:
 
       <body name="page_R" pos="0 0 0">
         <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-2 91" damping="0.04"/>
-        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0" mass="0.03"/>
-        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
+        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R"{z_base_pos} material="mat_spread_R" contype="0" conaffinity="0" mass="0.03"/>
+        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R"{z_cov_pos} material="mat_front_cover" contype="0" conaffinity="0" mass="0.01"/>
 
         <body name="body_{v1['id']}" pos="0 {_mm(origin_y):.6f} 0" euler="0 0 45">
           <joint name="j_{v1['id']}" type="hinge" axis="1 0 0" range="-95 95" damping="0.003"/>

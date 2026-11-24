@@ -1209,8 +1209,8 @@ def run_contact_physics_pipeline(paths: CardPaths, render_video: bool = True) ->
             d5.text((x0 + 10, 102), lbl, fill=(154, 228, 176), font=f_s)
         fig5.save(os.path.join(paths.renders_dir, "tab_slot_05_nobend_mounting_witness.png"))
 
-    # --- TEST I (ALL CARDS): FULL-CARD REAL-COLLISION SOLID-NON-PENETRATION ASSEMBLY WITNESS VERIFIER ---
-    test_i_rep = verify_full_card_assembly_witness(manifest, paths.sim_dir, renders_dir=paths.renders_dir)
+    # --- TEST I (ALL CARDS): FULL-CARD REAL-COLLISION SOLID-NON-PENETRATION ASSEMBLY WITNESS VERIFIER (FROM ACTUAL PDF!) ---
+    test_i_rep = verify_full_card_assembly_witness(manifest, paths.sim_dir, renders_dir=paths.renders_dir, paths=paths)
     test_i_pass = bool(test_i_rep.get("passed", False))
 
     all_ok = bool(test_a_pass and test_b_pass and test_c_pass and test_d_pass and test_e_pass and test_f_pass and test_g_pass and test_h_pass and test_i_pass)

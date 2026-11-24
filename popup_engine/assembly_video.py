@@ -31,6 +31,12 @@ from popup_engine.assembly_verifier import (
     _build_sliceform_full_mjcf,
     _subtract_rects_grid,
 )
+from popup_engine.pdf_extractor import (
+    extract_all_pdf_cutouts,
+    extract_band_pdf_segments,
+    slice_mask_region,
+    write_pdf_double_sided_obj,
+)
 from popup_engine.schema import CardPaths, load_interchange_manifest
 from popup_engine.video import encode_av1_video
 
@@ -138,15 +144,15 @@ def _set_joint(model, data, jname: str, val: float):
 # 1. LIVE REAL-COLLISION GUARD (asserts 0 solid contacts on EVERY video frame!)
 # =============================================================================
 class _LiveCollisionGuard:
-    """Runs the exact real-collision MuJoCo model from `assembly_verifier.py` in lockstep with every rendered frame."""
+    """Runs the exact real-collision MuJoCo model (built from ACTUAL 2-sided PDF cutouts!) in lockstep with every frame."""
 
-    def __init__(self, manifest: dict, sim_dir: str):
+    def __init__(self, manifest: dict, sim_dir: str, pdf_data: Optional[dict] = None):
         mech = manifest.get("kinematics", {}).get("mechanism_type", "diagonal_sliceform_45")
         xml_path = os.path.join(sim_dir, "assembly_video_collision_check.xml")
         if mech == "deformable_cylinders_180":
-            _, self.geom_to_part, self.fold_joints, self.curl_joints = _build_cylinder_full_mjcf(manifest, xml_path)
+            _, self.geom_to_part, self.fold_joints, self.curl_joints = _build_cylinder_full_mjcf(manifest, xml_path, pdf_data=pdf_data)
         else:
-            _, self.geom_to_part, self.fold_joints, self.curl_joints = _build_sliceform_full_mjcf(manifest, xml_path)
+            _, self.geom_to_part, self.fold_joints, self.curl_joints = _build_sliceform_full_mjcf(manifest, xml_path, pdf_data=pdf_data)
         self.model = mujoco.MjModel.from_xml_path(xml_path)
         self.data = mujoco.MjData(self.model)
         self.gid_to_part: Dict[int, str] = {}
@@ -550,36 +556,49 @@ def _write_textured_strip_patch_obj(
     u1: float,
     v0: float,
     v1: float,
+    side: str = "R",
 ):
-    """Write a crisp double-sided UV-mapped vertical cardstock patch in local segment frame (thickness along X)."""
+    """Write a crisp double-sided UV-mapped vertical cardstock patch (Front [0,0.5] on outer face, Back [0.5,1.0] on inner face)."""
     x_lo, x_hi = _mm(x_ctr_mm - 0.5 * t_pap), _mm(x_ctr_mm + 0.5 * t_pap)
     ya, yb = _mm(min(y0_mm, y1_mm)), _mm(max(y0_mm, y1_mm))
     za, zb = _mm(z0_mm), _mm(z1_mm)
     # Keep UV direction aligned with (y0_mm -> y1_mm)
     ua, ub = (u0, u1) if y1_mm >= y0_mm else (u1, u0)
+    uf_a, uf_b = 0.5 * ua, 0.5 * ub
+    ubk_a, ubk_b = 0.5 + 0.5 * ua, 0.5 + 0.5 * ub
+    # For side=="R", +X is outer (Front) and -X is inner (Back); for side=="L", -X is outer (Front) and +X is inner (Back)
+    xp_a, xp_b = (uf_a, uf_b) if side == "R" else (ubk_a, ubk_b)
+    xm_a, xm_b = (ubk_a, ubk_b) if side == "R" else (uf_a, uf_b)
     verts = [
         (x_hi, ya, za), (x_hi, yb, za), (x_hi, yb, zb), (x_hi, ya, zb),
         (x_lo, ya, za), (x_lo, yb, za), (x_lo, yb, zb), (x_lo, ya, zb),
     ]
     uvs = [
-        (ua, v0), (ub, v0), (ub, v1), (ua, v1),
-        (ua, v0), (ub, v0), (ub, v1), (ua, v1),
+        (xp_a, v0), (xp_b, v0), (xp_b, v1), (xp_a, v1),
+        (xm_a, v0), (xm_b, v0), (xm_b, v1), (xm_a, v1),
+    ]
+    vns = [
+        (+1.0, 0.0, 0.0), (-1.0, 0.0, 0.0),
+        (0.0, -1.0, 0.0), (0.0, +1.0, 0.0),
+        (0.0, 0.0, +1.0), (0.0, 0.0, -1.0),
     ]
     faces = [
-        (1, 2, 3), (1, 3, 4),  # +X face
-        (5, 7, 6), (5, 8, 7),  # -X face
-        (1, 4, 8), (1, 8, 5),  # ya edge
-        (2, 6, 7), (2, 7, 3),  # yb edge
-        (4, 3, 7), (4, 7, 8),  # top edge
-        (1, 5, 6), (1, 6, 2),  # bot edge
+        (1, 2, 3, 1), (1, 3, 4, 1),  # +X face
+        (5, 7, 6, 2), (5, 8, 7, 2),  # -X face
+        (1, 4, 8, 3), (1, 8, 5, 3),  # ya edge
+        (2, 6, 7, 4), (2, 7, 3, 4),  # yb edge
+        (4, 3, 7, 5), (4, 7, 8, 5),  # top edge
+        (1, 5, 6, 6), (1, 6, 2, 6),  # bot edge
     ]
     with open(obj_path, "w") as f:
         for x, y, z in verts:
             f.write(f"v {x:.6f} {y:.6f} {z:.6f}\n")
         for u, v in uvs:
             f.write(f"vt {u:.5f} {v:.5f}\n")
-        for a, b, c in faces:
-            f.write(f"f {a}/{a} {b}/{b} {c}/{c}\n")
+        for nx, ny, nz in vns:
+            f.write(f"vn {nx:.1f} {ny:.1f} {nz:.1f}\n")
+        for a, b, c, n in faces:
+            f.write(f"f {a}/{a}/{n} {b}/{b}/{n} {c}/{c}/{n}\n")
 
 
 # =============================================================================
@@ -641,6 +660,31 @@ def _visual_sheet2_body_xml() -> str:
 # =============================================================================
 # 4. SLICEFORM ASSEMBLY VIDEO (Witness-Driven + Carved Meshes + Live Guard!)
 # =============================================================================
+def _write_pdf_sheet_halves(
+    pdf_part: dict,
+    mesh_dir: str,
+    prefix: str,
+    x_clip_half: float,
+    t_pap: float,
+    is_cover: bool = False,
+) -> Tuple[str, str, str]:
+    """Write left & right double-sided textured OBJs directly from ACTUAL 2-sided PDF Sheet 1 or Sheet 2!"""
+    msk = pdf_part["solid_mask_world"]
+    x0, y0 = pdf_part["x0_mm"], pdf_part["y0_mm"]
+    px_x, px_y = pdf_part["px_per_mm_x"], pdf_part["px_per_mm_y"]
+    # For Sheet 2 (cover): +Z top face = interior lining (`back_rgb_world`), -Z bottom face = outside cover (`front_rgb_world`)!
+    top_rgb = pdf_part["back_rgb_world"] if is_cover else pdf_part["front_rgb_world"]
+    bot_rgb = pdf_part["front_rgb_world"] if is_cover else pdf_part["back_rgb_world"]
+    atlas_p = os.path.join(mesh_dir, f"{prefix}_pdf_atlas.png")
+    pL = os.path.join(mesh_dir, f"{prefix}_L.obj")
+    pR = os.path.join(mesh_dir, f"{prefix}_R.obj")
+    mL = slice_mask_region(msk, x0, y0, px_x, px_y, True, -x_clip_half, -0.05, -110.0, +110.0)
+    mR = slice_mask_region(msk, x0, y0, px_x, px_y, True, +0.05, +x_clip_half, -110.0, +110.0)
+    write_pdf_double_sided_obj(pL, atlas_p, mL, top_rgb, bot_rgb, x0, y0, px_x, px_y, t_pap, plane="XY", y_axis_down=True, slope_tol_px=2)
+    write_pdf_double_sided_obj(pR, atlas_p, mR, top_rgb, bot_rgb, x0, y0, px_x, px_y, t_pap, plane="XY", y_axis_down=True, slope_tol_px=2)
+    return pL, pR, atlas_p
+
+
 def _run_sliceform_assembly_video(manifest: dict, paths: CardPaths) -> str:
     proc_dir = paths.processed_dir
     mesh_dir = paths.meshes_dir
@@ -654,16 +698,14 @@ def _run_sliceform_assembly_video(manifest: dict, paths: CardPaths) -> str:
     part_map = {p["id"]: p for p in manifest["parts"]}
     s1_part = part_map["sheet1_base_spread"]
     s2_part = part_map["sheet2_outer_cover"]
-    half_slots = kin.get("half_slot_intersections", [])
     u_parts = sorted([p for p in manifest["parts"] if p.get("family") == "U"], key=lambda p: p["index"])
     v_parts = sorted([p for p in manifest["parts"] if p.get("family") == "V"], key=lambda p: p["index"])
     all_slices = u_parts + v_parts
 
-    # Build REAL carved OBJs for Sheet 1 (45-deg open slots!), Sheet 2 (4 border slots!), and ALL slices (real open half-slots!)
-    s1_L_obj, s1_R_obj = _write_carved_sliceform_sheet1_objs(s1_part, origin_y, mesh_dir, t_pap, half_w, half_h)
-    s2_L_obj, s2_R_obj = _write_carved_axis_sheet_objs(
-        s2_part, mesh_dir, "asm_cover", half_w, half_h, -0.5 * t_pap, +0.5 * t_pap, half_w, half_h, flip_u_R=True, flip_v=False
-    )
+    # Extract ACTUAL 2-sided 300-DPI PDF cutouts & Front/Back artwork!
+    pdf_data = extract_all_pdf_cutouts(manifest, paths)
+    s1_L_obj, s1_R_obj, s1_atlas = _write_pdf_sheet_halves(pdf_data["parts"]["sheet1_base_spread"], mesh_dir, "asm_pdf_base", 136.85, t_pap, is_cover=False)
+    s2_L_obj, s2_R_obj, s2_atlas = _write_pdf_sheet_halves(pdf_data["parts"]["sheet2_outer_cover"], mesh_dir, "asm_pdf_cover", half_w + 0.5, t_pap, is_cover=True)
 
     s2 = math.sqrt(0.5)
     u_dir = np.array([-s2, +s2])
@@ -671,14 +713,12 @@ def _run_sliceform_assembly_video(manifest: dict, paths: CardPaths) -> str:
 
     asset_lines = [
         '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
-        f'    <texture name="tex_spread_L" type="2d" file="{proc_dir}/mj_spread_L.png"/>',
-        f'    <texture name="tex_spread_R" type="2d" file="{proc_dir}/mj_spread_R.png"/>',
-        f'    <texture name="tex_front_cover" type="2d" file="{proc_dir}/mj_front_cover.png"/>',
-        f'    <texture name="tex_back_cover" type="2d" file="{proc_dir}/mj_back_cover.png"/>',
-        '    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
-        '    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+        f'    <texture name="tex_spread_pdf" type="2d" file="{s1_atlas}"/>',
+        f'    <texture name="tex_cover_pdf" type="2d" file="{s2_atlas}"/>',
+        '    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+        '    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+        '    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+        '    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
         f'    <mesh name="mesh_base_L" file="{s1_L_obj}"/>',
         f'    <mesh name="mesh_base_R" file="{s1_R_obj}"/>',
         f'    <mesh name="mesh_cover_L" file="{s2_L_obj}"/>',
@@ -693,8 +733,19 @@ def _run_sliceform_assembly_video(manifest: dict, paths: CardPaths) -> str:
     body_lines = []
     for sl in all_slices:
         pid = sl["id"]
-        sl_obj = _write_carved_slice_obj(sl, half_slots, proc_dir, mesh_dir, t_pap)
-        asset_lines.append(f'    <texture name="tex_{pid}" type="2d" file="{proc_dir}/mj_{pid}.png"/>')
+        p_pdf = pdf_data["parts"][pid]
+        sl_obj = os.path.join(mesh_dir, f"asm_pdf_slice_{pid}.obj")
+        sl_atlas = os.path.join(mesh_dir, f"asm_pdf_atlas_{pid}.png")
+        wall_m = slice_mask_region(
+            p_pdf["solid_mask"], p_pdf["x_col0_mm"], p_pdf["y_row0_mm"],
+            p_pdf["px_per_mm_x"], p_pdf["px_per_mm_y"], False, -1000.0, 1000.0, 0.0, 1000.0,
+        )
+        write_pdf_double_sided_obj(
+            sl_obj, sl_atlas, wall_m, p_pdf["front_rgb"], p_pdf["back_rgb"],
+            p_pdf["x_col0_mm"], p_pdf["y_row0_mm"], p_pdf["px_per_mm_x"], p_pdf["px_per_mm_y"],
+            paper_thick_mm=t_pap, plane="XZ", y_axis_down=False, slope_tol_px=3,
+        )
+        asset_lines.append(f'    <texture name="tex_{pid}" type="2d" file="{sl_atlas}"/>')
         asset_lines.append(f'    <material name="mat_{pid}" texture="tex_{pid}" specular="0.05" shininess="0.05" reflectance="0.0"/>')
         asset_lines.append(f'    <mesh name="mesh_{pid}" file="{sl_obj}"/>')
         gp = float(sl["grid_pos_mm"])
@@ -767,7 +818,7 @@ def _run_sliceform_assembly_video(manifest: dict, paths: CardPaths) -> str:
     model = mujoco.MjModel.from_xml_path(xml_path)
     data = mujoco.MjData(model)
     renderer = mujoco.Renderer(model, height=720, width=960)
-    guard = _LiveCollisionGuard(manifest, paths.sim_dir)
+    guard = _LiveCollisionGuard(manifest, paths.sim_dir, pdf_data=pdf_data)
     fonts = _load_hud_fonts()
 
     card_title = rp["banner_title"]
@@ -991,13 +1042,9 @@ def _build_carved_curling_drum_xml(
     mesh_dir: str,
     asset_lines: List[str],
     fold_joints: Dict[str, List[str]],
+    band_pdf: Optional[dict] = None,
 ) -> Tuple[str, List[Tuple[str, float]]]:
-    """Build a single continuous hinged textured half-cylinder strip with REAL open chutes, channels & slit-locks!
-
-    - At `curl = 0.0`, all hinge angles are 0 -> 100% flat rectangular cutout strip.
-    - At `curl = 1.0`, every hinge joint lies on the EXACT circle of radius `R + 0.5*t_pap` to machine precision!
-    - Zero body swaps: the exact same textured body curls, slit-locks, drops in, slides, and folds its foot!
-    """
+    """Build a single continuous hinged textured half-cylinder strip DIRECTLY from the ACTUAL 2-sided PDF cutout!"""
     code = lay["code"]
     bid = f"{code}_{side}"
     R = float(lay["radius_mm"])
@@ -1008,102 +1055,65 @@ def _build_carved_curling_drum_xml(
     L_band = float(lay["band_length_mm"])
     s_mid = 0.5 * L_band
     sgn = -1.0 if side == "L" else +1.0
-    chute_slots = [s for s in bp.get("slots", []) if s.get("kind") == "open_top_bayonet_chute"]
-
-    # Exact s-breakpoints for chutes, horizontal channels, and vertical slit-locks
-    s_breaks = {0.0, s_mid, L_band}
-    slit_ranges = []
-    for sk in my_slits:
-        sp = float(sk["s_mm"])
-        sw = float(sk["slot_width_mm"])
-        cdir = sk["l_cut_dir"] if side == "L" else sk["r_cut_dir"]
-        slit_ranges.append((sp - 0.5 * sw, sp + 0.5 * sw, float(sk["z_mid_mm"]), cdir))
-        s_breaks.update([max(0.0, sp - 0.5 * sw), min(L_band, sp + 0.5 * sw)])
-    chute_ranges = []
-    chan_ranges = []
-    for cs in chute_slots:
-        sc = float(cs["s_chute_mm"])
-        cw = float(cs["chute_width_mm"])
-        z_ch = float(cs["p0_mm"][1])
-        ch_h = float(cs["width_mm"])
-        p0s, p1s = float(cs["p0_mm"][0]), float(cs["p1_mm"][0])
-        chute_ranges.append((sc - 0.5 * cw, sc + 0.5 * cw, z_ch, ch_h))
-        chan_ranges.append((p0s, p1s, z_ch, ch_h))
-        s_breaks.update([p0s, p1s, sc - 0.5 * cw, sc + 0.5 * cw])
-
     slit_hw = 0.5 * float(my_slits[0]["slot_width_mm"]) if my_slits else 0.575
-    s_breaks.update([ov + slit_hw, L_band - ov - slit_hw])
 
-    max_arc = max(1.1, R * math.radians(10.0))
+    # Extract exact chute/channel/slit-lock segments directly from ACTUAL PDF pixels!
+    pos_segs_z, neg_segs_z = extract_band_pdf_segments(
+        band_pdf, L_band, H, R, [ov + slit_hw, L_band - ov - slit_hw], max_arc_deg=10.0
+    )
 
-    def _split_wing(pts_raw: List[float]) -> List[Tuple[float, float]]:
-        pts = sorted(pts_raw)
-        dense = [pts[0]]
-        for a, b in zip(pts[:-1], pts[1:]):
-            n = max(1, int(math.ceil((b - a) / max_arc)))
-            for k in range(1, n + 1):
-                dense.append(a + (b - a) * k / n)
-        return [(a, b) for a, b in zip(dense[:-1], dense[1:]) if b - a > 1e-4]
+    # Pack band's ACTUAL PDF Front & Back crops into a side-by-side atlas PNG!
+    f_im = Image.fromarray(band_pdf["front_rgb"])
+    b_im = Image.fromarray(band_pdf["back_rgb"])
+    Hb, Wb = band_pdf["solid_mask"].shape
+    sc = min(1.0, 960.0 / max(Wb, Hb))
+    tw, th = max(16, int(round(Wb * sc))), max(16, int(round(Hb * sc)))
+    atlas = Image.new("RGB", (2 * tw, th))
+    atlas.paste(f_im.resize((tw, th), Image.Resampling.LANCZOS), (0, 0))
+    atlas.paste(b_im.resize((tw, th), Image.Resampling.LANCZOS), (tw, 0))
+    atlas_p = os.path.join(mesh_dir, f"asm_pdf_atlas_{bid}.png")
+    atlas.save(atlas_p)
+    asset_lines.append(f'    <texture name="tex_{bid}" type="2d" file="{atlas_p}"/>')
+    asset_lines.append(f'    <material name="mat_{bid}" texture="tex_{bid}" specular="0.08" shininess="0.08" reflectance="0.0"/>')
 
-    pos_segs = _split_wing([s for s in s_breaks if s >= s_mid - 1e-6])  # s_mid -> L_band (+Y wing)
-    neg_segs = list(reversed(_split_wing([s for s in s_breaks if s <= s_mid + 1e-6])))  # s_mid -> 0 (-Y wing)
+    x0_b, y0_b = band_pdf["x_col0_mm"], band_pdf["y_row0_mm"]
+    x_span_b = Wb / band_pdf["px_per_mm_x"]
+    y_span_b = Hb / band_pdf["px_per_mm_y"]
 
-    curl_hinges: List[Tuple[str, float]] = []  # (jname, target_rad_at_curl_1)
+    curl_hinges: List[Tuple[str, float]] = []
     patch_counter = [0]
 
-    def _seg_z_spans(sm: float) -> List[Tuple[float, float]]:
-        z_spans = [(0.0, H)]
-        for s0_k, s1_k, z_mid_k, cdir_k in slit_ranges:
-            if s0_k <= sm <= s1_k:
-                z_spans = [(0.0, z_mid_k - 0.05)] if cdir_k == "down" else [(z_mid_k + 0.05, H)]
-                break
-        in_chute = False
-        for c0, c1, z_ch, ch_h in chute_ranges:
-            if c0 <= sm <= c1:
-                z_spans = [(0.0, z_ch - 0.5 * ch_h)]
-                in_chute = True
-                break
-        if not in_chute:
-            for c0, c1, z_ch, ch_h in chan_ranges:
-                if c0 <= sm <= c1:
-                    z_spans = [(0.0, z_ch - 0.5 * ch_h), (z_ch + 0.5 * ch_h, H)]
-                    break
-        return [(za, zb) for (za, zb) in z_spans if zb - za >= 0.05]
-
-    def _build_wing_xml(segs: List[Tuple[float, float]], direction: int, idx: int, prev_dphi: float, indent: str) -> str:
+    def _build_wing_xml(segs, direction: int, idx: int, prev_dphi: float, indent: str) -> str:
         if idx >= len(segs):
             return ""
-        sa, sb = segs[idx]
+        sa, sb, z_spans = segs[idx]
         sm = 0.5 * (sa + sb)
         ds = sb - sa
         dphi = ds / R
         chord_mm = 2.0 * R_c * math.sin(0.5 * dphi)
-        # Exact circle-chord hinge angle!
         hinge_rad = direction * sgn * (0.5 * (prev_dphi + dphi))
         jnm = f"jcurl_{bid}_{'p' if direction > 0 else 'm'}_{idx}"
         curl_hinges.append((jnm, hinge_rad))
 
-        # Radial tuck/wrap at overlap ends matches assembly_verifier.py!
         rad_shift = -0.42 if side == "L" else +0.45
         x_loc = (sgn * rad_shift) if (sm <= ov + slit_hw or sm >= L_band - ov - slit_hw) else 0.0
-        # UV along main semicircle [ov, ov + pi*R]
-        u_a = max(0.0, min(1.0, (sa - ov) / (math.pi * R)))
-        u_b = max(0.0, min(1.0, (sb - ov) / (math.pi * R)))
-        if direction < 0:
-            u0, u1 = u_b, u_a
-        else:
-            u0, u1 = u_a, u_b
+        u_a = max(0.0, min(1.0, (sa - x0_b) / max(1e-6, x_span_b)))
+        u_b = max(0.0, min(1.0, (sb - x0_b) / max(1e-6, x_span_b)))
+        u0, u1 = (u_b, u_a) if direction < 0 else (u_a, u_b)
 
         y0_seg = 0.0
         y1_seg = direction * chord_mm
         geom_lines = []
-        for za, zb in _seg_z_spans(sm):
+        for za, zb in z_spans:
             pidx = patch_counter[0]
             patch_counter[0] += 1
             mname = f"m_{bid}_p{pidx}"
             obj_p = os.path.join(mesh_dir, f"asm_{mname}.obj")
+            v0 = 1.0 - max(0.0, min(1.0, (y0_b - za) / max(1e-6, y_span_b)))
+            v1 = 1.0 - max(0.0, min(1.0, (y0_b - zb) / max(1e-6, y_span_b)))
+            # Front half of atlas [0, 0.5] on outer face, Back half [0.5, 1.0] on inner face!
             _write_textured_strip_patch_obj(
-                obj_p, x_loc, y0_seg, y1_seg, za, zb, t_pap, u0, u1, za / H, zb / H
+                obj_p, x_loc, y0_seg, y1_seg, za, zb, t_pap, u0, u1, v0, v1, side=side
             )
             asset_lines.append(f'    <mesh name="{mname}" file="{obj_p}"/>')
             geom_lines.append(
@@ -1118,8 +1128,8 @@ def _build_carved_curling_drum_xml(
 {chr(10).join(geom_lines)}{nxt}
 {indent}</body>"""
 
-    wing_p = _build_wing_xml(pos_segs, +1, 0, 0.0, "      ")
-    wing_m = _build_wing_xml(neg_segs, -1, 0, 0.0, "      ")
+    wing_p = _build_wing_xml(pos_segs_z, +1, 0, 0.0, "      ")
+    wing_m = _build_wing_xml(neg_segs_z, -1, 0, 0.0, "      ")
 
     # Bottom L-hook tab sits right at root (x = sgn*R, y = origin_y, z = z0) -> local x = -0.5*t_pap*sgn relative to R_c
     tab_x_loc = -sgn * 0.5 * t_pap
@@ -1178,26 +1188,19 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
     s1_part = part_map["sheet1_base_spread"]
     s2_part = part_map["sheet2_outer_cover"]
 
-    s1_poly = s1_part["outer_polygon_mm"]
-    s1_xh = max(abs(p[0]) for p in s1_poly)
-    s1_yh = max(abs(p[1]) for p in s1_poly)
-    s1_L_obj, s1_R_obj = _write_carved_axis_sheet_objs(
-        s1_part, mesh_dir, "asm_base", s1_xh, s1_yh, -0.5 * t_pap, +0.5 * t_pap, half_w, half_h, flip_u_R=False, flip_v=True
-    )
-    s2_L_obj, s2_R_obj = _write_carved_axis_sheet_objs(
-        s2_part, mesh_dir, "asm_cover", half_w, half_h, -0.5 * t_pap, +0.5 * t_pap, half_w, half_h, flip_u_R=True, flip_v=False
-    )
+    # Extract ACTUAL 2-sided 300-DPI PDF cutouts & Front/Back artwork!
+    pdf_data = extract_all_pdf_cutouts(manifest, paths)
+    s1_L_obj, s1_R_obj, s1_atlas = _write_pdf_sheet_halves(pdf_data["parts"]["sheet1_base_spread"], mesh_dir, "asm_pdf_base", 136.85, t_pap, is_cover=False)
+    s2_L_obj, s2_R_obj, s2_atlas = _write_pdf_sheet_halves(pdf_data["parts"]["sheet2_outer_cover"], mesh_dir, "asm_pdf_cover", half_w + 0.5, t_pap, is_cover=True)
 
     asset_lines = [
         '    <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>',
-        f'    <texture name="tex_spread_L" type="2d" file="{proc_dir}/mj_spread_L.png"/>',
-        f'    <texture name="tex_spread_R" type="2d" file="{proc_dir}/mj_spread_R.png"/>',
-        f'    <texture name="tex_front_cover" type="2d" file="{proc_dir}/mj_front_cover.png"/>',
-        f'    <texture name="tex_back_cover" type="2d" file="{proc_dir}/mj_back_cover.png"/>',
-        '    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>',
-        '    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
-        '    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+        f'    <texture name="tex_spread_pdf" type="2d" file="{s1_atlas}"/>',
+        f'    <texture name="tex_cover_pdf" type="2d" file="{s2_atlas}"/>',
+        '    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+        '    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>',
+        '    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
+        '    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>',
         f'    <mesh name="mesh_base_L" file="{s1_L_obj}"/>',
         f'    <mesh name="mesh_base_R" file="{s1_R_obj}"/>',
         f'    <mesh name="mesh_cover_L" file="{s2_L_obj}"/>',
@@ -1218,10 +1221,9 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
         my_slits = [sk for sk in slit_locks if int(sk["layer_index"]) == int(lay["index"])]
         for side in ("L", "R"):
             bid = f"{code}_{side}"
-            asset_lines.append(f'    <texture name="tex_{bid}" type="2d" file="{proc_dir}/mj_{bid}.png"/>')
-            asset_lines.append(f'    <material name="mat_{bid}" texture="tex_{bid}" specular="0.08" shininess="0.08" reflectance="0.0"/>')
             b_xml, chinges = _build_carved_curling_drum_xml(
-                lay, side, part_map[bid], my_slits, origin_y, t_pap, mesh_dir, asset_lines, fold_joints
+                lay, side, part_map[bid], my_slits, origin_y, t_pap, mesh_dir, asset_lines, fold_joints,
+                band_pdf=pdf_data["parts"][bid],
             )
             body_lines.append(b_xml)
             drum_curl_hinges[bid] = chinges
@@ -1233,14 +1235,18 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
             z_disc = z0 + float(lay["disc_seat_h_mm"])
             vf_id = dp["fold_lines"][0]["id"]
             fold_joints[vf_id] = [f"jfold_{vf_id}_L", f"jfold_{vf_id}_R"]
-            dL_obj, dR_obj = _write_carved_disc_objs(dc, R_d, dp.get("slots", []), mesh_dir, t_pap)
-            asset_lines.append(f'    <texture name="tex_{dc}" type="2d" file="{proc_dir}/mj_{dc}.png"/>')
+            d_pdf = pdf_data["parts"][dc]
+            d_atlas = os.path.join(mesh_dir, f"asm_pdf_atlas_{dc}.png")
+            dL_obj = os.path.join(mesh_dir, f"asm_pdf_disc_{dc}_L.obj")
+            dR_obj = os.path.join(mesh_dir, f"asm_pdf_disc_{dc}_R.obj")
+            dmL = slice_mask_region(d_pdf["solid_mask"], d_pdf["x_col0_mm"], d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], False, -100.0, -0.05, -100.0, +100.0)
+            dmR = slice_mask_region(d_pdf["solid_mask"], d_pdf["x_col0_mm"], d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], False, +0.05, +100.0, -100.0, +100.0)
+            write_pdf_double_sided_obj(dL_obj, d_atlas, dmL, d_pdf["front_rgb"], d_pdf["back_rgb"], d_pdf["x_col0_mm"], d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], t_pap, plane="XY", y_axis_down=False, slope_tol_px=3)
+            write_pdf_double_sided_obj(dR_obj, d_atlas, dmR, d_pdf["front_rgb"], d_pdf["back_rgb"], d_pdf["x_col0_mm"], d_pdf["y_row0_mm"], d_pdf["px_per_mm_x"], d_pdf["px_per_mm_y"], t_pap, plane="XY", y_axis_down=False, slope_tol_px=3)
+            asset_lines.append(f'    <texture name="tex_{dc}" type="2d" file="{d_atlas}"/>')
             asset_lines.append(f'    <material name="mat_{dc}" texture="tex_{dc}" specular="0.10" shininess="0.10" reflectance="0.0"/>')
             asset_lines.append(f'    <mesh name="mesh_{dc}_L" file="{dL_obj}"/>')
             asset_lines.append(f'    <mesh name="mesh_{dc}_R" file="{dR_obj}"/>')
-
-            ear_L = next(tb for tb in dp["tabs"] if tb["edge"] == "left")
-            ear_R = next(tb for tb in dp["tabs"] if tb["edge"] == "right")
             body_lines.append(f"""
     <body name="asm_{dc}" pos="0 {_mm(origin_y):.6f} {_mm(z_disc):.6f}">
       <joint name="jx_{dc}" type="slide" axis="1 0 0"/>
@@ -1251,12 +1257,10 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
       <body name="b_{dc}_L" pos="0 0 0">
         <joint name="jfold_{vf_id}_L" type="hinge" axis="0 1 0" range="-95 95"/>
         <geom name="g_{dc}_L" type="mesh" mesh="mesh_{dc}_L" material="mat_{dc}" contype="0" conaffinity="0"/>
-        <geom name="g_ear_{dc}_L" type="box" pos="{_mm(-(R_d + 0.5*float(ear_L['depth_mm']))):.6f} 0 0" size="{_mm(0.5*float(ear_L['depth_mm'])):.6f} {_mm(0.5*float(ear_L['neck_width_mm'])):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
       <body name="b_{dc}_R" pos="0 0 0">
         <joint name="jfold_{vf_id}_R" type="hinge" axis="0 -1 0" range="-95 95"/>
         <geom name="g_{dc}_R" type="mesh" mesh="mesh_{dc}_R" material="mat_{dc}" contype="0" conaffinity="0"/>
-        <geom name="g_ear_{dc}_R" type="box" pos="{_mm(+(R_d + 0.5*float(ear_R['depth_mm']))):.6f} 0 0" size="{_mm(0.5*float(ear_R['depth_mm'])):.6f} {_mm(0.5*float(ear_R['neck_width_mm'])):.6f} {_mm(0.5*t_pap):.6f}" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
       </body>
     </body>""")
 
@@ -1264,29 +1268,18 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
         fc = fl_kin["code"]
         fp = part_map[fc]
         s_zero = 0.5 * float(fl_kin["width_mm"])
-        sh = float(fl_kin["stem_height_mm"])
-        z_fl = float(fl_kin["z_bottom_mm"])
-        notches = fp.get("core_notches_mm", [])
-        asset_lines.append(f'    <texture name="tex_{fc}" type="2d" file="{proc_dir}/mj_{fc}.png"/>')
-        asset_lines.append(f'    <material name="mat_{fc}" texture="tex_{fc}" emission="0.35" specular="0.05" shininess="0.05"/>')
-        asset_lines.append(f'    <mesh name="mesh_{fc}" file="{mesh_dir}/flame_{fc}.obj"/>')
-
-        z_core0 = 0.5 * t_pap + 0.06
-        z_taper0 = 39.8
-        n_holes = [(float(nt["y_inner_mm"]), float(nt["y_outer_mm"]),
-                    float(nt["z_mm"]) - 0.5 * float(nt["notch_h_mm"]),
-                    float(nt["z_mm"]) + 0.5 * float(nt["notch_h_mm"])) for nt in notches]
-        core_boxes = _subtract_rects_grid(-2.2, +6.2, z_core0, z_taper0, n_holes)
-        f_geoms = []
-        for ci, (ya, yb, za, zb) in enumerate(core_boxes):
-            f_geoms.append(
-                f'      <geom name="g_{fc}_c{ci}" type="box" pos="0 {_mm(0.5*(ya+yb)):.6f} {_mm(0.5*(za+zb)):.6f}" '
-                f'size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(yb-ya)):.6f} {_mm(0.5*(zb-za)):.6f}" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>'
-            )
-        f_geoms.append(
-            f'      <geom name="g_{fc}_stem" type="box" pos="0 {_mm(0.1):.6f} {_mm(0.5*(z_taper0+sh+0.5)):.6f}" '
-            f'size="{_mm(0.5*t_pap):.6f} {_mm(2.3):.6f} {_mm(0.5*(sh+0.5-z_taper0)):.6f}" rgba="0.96 0.90 0.76 1" contype="0" conaffinity="0"/>'
+        f_pdf = pdf_data["parts"][fc]
+        f_atlas = os.path.join(mesh_dir, f"asm_pdf_atlas_{fc}.png")
+        f_obj = os.path.join(mesh_dir, f"asm_pdf_{fc}.obj")
+        fm_body = slice_mask_region(f_pdf["solid_mask"], f_pdf["x_col0_mm"], f_pdf["y_row0_mm"], f_pdf["px_per_mm_x"], f_pdf["px_per_mm_y"], False, -50.0, 50.0, 0.0, 200.0)
+        write_pdf_double_sided_obj(
+            f_obj, f_atlas, fm_body, f_pdf["front_rgb"], f_pdf["back_rgb"],
+            f_pdf["x_col0_mm"] - s_zero, f_pdf["y_row0_mm"], f_pdf["px_per_mm_x"], f_pdf["px_per_mm_y"],
+            t_pap, plane="XZ", y_axis_down=False, slope_tol_px=3,
         )
+        asset_lines.append(f'    <texture name="tex_{fc}" type="2d" file="{f_atlas}"/>')
+        asset_lines.append(f'    <material name="mat_{fc}" texture="tex_{fc}" emission="0.18" specular="0.05" shininess="0.05"/>')
+        asset_lines.append(f'    <mesh name="mesh_{fc}" file="{f_obj}"/>')
         tb = fp["tabs"][0]
         tid = tb["id"]
         y_mid = 0.5 * (float(tb["edge_p0_mm"][0]) + float(tb["edge_p1_mm"][0])) - s_zero
@@ -1295,17 +1288,17 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
         depth = float(tb["depth_mm"])
         ngap = float(tb.get("notch_gap_mm", 1.0))
         foot_h = max(1.2, depth - ngap - 0.15)
+        z_core0 = 0.5 * t_pap + 0.06
         fid = tb["fold_line_local_mm"]["id"]
         jn = f"jfold_{fid}"
         fold_joints.setdefault(fid, []).append(jn)
         body_lines.append(f"""
-    <body name="asm_{fc}" pos="0 {_mm(origin_y):.6f} 0">
+    <body name="asm_{fc}" pos="0 {_mm(origin_y):.6f} {_mm(z_core0):.6f}">
       <joint name="jx_{fc}" type="slide" axis="1 0 0"/>
       <joint name="jy_{fc}" type="slide" axis="0 1 0"/>
       <joint name="jz_{fc}" type="slide" axis="0 0 1"/>
-{chr(10).join(f_geoms)}
-      <geom name="g_{fc}_flame" type="mesh" mesh="mesh_{fc}" pos="0 0 {_mm(z_fl):.6f}" material="mat_{fc}" contype="0" conaffinity="0"/>
-      <geom name="g_neck_{tid}" type="box" pos="0 {_mm(y_mid):.6f} {_mm(0.5*(z_core0-ngap+0.15)):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(z_core0+ngap-0.15)):.6f}" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
+      <geom name="g_{fc}_pdf" type="mesh" mesh="mesh_{fc}" euler="0 0 90" material="mat_{fc}" contype="0" conaffinity="0"/>
+      <geom name="g_neck_{tid}" type="box" pos="0 {_mm(y_mid):.6f} {_mm(-0.5*(ngap-0.15)):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*neck):.6f} {_mm(0.5*(ngap-0.15)):.6f}" rgba="0.90 0.58 0.22 1" contype="0" conaffinity="0"/>
       <body name="bf_{tid}" pos="0 {_mm(y_mid):.6f} {_mm(-ngap):.6f}">
         <joint name="{jn}" type="hinge" axis="0 1 0" range="-100 100"/>
         <geom name="g_foot_{tid}" type="box" pos="0 {_mm(0.5*foot):.6f} {_mm(-0.15-0.5*foot_h):.6f}" size="{_mm(0.5*t_pap):.6f} {_mm(0.5*(neck+foot)):.6f} {_mm(0.5*foot_h):.6f}" rgba="0.86 0.24 0.18 1" contype="0" conaffinity="0"/>
@@ -1342,7 +1335,7 @@ def _run_cylinder_assembly_video(manifest: dict, paths: CardPaths) -> str:
     model = mujoco.MjModel.from_xml_path(xml_path)
     data = mujoco.MjData(model)
     renderer = mujoco.Renderer(model, height=720, width=960)
-    guard = _LiveCollisionGuard(manifest, paths.sim_dir)
+    guard = _LiveCollisionGuard(manifest, paths.sim_dir, pdf_data=pdf_data)
     fonts = _load_hud_fonts()
 
     card_title = rp["banner_title"]
