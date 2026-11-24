@@ -121,6 +121,11 @@
     },
     "test_i_full_card_assembly_witness": {
       "policy": "zero_bend_zero_solid_penetration_permitted_folds_only",
+      "geometry_source": "actual_pdf_300dpi",
+      "pdf_duplex_ok": true,
+      "pdf_pages": 8,
+      "pdf_min_back_coverage_pct": 99.27,
+      "pdf_duplex_errors": [],
       "total_substeps": 4627,
       "max_substep_mm": 0.12,
       "total_solid_contacts": 0,

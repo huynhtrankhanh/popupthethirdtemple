@@ -7,36 +7,34 @@
   </visual>
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>
-    <texture name="tex_spread_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_spread_L.png"/>
-    <texture name="tex_spread_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_spread_R.png"/>
-    <texture name="tex_front_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_front_cover.png"/>
-    <texture name="tex_back_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_back_cover.png"/>
-    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_base_L.obj"/>
-    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_base_R.obj"/>
-    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_cover_L.obj"/>
-    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_cover_R.obj"/>
-    <texture name="tex_U1_cake_back" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U1_cake_back.png"/>
+    <texture name="tex_spread_pdf" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_base_pdf_atlas.png"/>
+    <texture name="tex_cover_pdf" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_cover_pdf_atlas.png"/>
+    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_base_L.obj"/>
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_base_R.obj"/>
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_cover_L.obj"/>
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_cover_R.obj"/>
+    <texture name="tex_U1_cake_back" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_atlas_U1_cake_back.png"/>
     <material name="mat_U1_cake_back" texture="tex_U1_cake_back" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U1_cake_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_U1_cake_back.obj"/>
-    <texture name="tex_U2_cake_candle_main" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U2_cake_candle_main.png"/>
+    <mesh name="mesh_U1_cake_back" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_slice_U1_cake_back.obj"/>
+    <texture name="tex_U2_cake_candle_main" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_atlas_U2_cake_candle_main.png"/>
     <material name="mat_U2_cake_candle_main" texture="tex_U2_cake_candle_main" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U2_cake_candle_main" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_U2_cake_candle_main.obj"/>
-    <texture name="tex_U3_cake_front" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_U3_cake_front.png"/>
+    <mesh name="mesh_U2_cake_candle_main" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_slice_U2_cake_candle_main.obj"/>
+    <texture name="tex_U3_cake_front" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_atlas_U3_cake_front.png"/>
     <material name="mat_U3_cake_front" texture="tex_U3_cake_front" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U3_cake_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_U3_cake_front.obj"/>
-    <texture name="tex_V1_cake_left" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V1_cake_left.png"/>
+    <mesh name="mesh_U3_cake_front" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_slice_U3_cake_front.obj"/>
+    <texture name="tex_V1_cake_left" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_atlas_V1_cake_left.png"/>
     <material name="mat_V1_cake_left" texture="tex_V1_cake_left" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V1_cake_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_V1_cake_left.obj"/>
-    <texture name="tex_V2_cake_candle_cross" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V2_cake_candle_cross.png"/>
+    <mesh name="mesh_V1_cake_left" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_slice_V1_cake_left.obj"/>
+    <texture name="tex_V2_cake_candle_cross" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_atlas_V2_cake_candle_cross.png"/>
     <material name="mat_V2_cake_candle_cross" texture="tex_V2_cake_candle_cross" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V2_cake_candle_cross" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_V2_cake_candle_cross.obj"/>
-    <texture name="tex_V3_cake_right" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/processed/mj_V3_cake_right.png"/>
+    <mesh name="mesh_V2_cake_candle_cross" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_slice_V2_cake_candle_cross.obj"/>
+    <texture name="tex_V3_cake_right" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_atlas_V3_cake_right.png"/>
     <material name="mat_V3_cake_right" texture="tex_V3_cake_right" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V3_cake_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_slice_V3_cake_right.obj"/>
+    <mesh name="mesh_V3_cake_right" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake/build/meshes/asm_pdf_slice_V3_cake_right.obj"/>
   </asset>
   <worldbody>
     <light pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>

@@ -6,62 +6,62 @@
   "cycles_tested": 5,
   "numerically_stable": true,
   "global_metrics": {
-    "min_cover_clearance_mm": 0.3692,
+    "min_cover_clearance_mm": 0.6532,
     "max_layer_overlap_mm": 0.0,
-    "max_eq_err_mm": 1.1307,
-    "peak_spine_torque_Nm": 0.3654,
-    "peak_joint_force_N": 0.1409,
+    "max_eq_err_mm": 1.357,
+    "peak_spine_torque_Nm": 0.3651,
+    "peak_joint_force_N": 0.1795,
     "peak_flex_strain_pct": 0.0,
     "cycle5_height_drift_mm": 0.47
   },
   "top_weakpoints_by_force": [
     {
+      "joint_group": "Half-Slot U5_V4",
+      "peak_force_N": 0.1795,
+      "at_cycle": 5,
+      "at_card_deg": 10.5
+    },
+    {
       "joint_group": "Half-Slot U2_V4",
-      "peak_force_N": 0.1409,
-      "at_cycle": 1,
-      "at_card_deg": 124.1
+      "peak_force_N": 0.1524,
+      "at_cycle": 5,
+      "at_card_deg": 142.1
     },
     {
       "joint_group": "Half-Slot U5_V2",
-      "peak_force_N": 0.135,
+      "peak_force_N": 0.1406,
       "at_cycle": 1,
       "at_card_deg": 124.1
     },
     {
       "joint_group": "Half-Slot U4_V2",
-      "peak_force_N": 0.1188,
+      "peak_force_N": 0.1192,
       "at_cycle": 1,
       "at_card_deg": 83.9
     },
     {
+      "joint_group": "Half-Slot U4_V4",
+      "peak_force_N": 0.1142,
+      "at_cycle": 1,
+      "at_card_deg": 10.5
+    },
+    {
       "joint_group": "Half-Slot U3_V4",
-      "peak_force_N": 0.1111,
+      "peak_force_N": 0.1122,
       "at_cycle": 1,
       "at_card_deg": 104.4
     },
     {
       "joint_group": "Half-Slot U5_V3",
-      "peak_force_N": 0.1065,
-      "at_cycle": 1,
+      "peak_force_N": 0.1079,
+      "at_cycle": 5,
       "at_card_deg": 83.9
     },
     {
       "joint_group": "Half-Slot U4_V3",
-      "peak_force_N": 0.1034,
-      "at_cycle": 1,
+      "peak_force_N": 0.103,
+      "at_cycle": 5,
       "at_card_deg": 83.9
-    },
-    {
-      "joint_group": "Half-Slot U5_V4",
-      "peak_force_N": 0.1025,
-      "at_cycle": 1,
-      "at_card_deg": 10.5
-    },
-    {
-      "joint_group": "Half-Slot U2_V3",
-      "peak_force_N": 0.0985,
-      "at_cycle": 1,
-      "at_card_deg": 104.4
     }
   ],
   "flex_shell_strains": [],
@@ -70,66 +70,66 @@
       "cycle": 1,
       "closed_angle_deg": 5.9,
       "closed_r_max_mm": 139.86,
-      "reopen_angle_deg": 179.02,
+      "reopen_angle_deg": 179.01,
       "reopen_height_z_mm": 74.46,
       "height_drift_mm": 0.47,
       "width_drift_mm": -0.0,
-      "min_cover_clearance_mm": 0.369,
+      "min_cover_clearance_mm": 0.653,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 1.131,
-      "peak_spine_torque_Nm": 0.3654
+      "max_eq_err_mm": 1.357,
+      "peak_spine_torque_Nm": 0.3651
     },
     {
       "cycle": 2,
       "closed_angle_deg": 5.9,
       "closed_r_max_mm": 139.86,
-      "reopen_angle_deg": 179.02,
+      "reopen_angle_deg": 179.01,
       "reopen_height_z_mm": 74.46,
       "height_drift_mm": 0.47,
       "width_drift_mm": -0.0,
-      "min_cover_clearance_mm": 0.369,
+      "min_cover_clearance_mm": 0.653,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 1.131,
-      "peak_spine_torque_Nm": 0.3654
+      "max_eq_err_mm": 1.357,
+      "peak_spine_torque_Nm": 0.365
     },
     {
       "cycle": 3,
       "closed_angle_deg": 5.9,
       "closed_r_max_mm": 139.86,
-      "reopen_angle_deg": 179.02,
+      "reopen_angle_deg": 179.01,
       "reopen_height_z_mm": 74.46,
       "height_drift_mm": 0.47,
       "width_drift_mm": -0.0,
-      "min_cover_clearance_mm": 0.369,
+      "min_cover_clearance_mm": 0.653,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 1.131,
-      "peak_spine_torque_Nm": 0.3654
+      "max_eq_err_mm": 1.357,
+      "peak_spine_torque_Nm": 0.365
     },
     {
       "cycle": 4,
       "closed_angle_deg": 5.9,
       "closed_r_max_mm": 139.86,
-      "reopen_angle_deg": 179.02,
+      "reopen_angle_deg": 179.01,
       "reopen_height_z_mm": 74.46,
       "height_drift_mm": 0.47,
       "width_drift_mm": -0.0,
-      "min_cover_clearance_mm": 0.369,
+      "min_cover_clearance_mm": 0.653,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 1.131,
-      "peak_spine_torque_Nm": 0.3654
+      "max_eq_err_mm": 1.357,
+      "peak_spine_torque_Nm": 0.365
     },
     {
       "cycle": 5,
       "closed_angle_deg": 5.9,
       "closed_r_max_mm": 139.86,
-      "reopen_angle_deg": 179.02,
+      "reopen_angle_deg": 179.01,
       "reopen_height_z_mm": 74.46,
       "height_drift_mm": 0.47,
       "width_drift_mm": -0.0,
-      "min_cover_clearance_mm": 0.369,
+      "min_cover_clearance_mm": 0.653,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 1.131,
-      "peak_spine_torque_Nm": 0.3654
+      "max_eq_err_mm": 1.357,
+      "peak_spine_torque_Nm": 0.365
     }
   ],
   "diagnostic_chart": "renders/thick_paper_5cycle_weakpoints.png"

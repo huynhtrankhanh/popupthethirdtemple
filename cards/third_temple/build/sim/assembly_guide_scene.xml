@@ -7,45 +7,43 @@
   </visual>
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512"/>
-    <texture name="tex_spread_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_spread_L.png"/>
-    <texture name="tex_spread_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_spread_R.png"/>
-    <texture name="tex_front_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_front_cover.png"/>
-    <texture name="tex_back_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_back_cover.png"/>
-    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0"/>
-    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_base_L.obj"/>
-    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_base_R.obj"/>
-    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_cover_L.obj"/>
-    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_cover_R.obj"/>
-    <texture name="tex_U1_sanctuary" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_U1_sanctuary.png"/>
+    <texture name="tex_spread_pdf" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_base_pdf_atlas.png"/>
+    <texture name="tex_cover_pdf" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_cover_pdf_atlas.png"/>
+    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0"/>
+    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0"/>
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_base_L.obj"/>
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_base_R.obj"/>
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_cover_L.obj"/>
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_cover_R.obj"/>
+    <texture name="tex_U1_sanctuary" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_U1_sanctuary.png"/>
     <material name="mat_U1_sanctuary" texture="tex_U1_sanctuary" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U1_sanctuary" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_U1_sanctuary.obj"/>
-    <texture name="tex_U2_porch" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_U2_porch.png"/>
+    <mesh name="mesh_U1_sanctuary" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_U1_sanctuary.obj"/>
+    <texture name="tex_U2_porch" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_U2_porch.png"/>
     <material name="mat_U2_porch" texture="tex_U2_porch" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U2_porch" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_U2_porch.obj"/>
-    <texture name="tex_U3_altar" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_U3_altar.png"/>
+    <mesh name="mesh_U2_porch" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_U2_porch.obj"/>
+    <texture name="tex_U3_altar" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_U3_altar.png"/>
     <material name="mat_U3_altar" texture="tex_U3_altar" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U3_altar" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_U3_altar.obj"/>
-    <texture name="tex_U4_east_gate" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_U4_east_gate.png"/>
+    <mesh name="mesh_U3_altar" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_U3_altar.obj"/>
+    <texture name="tex_U4_east_gate" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_U4_east_gate.png"/>
     <material name="mat_U4_east_gate" texture="tex_U4_east_gate" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U4_east_gate" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_U4_east_gate.obj"/>
-    <texture name="tex_U5_steps" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_U5_steps.png"/>
+    <mesh name="mesh_U4_east_gate" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_U4_east_gate.obj"/>
+    <texture name="tex_U5_steps" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_U5_steps.png"/>
     <material name="mat_U5_steps" texture="tex_U5_steps" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_U5_steps" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_U5_steps.obj"/>
-    <texture name="tex_V1_outer_west" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_V1_outer_west.png"/>
+    <mesh name="mesh_U5_steps" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_U5_steps.obj"/>
+    <texture name="tex_V1_outer_west" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_V1_outer_west.png"/>
     <material name="mat_V1_outer_west" texture="tex_V1_outer_west" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V1_outer_west" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_V1_outer_west.obj"/>
-    <texture name="tex_V2_inner_west" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_V2_inner_west.png"/>
+    <mesh name="mesh_V1_outer_west" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_V1_outer_west.obj"/>
+    <texture name="tex_V2_inner_west" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_V2_inner_west.png"/>
     <material name="mat_V2_inner_west" texture="tex_V2_inner_west" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V2_inner_west" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_V2_inner_west.obj"/>
-    <texture name="tex_V3_inner_east" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_V3_inner_east.png"/>
+    <mesh name="mesh_V2_inner_west" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_V2_inner_west.obj"/>
+    <texture name="tex_V3_inner_east" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_V3_inner_east.png"/>
     <material name="mat_V3_inner_east" texture="tex_V3_inner_east" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V3_inner_east" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_V3_inner_east.obj"/>
-    <texture name="tex_V4_outer_east" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/processed/mj_V4_outer_east.png"/>
+    <mesh name="mesh_V3_inner_east" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_V3_inner_east.obj"/>
+    <texture name="tex_V4_outer_east" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_atlas_V4_outer_east.png"/>
     <material name="mat_V4_outer_east" texture="tex_V4_outer_east" specular="0.05" shininess="0.05" reflectance="0.0"/>
-    <mesh name="mesh_V4_outer_east" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_slice_V4_outer_east.obj"/>
+    <mesh name="mesh_V4_outer_east" file="/home/ubuntu/popupthethirdtemple/cards/third_temple/build/meshes/asm_pdf_slice_V4_outer_east.obj"/>
   </asset>
   <worldbody>
     <light pos="0.28 0.28 0.44" dir="-0.50 -0.50 -0.75" directional="true" diffuse="0.72 0.67 0.58" castshadow="true"/>

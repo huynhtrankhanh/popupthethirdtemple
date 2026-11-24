@@ -13,41 +13,39 @@
     <texture type="skybox" builtin="gradient" rgb1="0.10 0.14 0.24" rgb2="0.03 0.04 0.08" width="512" height="512" />
     <texture name="tex_table" type="2d" builtin="checker" rgb1="0.17 0.14 0.12" rgb2="0.15 0.12 0.10" width="512" height="512" />
     <material name="mat_table" texture="tex_table" texrepeat="12 12" reflectance="0.06" specular="0.18" shininess="0.15" />
-    <texture name="tex_spread_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_spread_L.png" />
-    <texture name="tex_spread_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_spread_R.png" />
-    <texture name="tex_front_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_front_cover.png" />
-    <texture name="tex_back_cover" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_back_cover.png" />
-    <material name="mat_spread_L" texture="tex_spread_L" specular="0.05" shininess="0.05" reflectance="0.0" />
-    <material name="mat_spread_R" texture="tex_spread_R" specular="0.05" shininess="0.05" reflectance="0.0" />
-    <material name="mat_front_cover" texture="tex_front_cover" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <material name="mat_back_cover" texture="tex_back_cover" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_L.obj" />
-    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_page_R.obj" />
-    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_L.obj" />
-    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/base_cover_R.obj" />
-    <texture name="tex_C1_base_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_L.png" />
+    <texture name="tex_spread_pdf" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_base_atlas.png" />
+    <texture name="tex_cover_pdf" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_cover_atlas.png" />
+    <material name="mat_spread_L" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0" />
+    <material name="mat_spread_R" texture="tex_spread_pdf" specular="0.05" shininess="0.05" reflectance="0.0" />
+    <material name="mat_front_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0" />
+    <material name="mat_back_cover" texture="tex_cover_pdf" specular="0.08" shininess="0.08" reflectance="0.0" />
+    <mesh name="mesh_base_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_base_L.obj" />
+    <mesh name="mesh_base_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_base_R.obj" />
+    <mesh name="mesh_cover_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_cover_L.obj" />
+    <mesh name="mesh_cover_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_cover_R.obj" />
+    <texture name="tex_C1_base_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_tex_C1_base_drum_L.png" />
     <material name="mat_C1_base_drum_L" texture="tex_C1_base_drum_L" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <texture name="tex_C1_base_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C1_base_drum_R.png" />
+    <texture name="tex_C1_base_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_tex_C1_base_drum_R.png" />
     <material name="mat_C1_base_drum_R" texture="tex_C1_base_drum_R" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <texture name="tex_D1_base_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_D1_base_top.png" />
+    <texture name="tex_D1_base_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_atlas_D1_base_top.png" />
     <material name="mat_D1_base_top" texture="tex_D1_base_top" specular="0.10" shininess="0.10" reflectance="0.0" />
-    <mesh name="mesh_D1_base_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D1_base_top_L.obj" />
-    <mesh name="mesh_D1_base_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D1_base_top_R.obj" />
-    <texture name="tex_C2_upper_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C2_upper_drum_L.png" />
+    <mesh name="mesh_D1_base_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_disc_D1_base_top_L.obj" />
+    <mesh name="mesh_D1_base_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_disc_D1_base_top_R.obj" />
+    <texture name="tex_C2_upper_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_tex_C2_upper_drum_L.png" />
     <material name="mat_C2_upper_drum_L" texture="tex_C2_upper_drum_L" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <texture name="tex_C2_upper_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C2_upper_drum_R.png" />
+    <texture name="tex_C2_upper_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_tex_C2_upper_drum_R.png" />
     <material name="mat_C2_upper_drum_R" texture="tex_C2_upper_drum_R" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <texture name="tex_D2_upper_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_D2_upper_top.png" />
+    <texture name="tex_D2_upper_top" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_atlas_D2_upper_top.png" />
     <material name="mat_D2_upper_top" texture="tex_D2_upper_top" specular="0.10" shininess="0.10" reflectance="0.0" />
-    <mesh name="mesh_D2_upper_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D2_upper_top_L.obj" />
-    <mesh name="mesh_D2_upper_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/disc_D2_upper_top_R.obj" />
-    <texture name="tex_C3_candle_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C3_candle_drum_L.png" />
+    <mesh name="mesh_D2_upper_top_L" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_disc_D2_upper_top_L.obj" />
+    <mesh name="mesh_D2_upper_top_R" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_disc_D2_upper_top_R.obj" />
+    <texture name="tex_C3_candle_drum_L" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_tex_C3_candle_drum_L.png" />
     <material name="mat_C3_candle_drum_L" texture="tex_C3_candle_drum_L" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <texture name="tex_C3_candle_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_C3_candle_drum_R.png" />
+    <texture name="tex_C3_candle_drum_R" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_tex_C3_candle_drum_R.png" />
     <material name="mat_C3_candle_drum_R" texture="tex_C3_candle_drum_R" specular="0.08" shininess="0.08" reflectance="0.0" />
-    <texture name="tex_F1_candle_flame" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/processed/mj_F1_candle_flame.png" />
+    <texture name="tex_F1_candle_flame" type="2d" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_atlas_F1_candle_flame.png" />
     <material name="mat_F1_candle_flame" texture="tex_F1_candle_flame" emission="0.35" specular="0.05" shininess="0.05" />
-    <mesh name="mesh_F1_candle_flame" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/flame_F1_candle_flame.obj" />
+    <mesh name="mesh_F1_candle_flame" file="/home/ubuntu/popupthethirdtemple/cards/birthday_cake_circular/build/meshes/sim_pdf_flame_F1_candle_flame.obj" />
   </asset>
 
   <worldbody>
@@ -86,14 +84,14 @@
       <joint name="j_flame_y" type="slide" axis="0 1 0" range="-0.025 0.025" damping="0.0005" />
       <inertial pos="0 0 0.01000" mass="0.0002" diaginertia="1e-6 1e-6 1e-6" />
       <geom name="g_flame_stem" type="box" pos="0 -0.00580 0.01000" size="0.00018 0.0012 0.01000" rgba="0.96 0.94 0.88 1" mass="0.00016" contype="0" conaffinity="0" />
-      <geom name="geom_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.02000" material="mat_F1_candle_flame" mass="0.00019" contype="0" conaffinity="0" />
+      <geom name="geom_F1_candle_flame" type="mesh" mesh="mesh_F1_candle_flame" pos="0 0 0.02000" euler="0 0 90" material="mat_F1_candle_flame" mass="0.00019" contype="0" conaffinity="0" />
     </body>
 
     <body name="card_spine_root" pos="0 0 0">
       <body name="page_L" pos="0 0 0">
         <joint name="spine_neg_x" type="hinge" axis="0 1 0" range="-2 91" damping="0.05" />
-        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" material="mat_spread_L" contype="0" conaffinity="0" mass="0.04714" />
-        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01571" />
+        <geom name="geom_base_L" type="mesh" mesh="mesh_base_L" pos="0 0 -0.000175" material="mat_spread_L" contype="0" conaffinity="0" mass="0.04714" />
+        <geom name="geom_cover_L" type="mesh" mesh="mesh_cover_L" pos="0 0 -0.000577" material="mat_back_cover" contype="0" conaffinity="0" mass="0.01571" />
         
         <geom name="col_page_L" type="box" pos="-0.074250 0 -0.00200" size="0.074250 0.105000 0.0020" rgba="0 0 0 0" contype="1" conaffinity="2" friction="0.18 0.005 0.0005" />
         <body name="rib1_L" pos="-0.027000 0.000000 0.000400">
@@ -120,8 +118,8 @@
 
       <body name="page_R" pos="0 0 0">
         <joint name="spine_pos_x" type="hinge" axis="0 -1 0" range="-2 91" damping="0.05" />
-        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" material="mat_spread_R" contype="0" conaffinity="0" mass="0.04714" />
-        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01571" />
+        <geom name="geom_base_R" type="mesh" mesh="mesh_base_R" pos="0 0 -0.000175" material="mat_spread_R" contype="0" conaffinity="0" mass="0.04714" />
+        <geom name="geom_cover_R" type="mesh" mesh="mesh_cover_R" pos="0 0 -0.000577" material="mat_front_cover" contype="0" conaffinity="0" mass="0.01571" />
         <geom name="col_page_R" type="box" pos="0.074250 0 -0.00200" size="0.074250 0.105000 0.0020" rgba="0 0 0 0" contype="1" conaffinity="2" friction="0.18 0.005 0.0005" />
         <body name="rib1_R" pos="0.027000 0.000000 0.000400">
           <joint name="j_rib1_R" type="hinge" axis="0 -1 0" range="-91.0 2.0" stiffness="0.00360" springref="0.0" damping="0.00030" />

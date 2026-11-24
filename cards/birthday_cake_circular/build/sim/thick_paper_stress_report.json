@@ -6,48 +6,42 @@
   "cycles_tested": 5,
   "numerically_stable": true,
   "global_metrics": {
-    "min_cover_clearance_mm": 1.1073,
+    "min_cover_clearance_mm": 1.1072,
     "max_layer_overlap_mm": 0.0,
-    "max_eq_err_mm": 0.3009,
-    "peak_spine_torque_Nm": 0.5858,
-    "peak_joint_force_N": 3.1796,
-    "peak_flex_strain_pct": 1.989,
+    "max_eq_err_mm": 0.3357,
+    "peak_spine_torque_Nm": 0.5851,
+    "peak_joint_force_N": 2.9034,
+    "peak_flex_strain_pct": 1.988,
     "cycle5_height_drift_mm": 0.02
   },
   "top_weakpoints_by_force": [
     {
       "joint_group": "Central Spine Core P0 -> D1",
-      "peak_force_N": 3.1796,
-      "at_cycle": 5,
+      "peak_force_N": 2.9034,
+      "at_cycle": 1,
       "at_card_deg": 11.9
     },
     {
       "joint_group": "Central Spine Core P0 -> D2",
-      "peak_force_N": 2.7697,
+      "peak_force_N": 2.8002,
       "at_cycle": 1,
       "at_card_deg": 11.9
     },
     {
       "joint_group": "D2 Valley Crease Seam",
-      "peak_force_N": 1.4844,
+      "peak_force_N": 1.4722,
       "at_cycle": 1,
       "at_card_deg": 11.9
     },
     {
       "joint_group": "D1 Valley Crease Seam",
-      "peak_force_N": 0.7243,
-      "at_cycle": 2,
+      "peak_force_N": 0.7211,
+      "at_cycle": 1,
       "at_card_deg": 14.7
     },
     {
-      "joint_group": "C1_base_drum(L) Bayonet Side Rib",
-      "peak_force_N": 0.2143,
-      "at_cycle": 1,
-      "at_card_deg": 12.4
-    },
-    {
       "joint_group": "C2_upper_drum(L) Bayonet Side Rib",
-      "peak_force_N": 0.1784,
+      "peak_force_N": 0.1785,
       "at_cycle": 1,
       "at_card_deg": 180.0
     },
@@ -62,19 +56,25 @@
       "peak_force_N": 0.1009,
       "at_cycle": 1,
       "at_card_deg": 180.0
+    },
+    {
+      "joint_group": "C3_candle_drum(R) Bayonet Side Rib",
+      "peak_force_N": 0.0998,
+      "at_cycle": 1,
+      "at_card_deg": 180.0
     }
   ],
   "flex_shell_strains": [
     {
       "shell": "fc_C2_upper_drum_L",
-      "peak_strain_pct": 1.989,
-      "at_cycle": 2,
+      "peak_strain_pct": 1.988,
+      "at_cycle": 5,
       "at_card_deg": 152.3
     },
     {
       "shell": "fc_C2_upper_drum_R",
-      "peak_strain_pct": 1.989,
-      "at_cycle": 2,
+      "peak_strain_pct": 1.988,
+      "at_cycle": 5,
       "at_card_deg": 152.3
     },
     {
@@ -86,87 +86,87 @@
     {
       "shell": "fc_C3_candle_drum_R",
       "peak_strain_pct": 1.321,
-      "at_cycle": 1,
+      "at_cycle": 5,
       "at_card_deg": 152.3
     },
     {
       "shell": "fc_C1_base_drum_L",
       "peak_strain_pct": 0.111,
       "at_cycle": 1,
-      "at_card_deg": 160.8
+      "at_card_deg": 160.7
     },
     {
       "shell": "fc_C1_base_drum_R",
       "peak_strain_pct": 0.111,
       "at_cycle": 1,
-      "at_card_deg": 160.8
+      "at_card_deg": 160.7
     }
   ],
   "cycle_summaries": [
     {
       "cycle": 1,
       "closed_angle_deg": 12.53,
-      "closed_r_max_mm": 74.85,
+      "closed_r_max_mm": 74.73,
       "reopen_angle_deg": 179.23,
-      "reopen_height_z_mm": 68.85,
+      "reopen_height_z_mm": 68.76,
       "height_drift_mm": 0.02,
-      "width_drift_mm": -0.01,
+      "width_drift_mm": 0.0,
       "min_cover_clearance_mm": 1.107,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 0.301,
-      "peak_spine_torque_Nm": 0.5858
+      "max_eq_err_mm": 0.336,
+      "peak_spine_torque_Nm": 0.5851
     },
     {
       "cycle": 2,
       "closed_angle_deg": 12.53,
-      "closed_r_max_mm": 74.85,
+      "closed_r_max_mm": 74.73,
       "reopen_angle_deg": 179.23,
-      "reopen_height_z_mm": 68.85,
+      "reopen_height_z_mm": 68.76,
       "height_drift_mm": 0.02,
-      "width_drift_mm": -0.01,
+      "width_drift_mm": 0.0,
       "min_cover_clearance_mm": 1.107,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 0.301,
-      "peak_spine_torque_Nm": 0.5858
+      "max_eq_err_mm": 0.336,
+      "peak_spine_torque_Nm": 0.5851
     },
     {
       "cycle": 3,
       "closed_angle_deg": 12.53,
-      "closed_r_max_mm": 74.85,
+      "closed_r_max_mm": 74.73,
       "reopen_angle_deg": 179.23,
-      "reopen_height_z_mm": 68.85,
+      "reopen_height_z_mm": 68.76,
       "height_drift_mm": 0.02,
-      "width_drift_mm": -0.01,
+      "width_drift_mm": 0.0,
       "min_cover_clearance_mm": 1.107,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 0.301,
-      "peak_spine_torque_Nm": 0.5858
+      "max_eq_err_mm": 0.336,
+      "peak_spine_torque_Nm": 0.5851
     },
     {
       "cycle": 4,
       "closed_angle_deg": 12.53,
-      "closed_r_max_mm": 74.85,
+      "closed_r_max_mm": 74.73,
       "reopen_angle_deg": 179.23,
-      "reopen_height_z_mm": 68.85,
+      "reopen_height_z_mm": 68.76,
       "height_drift_mm": 0.02,
-      "width_drift_mm": -0.01,
+      "width_drift_mm": 0.0,
       "min_cover_clearance_mm": 1.107,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 0.301,
-      "peak_spine_torque_Nm": 0.5858
+      "max_eq_err_mm": 0.336,
+      "peak_spine_torque_Nm": 0.5851
     },
     {
       "cycle": 5,
       "closed_angle_deg": 12.53,
-      "closed_r_max_mm": 74.85,
+      "closed_r_max_mm": 74.73,
       "reopen_angle_deg": 179.23,
-      "reopen_height_z_mm": 68.85,
+      "reopen_height_z_mm": 68.76,
       "height_drift_mm": 0.02,
-      "width_drift_mm": -0.01,
+      "width_drift_mm": 0.0,
       "min_cover_clearance_mm": 1.107,
       "max_layer_overlap_mm": 0.0,
-      "max_eq_err_mm": 0.301,
-      "peak_spine_torque_Nm": 0.5858
+      "max_eq_err_mm": 0.336,
+      "peak_spine_torque_Nm": 0.5851
     }
   ],
   "diagnostic_chart": "renders/thick_paper_5cycle_weakpoints.png"
