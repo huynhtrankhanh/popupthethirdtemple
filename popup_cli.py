@@ -99,6 +99,9 @@ def main():
         if args.command in ("assets", "build"):
             art_mod.build_card_assets(cdef, paths)
 
+        if args.command in ("cutouts", "build"):
+            run_cutout_pipeline(paths)
+
         if args.command in ("render", "build"):
             run_render_pipeline(paths, render_video=not args.no_video)
 
@@ -114,9 +117,6 @@ def main():
             srep = run_thick_paper_stress_test(paths)
             if not srep["numerically_stable"]:
                 any_failed = True
-
-        if args.command in ("cutouts", "build"):
-            run_cutout_pipeline(paths)
 
         if args.command in ("validate", "build"):
             vrep = validate_card(paths, verbose=True)

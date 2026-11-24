@@ -188,7 +188,7 @@ def get_card_definition() -> CardDefinition:
         ("", "Once seated, the interlocking frame keeps U1 and V1 securely locked in their base slots!"),
         ("STEP 4 — LOCK OUTER COVER SLEEVE (SHEET 2)",
          "Fold Sheet 1's 4 outer border tabs 90° down along their edge creases; mountain-crease Sheet 2 along its spine & unfold flat."),
-        ("", "Align Sheet 2 shifted 4 mm UP beneath Sheet 1, raise straight onto all 4 tabs, slide 4 mm DOWN & fold all 4 feet 90° flat!"),
+        ("", "Align Sheet 2 shifted 4 mm DOWN beneath Sheet 1, raise straight onto all 4 tabs, slide 4 mm UP & fold all 4 feet 90° flat!"),
     ]
 
     render_profile = RenderProfile(

@@ -150,8 +150,8 @@ def get_card_definition() -> CardDefinition:
         ("", "Roll & slit-lock C3 (\u00d8 14 mm); drop into D2 shifted -4 mm & slide +4 mm (flat hooks)."),
         ("", "Align Core F1 shifted -4 mm, drop straight DOWN through C3 -> D2 -> D1 -> Sheet 1, slide +4 mm to catch D1 & D2 & fold F1's foot 90° flat!"),
         ("STEP 3 — LOCK OUTER COVER SLEEVE (SHEET 2) & TEST FOLD!",
-         "Fold Sheet 1's 4 border tabs 90° down; mountain-crease Sheet 2 & unfold flat. Align Sheet 2 shifted 4 mm UP beneath Sheet 1,"),
-        ("", "raise straight onto all 4 tabs, slide 4 mm DOWN & fold all 4 feet 90° flat! Your card now folds flat and springs into a 360° cake!"),
+         "Fold Sheet 1's 4 border tabs 90° down; mountain-crease Sheet 2 & unfold flat. Align Sheet 2 shifted 4 mm DOWN beneath Sheet 1,"),
+        ("", "raise straight onto all 4 tabs, slide 4 mm UP & fold all 4 feet 90° flat! Your card now folds flat and springs into a 360° cake!"),
     ]
 
     render_profile = RenderProfile(
