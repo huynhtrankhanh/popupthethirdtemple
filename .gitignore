@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 MUJOCO_LOG.TXT
 cards/*/build/pdf_extracted/
+presentation/media/
+
